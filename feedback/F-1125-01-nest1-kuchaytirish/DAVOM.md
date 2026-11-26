@@ -1,13 +1,33 @@
 # F-1125-01 · Mentor Nest-1 darsini kuchaytirish — DAVOM
 
-## ▶▶▶ YANGI SEANS SHU YERDAN (26.11 18:27 — v8 javobi bajarilmoqda: Jest-1, CI/CD-1, CI/CD-2 saytda q38fklvd1; WS-1 ishda)
+## ▶▶▶ YANGI SEANS SHU YERDAN (26.11 20:20 — v8 javobi BAJARILDI: eski 8 darsning AI bo'limi Nest-1 darajasida; saytda kubrfohm1; push yo'q)
 
-**Foydalanuvchi javobi (qaror sahifasi v8):** «1) Jest-1: A — 20-ekranni satr bosishga aylantir · 2) Qolgan 5 dars, agentlar: A — ruxsat, darsma-dars». AskUserQuestion: «Ha, ci-sinov ga push qil» (OrderBotNest `ci-sinov` — main'ga tegilmaydi).
-- **Jest-1 ✓** — 20-ekran LineCheck (1-AI `toBeTruthy`, 45-satr), commit 6c0c0719.
-- **CI/CD-1 ✓** — 2-topshiriq CI tilida (agentlar ×2), 20-ekran satr bosish; GitHub run 22, 23 yashil; commit b9975a17 + 1f304a04.
-- **CI/CD-2 ✓** — 2-topshiriq; yangi 20-ekran «Tekshiruv 5» (2-AI `postgres:16`, README'da 18; tuzatish PG 18 da + run 42); commit 1f304a04, deploy **q38fklvd1**, saytda e2e UZ `passed: true`, `checks: 5`.
-- **WS-1 — ishda:** agentlar ×2 (`ws1v2-ai/p2-prompt.txt`, nusxalar `$S/ws1p2-ai1|ai2`). 2-AI natijasi sinaldi (`manba/drive-ws1v2-p2.sh`, `ws1v2-p2-panel.mjs`): server tomoni to'g'ri; **topilma — panel `connect_error` da doim «ulanmagan»** (`orders-panel.html` 118), server o'chganda socket.io qayta urinsa ham 16 s «ulanmagan»; tuzatish `active` bilan → «ulanmoqda» (`p2/ai2/05-panel.txt`, `06-tuzatish-panel.txt`). 1-AI kutilmoqda.
-- **Keyin:** WS-2, Webhook (har biriga 2 agent), so'ng qaror sahifasi v9 + JURNAL. Push yo'q (internetLesson).
+**Foydalanuvchi javobi (qaror sahifasi v8):** «1) Jest-1: A — 20-ekranni satr bosishga aylantir · 2) Qolgan 5 dars, agentlar: A — ruxsat, darsma-dars». AskUserQuestion: «Ha, ci-sinov ga push qil» (OrderBotNest `ci-sinov` — main'ga tegilmadi).
+
+| Dars | Nima | Commit | Saytda |
+|---|---|---|---|
+| Jest-1 | 20-ekran LineCheck (1-AI `toBeTruthy`, 45-satr) | 6c0c0719 | `?dars=jest-01&s=19` |
+| CI/CD-1 | 2-topshiriq CI tilida, 20-ekran satr bosish; GitHub run 22, 23 yashil (18-ekran jadvalida) | b9975a17, 1f304a04 | `?dars=cicd-01&s=19` |
+| CI/CD-2 | 2-topshiriq; yangi 20-ekran «Tekshiruv 5» — 2-AI `postgres:16` (README 18); run 42, 43 | 1f304a04 | `?dars=cicd-02&s=19` |
+| WS-1 | 2-topshiriq socket.io tilida; yangi 20-ekran «Tekshiruv 5» — 2-AI paneli `connect_error` da `active` yo'q (server o'chganda 16 s «ulanmagan») | b696e83d | `?dars=ws1-01&s=19` |
+| WS-2 | 2-topshiriq; yangi 20-ekran «Tekshiruv 5» — 1-topshiriqdagi 2-AI ortiqcha `yukla()` (ochilishda 2 GET), o'sha AI 2-topshiriqda o'zi olib tashlagan | 1b9de473 | `?dars=ws2-01&s=19` |
+| Webhook | 2-topshiriq webhook tilida (ikkalasi to'g'ri); 20-ekran «Tekshiruv 4» MCRetry → LineCheck (Jest-1 qarori «A» kabi): 2-AI `status: ev.status` (52) — 1 200 so'm → PAID | a4d04c63 | `?dars=wh-01&s=19` |
+
+- Har dars: e2e lokal UZ/RU `passed: true` (tekshiruvlar 5; Webhook 4), saytda UZ ham; 1280/1600/1920 kesilish 0; sweep UZ/RU 0. Agentlar 10 ta (darsga 2: Opus/Haiku), hammasi vaqtinchalik nusxada.
+- Haqiqiy sinov skriptlari: `manba/drive-f1125-p2-actions.sh` (GitHub), `drive-ws1v2-p2.sh` (+ `-tuzatish`, `ws1v2-p2-klient.cjs`, `ws1v2-p2-panel.mjs`), `drive-ws2v2-p2.sh`, `drive-whv2-p2.sh`; xulosalar — `manba/*/p2/XULOSA.md`.
+- Dvigatel: `LineCheck` ga ixtiyoriy `fixedFile`, `fixedTag` (12 dars esbuild toza). Etalon: M56 «Eski 8 darsga» 1–8 ✓ + qoida qo'shimchalari.
+- **Kutilmoqda:** foydalanuvchi ko'rigi (6 dars havolalari yuqorida). Push yo'q (internetLesson; `origin/main` dan oldinda ~25 commit).
+
+**Yangi seans uchun prompt:**
+```
+Mentor kursi F-1125-01 ni davom ettiramiz. Avval o'qi:
+feedback/F-1125-01-nest1-kuchaytirish/DAVOM.md («YANGI SEANS SHU YERDAN» jadvali),
+feedback/F-1029-02-mentor-kurs/JURNAL.md oxirgi F-1125-01 yozuvlari (26.11 kech),
+MENTOR_DARS_ETALON.md M56 («Eski 8 darsga» 1–8) va M61.
+Holat: eski 8 darsning AI bo'limi Nest-1 darajasida, saytda (kubrfohm1), push yo'q.
+Qilinadigan: ko'rik bo'yicha fidbekimni kut; agent kerak bo'lsa — avval ruxsat so'ra.
+Commit va deploy ruxsati bor (faqat shu ish fayllari, pathspec bilan); push yo'q. Chatda o'zbekcha gapir.
+```
 
 ## (oldingi) 26.11 kech — Jest-2 va Telegraf + PG saytda gsxmq0whz; qaror sahifasi v8 javobi kutilgan edi
 
