@@ -1,0 +1,23 @@
+# ai2: tarmoq uzildi (proksi). Server va bot ishlab turibdi
+
+## Qadamlar
+19:07:40 — tarmoq uzildi (proksi)
+19:07:43 — Bobur buyurtma berdi (panel tarmoqsiz)
+19:07:47 — tarmoq qaytdi
+
+## Brauzer — panel
+19:07:39.960 brauzer: WebSocket ochildi
+19:07:39.962 brauzer: GET /admin/orders (1)
+19:07:40.578 panel ochildi — belgi «Ulangan» · ro'yxat: Hali buyurtma yo'q
+19:07:40.720 brauzer: WebSocket yopildi
+19:07:40.737 belgi: «Ulangan» → «Ulanmoqda…»
+19:07:42.760 SURAT ai2-03-1 (1-tarmoq-yoq) — belgi «Ulanmoqda…» · ro'yxat: Hali buyurtma yo'q
+    Hali buyurtma yo'q
+19:07:48.124 brauzer: WebSocket ochildi
+19:07:48.133 brauzer: GET /admin/orders (2)
+19:07:48.158 belgi: «Ulanmoqda…» → «Ulangan»
+19:07:55.542 SURAT ai2-03-2 (2-qayta-ulangan) — belgi «Ulangan» · ro'yxat: #1
+    1 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 so'm | Yangi | 19:07:43
+19:07:56.013 tugadi — belgi «Ulangan» · ro'yxat: #1 · jami GET: 2
+
+## Baza (psql): orders — 1 ta, eng yangisi #1

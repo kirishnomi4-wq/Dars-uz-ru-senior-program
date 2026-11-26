@@ -1,0 +1,45 @@
+diff --git a/public/admin.html b/public/admin.html
+index 1101aa4..ece057f 100644
+--- a/public/admin.html
++++ b/public/admin.html
+@@ -81,27 +81,31 @@
+ 
+   function ulan() {
+     if (ulanish) ulanish.close();
+-    ulanish = io({ auth: { token } });
++    const s = io({ auth: { token } });
++    ulanish = s;
+     holatQoy('ulanmoqda');
+-    ulanish.on('connect', () => holatQoy('ulangan'));
++    // Har ulanish (birinchi va qayta) — ro'yxat backenddan qayta olinadi: uzilish paytidagi hodisalar yo'qolgan bo'lishi mumkin
++    s.on('connect', () => {
++      holatQoy('ulangan');
++      yukla();
++    });
+     // uzilish yoki ulanish xatosi: klient o'zi qayta urinayotgan bo'lsa (active) — «ulanmoqda», server yopgan bo'lsa — «ulanmagan»
+-    ulanish.on('disconnect', () => holatQoy(ulanish.active ? 'ulanmoqda' : 'ulanmagan'));
+-    ulanish.on('connect_error', () => holatQoy(ulanish.active ? 'ulanmoqda' : 'ulanmagan'));
+-    ulanish.on('order-changed', () => yukla());
++    s.on('disconnect', () => holatQoy(s.active ? 'ulanmoqda' : 'ulanmagan'));
++    s.on('connect_error', () => holatQoy(s.active ? 'ulanmoqda' : 'ulanmagan'));
++    // Tinglovchi bir marta, socket ob'ektida; socket.io qayta ulanishda ham saqlaydi — connect ichiga qo'yilmaydi
++    s.on('order-changed', () => yukla());
+   }
+ 
+   el('kirish').addEventListener('submit', (e) => {
+     e.preventDefault();
+     token = el('token').value.trim();
+     localStorage.setItem('adminToken', token);
+-    yukla();
+-    ulan();
++    ulan(); // ro'yxat connect hodisasida yuklanadi
+   });
+ 
+   if (token) {
+     el('token').value = token;
+-    yukla();
+-    ulan();
++    ulan(); // sahifa ochilganda bitta GET — connect'dan keyin
+   }
+ </script>
+ </body>

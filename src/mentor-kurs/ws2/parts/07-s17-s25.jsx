@@ -19,19 +19,28 @@ function Cmp17() {
     <div className="z-rule">{t("Ikkalasi «eski javob yangisini bosmasin» himoyasini ", "Оба добавили защиту «старый ответ не перекроет новый» ")}<b>{t("o'zi qo'shdi", "сами")}</b>{t(" — lekin ", " — но проверяли ")}<b>{t("haqiqiy bazasiz", "без настоящей базы")}</b>{t(" sinagan.", ".")}</div>
   </div>;
 }
+// F-1125-01 (26.11, M56): 2-topshiriq «socket.io tilida» — manba/ws2v2-ai/p2-prompt.txt (aynan), natija p2/XULOSA.md; jadval — funksiya (t() til tanlangandan keyin)
+const P2_WS2 = "OrderBotNest jonli paneli (public/admin.html, socket.io): server qayta ishga tushganda yoki tarmoq uzilib qaytganda, uzilish paytida yuborilgan order-changed hodisasi panelga yetmaydi — belgi «Ulangan», lekin ro'yxat eski. Tuzat: ro'yxat connect hodisasida (birinchi ulanishda ham, har qayta ulanishda ham) GET /admin/orders bilan qayta so'ralsin; sahifa ochilganda faqat bitta GET bo'lsin (alohida chaqiruv qolmasin). order-changed tinglovchisini connect ichiga qo'yma — har qayta ulanishda ko'payadi. connectionStateRecovery'ga tayanma: server qayta yonsa u tiklamaydi. Faqat public/admin.html; server kodiga tegma. Qaysi fayl o'zgargani va nimani qanday tekshirganingni yoz.";
+const RES17 = () => [
+  [t('1-AI (kuchli model)', '1-й AI (сильная модель)'), <>{t('2 fayl', '2 файла')} +22 −3 · <code>connect</code> → <code>yukla()</code> · {t('alohida', 'отдельный')} <code>yukla()</code> {t('qoldi', 'остался')}</>, <>{t('1 fayl', '1 файл')} +8 −3 · <code>connect</code> → <code>yukla()</code> · {t('alohida', 'отдельный')} <code>yukla()</code> <b className="ok">{t('olib tashlandi', 'убран')}</b></>],
+  [t('2-AI (kuchsizroq model)', '2-й AI (модель слабее)'), <>{t('1 fayl', '1 файл')} +8 −1 · <code>connect</code> → <code>yukla()</code> · {t('alohida', 'отдельный')} <code>yukla()</code> {t('qoldi', 'остался')}</>, <>{t('1 fayl', '1 файл')} +13 −9 · <code>connect</code> → <code>yukla()</code> · {t('alohida', 'отдельный')} <code>yukla()</code> <b className="ok">{t('olib tashlandi', 'убран')}</b></>],
+  [t('Haqiqiy bazada', 'На настоящей базе'), <>#2 {t("ro'yxatda", 'в списке')} ✓ · {t('ochilishda 2 GET', 'при открытии 2 GET')}</>, <>#2 {t("ro'yxatda", 'в списке')} ✓ · {t('ochilishda 1 GET', 'при открытии 1 GET')} · {t('2 qayta ulanishdan keyin hodisaga 1 GET', 'после 2 переподключений на событие 1 GET')}</>],
+];
 const S17 = mkS(17, [{ v: 'stage' }, { v: 'prompt' }, { v: 'cards' }, { v: 'quote' }]);
 function Screen17(p) {
   return <Lesson p={p} S={S17} scene={({ seg }) => <>
     {(seg.v === 'stage' || seg.v === 'prompt') && <div className="c1-stage">
       <div style={{ '--c': T.ink3, opacity: 0.45 }}><h4>{t("1–4-bosqich · siz", "Этапы 1–4 · вы")}</h4><p>{t("da'vo, uch usul, tuzatish, takror tinglovchi, tiklash", "утверждение, три способа, исправление, повторный слушатель, восстановление")}</p></div>
-      <div style={{ '--c': C1.ai }}><h4>{t("5-bosqich · AI tuzatadi, siz qabul qilasiz", "Этап 5 · исправляет AI, вы принимаете")}</h4><p>{t("shikoyat → ikki tuzatish → haqiqiy bazada sinov", "жалоба → два исправления → проверка на настоящей базе")}</p></div>
+      <div style={{ '--c': C1.ai }}><h4>{t("5-bosqich · AI tuzatadi, siz qabul qilasiz", "Этап 5 · исправляет AI, вы принимаете")}</h4><p>{t("bitta shikoyat, ikki topshiriq → to'rt tuzatish → haqiqiy bazada va brauzerda sinov", "одна жалоба, два задания → четыре исправления → проверка на настоящей базе и в браузере")}</p></div>
     </div>}
-    {seg.v === 'prompt' && <div style={{ marginTop: 10 }}><AiReply who={t("Prompt — ikkala AI'ga bir xil", "Промпт — одинаковый для обоих AI")} prompt={KOD.PROMPT1} tag={t("ishorasiz: connect, qayta so'rash, tinglovchi yo'q", "без подсказок: нет connect, повторного запроса, слушателя")} /></div>}
-    {seg.v === 'cards' && <div className="pg-two">
-      <AiReply who={t("1-AI (kuchli model)", "1-й AI (сильная модель)")} said={<>{KOD.AI.ai1.stat} · <code>connect</code> → <code>holatQoy</code> + <b><code>yukla()</code></b>{t(" · so'rov raqami (", " · номер запроса (")}<code>soroqRaqami</code>{t(") — faqat oxirgi javob chiziladi · ", ") — рисуется только последний ответ · ")}<code>try/catch</code>{t(" tarmoq xatosida · README'ga bir qator", " при ошибке сети · одна строка в README")}</>} />
-      <AiReply who={t("2-AI (kuchsizroq model)", "2-й AI (модель слабее)")} said={<>{KOD.AI.ai2.stat} · <code>connect</code> → <code>holatQoy</code> + <b><code>yukla()</code></b>{t(" · so'rov raqami (", " · номер запроса (")}<code>sorovSoni</code>{t(") · tinglovchi joyida qoldi", ") · слушатель остался на месте")}</>} />
+    {seg.v === 'prompt' && <div className="pg-two" style={{ marginTop: 10 }}>
+      <AiReply who={t("1-topshiriq · oddiy", "1-е задание · простое")} prompt={KOD.PROMPT1} tag={t("haqiqiy yurgizish · 04.11", "настоящий запуск · 04.11")} />
+      <AiReply who={t("2-topshiriq · socket.io tilida", "2-е задание · на языке socket.io")} prompt={P2_WS2} tag={t("haqiqiy yurgizish · 26.11", "настоящий запуск · 26.11")} hl />
     </div>}
-    {seg.v === 'quote' && <Cmp17 />}
+    {seg.v === 'cards' && <Cmp17 />}
+    {seg.v === 'quote' && <div className="mk-light" style={{ padding: 12 }}><table className="c1-res"><thead><tr><th />
+      <th>{t("1-topshiriq · oddiy", "1-е задание · простое")}</th><th>{t("2-topshiriq · socket.io tilida", "2-е задание · на языке socket.io")}</th></tr></thead>
+      <tbody>{RES17().map(([who, a, b]) => <tr key={who}><td>{who}</td><td>{a}</td><td>{b}</td></tr>)}</tbody></table></div>}
   </>} />;
 }
 
@@ -349,7 +358,7 @@ function Cover({ onStart, resume }) {
     </div></div>
   );
 }
-const SCREENS = [Screen1, Screen2, Screen3, Screen4, Screen5, Screen6, Screen7, Screen8, ScreenP9, Screen10, Screen11, ScreenP12, Screen13, Screen14, Screen15, ScreenP16, Screen17, Screen18, Screen19, Screen20, Screen21, Screen22, Screen23, Screen24, Screen25];
+const SCREENS = [Screen1, Screen2, Screen3, Screen4, Screen5, Screen6, Screen7, Screen8, ScreenP9, Screen10, Screen11, ScreenP12, Screen13, Screen14, Screen15, ScreenP16, Screen17, Screen18, Screen19, ScreenAI5, Screen20, Screen21, Screen22, Screen23, Screen24, Screen25];
 const PRACTICE_COUNT = [ScreenP9, ScreenP12, ScreenP16].filter((S) => SCREENS.includes(S)).length; // 26.11 (F-1125-01): havola bo'yicha — build (minify) funksiya nomini qisqartiradi, nom bo'yicha son 0 chiqib passed doim false edi
 export default function WsReconnectMentorLesson({ studentName, lang = 'uz', onFinished, startAt }) {
   setLang(lang);

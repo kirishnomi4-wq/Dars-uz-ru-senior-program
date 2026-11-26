@@ -1,0 +1,14 @@
+# ai2: token «notogri»
+
+## Brauzer — panel
+19:08:01.285 brauzer: WebSocket ochildi
+19:08:01.293 brauzer: GET /admin/orders (1)
+19:08:01.301 brauzer: WebSocket yopildi
+19:08:11.880 panel ochildi — belgi «Ulanmagan» · ro'yxat: Token noto'g'ri
+19:08:13.151 SURAT ai2-04-1 (1-notogri-token) — belgi «Ulanmagan» · ro'yxat: Token noto'g'ri
+    Token noto'g'ri
+19:08:13.789 tugadi — belgi «Ulanmagan» · ro'yxat: Token noto'g'ri · jami GET: 1
+
+## Server logi
+LOG [InstanceLoader] LiveModule dependencies initialized
+19:08:00 Server 3100-portda ishlayapti

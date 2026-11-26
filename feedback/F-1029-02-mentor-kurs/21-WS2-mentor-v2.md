@@ -22,9 +22,9 @@ Loyiha: **OrderBotNest** — teglar `ws2-start` (= `ws1-done` fb8b8b4) · `ws2-d
 | Kursdagi o'rni | WebSocket-1 → **shu** → Webhook: to'lov xabari (M31: raqam yozilmaydi). |
 | Til | M9 + M32. Atamalar inglizcha: reconnect (qayta ulanish), listener (tinglovchi), connection state recovery, offline, room (xona). «Buzish yozuvi», «da'vo», «buzildi / buzilmadi» — o'zbekcha (o'quvchi darsidan). Ovozda `order-changed` — «order changed». |
 | Misol-ip | **OrderBotNest** `ws2-start` (= `ws1-done`): admin panelni ochib qo'ygan; server qayta ishga tushdi yoki brauzer tarmog'i uzildi — shu paytda Bobur botda buyurtma berdi; belgi «Ulangan», ro'yxatda yo'q. `ws2-done`: `connect` da `yukla()`. |
-| AI | 2 tajriba (ruxsat 04.11): bitta oddiy prompt — buyurtmachining shikoyati (`ws2v2-ai/p1-prompt.txt`), `ai1` kuchli, `ai2` kuchsizroq; ikkalasi o'zi bazasiz sinagan, haqiqiy PostgreSQL bilan biz sinadik (`ws2v2-ai/*/01-qayta-ishga.txt`). |
+| AI | 2 tajriba (ruxsat 04.11): bitta oddiy prompt — buyurtmachining shikoyati (`ws2v2-ai/p1-prompt.txt`), `ai1` kuchli, `ai2` kuchsizroq; ikkalasi o'zi bazasiz sinagan, haqiqiy PostgreSQL bilan biz sinadik (`ws2v2-ai/*/01-qayta-ishga.txt`). 26.11 (F-1125-01): 2-topshiriq socket.io tilida (`ws2v2-ai/p2-prompt.txt`, `p2/`) — haqiqiy baza va brauzerda sinaldi (`manba/drive-ws2v2-p2.sh`). |
 | Haqiqiylik (M10) | 04.11: Node 24.18 · NestJS 11.2.8 · socket.io 4.8.4 · PostgreSQL 18 (vaqtinchalik) · headless Chrome (Offline — DevTools'dagi bilan bir xil CDP buyrug'i). Telegram serveri o'rniga smoke'dagi usul (`bot.handleUpdate`); «Telegram navbati» — server o'chiq paytda yozilgan xabar ishga tushishi bilan beriladi (haqiqiy Telegram bilan sinalmagan ⚠). «Tarmoq uzildi» — panel bilan server orasidagi TCP proksi (panel boshqa kompyuterda bo'lgan holat modeli). |
-| Hajm | **25 ekran** · 6 bosqich · 3 amaliyot · 4 tekshiruv · 8 savol · ovoz ≈ 25 daq · amaliyot ≈ 50–60 daq · jami ≈ 1 s 15 – 1 s 30 daq |
+| Hajm | **26 ekran** (26.11, F-1125-01: 17-ekran ikki topshiriq, «## AI-T5» Tekshiruv 5 saytda 20-ekran; MD raqamlari 20–25 saytda 21–26) · 6 bosqich · 3 amaliyot · 5 tekshiruv · 8 savol · ovoz ≈ 25 daq · amaliyot ≈ 50–60 daq · jami ≈ 1 s 15 – 1 s 30 daq |
 | Me'yor | WebSocket-1 v2 bilan bir xil (≤ 5 segment, ≤ 60 so'z, M17, «Xulosa», kalit 8–14 so'z, M32, M33, M42, M43, M46, M47, M48) |
 
 ---
@@ -158,7 +158,7 @@ Loyiha: **OrderBotNest** — teglar `ws2-start` (= `ws1-done` fb8b8b4) · `ws2-d
 - Manba: `ws2v2-out/02-offline-start.txt` (aynan), `02-offline-1…4.png`.
 
 ## 7 · Tekshiruv 1 — belgi «Ulangan», buyurtma yo'q  ← `MCRetry`
-- Kicker: `Tekshiruv 1` · Eyebrow: `Tekshiruv · 1 / 4`
+- Kicker: `Tekshiruv 1` · Eyebrow: `Tekshiruv · 1 / 5`
 - Sarlavha: **Server qayta yondi. Belgi «Ulangan». Bazada #2 bor, panelda yo'q, terminal klientiga ham `order-changed` kelmadi. Asosiy sabab nima?**
 - Material (`above`, M42): server logi `01`: `Buyurtma #2 qabul qilindi!` · keyin `[Live] panel ulandi`.
 - Ovoz: «Ikki usulda buzilishni ko'rdingiz, endi tekshirib olaylik. Birinchi tekshiruv. Server qayta yondi, belgi ulangan, bazada ikkinchi buyurtma bor, panelda yo'q. Server logida buyurtma panel ulanishidan oldin. Asosiy sabab nima? Variantni tanlang.»
@@ -227,7 +227,7 @@ Loyiha: **OrderBotNest** — teglar `ws2-start` (= `ws1-done` fb8b8b4) · `ws2-d
 - Manba: `ws2v2-out/06-takror-tinglovchi.txt`, `00b-nusxalar-farqi.txt` (xato nusxa), `04` (aynan).
 
 ## 11 · Tekshiruv 2 — qaysi satr takror `GET` beradi  ← `LineCheck`
-- Kicker: `Tekshiruv 2` · Eyebrow: `Tekshiruv · 2 / 4 — qaysi satr xato?` · Sarlavha: **Bu panelda server ikki marta qayta yongandan keyin bitta buyurtmaga uchta `GET /admin/orders` ketadi. Sababchi satrni toping**
+- Kicker: `Tekshiruv 2` · Eyebrow: `Tekshiruv · 2 / 5 — qaysi satr xato?` · Sarlavha: **Bu panelda server ikki marta qayta yongandan keyin bitta buyurtmaga uchta `GET /admin/orders` ketadi. Sababchi satrni toping**
 - Shart (`task`): «Qoida: `connect` har qayta ulanishda ishlaydi — ichida faqat **bir martalik ish** bo'ladi. Bu bo'lakda bitta satr har ulanishda **yangi tinglovchi qo'shadi**. **O'sha satrni bosing.**»
 - Ovoz (`q`): «Tuzoqni ko'rdingiz, endi o'zingiz toping. Ikkinchi tekshiruv. Bu panelda server ikki marta qayta yongandan keyin bitta buyurtmaga uchta so'rov ketadi. Bo'lakda bitta satr har ulanishda yangi tinglovchi qo'shadi. O'sha satrni bosing.»
 - Fayl: `public/admin.html` `ulan()` bo'lagi (`06` dagi xato nusxa, `00b`): `function ulan() {` · `if (ulanish) ulanish.close();` · `ulanish = io({ auth: { token } });` · `holatQoy('ulanmoqda');` · izoh · `ulanish.on('connect', () => {` · `holatQoy('ulangan');` · `yukla();` · **`ulanish.on('order-changed', () => yukla());` ← xato satr** · `});` → `target` = shu satr (✅ KOD).
@@ -294,7 +294,7 @@ Loyiha: **OrderBotNest** — teglar `ws2-start` (= `ws1-done` fb8b8b4) · `ws2-d
 - Manba: `ws2v2-out/07-recovery.txt` (aynan), `00b-nusxalar-farqi.txt` (tiklash nusxasi); socket.io hujjati «Connection state recovery» (4.6+).
 
 ## 15 · Tekshiruv 3 — tiklash va server qayta yonishi  ← `MCRetry`
-- Kicker: `Tekshiruv 3` · Eyebrow: `Tekshiruv · 3 / 4`
+- Kicker: `Tekshiruv 3` · Eyebrow: `Tekshiruv · 3 / 5`
 - Sarlavha: **Gateway'da `connectionStateRecovery` yoqilgan, panel `connect` da qayta so'ramaydi. Deploy: server qayta yondi, o'chiq paytda Bobur buyurtma bergan. Panel uni ko'radimi?**
 - Material (`above`): klient `07` C qismi: `disconnect: transport close` · `connect_error` ×2 · `connect · recovered=false`.
 - Ovoz: «Tiklashni ko'rdingiz, endi tekshirib olaylik. Uchinchi tekshiruv. Gateway'da tiklash yoqilgan, panel esa connect'da qayta so'ramaydi. Deploy bo'ldi, server qayta yondi, o'chiq paytda Bobur buyurtma bergan. Panel uni ko'radimi? Variantni tanlang.»
@@ -336,18 +336,18 @@ Loyiha: **OrderBotNest** — teglar `ws2-start` (= `ws1-done` fb8b8b4) · `ws2-d
 
 ---
 
-## 17 · AI tuzatdi — ikki javob  ← `Lesson`
-- Kicker: `5-bosqich · AI` · Sarlavha: **Ikki AI'ga buyurtmachining shikoyati, ishorasiz. Ikkalasi sababni to'g'ri topdi — `connect` da `yukla()` — va ikkalasi o'zicha «eski javob yangisini bosmasin» himoyasini qo'shdi**
-- Sahna: 1-segmentda bosqich kartasi («1–4-bosqich · siz» xira → «5-bosqich · AI tuzatadi, siz qabul qilasiz»); 2-segmentda prompt kartasi (`p1-prompt.txt`); 3-segmentda ikki `AiReply`: «1-AI (kuchli model)» — 2 fayl, `connect` → `yukla()`, so'rov raqami (`soroqRaqami`), tarmoq xatosida `try/catch`, README'ga bir qator; o'zi sinagan: headless Chrome, baza o'rnida JSON fayl, 4 holat · «2-AI (kuchsizroq model)» — 1 fayl, `connect` → `yukla()`, so'rov raqami (`sorovSoni`); o'zi sinagan: jsdom, sinov papkasi loyihadan tashqarida; 4-segmentda ikki javobdan iqtibos: «PostgreSQL va Telegram bilan to'liq oqim … ikkalasi ham yo'q» · «Haqiqiy brauzerda (Chrome) qo'lda sinalmagan».
-1. **Yana AI bosqichi: ==AI tuzatadi, siz qabul qilasiz== — shikoyat bilan, ishorasiz**
-   Ovoz: «Beshinchi bosqich, AI. Ikki AI'ga buyurtmachining shikoyatini berdik, xuddi admin aytgandek: ba'zan yangi buyurtma ko'rinmaydi, belgi ulangan, sahifani yangilasam chiqadi. Connect ham, qayta so'rash ham aytilmagan. Kuchli va kuchsizroq model.» · bosqich
-2. **Prompt — ==bir gap==: belgi «Ulangan», buyurtma yo'q, sahifani yangilasam chiqadi**
-   Ovoz: «Prompt bitta gap, ekranda aynan. Sizga o'quvchi yoki do'kon egasi xuddi shunday yozadi. Bunday xabardan sababni topish uchun AI kodni o'qishi va qayta ulanish nima qilishini bilishi kerak.» · prompt
-3. **Ikkalasi: ==`connect` da `yukla()`== va o'zicha ==so'rov raqami== — kech kelgan eski javob chizilmasin**
-   Ovoz: «Ikkalasi sababni to'g'ri topdi va bizdagi tuzatishni yozdi: connect ichida yukla. Ikkalasi o'zicha yana bir himoya qo'shdi: so'rovga raqam, faqat oxirgisining javobi chiziladi. Ikki so'rov bir vaqtda ketsa, kech kelgan eski ro'yxat yangisini bosmasin. Tinglovchini hech biri connect ichiga ko'chirmadi.» · ikki javob
-4. **Lekin ikkalasi ==haqiqiy bazasiz== sinagan: biri JSON fayl bilan, biri jsdom'da**
-   Ovoz: «Ikkalasi o'zi sinadi: birinchisi Chrome'da, baza o'rniga JSON fayl bilan, ikkinchisi brauzer o'rniga jsdom'da. Ikkinchisi sinov papkasini loyihadan tashqarida ochdi, shartda esa faqat shu papka edi. Endi ularni haqiqiy bazada, bizning tajriba bilan sinaymiz.» · iqtiboslar
-- Manba: `ws2v2-ai/p1-prompt.txt`, `ai1/00-javob.md`, `ai1/diff.patch`, `ai2/00-javob.md`, `ai2/diff.patch`.
+## 17 · AI tuzatdi — ikki topshiriq  ← `Lesson`
+- Kicker: `5-bosqich · AI` · Sarlavha: **Ikki AI'ga bitta shikoyat ikki xil topshiriq bilan — ikkalasida `connect` da `yukla()`; oddiysida eski chaqiruv qoldi, socket.io tilidagisida olib tashlandi**
+- Sahna (26.11, F-1125-01 — Nest-1 darajasi, M56): 1-segmentda bosqich kartasi («1–4-bosqich · siz» xira → «5-bosqich · AI tuzatadi, siz qabul qilasiz»); 2-segmentda ikki topshiriq kartasi (`p1-prompt.txt` 04.11 · `p2-prompt.txt` 26.11); 3-segmentda oddiy topshiriq jadvali (`Cmp17`); 4-segmentda natija jadvali 2 × 2: oddiy — 1-AI 2 fayl +22 −3, 2-AI 1 fayl +8 −1, `connect` → `yukla()`, alohida `yukla()` qoldi (ochilishda 2 GET); socket.io tilida — 1-AI +8 −3, 2-AI +13 −9, alohida chaqiruv olib tashlandi (ochilishda 1 GET); «Haqiqiy bazada» — #2 ro'yxatda to'rttalasida, 2 qayta ulanishdan keyin hodisaga 1 GET (p2).
+1. **Yana AI bosqichi: ==AI tuzatadi, siz qabul qilasiz== — bitta shikoyat, ikki topshiriq**
+   Ovoz: «Beshinchi bosqich, AI. Ikki AI'ga buyurtmachining shikoyatini ikki xil topshiriq bilan berdik: ba'zan yangi buyurtma ko'rinmaydi, belgi ulangan, sahifani yangilasam chiqadi. Kuchli va kuchsizroq model, har biri alohida nusxada.» · bosqich
+2. **Ikki topshiriq: ==oddiy== — shikoyatning o'zi; ==socket.io tilida== — `connect` da GET, ochilishda bitta, tinglovchi tashqarida**
+   Ovoz: «Birinchisi oddiy: shikoyatning o'zi, connect ham, qayta so'rash ham aytilmagan. Ikkinchisi socket.io tilida: ro'yxat connect'da so'ralsin, sahifa ochilganda bitta GET, tinglovchi connect ichida emas, connectionStateRecovery'ga tayanma. Bular siz 1–4-bosqichda ko'rgan qarorlar.» · ikki topshiriq
+3. **Oddiy: ikkalasi ==`connect` da `yukla()`== va o'zicha ==so'rov raqami==; sinov — bazasiz**
+   Ovoz: «Oddiy topshiriqda ikkalasi sababni to'g'ri topdi: connect ichida yukla. Ikkalasi o'zicha so'rov raqamini qo'shdi, kech kelgan eski ro'yxat yangisini bosmasin. Tinglovchini hech biri connect ichiga ko'chirmadi. Lekin ikkalasi haqiqiy bazasiz sinagan: biri JSON fayl bilan, biri jsdom'da.» · oddiy jadval
+4. **socket.io tilida: ==eski chaqiruv olib tashlandi== — ochilishda bitta GET; haqiqiy bazada to'rttalasi to'g'ri**
+   Ovoz: «Socket.io tilidagi topshiriqda ikkalasi yana connect'da yukla qildi va sahifa ochilishidagi alohida chaqiruvni olib tashladi: ochilishda bitta GET. Oddiy topshiriqda bu chaqiruv qolgan edi, uni beshinchi tekshiruvda topasiz. Haqiqiy bazada to'rttala nusxa ikkinchi buyurtmani ko'rsatdi. Endi oddiy topshiriqni batafsil ko'ramiz.» · 2 × 2 jadval
+- Manba: `ws2v2-ai/p1-prompt.txt`, `p2-prompt.txt`, `ai*/00-javob.md`, `ai*/diff.patch`, `ai*/01-qayta-ishga.txt`, `p2/ai*/00-javob.md`, `p2/ai*/diff-stat.txt`, `p2/ai*/01-qayta-ishga.txt`, `02-takror.txt`, `p2/XULOSA.md`.
 
 ## 18 · AI tuzatishlari haqiqiy bazada  ← `Lesson`
 - Kicker: `5-bosqich · ichida` · Sarlavha: **Haqiqiy PostgreSQL va brauzerda, buyurtma panel ulanishidan oldin: ikkalasida #2 sariq. Qabul — to'rt savol: qayerda so'raydi · tinglovchi nechta · xato haqiqatan yuz berdimi · nima ortiqcha qo'shildi**
@@ -363,7 +363,7 @@ Loyiha: **OrderBotNest** — teglar `ws2-start` (= `ws1-done` fb8b8b4) · `ws2-d
 - Manba: `ws2v2-ai/ai1/01-qayta-ishga.txt`, `ai2/01-qayta-ishga.txt`, `ai1/01a-omadli-panel-oldin-ulandi.txt`, `ai1/diff.patch` (aynan).
 
 ## 19 · Tekshiruv 4 — hodisa kelgan sinov  ← `MCRetry`
-- Kicker: `Tekshiruv 4` · Eyebrow: `Tekshiruv · 4 / 4`
+- Kicker: `Tekshiruv 4` · Eyebrow: `Tekshiruv · 4 / 5`
 - Sarlavha: **Birinchi sinovimizda AI tuzatgan panel #2 ni ko'rsatdi. Panel logida qayta ulanishdan keyin `kadr keldi … "orderId":2` bor. Bu sinov nimani isbotlaydi?**
 - Material (`above`): `ai1/01a` panel logi: `WebSocket ochildi` → `kadr keldi 42["order-changed",{"orderId":2,…}]`.
 - Ovoz: «AI tuzatishlarini ko'rdingiz, endi tekshirib olaylik. To'rtinchi tekshiruv. Birinchi sinovimizda AI tuzatgan panel ikkinchi buyurtmani ko'rsatdi. Panel logida esa qayta ulanishdan keyin ikkinchi buyurtma hodisasi kelgan. Bu sinov nimani isbotlaydi? Variantni tanlang.»
@@ -376,6 +376,12 @@ Loyiha: **OrderBotNest** — teglar `ws2-start` (= `ws1-done` fb8b8b4) · `ws2-d
 - Manba: `ws2v2-ai/ai1/01a-omadli-panel-oldin-ulandi.txt`, `ai1/01-qayta-ishga.txt`.
 
 ---
+
+## AI-T5 · Tekshiruv 5 — 2-AI (oddiy topshiriq): qaysi satr ochilishda ortiqcha GET yuboradi  ← `LineCheck` (F-1125-01, M56; kod `ws2/parts/06b-ai.jsx`, saytda 20-ekran; matn kodda — generator bu bo'limni o'qimaydi; MD raqamlari 20–25 saytda 21–26)
+- Kicker (kodda): `Tekshiruv 5` · Eyebrow: `Tekshiruv · 5 / 5 — qaysi satr?` · Sarlavha: «Sahifa ochilganda Network'da ikkita GET /admin/orders — biri WebSocket ochilishidan oldin. 2-AI tuzatgan faylda qaysi satr endi ortiqcha?»
+- Kod: `ws2v2-ai/ai2/admin-p1-tiklangan.html` (ws2-start + `ai2/diff.patch`, aynan) 87–90, 93, 97–98, 108–112 («…» bilan), explorer yo'q (M61-3); to'g'ri satr 110 `yukla();` (sahifa saqlangan token bilan ochilganda). Qoida: ro'yxat `connect` da va hodisada so'raladi — ochilishda bitta GET (12-ekran «GET sanash», `ws2-done`).
+- Haqiqiy brauzer (`ai2/01-qayta-ishga.txt`): GET (1) → WebSocket ochildi → GET (2). AI `connect` ga `yukla()` qo'shdi (93), eskisini olib tashlamadi. Zarari kichik — ortiqcha so'rov; «xato» emas, «nima ortiqcha qoldi».
+- Tuzatish — o'sha AI 2-topshiriqda o'zi qilgan (`p2/ai2/admin.html`): 110 yo'q → ochilishda 1 GET (`p2/ai2/02-takror.txt`), server qayta yongach #2 ro'yxatda (`p2/ai2/01`).
 
 ## 20 · m10-05 xaritasi: Maydon Jamoa  ← `Lesson`
 - Kicker: `6-bosqich · sinfga tayyorgarlik` · Eyebrow: `m10-05 · «Ulanish uzilsa: buzamiz va tuzatamiz»` · Sarlavha: **O'quvchi darsi: agent «uchala chekka holatni bajardim» degan — o'quvchi Maydon Jamoa'da uch usul bilan buzadi, yozadi va tuzattiradi**

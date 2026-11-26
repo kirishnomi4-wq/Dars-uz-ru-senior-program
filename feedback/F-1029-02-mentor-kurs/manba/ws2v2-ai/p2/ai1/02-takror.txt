@@ -1,0 +1,55 @@
+# ai1: ochilishda va har hodisada nechta GET /admin/orders (tinglovchi connect ichida bo'lsa — qayta ulanish soni + 1 ta)
+
+## Qadamlar
+19:13:04 — 1-buyurtma (birinchi ulanish)
+19:13:07 — server qayta ishga tushirildi (1)
+19:13:17 — server qayta ishga tushirildi (2)
+19:13:27 — 2-buyurtma (2 qayta ulanishdan keyin)
+
+## Brauzer — panel
+19:13:03.242 brauzer: WebSocket ochildi
+19:13:03.263 brauzer: GET /admin/orders (1)
+19:13:03.898 panel ochildi — belgi «Ulangan» · ro'yxat: Hali buyurtma yo'q
+19:13:04.086 brauzer: kadr keldi 42["order-changed",{"orderId":1,"reason":"new"}]
+19:13:04.086 brauzer: GET /admin/orders (2)
+19:13:07.083 SURAT ai1-02-1 (1-birinchi-ulanish) — belgi «Ulangan» · ro'yxat: #1
+    1 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 so'm | Yangi | 19:13:04
+19:13:07.716 brauzer: WebSocket yopildi
+19:13:07.716 belgi: «Ulangan» → «Ulanmoqda…»
+19:13:15.050 brauzer: WebSocket ochildi
+19:13:15.074 brauzer: GET /admin/orders (3)
+19:13:15.163 belgi: «Ulanmoqda…» → «Ulangan»
+19:13:17.808 brauzer: WebSocket yopildi
+19:13:17.836 belgi: «Ulangan» → «Ulanmoqda…»
+19:13:20.915 brauzer: WebSocket ochildi
+19:13:20.929 brauzer: GET /admin/orders (4)
+19:13:20.945 belgi: «Ulanmoqda…» → «Ulangan»
+19:13:27.739 brauzer: kadr keldi 42["order-changed",{"orderId":2,"reason":"new"}]
+19:13:27.739 brauzer: GET /admin/orders (5)
+19:13:30.869 SURAT ai1-02-2 (2-ikki-qayta-ulanish) — belgi «Ulangan» · ro'yxat: #2 [sariq], #1
+    [yangi] 2 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 so'm | Yangi | 19:13:27
+    1 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 so'm | Yangi | 19:13:04
+19:13:31.341 tugadi — belgi «Ulangan» · ro'yxat: #2 [sariq], #1 · jami GET: 5
+
+## Server logi
+LOG [InstanceLoader] LiveModule dependencies initialized
+19:12:59 Server 3100-portda ishlayapti
+LOG [Live] panel ulandi: r20Cg8ClNjoKfvqNAAAA
+19:13:04 — Bobur botda buyurtma beradi
+19:13:04 bot → 5987654321: Salom, Bobur! Bu CoddyCamp do'koni boti.
+19:13:04 bot → 5987654321: Buyurtma uchun telefon raqamingizni yozing (masalan, +998901234567):
+19:13:04 bot → 5987654321: Buyurtma #1 qabul qilindi!
+19:13:04 — buyurtma #1 bazada
+LOG [Live] panel uzildi: r20Cg8ClNjoKfvqNAAAA
+LOG [InstanceLoader] LiveModule dependencies initialized
+19:13:10 Server 3100-portda ishlayapti
+LOG [Live] panel ulandi: 55g4ijD7Fy6_z1MqAAAA
+LOG [Live] panel uzildi: 55g4ijD7Fy6_z1MqAAAA
+LOG [InstanceLoader] LiveModule dependencies initialized
+19:13:20 Server 3100-portda ishlayapti
+LOG [Live] panel ulandi: ZfugR69sn3nleiI0AAAA
+19:13:27 — Bobur botda buyurtma beradi
+19:13:27 bot → 5987654321: Salom, Bobur! Bu CoddyCamp do'koni boti.
+19:13:27 bot → 5987654321: Buyurtma #2 qabul qilindi!
+19:13:27 — buyurtma #2 bazada
+LOG [Live] panel uzildi: ZfugR69sn3nleiI0AAAA

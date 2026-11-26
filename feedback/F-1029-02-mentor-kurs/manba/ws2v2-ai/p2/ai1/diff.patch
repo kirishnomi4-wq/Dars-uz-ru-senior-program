@@ -1,0 +1,37 @@
+diff --git a/public/admin.html b/public/admin.html
+index 1101aa4..3c6b2f9 100644
+--- a/public/admin.html
++++ b/public/admin.html
+@@ -83,10 +83,17 @@
+     if (ulanish) ulanish.close();
+     ulanish = io({ auth: { token } });
+     holatQoy('ulanmoqda');
+-    ulanish.on('connect', () => holatQoy('ulangan'));
++    // connect — birinchi ulanishda ham, har qayta ulanishda ham (server qayta yonganda, tarmoq qaytganda).
++    // Uzilish paytida yuborilgan order-changed panelga yetmagan bo'lishi mumkin — shuning uchun ro'yxat qayta so'raladi.
++    // Sahifa ochilganda ham ro'yxat faqat shu yerdan yuklanadi (alohida yukla() chaqiruvi yo'q).
++    ulanish.on('connect', () => {
++      holatQoy('ulangan');
++      yukla();
++    });
+     // uzilish yoki ulanish xatosi: klient o'zi qayta urinayotgan bo'lsa (active) — «ulanmoqda», server yopgan bo'lsa — «ulanmagan»
+     ulanish.on('disconnect', () => holatQoy(ulanish.active ? 'ulanmoqda' : 'ulanmagan'));
+     ulanish.on('connect_error', () => holatQoy(ulanish.active ? 'ulanmoqda' : 'ulanmagan'));
++    // connect ichida EMAS: tinglovchi shu ulanish uchun bir marta qo'yiladi, qayta ulanishda ko'paymaydi
+     ulanish.on('order-changed', () => yukla());
+   }
+ 
+@@ -94,13 +101,11 @@
+     e.preventDefault();
+     token = el('token').value.trim();
+     localStorage.setItem('adminToken', token);
+-    yukla();
+     ulan();
+   });
+ 
+   if (token) {
+     el('token').value = token;
+-    yukla();
+     ulan();
+   }
+ </script>

@@ -170,7 +170,7 @@ const MDT = {
  "7": {
   "type": "MCRetry",
   "kicker": "Tekshiruv 1",
-  "eyebrow": "Tekshiruv · 1 / 4",
+  "eyebrow": "Tekshiruv · 1 / 5",
   "title": "Server qayta yondi. Belgi «Ulangan». Bazada #2 bor, panelda yo'q, terminal klientiga ham order-changed kelmadi. Asosiy sabab nima?",
   "q": "Ikki usulda buzilishni ko'rdingiz, endi tekshirib olaylik. Birinchi tekshiruv. Server qayta yondi, belgi ulangan, bazada ikkinchi buyurtma bor, panelda yo'q. Server logida buyurtma panel ulanishidan oldin. Asosiy sabab nima? Variantni tanlang.",
   "ok": "To'g'ri. Server logida buyurtma ikki qabul qilindi, panel ulandi esa keyin. Order changed shu paytda ulangan panellarga ketdi, ular esa nol. Socket.io bunday hodisani saqlamaydi va qayta ulangan panelga bermaydi. Demak, belgi ulangan bo'lsa ham, uzilishdan keyingi ro'yxatga ishonib bo'lmaydi.",
@@ -337,7 +337,7 @@ const MDT = {
  "11": {
   "type": "LineCheck",
   "kicker": "Tekshiruv 2",
-  "eyebrow": "Tekshiruv · 2 / 4 — qaysi satr xato?",
+  "eyebrow": "Tekshiruv · 2 / 5 — qaysi satr xato?",
   "title": "Bu panelda server ikki marta qayta yongandan keyin bitta buyurtmaga uchta GET /admin/orders ketadi. Sababchi satrni toping",
   "q": "Tuzoqni ko'rdingiz, endi o'zingiz toping. Ikkinchi tekshiruv. Bu panelda server ikki marta qayta yongandan keyin bitta buyurtmaga uchta so'rov ketadi. Bo'lakda bitta satr har ulanishda yangi tinglovchi qo'shadi. O'sha satrni bosing.",
   "ok": "To'g'ri. Bu satr connect ichida, connect esa har qayta ulanishda ishlaydi. Ikki qayta ulanishdan keyin uchta tinglovchi, bitta hodisaga uchta so'rov va sariq belgi yo'qoladi. Yukla chaqiruvining o'zi to'g'ri: qayta so'rash connect ichida bo'lishi kerak. Demak, connect ichidagi on, tuzoq.",
@@ -489,7 +489,7 @@ const MDT = {
  "15": {
   "type": "MCRetry",
   "kicker": "Tekshiruv 3",
-  "eyebrow": "Tekshiruv · 3 / 4",
+  "eyebrow": "Tekshiruv · 3 / 5",
   "title": "Gateway'da connectionStateRecovery yoqilgan, panel connect da qayta so'ramaydi. Deploy: server qayta yondi, o'chiq paytda Bobur buyurtma bergan. Panel uni ko'radimi?",
   "q": "Tiklashni ko'rdingiz, endi tekshirib olaylik. Uchinchi tekshiruv. Gateway'da tiklash yoqilgan, panel esa connect'da qayta so'ramaydi. Deploy bo'ldi, server qayta yondi, o'chiq paytda Bobur buyurtma bergan. Panel uni ko'radimi? Variantni tanlang.",
   "ok": "To'g'ri. Tiklash uzilgan ulanishlarning holatini server jarayonining xotirasida saqlaydi. Server qayta yonganda jarayon yangi, xotira bo'sh: recovered false, navbatdagi buyurtma hodisasi qaytmaydi. Ikki daqiqa muddati bu yerda yordam bermaydi. Demak, deploy va xatodan keyin faqat qayta so'rash ishlaydi.",
@@ -604,27 +604,27 @@ const MDT = {
  "17": {
   "type": "Lesson",
   "kicker": "5-bosqich · AI",
-  "title": "Ikki AI'ga buyurtmachining shikoyati, ishorasiz. Ikkalasi sababni to'g'ri topdi — connect da yukla() — va ikkalasi o'zicha «eski javob yangisini bosmasin» himoyasini qo'shdi",
+  "title": "Ikki AI'ga bitta shikoyat ikki xil topshiriq bilan — ikkalasida connect da yukla(); oddiysida eski chaqiruv qoldi, socket.io tilidagisida olib tashlandi",
   "seg": [
    [
     "a",
-    "Yana AI bosqichi: <b>AI tuzatadi, siz qabul qilasiz</b> — shikoyat bilan, ishorasiz",
-    "Beshinchi bosqich, AI. Ikki AI'ga buyurtmachining shikoyatini berdik, xuddi admin aytgandek: ba'zan yangi buyurtma ko'rinmaydi, belgi ulangan, sahifani yangilasam chiqadi. Connect ham, qayta so'rash ham aytilmagan. Kuchli va kuchsizroq model."
+    "Yana AI bosqichi: <b>AI tuzatadi, siz qabul qilasiz</b> — bitta shikoyat, ikki topshiriq",
+    "Beshinchi bosqich, AI. Ikki AI'ga buyurtmachining shikoyatini ikki xil topshiriq bilan berdik: ba'zan yangi buyurtma ko'rinmaydi, belgi ulangan, sahifani yangilasam chiqadi. Kuchli va kuchsizroq model, har biri alohida nusxada."
    ],
    [
     "b",
-    "Prompt — <b>bir gap</b>: belgi «Ulangan», buyurtma yo'q, sahifani yangilasam chiqadi",
-    "Prompt bitta gap, ekranda aynan. Sizga o'quvchi yoki do'kon egasi xuddi shunday yozadi. Bunday xabardan sababni topish uchun AI kodni o'qishi va qayta ulanish nima qilishini bilishi kerak."
+    "Ikki topshiriq: <b>oddiy</b> — shikoyatning o'zi; <b>socket.io tilida</b> — <code>connect</code> da GET, ochilishda bitta, tinglovchi tashqarida",
+    "Birinchisi oddiy: shikoyatning o'zi, connect ham, qayta so'rash ham aytilmagan. Ikkinchisi socket.io tilida: ro'yxat connect'da so'ralsin, sahifa ochilganda bitta GET, tinglovchi connect ichida emas, connectionStateRecovery'ga tayanma. Bular siz 1–4-bosqichda ko'rgan qarorlar."
    ],
    [
     "c",
-    "Ikkalasi: <b><code>connect</code> da <code>yukla()</code></b> va o'zicha <b>so'rov raqami</b> — kech kelgan eski javob chizilmasin",
-    "Ikkalasi sababni to'g'ri topdi va bizdagi tuzatishni yozdi: connect ichida yukla. Ikkalasi o'zicha yana bir himoya qo'shdi: so'rovga raqam, faqat oxirgisining javobi chiziladi. Ikki so'rov bir vaqtda ketsa, kech kelgan eski ro'yxat yangisini bosmasin. Tinglovchini hech biri connect ichiga ko'chirmadi."
+    "Oddiy: ikkalasi <b><code>connect</code> da <code>yukla()</code></b> va o'zicha <b>so'rov raqami</b>; sinov — bazasiz",
+    "Oddiy topshiriqda ikkalasi sababni to'g'ri topdi: connect ichida yukla. Ikkalasi o'zicha so'rov raqamini qo'shdi, kech kelgan eski ro'yxat yangisini bosmasin. Tinglovchini hech biri connect ichiga ko'chirmadi. Lekin ikkalasi haqiqiy bazasiz sinagan: biri JSON fayl bilan, biri jsdom'da."
    ],
    [
     "d",
-    "Lekin ikkalasi <b>haqiqiy bazasiz</b> sinagan: biri JSON fayl bilan, biri jsdom'da",
-    "Ikkalasi o'zi sinadi: birinchisi Chrome'da, baza o'rniga JSON fayl bilan, ikkinchisi brauzer o'rniga jsdom'da. Ikkinchisi sinov papkasini loyihadan tashqarida ochdi, shartda esa faqat shu papka edi. Endi ularni haqiqiy bazada, bizning tajriba bilan sinaymiz."
+    "socket.io tilida: <b>eski chaqiruv olib tashlandi</b> — ochilishda bitta GET; haqiqiy bazada to'rttalasi to'g'ri",
+    "Socket.io tilidagi topshiriqda ikkalasi yana connect'da yukla qildi va sahifa ochilishidagi alohida chaqiruvni olib tashladi: ochilishda bitta GET. Oddiy topshiriqda bu chaqiruv qolgan edi, uni beshinchi tekshiruvda topasiz. Haqiqiy bazada to'rttala nusxa ikkinchi buyurtmani ko'rsatdi. Endi oddiy topshiriqni batafsil ko'ramiz."
    ]
   ]
  },
@@ -658,7 +658,7 @@ const MDT = {
  "19": {
   "type": "MCRetry",
   "kicker": "Tekshiruv 4",
-  "eyebrow": "Tekshiruv · 4 / 4",
+  "eyebrow": "Tekshiruv · 4 / 5",
   "title": "Birinchi sinovimizda AI tuzatgan panel #2 ni ko'rsatdi. Panel logida qayta ulanishdan keyin kadr keldi … \"orderId\":2 bor. Bu sinov nimani isbotlaydi?",
   "q": "AI tuzatishlarini ko'rdingiz, endi tekshirib olaylik. To'rtinchi tekshiruv. Birinchi sinovimizda AI tuzatgan panel ikkinchi buyurtmani ko'rsatdi. Panel logida esa qayta ulanishdan keyin ikkinchi buyurtma hodisasi kelgan. Bu sinov nimani isbotlaydi? Variantni tanlang.",
   "ok": "To'g'ri. Hodisa kelgan bo'lsa, panel qayta ulanib ulgurgan va oddiy tinglovchi ro'yxatni yangilagan. Eski, tuzatilmagan kod ham shu sinovdan o'tardi. Sinov xatoni tekshirishi uchun eski kod unda yiqilishi kerak. Demak, avval eski kodda buzildi'ni ko'ring, keyin tuzatilganda takrorlanmadi'ni. Birinchi AI o'zi aynan shunday sinagan: eski sahifada xato takrorlandi, yangisida yo'q.",

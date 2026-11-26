@@ -6651,7 +6651,7 @@ const MDT = {
  "7": {
   "type": "MCRetry",
   "kicker": "Tekshiruv 1",
-  "eyebrow": "Tekshiruv · 1 / 4",
+  "eyebrow": "Tekshiruv · 1 / 5",
   "title": "Server qayta yondi. Belgi «Ulangan». Bazada #2 bor, panelda yo'q, terminal klientiga ham order-changed kelmadi. Asosiy sabab nima?",
   "q": "Ikki usulda buzilishni ko'rdingiz, endi tekshirib olaylik. Birinchi tekshiruv. Server qayta yondi, belgi ulangan, bazada ikkinchi buyurtma bor, panelda yo'q. Server logida buyurtma panel ulanishidan oldin. Asosiy sabab nima? Variantni tanlang.",
   "ok": "To'g'ri. Server logida buyurtma ikki qabul qilindi, panel ulandi esa keyin. Order changed shu paytda ulangan panellarga ketdi, ular esa nol. Socket.io bunday hodisani saqlamaydi va qayta ulangan panelga bermaydi. Demak, belgi ulangan bo'lsa ham, uzilishdan keyingi ro'yxatga ishonib bo'lmaydi.",
@@ -6818,7 +6818,7 @@ const MDT = {
  "11": {
   "type": "LineCheck",
   "kicker": "Tekshiruv 2",
-  "eyebrow": "Tekshiruv · 2 / 4 — qaysi satr xato?",
+  "eyebrow": "Tekshiruv · 2 / 5 — qaysi satr xato?",
   "title": "Bu panelda server ikki marta qayta yongandan keyin bitta buyurtmaga uchta GET /admin/orders ketadi. Sababchi satrni toping",
   "q": "Tuzoqni ko'rdingiz, endi o'zingiz toping. Ikkinchi tekshiruv. Bu panelda server ikki marta qayta yongandan keyin bitta buyurtmaga uchta so'rov ketadi. Bo'lakda bitta satr har ulanishda yangi tinglovchi qo'shadi. O'sha satrni bosing.",
   "ok": "To'g'ri. Bu satr connect ichida, connect esa har qayta ulanishda ishlaydi. Ikki qayta ulanishdan keyin uchta tinglovchi, bitta hodisaga uchta so'rov va sariq belgi yo'qoladi. Yukla chaqiruvining o'zi to'g'ri: qayta so'rash connect ichida bo'lishi kerak. Demak, connect ichidagi on, tuzoq.",
@@ -6970,7 +6970,7 @@ const MDT = {
  "15": {
   "type": "MCRetry",
   "kicker": "Tekshiruv 3",
-  "eyebrow": "Tekshiruv · 3 / 4",
+  "eyebrow": "Tekshiruv · 3 / 5",
   "title": "Gateway'da connectionStateRecovery yoqilgan, panel connect da qayta so'ramaydi. Deploy: server qayta yondi, o'chiq paytda Bobur buyurtma bergan. Panel uni ko'radimi?",
   "q": "Tiklashni ko'rdingiz, endi tekshirib olaylik. Uchinchi tekshiruv. Gateway'da tiklash yoqilgan, panel esa connect'da qayta so'ramaydi. Deploy bo'ldi, server qayta yondi, o'chiq paytda Bobur buyurtma bergan. Panel uni ko'radimi? Variantni tanlang.",
   "ok": "To'g'ri. Tiklash uzilgan ulanishlarning holatini server jarayonining xotirasida saqlaydi. Server qayta yonganda jarayon yangi, xotira bo'sh: recovered false, navbatdagi buyurtma hodisasi qaytmaydi. Ikki daqiqa muddati bu yerda yordam bermaydi. Demak, deploy va xatodan keyin faqat qayta so'rash ishlaydi.",
@@ -7085,27 +7085,27 @@ const MDT = {
  "17": {
   "type": "Lesson",
   "kicker": "5-bosqich · AI",
-  "title": "Ikki AI'ga buyurtmachining shikoyati, ishorasiz. Ikkalasi sababni to'g'ri topdi — connect da yukla() — va ikkalasi o'zicha «eski javob yangisini bosmasin» himoyasini qo'shdi",
+  "title": "Ikki AI'ga bitta shikoyat ikki xil topshiriq bilan — ikkalasida connect da yukla(); oddiysida eski chaqiruv qoldi, socket.io tilidagisida olib tashlandi",
   "seg": [
    [
     "a",
-    "Yana AI bosqichi: <b>AI tuzatadi, siz qabul qilasiz</b> — shikoyat bilan, ishorasiz",
-    "Beshinchi bosqich, AI. Ikki AI'ga buyurtmachining shikoyatini berdik, xuddi admin aytgandek: ba'zan yangi buyurtma ko'rinmaydi, belgi ulangan, sahifani yangilasam chiqadi. Connect ham, qayta so'rash ham aytilmagan. Kuchli va kuchsizroq model."
+    "Yana AI bosqichi: <b>AI tuzatadi, siz qabul qilasiz</b> — bitta shikoyat, ikki topshiriq",
+    "Beshinchi bosqich, AI. Ikki AI'ga buyurtmachining shikoyatini ikki xil topshiriq bilan berdik: ba'zan yangi buyurtma ko'rinmaydi, belgi ulangan, sahifani yangilasam chiqadi. Kuchli va kuchsizroq model, har biri alohida nusxada."
    ],
    [
     "b",
-    "Prompt — <b>bir gap</b>: belgi «Ulangan», buyurtma yo'q, sahifani yangilasam chiqadi",
-    "Prompt bitta gap, ekranda aynan. Sizga o'quvchi yoki do'kon egasi xuddi shunday yozadi. Bunday xabardan sababni topish uchun AI kodni o'qishi va qayta ulanish nima qilishini bilishi kerak."
+    "Ikki topshiriq: <b>oddiy</b> — shikoyatning o'zi; <b>socket.io tilida</b> — <code>connect</code> da GET, ochilishda bitta, tinglovchi tashqarida",
+    "Birinchisi oddiy: shikoyatning o'zi, connect ham, qayta so'rash ham aytilmagan. Ikkinchisi socket.io tilida: ro'yxat connect'da so'ralsin, sahifa ochilganda bitta GET, tinglovchi connect ichida emas, connectionStateRecovery'ga tayanma. Bular siz 1–4-bosqichda ko'rgan qarorlar."
    ],
    [
     "c",
-    "Ikkalasi: <b><code>connect</code> da <code>yukla()</code></b> va o'zicha <b>so'rov raqami</b> — kech kelgan eski javob chizilmasin",
-    "Ikkalasi sababni to'g'ri topdi va bizdagi tuzatishni yozdi: connect ichida yukla. Ikkalasi o'zicha yana bir himoya qo'shdi: so'rovga raqam, faqat oxirgisining javobi chiziladi. Ikki so'rov bir vaqtda ketsa, kech kelgan eski ro'yxat yangisini bosmasin. Tinglovchini hech biri connect ichiga ko'chirmadi."
+    "Oddiy: ikkalasi <b><code>connect</code> da <code>yukla()</code></b> va o'zicha <b>so'rov raqami</b>; sinov — bazasiz",
+    "Oddiy topshiriqda ikkalasi sababni to'g'ri topdi: connect ichida yukla. Ikkalasi o'zicha so'rov raqamini qo'shdi, kech kelgan eski ro'yxat yangisini bosmasin. Tinglovchini hech biri connect ichiga ko'chirmadi. Lekin ikkalasi haqiqiy bazasiz sinagan: biri JSON fayl bilan, biri jsdom'da."
    ],
    [
     "d",
-    "Lekin ikkalasi <b>haqiqiy bazasiz</b> sinagan: biri JSON fayl bilan, biri jsdom'da",
-    "Ikkalasi o'zi sinadi: birinchisi Chrome'da, baza o'rniga JSON fayl bilan, ikkinchisi brauzer o'rniga jsdom'da. Ikkinchisi sinov papkasini loyihadan tashqarida ochdi, shartda esa faqat shu papka edi. Endi ularni haqiqiy bazada, bizning tajriba bilan sinaymiz."
+    "socket.io tilida: <b>eski chaqiruv olib tashlandi</b> — ochilishda bitta GET; haqiqiy bazada to'rttalasi to'g'ri",
+    "Socket.io tilidagi topshiriqda ikkalasi yana connect'da yukla qildi va sahifa ochilishidagi alohida chaqiruvni olib tashladi: ochilishda bitta GET. Oddiy topshiriqda bu chaqiruv qolgan edi, uni beshinchi tekshiruvda topasiz. Haqiqiy bazada to'rttala nusxa ikkinchi buyurtmani ko'rsatdi. Endi oddiy topshiriqni batafsil ko'ramiz."
    ]
   ]
  },
@@ -7139,7 +7139,7 @@ const MDT = {
  "19": {
   "type": "MCRetry",
   "kicker": "Tekshiruv 4",
-  "eyebrow": "Tekshiruv · 4 / 4",
+  "eyebrow": "Tekshiruv · 4 / 5",
   "title": "Birinchi sinovimizda AI tuzatgan panel #2 ni ko'rsatdi. Panel logida qayta ulanishdan keyin kadr keldi … \"orderId\":2 bor. Bu sinov nimani isbotlaydi?",
   "q": "AI tuzatishlarini ko'rdingiz, endi tekshirib olaylik. To'rtinchi tekshiruv. Birinchi sinovimizda AI tuzatgan panel ikkinchi buyurtmani ko'rsatdi. Panel logida esa qayta ulanishdan keyin ikkinchi buyurtma hodisasi kelgan. Bu sinov nimani isbotlaydi? Variantni tanlang.",
   "ok": "To'g'ri. Hodisa kelgan bo'lsa, panel qayta ulanib ulgurgan va oddiy tinglovchi ro'yxatni yangilagan. Eski, tuzatilmagan kod ham shu sinovdan o'tardi. Sinov xatoni tekshirishi uchun eski kod unda yiqilishi kerak. Demak, avval eski kodda buzildi'ni ko'ring, keyin tuzatilganda takrorlanmadi'ni. Birinchi AI o'zi aynan shunday sinagan: eski sahifada xato takrorlandi, yangisida yo'q.",
@@ -7946,6 +7946,50 @@ const P9 = mkPractice(9, [[], [0, 1], [2, 3], []], {
   code: [{ step: 3, file: F.html, lines: kod('HTML', rngIds(H.c0 - 1, H.c0 + 3, 'n'), H.c0 - 1, H.lo) }],
 });
 function ScreenP9(p) { return <Practice p={p} S={P9.S} steps={P9.steps} trouble={P9.trouble} proof={P9.proof} code={P9.code} tree={FILES()} />; }
+// ============================================================
+//  20 (saytda) · Tekshiruv 5 — 2-AI (oddiy topshiriq): qaysi satr ochilishda ortiqcha GET yuboradi (F-1125-01, M56; MD «## AI-T5»)
+//  Matn shu yerda (generator o'qimaydi), RU — t(). Haqiqiy kod: feedback/F-1029-02-mentor-kurs/manba/ws2v2-ai/ai2/admin-p1-tiklangan.html
+//  (ws2-start + ai2/diff.patch) 87–90, 93, 97–98, 108–112 aynan, oraliqlar «…». Brauzer logi (ai2/01): GET (1) → WebSocket ochildi → GET (2).
+//  Tuzatish — o'sha AI 2-topshiriqda o'zi qilgan (p2/ai2/admin.html): ochilishda 1 GET (p2/ai2/02-takror.txt). Explorer yo'q (M61-3).
+// ============================================================
+const LC5_SRC = [
+  [87, "  function ulan() {"],
+  [88, "    if (ulanish) ulanish.close();"],
+  [89, "    ulanish = io({ auth: { token } });"],
+  [90, "    holatQoy('ulanmoqda');"],
+  [null, null],
+  [93, "    ulanish.on('connect', () => { holatQoy('ulangan'); yukla(); });"],
+  [null, null],
+  [97, "    ulanish.on('order-changed', () => yukla());"],
+  [98, "  }"],
+  [null, null],
+  [108, "  if (token) {"],
+  [109, "    el('token').value = token;"],
+  [110, "    yukla();"],
+  [111, "    ulan();"],
+  [112, "  }"]
+];
+const LC5_LINES = LC5_SRC.map(([n, s]) => (n == null ? { n: '', h: '<span class="cm">…</span>' } : { n, h: s ? tsLine(s) : '' }));
+const LC5_TARGET = LC5_LINES.findIndex((l) => l.n === 110);
+// 111 — o'sha AI 2-topshiriqda yozgan satr (p2/ai2/admin.html, aynan)
+const LC5_P2_111 = "    ulan(); // sahifa ochilganda bitta GET — connect'dan keyin";
+const LC5_FIXED = LC5_LINES.map((l) => (l.n === 110 ? { ...l, n: '', gone: true } : l.n === 111 ? { n: 111, neu: true, h: tsLine(LC5_P2_111) } : l));
+// Natija — haqiqiy brauzer, sahifa saqlangan token bilan ochildi (ai2/01, p2/ai2/02); funksiya — t() til tanlangandan keyin
+const LC5_RUN = () => [
+  { n: '', h: t('<span class="p">AI yozgani</span> · sahifa ochildi → <span class="er">GET (1)</span> → WebSocket ochildi → GET (2)', '<span class="p">как написал AI</span> · страница открыта → <span class="er">GET (1)</span> → WebSocket открыт → GET (2)') },
+  { n: '', h: t('<span class="p">2-topshiriqda o\'sha AI</span> · WebSocket ochildi → <span class="ok">GET (1)</span> · server qayta yongach #2 ro\'yxatda', '<span class="p">тот же AI во 2-м задании</span> · WebSocket открыт → <span class="ok">GET (1)</span> · после перезапуска сервера #2 в списке') },
+];
+function ScreenAI5(p) {
+  return <LineCheck {...p} kicker={t('Tekshiruv 5', 'Проверка 5')} eyebrow={t('Tekshiruv · 5 / 5 — qaysi satr?', 'Проверка · 5 / 5 — какая строка?')}
+    title={t("Sahifa ochilganda Network'da ikkita GET /admin/orders — biri WebSocket ochilishidan oldin. 2-AI tuzatgan faylda qaysi satr endi ortiqcha?", 'При открытии страницы в Network два GET /admin/orders — один до открытия WebSocket. Какая строка в файле, исправленном 2-м AI, теперь лишняя?')}
+    task={t("Qoida (12-ekrandagi GET sanash): ro'yxat <code>connect</code> da va hodisada so'raladi — ochilishda bitta GET. Bu 2-AI ning oddiy topshiriqdagi fayli: u <code>connect</code> ga <code>yukla()</code> qo'shdi. Sahifa saqlangan token bilan ochildi. <b>Qaysi satr ortiqcha GET yuboradi? Bosing.</b>", 'Правило (подсчёт GET на 12-м экране): список запрашивается в <code>connect</code> и по событию — при открытии один GET. Это файл 2-го AI из простого задания: он добавил <code>yukla()</code> в <code>connect</code>. Страница открыта с сохранённым токеном. <b>Какая строка отправляет лишний GET? Нажмите.</b>')}
+    q={t("Beshinchi, oxirgi tekshiruv. Bu ikkinchi AI oddiy topshiriqda tuzatgan panel. Sahifa saqlangan token bilan ochilganda brauzer logida ikkita GET: biri WebSocket ochilishidan oldin, biri connect'dan keyin. Qaysi satr endi ortiqcha so'rov yuboradi? O'sha satrni bosing.", 'Пятая, последняя проверка. Это панель, которую второй AI исправил в простом задании. При открытии страницы с сохранённым токеном в логе браузера два GET: один до открытия WebSocket, другой после connect. Какая строка теперь отправляет лишний запрос? Нажмите на эту строку.')}
+    file={t('admin.html · 2-AI, oddiy topshiriq', 'admin.html · 2-й AI, простое задание')} lines={LC5_LINES} target={LC5_TARGET}
+    fixed={LC5_FIXED} fixedExtra={[{ file: t('haqiqiy brauzer · sahifa saqlangan token bilan ochildi', 'настоящий браузер · страница открыта с сохранённым токеном'), lines: LC5_RUN() }]}
+    ok={t("To'g'ri. Bir yuz o'ninchi satr sahifa ochilishi bilan ro'yxatni so'raydi, WebSocket hali ochilmagan. Keyin connect yana so'raydi: ikki GET. AI connect'ga yukla qo'shdi, lekin eskisini olib tashlamadi. Zarari kichik, bitta so'rov ortiqcha, xato emas. Socket.io tilidagi topshiriqda o'sha AI shu satrni o'zi olib tashladi: ochilishda bitta GET. Demak, AI qo'shgan satrni ham, endi keraksiz bo'lib qolgan satrni ham ko'ring.", 'Верно. Строка сто десять запрашивает список сразу при открытии страницы, WebSocket ещё не открыт. Потом connect запрашивает снова: два GET. AI добавил yukla в connect, но старый вызов не убрал. Вред небольшой, один лишний запрос, это не ошибка. В задании на языке socket.io тот же AI сам убрал эту строку: при открытии один GET. Итак, смотрите и строку, которую AI добавил, и строку, которая стала лишней.')}
+    okShort={<span dangerouslySetInnerHTML={html(t("110-satr: <code>yukla()</code> WebSocket'dan oldin — ochilishda 2 GET. Ro'yxatni <code>connect</code> (93) so'raydi. 2-topshiriqda o'sha AI shu satrni olib tashladi: 1 GET.", 'Строка 110: <code>yukla()</code> до WebSocket — при открытии 2 GET. Список запрашивает <code>connect</code> (93). Во 2-м задании тот же AI убрал эту строку: 1 GET.'))} />}
+    hint={t("Bu satr GET yubormaydi yoki uni ulanishdan keyin, kerakli joyda yuboradi. Sahifa ochilganda WebSocket ochilishidan oldin qaysi satr ishlaydi?", 'Эта строка не отправляет GET или отправляет его после подключения, где нужно. Какая строка выполняется при открытии страницы до открытия WebSocket?')} />;
+}
 
 // ============================================================
 //  10 · Buzamiz: tinglovchi connect ichida (xato nusxa — 00b; ws2v2-out/06, 04)
@@ -8111,19 +8155,28 @@ function Cmp17() {
     <div className="z-rule">{t("Ikkalasi «eski javob yangisini bosmasin» himoyasini ", "Оба добавили защиту «старый ответ не перекроет новый» ")}<b>{t("o'zi qo'shdi", "сами")}</b>{t(" — lekin ", " — но проверяли ")}<b>{t("haqiqiy bazasiz", "без настоящей базы")}</b>{t(" sinagan.", ".")}</div>
   </div>;
 }
+// F-1125-01 (26.11, M56): 2-topshiriq «socket.io tilida» — manba/ws2v2-ai/p2-prompt.txt (aynan), natija p2/XULOSA.md; jadval — funksiya (t() til tanlangandan keyin)
+const P2_WS2 = "OrderBotNest jonli paneli (public/admin.html, socket.io): server qayta ishga tushganda yoki tarmoq uzilib qaytganda, uzilish paytida yuborilgan order-changed hodisasi panelga yetmaydi — belgi «Ulangan», lekin ro'yxat eski. Tuzat: ro'yxat connect hodisasida (birinchi ulanishda ham, har qayta ulanishda ham) GET /admin/orders bilan qayta so'ralsin; sahifa ochilganda faqat bitta GET bo'lsin (alohida chaqiruv qolmasin). order-changed tinglovchisini connect ichiga qo'yma — har qayta ulanishda ko'payadi. connectionStateRecovery'ga tayanma: server qayta yonsa u tiklamaydi. Faqat public/admin.html; server kodiga tegma. Qaysi fayl o'zgargani va nimani qanday tekshirganingni yoz.";
+const RES17 = () => [
+  [t('1-AI (kuchli model)', '1-й AI (сильная модель)'), <>{t('2 fayl', '2 файла')} +22 −3 · <code>connect</code> → <code>yukla()</code> · {t('alohida', 'отдельный')} <code>yukla()</code> {t('qoldi', 'остался')}</>, <>{t('1 fayl', '1 файл')} +8 −3 · <code>connect</code> → <code>yukla()</code> · {t('alohida', 'отдельный')} <code>yukla()</code> <b className="ok">{t('olib tashlandi', 'убран')}</b></>],
+  [t('2-AI (kuchsizroq model)', '2-й AI (модель слабее)'), <>{t('1 fayl', '1 файл')} +8 −1 · <code>connect</code> → <code>yukla()</code> · {t('alohida', 'отдельный')} <code>yukla()</code> {t('qoldi', 'остался')}</>, <>{t('1 fayl', '1 файл')} +13 −9 · <code>connect</code> → <code>yukla()</code> · {t('alohida', 'отдельный')} <code>yukla()</code> <b className="ok">{t('olib tashlandi', 'убран')}</b></>],
+  [t('Haqiqiy bazada', 'На настоящей базе'), <>#2 {t("ro'yxatda", 'в списке')} ✓ · {t('ochilishda 2 GET', 'при открытии 2 GET')}</>, <>#2 {t("ro'yxatda", 'в списке')} ✓ · {t('ochilishda 1 GET', 'при открытии 1 GET')} · {t('2 qayta ulanishdan keyin hodisaga 1 GET', 'после 2 переподключений на событие 1 GET')}</>],
+];
 const S17 = mkS(17, [{ v: 'stage' }, { v: 'prompt' }, { v: 'cards' }, { v: 'quote' }]);
 function Screen17(p) {
   return <Lesson p={p} S={S17} scene={({ seg }) => <>
     {(seg.v === 'stage' || seg.v === 'prompt') && <div className="c1-stage">
       <div style={{ '--c': T.ink3, opacity: 0.45 }}><h4>{t("1–4-bosqich · siz", "Этапы 1–4 · вы")}</h4><p>{t("da'vo, uch usul, tuzatish, takror tinglovchi, tiklash", "утверждение, три способа, исправление, повторный слушатель, восстановление")}</p></div>
-      <div style={{ '--c': C1.ai }}><h4>{t("5-bosqich · AI tuzatadi, siz qabul qilasiz", "Этап 5 · исправляет AI, вы принимаете")}</h4><p>{t("shikoyat → ikki tuzatish → haqiqiy bazada sinov", "жалоба → два исправления → проверка на настоящей базе")}</p></div>
+      <div style={{ '--c': C1.ai }}><h4>{t("5-bosqich · AI tuzatadi, siz qabul qilasiz", "Этап 5 · исправляет AI, вы принимаете")}</h4><p>{t("bitta shikoyat, ikki topshiriq → to'rt tuzatish → haqiqiy bazada va brauzerda sinov", "одна жалоба, два задания → четыре исправления → проверка на настоящей базе и в браузере")}</p></div>
     </div>}
-    {seg.v === 'prompt' && <div style={{ marginTop: 10 }}><AiReply who={t("Prompt — ikkala AI'ga bir xil", "Промпт — одинаковый для обоих AI")} prompt={KOD.PROMPT1} tag={t("ishorasiz: connect, qayta so'rash, tinglovchi yo'q", "без подсказок: нет connect, повторного запроса, слушателя")} /></div>}
-    {seg.v === 'cards' && <div className="pg-two">
-      <AiReply who={t("1-AI (kuchli model)", "1-й AI (сильная модель)")} said={<>{KOD.AI.ai1.stat} · <code>connect</code> → <code>holatQoy</code> + <b><code>yukla()</code></b>{t(" · so'rov raqami (", " · номер запроса (")}<code>soroqRaqami</code>{t(") — faqat oxirgi javob chiziladi · ", ") — рисуется только последний ответ · ")}<code>try/catch</code>{t(" tarmoq xatosida · README'ga bir qator", " при ошибке сети · одна строка в README")}</>} />
-      <AiReply who={t("2-AI (kuchsizroq model)", "2-й AI (модель слабее)")} said={<>{KOD.AI.ai2.stat} · <code>connect</code> → <code>holatQoy</code> + <b><code>yukla()</code></b>{t(" · so'rov raqami (", " · номер запроса (")}<code>sorovSoni</code>{t(") · tinglovchi joyida qoldi", ") · слушатель остался на месте")}</>} />
+    {seg.v === 'prompt' && <div className="pg-two" style={{ marginTop: 10 }}>
+      <AiReply who={t("1-topshiriq · oddiy", "1-е задание · простое")} prompt={KOD.PROMPT1} tag={t("haqiqiy yurgizish · 04.11", "настоящий запуск · 04.11")} />
+      <AiReply who={t("2-topshiriq · socket.io tilida", "2-е задание · на языке socket.io")} prompt={P2_WS2} tag={t("haqiqiy yurgizish · 26.11", "настоящий запуск · 26.11")} hl />
     </div>}
-    {seg.v === 'quote' && <Cmp17 />}
+    {seg.v === 'cards' && <Cmp17 />}
+    {seg.v === 'quote' && <div className="mk-light" style={{ padding: 12 }}><table className="c1-res"><thead><tr><th />
+      <th>{t("1-topshiriq · oddiy", "1-е задание · простое")}</th><th>{t("2-topshiriq · socket.io tilida", "2-е задание · на языке socket.io")}</th></tr></thead>
+      <tbody>{RES17().map(([who, a, b]) => <tr key={who}><td>{who}</td><td>{a}</td><td>{b}</td></tr>)}</tbody></table></div>}
   </>} />;
 }
 
@@ -8441,7 +8494,7 @@ function Cover({ onStart, resume }) {
     </div></div>
   );
 }
-const SCREENS = [Screen1, Screen2, Screen3, Screen4, Screen5, Screen6, Screen7, Screen8, ScreenP9, Screen10, Screen11, ScreenP12, Screen13, Screen14, Screen15, ScreenP16, Screen17, Screen18, Screen19, Screen20, Screen21, Screen22, Screen23, Screen24, Screen25];
+const SCREENS = [Screen1, Screen2, Screen3, Screen4, Screen5, Screen6, Screen7, Screen8, ScreenP9, Screen10, Screen11, ScreenP12, Screen13, Screen14, Screen15, ScreenP16, Screen17, Screen18, Screen19, ScreenAI5, Screen20, Screen21, Screen22, Screen23, Screen24, Screen25];
 const PRACTICE_COUNT = [ScreenP9, ScreenP12, ScreenP16].filter((S) => SCREENS.includes(S)).length; // 26.11 (F-1125-01): havola bo'yicha — build (minify) funksiya nomini qisqartiradi, nom bo'yicha son 0 chiqib passed doim false edi
 export default function WsReconnectMentorLesson({ studentName, lang = 'uz', onFinished, startAt }) {
   setLang(lang);
@@ -8531,7 +8584,7 @@ ru(HOMEWORK25, [
   { t: 'Сдача — ваше решение в README «Qayta ulanish» (одно предложение) → git push → ссылка на репозиторий на платформу' },
 ]);
 RU_S.TITLE = 'Если соединение оборвалось: ломаем и чиним';
-RU_S.COVER = ['Всего около 1 часа 15–30 минут: озвучка ~25 минут · три практики 50–60 минут · 4 проверки · самопроверка 8 вопросов. После экрана 12 можно сделать перерыв', 'Нужно: урок для менторов WebSocket-1 (ваша копия OrderBotNest, живая панель) · токен бота и PostgreSQL с урока Telegraf · Chrome (DevTools) · телефон · AI-помощник', 'Проект: github.com/Azizbekcrypto/OrderBotNest — ws2-start (= ws1-done) → ws2-done; каждый вывод — с настоящих сервера, базы и браузера'];
+RU_S.COVER = ['Всего около 1 часа 15–30 минут: озвучка ~25 минут · три практики 50–60 минут · 5 проверок · самопроверка 8 вопросов. После экрана 12 можно сделать перерыв', 'Нужно: урок для менторов WebSocket-1 (ваша копия OrderBotNest, живая панель) · токен бота и PostgreSQL с урока Telegraf · Chrome (DevTools) · телефон · AI-помощник', 'Проект: github.com/Azizbekcrypto/OrderBotNest — ws2-start (= ws1-done) → ws2-done; каждый вывод — с настоящих сервера, базы и браузера'];
 RU_S.FIN_INTRO = 'Вы всё посмотрели, теперь проверьте себя. Итоговый тест, восемь вопросов: переподключение, событие при обрыве, исправление, повторный слушатель, Offline, восстановление и проверка AI. На каждый вопрос одна попытка, после ответа откроются верный ответ и пояснение. Шесть и больше — урок усвоен. Если меньше, вернитесь к указанным экранам и пройдите тест заново.';
 RU_S.FIN_PASS = 'Урок усвоен. Теперь, если ученик или агент скажет «выполнил», вы вместе сломаете тем же способом.';
 RU_S.NEXT_T = 'Webhook';
@@ -8710,7 +8763,7 @@ const RU_MDT = {
  },
  "7": {
   "kicker": "Проверка 1",
-  "eyebrow": "Проверка · 1 / 4",
+  "eyebrow": "Проверка · 1 / 5",
   "title": "Сервер перезапустился. Знак «Ulangan». В базе есть #2, в панели нет, терминальному клиенту тоже не пришёл order-changed. Главная причина?",
   "q": "Вы видели поломку двумя способами, теперь проверим. Первая проверка. Сервер перезапустился, знак «подключено», в базе второй заказ есть, в панели нет. В логе сервера заказ — раньше подключения панели. Главная причина? Выберите вариант.",
   "ok": "Верно. В логе сервера «заказ два принят», а «панель подключилась» — после. Order changed ушёл панелям, подключённым в тот момент, а их было ноль. Socket.io такое событие не хранит и переподключившейся панели не отдаёт. Значит, даже если знак «подключено», списку после обрыва верить нельзя.",
@@ -8849,7 +8902,7 @@ const RU_MDT = {
  },
  "11": {
   "kicker": "Проверка 2",
-  "eyebrow": "Проверка · 2 / 4 — какая строка с ошибкой?",
+  "eyebrow": "Проверка · 2 / 5 — какая строка с ошибкой?",
   "title": "В этой панели после двух перезапусков сервера на один заказ уходит три GET /admin/orders. Найдите строку-виновника",
   "q": "Вы видели ловушку, теперь найдите её сами. Вторая проверка. В этой панели после двух перезапусков сервера на один заказ уходит три запроса. Одна строка во фрагменте при каждом подключении добавляет нового слушателя. Нажмите на эту строку.",
   "ok": "Верно. Эта строка внутри connect, а connect срабатывает при каждом переподключении. После двух переподключений три слушателя, на одно событие три запроса, и жёлтая отметка пропадает. Сам вызов yukla верный: повторный запрос должен быть внутри connect. Значит, on внутри connect — ловушка.",
@@ -8983,7 +9036,7 @@ const RU_MDT = {
  },
  "15": {
   "kicker": "Проверка 3",
-  "eyebrow": "Проверка · 3 / 4",
+  "eyebrow": "Проверка · 3 / 5",
   "title": "В gateway включён connectionStateRecovery, панель при connect заново не запрашивает. Deploy: сервер перезапустился, пока он был выключен, Бобур сделал заказ. Увидит ли его панель?",
   "q": "Вы видели восстановление, теперь проверим. Третья проверка. В gateway включено восстановление, а панель при connect не запрашивает заново. Был deploy, сервер перезапустился, пока он был выключен, Бобур сделал заказ. Увидит ли его панель? Выберите вариант.",
   "ok": "Верно. Восстановление хранит состояние оборванных соединений в памяти процесса сервера. При перезапуске процесс новый, память пустая: recovered false, событие заказа из очереди не вернётся. Срок в две минуты здесь не помогает. Значит, после deploy и ошибки работает только повторный запрос.",
@@ -9081,23 +9134,23 @@ const RU_MDT = {
  },
  "17": {
   "kicker": "Этап 5 · AI",
-  "title": "Двум AI — жалоба заказчика, без подсказок. Оба верно нашли причину — yukla() в connect — и оба сами добавили защиту «старый ответ не перекрывает новый»",
+  "title": "Двум AI одна жалоба в двух разных заданиях — у обоих yukla() в connect; в простом старый вызов остался, в задании на языке socket.io убран",
   "seg": {
    "a": [
-    "Снова этап AI: <b>исправляет AI, принимаете вы</b> — по жалобе, без подсказок",
-    "Пятый этап, AI. Двум AI дали жалобу заказчика, ровно как сказал админ: иногда новый заказ не виден, знак «подключено», если обновлю страницу — появляется. Ни connect, ни повторный запрос не упомянуты. Сильная модель и модель слабее."
+    "Снова этап AI: <b>исправляет AI, принимаете вы</b> — одна жалоба, два задания",
+    "Пятый этап, AI. Двум AI дали жалобу заказчика в двух разных заданиях: иногда новый заказ не виден, знак ulangan, если обновить страницу — появляется. Сильная и более слабая модель, каждая в отдельной копии."
    ],
    "b": [
-    "Промпт — <b>одно предложение</b>: знак «Ulangan», заказа нет, обновлю страницу — появляется",
-    "Промпт — одно предложение, на экране дословно. Именно так вам напишет ученик или владелец магазина. Чтобы найти причину по такому сообщению, AI должен прочитать код и знать, что делает переподключение."
+    "Два задания: <b>простое</b> — сама жалоба; <b>на языке socket.io</b> — GET в <code>connect</code>, при открытии один, слушатель снаружи",
+    "Первое простое: сама жалоба, ни connect, ни повторный запрос не названы. Второе на языке socket.io: список запрашивается в connect, при открытии страницы один GET, слушатель не внутри connect, на connectionStateRecovery не полагаться. Это решения, которые вы видели на этапах 1–4."
    ],
    "c": [
-    "Оба: <b><code>yukla()</code> в <code>connect</code></b> и сами <b>номер запроса</b> — чтобы поздний старый ответ не рисовался",
-    "Оба верно нашли причину и написали наше исправление: yukla внутри connect. Оба сами добавили ещё одну защиту: номер у запроса, рисуется ответ только последнего. Если два запроса уйдут одновременно, пусть поздний старый список не перекроет новый. Слушатель внутрь connect не перенёс ни один."
+    "Простое: оба <b><code>yukla()</code> в <code>connect</code></b> и сами <b>номер запроса</b>; проверка — без базы",
+    "В простом задании оба верно нашли причину: yukla внутри connect. Оба сами добавили номер запроса, чтобы поздний старый список не перекрыл новый. Слушатель ни один не перенёс внутрь connect. Но оба проверяли без настоящей базы: один с JSON-файлом, другой в jsdom."
    ],
    "d": [
-    "Но оба проверяли <b>без настоящей базы</b>: один с JSON-файлом, другой в jsdom",
-    "Оба проверили сами: первый — в Chrome, с JSON-файлом вместо базы, второй — в jsdom вместо браузера. Второй открыл папку проверки вне проекта, а в условии была только эта папка. Теперь проверим их на настоящей базе нашим опытом."
+    "На языке socket.io: <b>старый вызов убран</b> — при открытии один GET; на настоящей базе все четыре верны",
+    "В задании на языке socket.io оба снова сделали yukla в connect и убрали отдельный вызов при открытии страницы: при открытии один GET. В простом задании этот вызов остался, его вы найдёте в пятой проверке. На настоящей базе все четыре копии показали второй заказ. Теперь подробно посмотрим простое задание."
    ]
   }
  },
@@ -9125,7 +9178,7 @@ const RU_MDT = {
  },
  "19": {
   "kicker": "Проверка 4",
-  "eyebrow": "Проверка · 4 / 4",
+  "eyebrow": "Проверка · 4 / 5",
   "title": "В нашей первой проверке панель, исправленная AI, показала #2. В логе панели после переподключения — кадр … \"orderId\":2. Что это доказывает?",
   "q": "Вы видели исправления от AI, теперь проверим. Четвёртая проверка. В нашей первой проверке панель, исправленная AI, показала второй заказ. А в логе панели после переподключения пришло событие второго заказа. Что доказывает эта проверка? Выберите вариант.",
   "ok": "Верно. Если событие пришло, панель успела переподключиться, и обычный слушатель обновил список. Старый, неисправленный код тоже прошёл бы эту проверку. Чтобы проверка проверяла ошибку, старый код должен на ней падать. Значит, сначала увидьте «сломалось» на старом коде, потом «не повторилось» на исправленном. Первый AI сам проверял именно так: на старой странице ошибка повторилась, на новой — нет.",
