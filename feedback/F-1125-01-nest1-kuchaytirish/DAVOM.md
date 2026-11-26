@@ -1,6 +1,6 @@
 # F-1125-01 · Mentor Nest-1 darsini kuchaytirish — DAVOM
 
-## ▶▶▶ YANGI SEANS SHU YERDAN (26.11 20:20 — v8 javobi BAJARILDI: eski 8 darsning AI bo'limi Nest-1 darajasida; saytda kubrfohm1; push yo'q)
+## ▶▶▶ YANGI SEANS SHU YERDAN (26.11 20:39 — SEANS YOPILDI: foydalanuvchi «hammasi yaxshi», so'nggi versiya ko'rikka berildi; saytda kubrfohm1; push yo'q)
 
 **Foydalanuvchi javobi (qaror sahifasi v8):** «1) Jest-1: A — 20-ekranni satr bosishga aylantir · 2) Qolgan 5 dars, agentlar: A — ruxsat, darsma-dars». AskUserQuestion: «Ha, ci-sinov ga push qil» (OrderBotNest `ci-sinov` — main'ga tegilmadi).
 
@@ -16,7 +16,7 @@
 - Har dars: e2e lokal UZ/RU `passed: true` (tekshiruvlar 5; Webhook 4), saytda UZ ham; 1280/1600/1920 kesilish 0; sweep UZ/RU 0. Agentlar 10 ta (darsga 2: Opus/Haiku), hammasi vaqtinchalik nusxada.
 - Haqiqiy sinov skriptlari: `manba/drive-f1125-p2-actions.sh` (GitHub), `drive-ws1v2-p2.sh` (+ `-tuzatish`, `ws1v2-p2-klient.cjs`, `ws1v2-p2-panel.mjs`), `drive-ws2v2-p2.sh`, `drive-whv2-p2.sh`; xulosalar — `manba/*/p2/XULOSA.md`.
 - Dvigatel: `LineCheck` ga ixtiyoriy `fixedFile`, `fixedTag` (12 dars esbuild toza). Etalon: M56 «Eski 8 darsga» 1–8 ✓ + qoida qo'shimchalari.
-- **Kutilmoqda:** foydalanuvchi ko'rigi (6 dars havolalari yuqorida). Push men tomondan yo'q. `origin/main` 26.11 18:41 da 15fb6790 gacha yangilangan (CI/CD-2 shu ichida); oldinda 5 commit: b696e83d WS-1 · 1b9de473 WS-2 · a4d04c63 Webhook · 929304c0 va shu tuzatish (DAVOM).
+- **26.11 20:39 — foydalanuvchi:** «hammasi yaxshi, so'nggi versiya tayyor bo'lsa berdim, endi ko'rishadi» — 6 dars qabul qilindi, Webhook 20-ekran aylantirilishi ham. **Kutilmoqda:** ko'ruvchilarning fidbeki (6 dars havolalari yuqorida). Push men tomondan yo'q. `origin/main` 26.11 18:41 da 15fb6790 gacha yangilangan (CI/CD-2 shu ichida); oldinda 5 commit: b696e83d WS-1 · 1b9de473 WS-2 · a4d04c63 Webhook · 929304c0 va shu tuzatish (DAVOM).
 
 **Yangi seans uchun prompt:**
 ```
