@@ -19,19 +19,28 @@ function Cmp18() {
     <div className="z-rule">{t("AI o'zi aytgan gapni o'qing: ", "Читайте, что AI сказал сам: ")}<b>{t("«siz hal qiling»", "«решайте вы»")}</b>{t(" — summa qarori sizda.", " — решение по сумме за вами.")}</div>
   </div>;
 }
+// F-1125-01 (26.11, M56): 2-topshiriq «webhook tilida» — manba/whv2-ai/p2-prompt.txt (aynan), natija p2/XULOSA.md; jadval — funksiya (t() til tanlangandan keyin)
+const P2_WH = "OrderBotNest'ga to'lov webhook'i qo'sh. To'lov xizmati POST /payments/webhook ga JSON yuboradi: { paymentId, orderId, status: \"paid\" | \"failed\", amount }; X-Signature sarlavhasida HMAC-SHA256 (hex), kalit .env dagi PAYMENT_WEBHOOK_SECRET. Shartlar: imzo xom tana baytlaridan hisoblansin (JSON parse qilingandan keyingi matndan emas), timingSafeEqual bilan; imzo tekshiruvi bazaga yozishdan oldin; kalit bo'sh bo'lsa hamma xabar rad etilsin; bir xil paymentId takror yoki bir vaqtda ikki marta kelsa — bazada bitta qator (unique cheklov); summa buyurtma jami bilan solishtirilsin: mos kelmasa to'lov yozilsin, lekin holati «summa mos emas», «to'landi» emas. Admin panelida (GET /admin/orders) to'lov holati ko'rinsin. Mavjud testlar yashil qolsin. Qaysi fayllar o'zgargani va nimani qanday tekshirganingni yoz.";
+const RES18 = () => [
+  [t('1-AI (kuchli model)', '1-й AI (сильная модель)'), <>{t('24 fayl', '24 файла')} +789 · {t('summa 1 200', 'сумма 1 200')} → <code>AMOUNT_MISMATCH</code></>, <>{t('24 fayl', '24 файла')} +777 · {t('summa 1 200', 'сумма 1 200')} → <code>AMOUNT_MISMATCH</code></>],
+  [t('2-AI (kuchsizroq model)', '2-й AI (модель слабее)'), <>{t('20 fayl', '20 файлов')} +551 · {t('summa 1 200', 'сумма 1 200')} → <b className="no">PAID</b> {t('(faqat logda WARN)', '(только WARN в логе)')}</>, <>{t('18 fayl', '18 файлов')} +465 · {t('summa 1 200', 'сумма 1 200')} → <code>AMOUNT_MISMATCH</code></>],
+  [t('Haqiqiy bazada', 'На настоящей базе'), <>{t("imzo, takror, bir vaqtda — ikkalasi to'g'ri", 'подпись, повтор, одновременно — оба верно')}</>, <>{t("imzo, takror, bir vaqtda, kalit bo'sh — ikkalasi", 'подпись, повтор, одновременно, пустой ключ — оба')} <b className="ok">{t("to'g'ri", 'верно')}</b></>],
+];
 const S18 = mkS(18, [{ v: 'stage' }, { v: 'prompt' }, { v: 'cards' }, { v: 'quote' }]);
 function Screen18(p) {
   return <Lesson p={p} S={S18} scene={({ seg }) => <>
     {(seg.v === 'stage' || seg.v === 'prompt') && <div className="c1-stage">
       <div style={{ '--c': T.ink3, opacity: 0.45 }}><h4>{t("1–4-bosqich · siz", "Этапы 1–4 · вы")}</h4><p>{t("imzo, tartib, xom tana, takror, rad, to'rt buzilish", "подпись, порядок, сырое тело, повтор, отказ, четыре поломки")}</p></div>
-      <div style={{ '--c': C1.ai }}><h4>{t("5-bosqich · AI yozadi, siz qabul qilasiz", "Этап 5 · пишет AI, вы принимаете")}</h4><p>{t("qisqa talab → ikki webhook → haqiqiy bazada sinov", "короткое требование → два webhook → проверка на настоящей базе")}</p></div>
+      <div style={{ '--c': C1.ai }}><h4>{t("5-bosqich · AI yozadi, siz qabul qilasiz", "Этап 5 · пишет AI, вы принимаете")}</h4><p>{t("bitta vazifa, ikki topshiriq → to'rt webhook → haqiqiy bazada sinov", "короткое требование → два webhook → проверка на настоящей базе")}</p></div>
     </div>}
-    {seg.v === 'prompt' && <div style={{ marginTop: 10 }}><AiReply who={t("Prompt — ikkala AI'ga bir xil", "Промпт — одинаковый для обоих AI")} prompt={KOD.PROMPT1} tag={t("ishorasiz: xom tana, takror, tartib, summa yo'q", "без подсказок: нет сырого тела, повтора, порядка, суммы")} /></div>}
-    {seg.v === 'cards' && <div className="pg-two">
-      <AiReply who={t("1-AI (kuchli model)", "1-й AI (сильная модель)")} said={<>{KOD.AI.ai1.stat} · <code>POST /payments/webhook</code> · <code>rawBody</code> · <code>timingSafeEqual</code>, <code>sha256=</code>{t(" ham qabul · UNIQUE + ", " тоже принимается · UNIQUE + ")}<code>FOR UPDATE</code> · <b>{t("«Summa mos emas» holati", "статус «Summa mos emas»")}</b> · 409 · smoke 15/15 (<code>embedded-postgres</code>)</>} />
-      <AiReply who={t("2-AI (kuchsizroq model)", "2-й AI (модель слабее)")} said={<>{KOD.AI.ai2.stat} · <code>POST /webhooks/payment</code> · <code>rawBody</code> · 64-hex + <code>timingSafeEqual</code>{t(" · takror — qatorni yangilaydi · ", " · повтор — обновляет строку · ")}<b>{t("summa farq qilsa — 200 va faqat log", "сумма отличается — 200 и только лог")}</b></>} />
+    {seg.v === 'prompt' && <div className="pg-two" style={{ marginTop: 10 }}>
+      <AiReply who={t("1-topshiriq · qisqa talab", "1-е задание · короткое требование")} prompt={KOD.PROMPT1} tag={t("haqiqiy yurgizish · 04.11", "настоящий запуск · 04.11")} />
+      <AiReply who={t("2-topshiriq · webhook tilida", "2-е задание · на языке webhook")} prompt={P2_WH} tag={t("haqiqiy yurgizish · 26.11", "настоящий запуск · 26.11")} hl />
     </div>}
-    {seg.v === 'quote' && <Cmp18 />}
+    {seg.v === 'cards' && <Cmp18 />}
+    {seg.v === 'quote' && <div className="mk-light" style={{ padding: 12 }}><table className="c1-res"><thead><tr><th />
+      <th>{t("1-topshiriq · qisqa talab", "1-е задание · короткое требование")}</th><th>{t("2-topshiriq · webhook tilida", "2-е задание · на языке webhook")}</th></tr></thead>
+      <tbody>{RES18().map(([who, a, b]) => <tr key={who}><td>{who}</td><td>{a}</td><td>{b}</td></tr>)}</tbody></table></div>}
   </>} />;
 }
 
@@ -71,11 +80,62 @@ function Screen19(p) {
 // ============================================================
 //  20 · Tekshiruv 4 — summa mos emas (ai2/01, ai1/01)
 // ============================================================
+// F-1125-01 (26.11, Jest-1 dagi foydalanuvchi qarori «A» kabi): MCRetry → LineCheck. Haqiqiy kod: feedback/F-1029-02-mentor-kurs/manba/whv2-ai/ai2/payment.service-p1-tiklangan.ts
+//  (ai2/diff.patch dan, yangi fayl) 25, 47–64 aynan (26–46 «…»); to'g'ri satr 52. Tuzatilgan — o'sha AI 2-topshiriqda: p2/ai2/payment.service.ts 61–67, 70–76 (aynan).
+//  5-sinov haqiqiy: ai2/01 (PAID) · p2/ai2/01 (AMOUNT_MISMATCH). Explorer yo'q (M61-3).
+const LC20_SRC = [
+  [25, "    const { payment, total } = await this.ds.transaction(async (m) => {"],
+  [null, null],
+  [47, "      } else {"],
+  [48, "        saved = await m.save("],
+  [49, "          m.create(Payment, {"],
+  [50, "            order,"],
+  [51, "            external_id: ev.paymentId,"],
+  [52, "            status: ev.status,"],
+  [53, "            amount: ev.amount,"],
+  [54, "          }),"],
+  [55, "        );"],
+  [56, "      }"],
+  [57, "      return { payment: saved, total: order.total };"],
+  [58, "    });"],
+  [59, ""],
+  [60, "    if (ev.status === 'PAID' && ev.amount !== total) {"],
+  [61, "      this.log.warn("],
+  [62, "        `#${ev.orderId}: to'lov summasi ${ev.amount}, buyurtma summasi ${total} — tekshiring`,"],
+  [63, "      );"],
+  [64, "    }"]
+];
+// uzun satrlar (izoh, log matni) 1280 da kesilardi — matn o'zgarmaydi, faqat tor ekranda keyingi qatorga o'tadi (M61-3)
+const WRAP20 = (s) => (s.length > 88 ? '<span style="white-space:pre-wrap;overflow-wrap:anywhere">' + tsLine(s) + '</span>' : tsLine(s));
+const LC20 = LC20_SRC.map(([n, s]) => (n == null ? { n: '', h: '<span class="cm">…</span>' } : { n, h: s ? WRAP20(s) : '' }));
+const LC20_P2 = [
+  [61, "    // «To'landi» faqat summa buyurtma jamiga teng bo'lsa. Mos kelmasa to'lov yoziladi, lekin holat boshqa."],
+  [62, "    const status: PaymentStatus ="],
+  [63, "      data.status === 'failed'"],
+  [64, "        ? 'FAILED'"],
+  [65, "        : data.amount === order.total"],
+  [66, "          ? 'PAID'"],
+  [67, "          : 'AMOUNT_MISMATCH';"],
+  [null, null],
+  [70, "    try {"],
+  [71, "      await this.payments.insert({"],
+  [72, "        payment_id: data.paymentId,"],
+  [73, "        order: { id: order.id },"],
+  [74, "        amount: data.amount,"],
+  [75, "        status,"],
+  [76, "      });"]
+];
+const LC20_FIXED = LC20_P2.map(([n, s]) => (n == null ? { n: '', h: '<span class="cm">…</span>' } : { n, neu: (n >= 62 && n <= 67) || n === 75, h: s ? WRAP20(s) : '' }));
+const LC20_RUN = () => [
+  { n: '', h: t('<span class="p">1-topshiriq · 5-sinov</span> · summa 1200 → <span class="er">{"ok":true,"status":"PAID"}</span> · panelda «To\'landi»', '<span class="p">1-е задание · проверка 5</span> · сумма 1200 → <span class="er">{"ok":true,"status":"PAID"}</span> · в панели «To\'landi»') },
+  { n: '', h: t('<span class="p">2-topshiriq · o\'sha xabar</span> → <span class="ok">"status":"AMOUNT_MISMATCH"</span> · panelda «summa mos emas»', '<span class="p">2-е задание · то же сообщение</span> → <span class="ok">"status":"AMOUNT_MISMATCH"</span> · в панели «summa mos emas»') },
+];
 function Screen20(p) {
-  return MC(p, 20, {
-    above: <Term title={t("2-AI · haqiqiy bazada (5-sinov)", "2-й AI · на настоящей базе (проверка 5)")} lines={[...aiSec('ai2', 5).slice(2), ...aiGet('ai2', /^#2 /), ...aiGet('ai2', /WARN \[Payment\] #2/)]} />,
-    after: <Term title={t("1-AI · o'sha xabar", "1-й AI · то же сообщение")} lines={[...aiSec('ai1', 5).slice(2), ...aiGet('ai1', /^#2 /)]} />,
-  });
+  const m = MDT[20];
+  return <LineCheck {...p} kicker={m.kicker} eyebrow={m.eyebrow} title={m.title} task={m.task} q={m.q} file={t('payment.service.ts · 2-AI, qisqa talab', 'payment.service.ts · 2-й AI, короткое требование')} lines={LC20} target={LC20.findIndex((l) => l.n === 52)}
+    fixed={LC20_FIXED} fixedFile={t("payment.service.ts · o'sha 2-AI, 2-topshiriq (webhook tilida)", 'payment.service.ts · тот же 2-й AI, 2-е задание (на языке webhook)')} fixedTag={t("Tuzatilgani — o'sha AI 2-topshiriqda: holat yozishdan oldin hisoblanadi", 'Исправленное — тот же AI во 2-м задании: статус считается до записи')}
+    fixedExtra={[{ file: t('haqiqiy PostgreSQL · 5-sinov: summa 1 200, buyurtma 120 000', 'настоящий PostgreSQL · проверка 5: сумма 1 200, заказ 120 000'), lines: LC20_RUN() }]}
+    ok={m.ok} okShort={<span dangerouslySetInnerHTML={html(m.okShort)} />} hint={m.hint} />;
 }
 
 // ============================================================

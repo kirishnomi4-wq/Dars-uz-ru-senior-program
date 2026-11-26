@@ -1,0 +1,25 @@
+ .env.example                                       |   4 +
+ README.md                                          |  38 +++++-
+ public/admin.html                                  |  26 +++-
+ src/api/app.module.ts                              |   3 +-
+ src/api/live/admin.controller.spec.ts              |  28 ++++
+ src/api/live/admin.controller.ts                   |   4 +
+ src/api/live/live.gateway.ts                       |   3 +-
+ src/api/order/order.service.ts                     |   7 +-
+ src/api/payment/payment-status.spec.ts             |  81 +++++++++++
+ src/api/payment/payment-status.ts                  |  72 ++++++++++
+ src/api/payment/payment.controller.spec.ts         | 148 +++++++++++++++++++++
+ src/api/payment/payment.controller.ts              |  70 ++++++++++
+ src/api/payment/payment.module.ts                  |  14 ++
+ src/api/payment/payment.service.spec.ts            |  75 +++++++++++
+ src/api/payment/payment.service.ts                 |  43 ++++++
+ src/api/payment/signature.spec.ts                  |  52 ++++++++
+ src/api/payment/signature.ts                       |  28 ++++
+ src/config/index.ts                                |   2 +
+ src/core/entity/index.ts                           |   2 +
+ src/core/entity/order.entity.ts                    |   5 +
+ src/core/entity/payment.entity.ts                  |  43 ++++++
+ src/infrastructure/data-source.ts                  |  14 +-
+ .../migrations/1795703671784-payments.ts           |  27 ++++
+ src/main.ts                                        |   3 +-
+ 24 files changed, 777 insertions(+), 15 deletions(-)

@@ -1,0 +1,1 @@
+{ "ep": "/payments/webhook", "table": "payments", "col": "payment_id", "f": { "pid": "paymentId", "oid": "orderId", "st": "status", "am": "amount" }, "st": { "paid": "paid", "failed": "failed" } }

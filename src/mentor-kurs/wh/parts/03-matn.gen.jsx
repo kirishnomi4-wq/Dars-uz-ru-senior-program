@@ -630,27 +630,27 @@ const MDT = {
  "18": {
   "type": "Lesson",
   "kicker": "5-bosqich · AI",
-  "title": "Ikki AI'ga xizmat hujjatidagi kabi qisqa talab: «POST, JSON, HMAC-SHA256, X-Signature, kalit .env da». Ikkalasi xom tana, timingSafeEqual va takrorni o'zi qildi",
+  "title": "Ikki AI'ga bitta vazifa ikki xil topshiriq bilan — qisqa talab va webhook tilida; ikkalasi xom tana, timingSafeEqual va takrorni qildi, farq summada",
   "seg": [
    [
     "a",
-    "Yana AI bosqichi: <b>AI webhook yozadi, siz qabul qilasiz</b> — qisqa talab bilan",
-    "Beshinchi bosqich, AI. Ikki AI'ga to'lov xizmati hujjatidagi kabi qisqa talab berdik: POST, JSON, HMAC SHA256, X Signature sarlavhasi, kalit env'da. Xom tana, takror, tartib, summa haqida bir so'z yo'q. Kuchli va kuchsizroq model."
+    "Yana AI bosqichi: <b>AI webhook yozadi, siz qabul qilasiz</b> — bitta vazifa, ikki topshiriq",
+    "Beshinchi bosqich, AI. Ikki AI'ga bitta vazifani ikki xil topshiriq bilan berdik: to'lov webhook'i. Kuchli va kuchsizroq model, har biri loyihaning alohida nusxasida, haqiqiy bazasiz."
    ],
    [
     "b",
-    "Prompt — <b>to'rt maydon va imzo</b>; qolganini AI o'zi o'ylashi kerak",
-    "Prompt ekranda aynan. To'lov raqami, buyurtma raqami, holat, summa va imzo. Bunday talabdan to'g'ri webhook chiqishi uchun AI bugun siz o'rgangan hamma narsani o'zi bilishi kerak: baytlar, takror, tartib, summa."
+    "Ikki topshiriq: <b>qisqa talab</b> — to'rt maydon va imzo; <b>webhook tilida</b> — baytlar, tartib, takror, summa",
+    "Birinchisi qisqa talab, to'lov xizmati hujjatidagi kabi: POST, JSON, HMAC SHA256, X Signature, kalit env'da. Xom tana, takror, tartib, summa haqida bir so'z yo'q. Ikkinchisi webhook tilida: imzo xom baytlardan, yozuvdan oldin, kalit bo'sh bo'lsa rad, takror bitta qator, summa mos kelmasa alohida holat."
    ],
    [
     "c",
-    "Ikkalasi: <b>xom tana, <code>timingSafeEqual</code>, takror</b>; farq — summa va takror javobida",
-    "Ikkalasi ham raw body'ni yoqdi, timing safe equal ishlatdi, payment id'ni noyob qildi. Birinchisi ancha chuqur: sha256 old qo'shimchasini ham qabul qiladi, summa mos kelmasa alohida holat. Ikkinchisi summa farq qilsa ham to'landi deydi, faqat logga yozadi."
+    "Qisqa talab: ikkalasi <b>xom tana, <code>timingSafeEqual</code>, takror</b>; farq — summada",
+    "Qisqa talabda ikkalasi ham raw body'ni yoqdi, timing safe equal ishlatdi, payment id'ni noyob qildi. Birinchisi summa mos kelmasa alohida holat yozdi. Ikkinchisi summa farq qilsa ham to'landi deydi, faqat logga yozadi. Bu xatoni to'rtinchi tekshiruvda kodda topasiz."
    ],
    [
     "d",
-    "AI-2 o'zi aytdi: <b>«summa farq qilsa — 200, siz hal qiling»</b>; AI-1 — doiradan chiqqanini",
-    "Ikkinchi AI'ning javobida halol jumla bor: summa farq qilsa xabar qabul qilinadi, siz hal qiling. Ya'ni qaror sizda. Birinchisi esa bir marta papkasidan tashqariga fayl ko'chirib, o'chirganini aytdi. Endi ikkalasini haqiqiy bazada sinaymiz."
+    "Webhook tilida: <b>ikkalasi to'g'ri</b> — summa 1 200 «summa mos emas»; haqiqiy bazada hammasi o'tdi",
+    "Webhook tilidagi topshiriqda ikkalasi aytilganini qildi: summa mos kelmasa to'lov yoziladi, lekin summa mos emas holati bilan. Kalit bo'sh bo'lsa ham rad etadi. Buni haqiqiy bazada sinadik, hammasi to'g'ri. Endi qisqa talabdagi javoblarni haqiqiy bazada batafsil ko'ramiz."
    ]
   ]
  },
@@ -682,27 +682,15 @@ const MDT = {
   ]
  },
  "20": {
-  "type": "MCRetry",
+  "type": "LineCheck",
   "kicker": "Tekshiruv 4",
-  "eyebrow": "Tekshiruv · 4 / 4",
-  "title": "2-AI panelida: #2 «To'landi · 1 200 so'm», buyurtma esa 120 000 so'm. Server logida faqat ogohlantirish. Bu yerda nima xavf?",
-  "q": "AI webhook'larini ko'rdingiz, endi tekshirib olaylik. To'rtinchi tekshiruv. Ikkinchi AI panelida buyurtma to'landi, bir ming ikki yuz so'm, buyurtma esa bir yuz yigirma ming. Server logida faqat ogohlantirish. Bu yerda nima xavf? Variantni tanlang.",
-  "ok": "To'g'ri. Admin logni emas, panelni ko'radi, panel esa to'landi deydi. Buyurtma yetkaziladi, pulning yuzdan biri kelgan. Imzo to'g'ri, xabar haqiqiy: masalan, xizmat summani tiyinda yuborgan. Demak, summa buyurtma jami bilan solishtiriladi va mos kelmasa, alohida ko'rinadigan holat bo'ladi.",
-  "okShort": "Panel «To'landi» — admin yetkazadi, pul 1 %. Summani jami bilan solishtiring.",
-  "hint": "Admin qayerga qaraydi — logga yoki panelga? Imzo nimani isbotlaydi?",
-  "demak": "Imzo xabar haqiqiyligini isbotlaydi, summaning to'g'riligini emas — summa alohida tekshiriladi.",
-  "correct": 0,
-  "opts": [
-   "Admin buyurtmani to'liq to'langan deb yetkazib yuboradi",
-   "Xavf yo'q — log ogohlantiryapti, admin uni baribir har kuni o'qiydi",
-   "Imzo buzilgan — demak xabar soxta bo'lishi mumkin",
-   "Takror xabar keyin ikkinchi qatorni ham yozib qo'yadi"
-  ],
-  "wrong": {
-   "1": "Admin panelga qaraydi, logga emas — ogohlantirish ko'rinmaydi.",
-   "2": "Imzo to'g'ri — xabar haqiqiy; muammo summada (masalan, tiyinda yuborilgan).",
-   "3": "Takror bu yerda yo'q — ikkala AI ham bitta qator yozadi."
-  }
+  "eyebrow": "Tekshiruv · 4 / 4 — qaysi satr?",
+  "title": "2-AI: 1 200 so'mlik to'lov 120 000 so'mlik buyurtmaga panelda «To'landi», summa farqi faqat logda. Qaysi satr holatni summaga qaramay yozadi?",
+  "q": "AI webhook'larini ko'rdingiz, endi tekshirib olaylik. To'rtinchi tekshiruv. Bu ikkinchi AI qisqa talabda yozgan payment service. Haqiqiy bazada bir ming ikki yuz so'mlik to'lov bir yuz yigirma ming so'mlik buyurtmaga to'landi deb yozildi, logda faqat ogohlantirish. Qaysi satr to'lov holatini summaga qaramay yozadi? O'sha satrni bosing.",
+  "ok": "To'g'ri. Ellik ikkinchi satr to'lovni xabardagi holat bilan yozadi, ya'ni to'landi, summaga qaramaydi. Summa keyin, tranzaksiyadan tashqarida solishtiriladi va faqat logga tushadi. Admin esa logni emas, panelni ko'radi. Webhook tilidagi topshiriqda o'sha AI holatni yozishdan oldin hisobladi: summa mos kelmasa, summa mos emas. Demak, imzo xabarni isbotlaydi, summani emas: holat jami bilan solishtirilgandan keyin yoziladi.",
+  "okShort": "52-satr: <code>status: ev.status</code> — summaga qaramay PAID. Farq faqat logda (61). 2-topshiriqda o'sha AI holatni oldin hisobladi → <code>AMOUNT_MISMATCH</code>.",
+  "hint": "Bu satr holatni bazaga yozmaydi yoki summa bilan bog'liq emas. Panel bazadagi holatni ko'rsatadi: to'lov holatini qaysi satr yozadi va u summaga qaraydimi?",
+  "task": "Qoida: imzo xabar haqiqiyligini isbotlaydi, summani emas — holat summa buyurtma jami bilan solishtirilgandan keyin yoziladi. Bu 2-AI ning qisqa talabdagi <code>payment.service.ts</code> i: haqiqiy bazada 1 200 so'm → <code>PAID</code>, logda faqat WARN. <b>Qaysi satr holatni summaga qaramay yozadi? Bosing.</b>"
  },
  "21": {
   "type": "Lesson",

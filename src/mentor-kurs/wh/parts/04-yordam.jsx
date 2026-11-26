@@ -273,6 +273,7 @@ const CSS3 = `
 .c1-res td:first-child{font:600 13px ${SANS};border-left:1px solid ${T.line};border-radius:8px 0 0 8px}
 .c1-res td:last-child{border-right:1px solid ${T.line};border-radius:0 8px 8px 0}
 .c1-res .ok{color:${T.green};font-weight:700}
+.c1-res .no{color:${T.accent};font-weight:700}
 .c1-small .mk-panel{font-size:12px}
 /* Network ro'yxati (06) */
 .c2-net{background:#fff;border:1px solid #D0D7DE;border-radius:10px;overflow:hidden;font:12.5px ${MONO};color:#1F2328}

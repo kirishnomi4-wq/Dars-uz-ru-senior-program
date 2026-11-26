@@ -22,9 +22,9 @@ Loyiha: **OrderBotNest** — teglar `wh-start` (= `ws2-done` 71c72a4) · `wh-don
 | Kursdagi o'rni | WebSocket-2 → **shu** (M31: raqam yozilmaydi). Kurs ro'yxatidagi oxirgi mentor darsi. |
 | Til | M9 + M32. Atamalar inglizcha: webhook, signature (imzo), HMAC, secret (maxfiy kalit), raw body (xom tana), idempotency (takrorga chidamlilik), `401`, `400`. «To'lov xabari», «takror», «rad» — o'zbekcha. |
 | Misol-ip | **OrderBotNest** `wh-done`: Bobur botda Klaviatura buyurdi (120 000 so'm) → to'lov xizmati `POST /payments/webhook` → imzo to'g'ri → `payments` ga qator → panelda «To'landi». |
-| AI | 2 tajriba (ruxsat 04.11): bitta prompt — xizmat hujjatidagi kabi qisqa talab (`whv2-ai/p1-prompt.txt`); `ai1` kuchli, `ai2` kuchsizroq; ikkalasi bazasiz sinagan, haqiqiy PostgreSQL bilan biz sinadik (`whv2-ai/*/01-haqiqiy-baza.txt`). |
+| AI | 2 tajriba (ruxsat 04.11): bitta prompt — xizmat hujjatidagi kabi qisqa talab (`whv2-ai/p1-prompt.txt`); `ai1` kuchli, `ai2` kuchsizroq; ikkalasi bazasiz sinagan, haqiqiy PostgreSQL bilan biz sinadik (`whv2-ai/*/01-haqiqiy-baza.txt`). 26.11 (F-1125-01): 2-topshiriq webhook tilida (`whv2-ai/p2-prompt.txt`, `p2/`) — haqiqiy bazada sinaldi (`manba/drive-whv2-p2.sh`). |
 | Haqiqiylik (M10) | 04.11: Node 24.18 · NestJS 11.2.8 · TypeORM · PostgreSQL 18 (vaqtinchalik) · headless Chrome. To'lov xizmati o'rnida — loyihaning o'z `npm run pay` (xizmat qiladigan ishni qiladi: HMAC bilan imzolab POST) va curl; haqiqiy Payme/Click bilan sinalmagan (⚠, darsda ham ulanmaydi). Telegram serveri o'rniga smoke'dagi usul. |
-| Hajm | **25 ekran** · 6 bosqich · 3 amaliyot · 4 tekshiruv · 8 savol · ovoz ≈ 25 daq · amaliyot ≈ 50 daq · jami ≈ 1 s 15 daq |
+| Hajm | **25 ekran** (26.11, F-1125-01: 18-ekran ikki topshiriq, 20-ekran Tekshiruv 4 — satr bosish; ekran qo'shilmadi) · 6 bosqich · 3 amaliyot · 4 tekshiruv · 8 savol · ovoz ≈ 25 daq · amaliyot ≈ 50 daq · jami ≈ 1 s 15 daq |
 | Me'yor | WebSocket-2 v2 bilan bir xil (≤ 5 segment, ≤ 60 so'z, M17, «Xulosa», kalit 8–14 so'z, M32, M33, M42, M43, M46, M47, M48) |
 
 ---
@@ -357,18 +357,18 @@ Loyiha: **OrderBotNest** — teglar `wh-start` (= `ws2-done` 71c72a4) · `wh-don
 - Manba: `whv2-out/14-tartib-test.txt`, `13-test-smoke.txt` (aynan).
 
 ---
-## 18 · AI webhook yozdi — ikki javob  ← `Lesson`
-- Kicker: `5-bosqich · AI` · Sarlavha: **Ikki AI'ga xizmat hujjatidagi kabi qisqa talab: «POST, JSON, HMAC-SHA256, X-Signature, kalit .env da». Ikkalasi xom tana, `timingSafeEqual` va takrorni o'zi qildi**
-- Sahna: 1-segmentda bosqich kartasi («1–4-bosqich · siz» xira → «5-bosqich · AI yozadi, siz qabul qilasiz»); 2-segmentda prompt kartasi (`p1-prompt.txt`); 3-segmentda ikki `AiReply`: «1-AI (kuchli model)» — 24 fayl, +789: `POST /payments/webhook`, `payment_id`/`order_id`/`paid`/`rejected`, `rawBody`, `timingSafeEqual`, `sha256=` ham qabul, UNIQUE + `FOR UPDATE`, **«Summa mos emas» holati**, 409, smoke 15/15 (`embedded-postgres` bilan) · «2-AI (kuchsizroq model)» — 20 fayl, +551: `POST /webhooks/payment`, xuddi shu maydonlar, `rawBody`, 64-hex tekshiruvi + `timingSafeEqual`, takror — mavjud qatorni yangilaydi, **summa farq qilsa — 200 va faqat log**; 4-segmentda iqtiboslar: AI-2 «Summa buyurtma jamidan farq qilsa, xabar qabul qilinadi (200), faqat log'da ogohlantirish yoziladi. Rad etish yoki boshqacha ish kerakmi — siz hal qiling.» · AI-1 «Doiradan bir marta chiqib ketdim…».
-1. **Yana AI bosqichi: ==AI webhook yozadi, siz qabul qilasiz== — qisqa talab bilan**
-   Ovoz: «Beshinchi bosqich, AI. Ikki AI'ga to'lov xizmati hujjatidagi kabi qisqa talab berdik: POST, JSON, HMAC SHA256, X Signature sarlavhasi, kalit env'da. Xom tana, takror, tartib, summa haqida bir so'z yo'q. Kuchli va kuchsizroq model.» · bosqich
-2. **Prompt — ==to'rt maydon va imzo==; qolganini AI o'zi o'ylashi kerak**
-   Ovoz: «Prompt ekranda aynan. To'lov raqami, buyurtma raqami, holat, summa va imzo. Bunday talabdan to'g'ri webhook chiqishi uchun AI bugun siz o'rgangan hamma narsani o'zi bilishi kerak: baytlar, takror, tartib, summa.» · prompt
-3. **Ikkalasi: ==xom tana, `timingSafeEqual`, takror==; farq — summa va takror javobida**
-   Ovoz: «Ikkalasi ham raw body'ni yoqdi, timing safe equal ishlatdi, payment id'ni noyob qildi. Birinchisi ancha chuqur: sha256 old qo'shimchasini ham qabul qiladi, summa mos kelmasa alohida holat. Ikkinchisi summa farq qilsa ham to'landi deydi, faqat logga yozadi.» · ikki javob
-4. **AI-2 o'zi aytdi: ==«summa farq qilsa — 200, siz hal qiling»==; AI-1 — doiradan chiqqanini**
-   Ovoz: «Ikkinchi AI'ning javobida halol jumla bor: summa farq qilsa xabar qabul qilinadi, siz hal qiling. Ya'ni qaror sizda. Birinchisi esa bir marta papkasidan tashqariga fayl ko'chirib, o'chirganini aytdi. Endi ikkalasini haqiqiy bazada sinaymiz.» · iqtiboslar
-- Manba: `whv2-ai/p1-prompt.txt`, `ai1/00-javob.md`, `ai1/diff-stat.txt`, `ai2/00-javob.md`, `ai2/diff-stat.txt`.
+## 18 · AI webhook yozdi — ikki topshiriq  ← `Lesson`
+- Kicker: `5-bosqich · AI` · Sarlavha: **Ikki AI'ga bitta vazifa ikki xil topshiriq bilan — qisqa talab va webhook tilida; ikkalasi xom tana, `timingSafeEqual` va takrorni qildi, farq summada**
+- Sahna (26.11, F-1125-01 — Nest-1 darajasi, M56): 1-segmentda bosqich kartasi («1–4-bosqich · siz» xira → «5-bosqich · AI yozadi, siz qabul qilasiz»); 2-segmentda ikki topshiriq kartasi (`p1-prompt.txt` 04.11 · `p2-prompt.txt` 26.11); 3-segmentda oddiy topshiriq jadvali (`Cmp18`); 4-segmentda natija jadvali 2 × 2: qisqa talab — 1-AI 24 fayl +789, 2-AI 20 fayl +551, 5-sinov (summa 1 200): AMOUNT_MISMATCH / **PAID**; webhook tilida — 1-AI 24 fayl +777, 2-AI 18 fayl +465, 5-sinov AMOUNT_MISMATCH ikkalasida; «Haqiqiy bazada» — imzo, takror, bir vaqtda, kalit bo'sh (p2) — to'rttalasida to'g'ri.
+1. **Yana AI bosqichi: ==AI webhook yozadi, siz qabul qilasiz== — bitta vazifa, ikki topshiriq**
+   Ovoz: «Beshinchi bosqich, AI. Ikki AI'ga bitta vazifani ikki xil topshiriq bilan berdik: to'lov webhook'i. Kuchli va kuchsizroq model, har biri loyihaning alohida nusxasida, haqiqiy bazasiz.» · bosqich
+2. **Ikki topshiriq: ==qisqa talab== — to'rt maydon va imzo; ==webhook tilida== — baytlar, tartib, takror, summa**
+   Ovoz: «Birinchisi qisqa talab, to'lov xizmati hujjatidagi kabi: POST, JSON, HMAC SHA256, X Signature, kalit env'da. Xom tana, takror, tartib, summa haqida bir so'z yo'q. Ikkinchisi webhook tilida: imzo xom baytlardan, yozuvdan oldin, kalit bo'sh bo'lsa rad, takror bitta qator, summa mos kelmasa alohida holat.» · ikki topshiriq
+3. **Qisqa talab: ikkalasi ==xom tana, `timingSafeEqual`, takror==; farq — summada**
+   Ovoz: «Qisqa talabda ikkalasi ham raw body'ni yoqdi, timing safe equal ishlatdi, payment id'ni noyob qildi. Birinchisi summa mos kelmasa alohida holat yozdi. Ikkinchisi summa farq qilsa ham to'landi deydi, faqat logga yozadi. Bu xatoni to'rtinchi tekshiruvda kodda topasiz.» · oddiy jadval
+4. **Webhook tilida: ==ikkalasi to'g'ri== — summa 1 200 «summa mos emas»; haqiqiy bazada hammasi o'tdi**
+   Ovoz: «Webhook tilidagi topshiriqda ikkalasi aytilganini qildi: summa mos kelmasa to'lov yoziladi, lekin summa mos emas holati bilan. Kalit bo'sh bo'lsa ham rad etadi. Buni haqiqiy bazada sinadik, hammasi to'g'ri. Endi qisqa talabdagi javoblarni haqiqiy bazada batafsil ko'ramiz.» · 2 × 2 jadval
+- Manba: `whv2-ai/p1-prompt.txt`, `p2-prompt.txt`, `ai*/00-javob.md`, `ai*/diff-stat.txt`, `ai*/01-haqiqiy-baza.txt`, `p2/ai*/00-javob.md`, `p2/ai*/diff-stat.txt`, `p2/ai*/01-haqiqiy-baza.txt`, `p2/XULOSA.md`.
 
 ## 19 · AI webhook'lari haqiqiy bazada  ← `Lesson`
 - Kicker: `5-bosqich · ichida` · Sarlavha: **Haqiqiy PostgreSQL bilan yetti sinov: imzo, takror, bo'sh joyli JSON, bir vaqtda — ikkalasi o'tdi. Summa 1 200 (buyurtma 120 000): AI-1 «Summa mos emas», AI-2 «To'landi»**
@@ -383,18 +383,17 @@ Loyiha: **OrderBotNest** — teglar `wh-start` (= `ws2-done` 71c72a4) · `wh-don
    Ovoz: «Xulosa: AI yozgan webhook'ga to'rt savol. Imzo xom baytlardanmi. Imzo yozuvdan oldinmi. Takror va bir vaqtda kelgan xabar bitta qatormi. Summa buyurtma bilan solishtiriladimi. Javobni kodda va haqiqiy bazada tekshiring.» · to'rt savol
 - Manba: `whv2-ai/ai1/01-haqiqiy-baza.txt`, `ai2/01-haqiqiy-baza.txt`, `XULOSA.md` (aynan).
 
-## 20 · Tekshiruv 4 — summa mos emas  ← `MCRetry`
-- Kicker: `Tekshiruv 4` · Eyebrow: `Tekshiruv · 4 / 4`
-- Sarlavha: **2-AI panelida: #2 «To'landi · 1 200 so'm», buyurtma esa 120 000 so'm. Server logida faqat ogohlantirish. Bu yerda nima xavf?**
-- Material (`above`): `ai2/01` 5-sinov: `{"ok":true,"status":"PAID"} ← 200` · `GET /admin/orders` → `#2 total 120000 · payment {"status":"PAID","amount":1200,…}` · `WARN [Payment] #2: to'lov summasi 1200, buyurtma summasi 120000 — tekshiring`.
-- Ovoz: «AI webhook'larini ko'rdingiz, endi tekshirib olaylik. To'rtinchi tekshiruv. Ikkinchi AI panelida buyurtma to'landi, bir ming ikki yuz so'm, buyurtma esa bir yuz yigirma ming. Server logida faqat ogohlantirish. Bu yerda nima xavf? Variantni tanlang.»
-- Variantlar (to'g'risi — 1): 1 Admin buyurtmani to'liq to'langan deb yetkazib yuboradi · 2 Xavf yo'q — log ogohlantiryapti, admin uni baribir har kuni o'qiydi · 3 Imzo buzilgan — demak xabar soxta bo'lishi mumkin · 4 Takror xabar keyin ikkinchi qatorni ham yozib qo'yadi
-- To'g'ri (ovoz): «To'g'ri. Admin logni emas, panelni ko'radi, panel esa to'landi deydi. Buyurtma yetkaziladi, pulning yuzdan biri kelgan. Imzo to'g'ri, xabar haqiqiy: masalan, xizmat summani tiyinda yuborgan. Demak, summa buyurtma jami bilan solishtiriladi va mos kelmasa, alohida ko'rinadigan holat bo'ladi.» · qisqa: «Panel «To'landi» — admin yetkazadi, pul 1 %. Summani jami bilan solishtiring.»
-- Isbot (`after`): AI-1 o'sha xabarga: `{"result":"applied","payment_status":"AMOUNT_MISMATCH"}` · panel `#2 · payment "AMOUNT_MISMATCH"`.
-- Demak: «Imzo xabar haqiqiyligini isbotlaydi, summaning to'g'riligini emas — summa alohida tekshiriladi.»
-- Xato izohlari: 2 — «Admin panelga qaraydi, logga emas — ogohlantirish ko'rinmaydi.» · 3 — «Imzo to'g'ri — xabar haqiqiy; muammo summada (masalan, tiyinda yuborilgan).» · 4 — «Takror bu yerda yo'q — ikkala AI ham bitta qator yozadi.»
-- Maslahat: «Admin qayerga qaraydi — logga yoki panelga? Imzo nimani isbotlaydi?»
-- Manba: `whv2-ai/ai2/01-haqiqiy-baza.txt`, `ai1/01-haqiqiy-baza.txt`.
+## 20 · Tekshiruv 4 — summa: qaysi satr «To'landi» yozadi  ← `LineCheck`
+- Kicker: `Tekshiruv 4` · Eyebrow: `Tekshiruv · 4 / 4 — qaysi satr?` · Sarlavha: **2-AI: 1 200 so'mlik to'lov 120 000 so'mlik buyurtmaga panelda «To'landi», summa farqi faqat logda. Qaysi satr holatni summaga qaramay yozadi?**
+- 26.11 (F-1125-01, Jest-1 dagi foydalanuvchi qarori «A» kabi): avval `MCRetry` edi («Bu yerda nima xavf?», 4 variant); endi mentor AI'ning haqiqiy satrini o'zi bosadi (M56). Yangi ekran qo'shilmadi, tekshiruvlar soni o'zgarmadi.
+- Shart (`task`): «Qoida: imzo xabar haqiqiyligini isbotlaydi, summani emas — holat summa buyurtma jami bilan solishtirilgandan keyin yoziladi. Bu 2-AI ning qisqa talabdagi `payment.service.ts` i: haqiqiy bazada 1 200 so'm → `PAID`, logda faqat WARN. **Qaysi satr holatni summaga qaramay yozadi? Bosing.**»
+- Ovoz (`q`): «AI webhook'larini ko'rdingiz, endi tekshirib olaylik. To'rtinchi tekshiruv. Bu ikkinchi AI qisqa talabda yozgan payment service. Haqiqiy bazada bir ming ikki yuz so'mlik to'lov bir yuz yigirma ming so'mlik buyurtmaga to'landi deb yozildi, logda faqat ogohlantirish. Qaysi satr to'lov holatini summaga qaramay yozadi? O'sha satrni bosing.»
+- Fayl: `whv2-ai/ai2/payment.service-p1-tiklangan.ts` (`ai2/diff.patch` dan, yangi fayl) 25, 47–64 (aynan; 26–46 «…»), explorer daraxtisiz (M61-3); to'g'ri satr — 52 `status: ev.status,` (tranzaksiya ichida, summa solishtirilmasdan); summa 60–64 da, tranzaksiyadan keyin, faqat `log.warn`.
+- Tuzatilgan (`fixed`, `fixedFile`): o'sha AI 2-topshiriqda yozgan kod — `whv2-ai/p2/ai2/payment.service.ts` 61–67 (holat yozishdan oldin: `failed` → FAILED, `amount === order.total` → PAID, aks holda AMOUNT_MISMATCH) va 71–76 (`insert` … `status`), aynan; `fixedExtra` — 5-sinov, haqiqiy: 1-topshiriq `{"ok":true,"status":"PAID"}` · 2-topshiriq `{"ok":true,"duplicate":false,"status":"AMOUNT_MISMATCH"}`, panel «summa mos emas» (`ai2/01`, `p2/ai2/01`).
+- To'g'ri (ovoz, `ok`): «To'g'ri. Ellik ikkinchi satr to'lovni xabardagi holat bilan yozadi, ya'ni to'landi, summaga qaramaydi. Summa keyin, tranzaksiyadan tashqarida solishtiriladi va faqat logga tushadi. Admin esa logni emas, panelni ko'radi. Webhook tilidagi topshiriqda o'sha AI holatni yozishdan oldin hisobladi: summa mos kelmasa, summa mos emas. Demak, imzo xabarni isbotlaydi, summani emas: holat jami bilan solishtirilgandan keyin yoziladi.»
+- Qisqa (`okShort`): «52-satr: `status: ev.status` — summaga qaramay PAID. Farq faqat logda (61). 2-topshiriqda o'sha AI holatni oldin hisobladi → `AMOUNT_MISMATCH`.»
+- Maslahat (`hint`): «Bu satr holatni bazaga yozmaydi yoki summa bilan bog'liq emas. Panel bazadagi holatni ko'rsatadi: to'lov holatini qaysi satr yozadi va u summaga qaraydimi?»
+- Manba: `whv2-ai/ai2/01-haqiqiy-baza.txt` (5-sinov, panel, WARN), `ai2/payment.service-p1-tiklangan.ts`, `p2/ai2/payment.service.ts`, `p2/ai2/01-haqiqiy-baza.txt`, `p2/XULOSA.md`.
 
 ---
 

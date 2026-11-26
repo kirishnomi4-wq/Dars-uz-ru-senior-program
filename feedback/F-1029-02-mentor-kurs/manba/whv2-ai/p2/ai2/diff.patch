@@ -1,0 +1,706 @@
+diff --git a/.env.example b/.env.example
+index 4c1ff1b..979979a 100644
+--- a/.env.example
++++ b/.env.example
+@@ -16,5 +16,8 @@ DATABASE_URL=postgresql://postgres:parol@localhost:5432/shop
+ # true — TypeORM har SQL so'rovni terminalga yozadi (o'rganish uchun qulay)
+ DB_LOGGING=true
+ 
++# To'lov webhook'i (POST /payments/webhook) imzosi uchun maxfiy kalit. Bo'sh qolsa webhook hamma xabarni rad etadi.
++PAYMENT_WEBHOOK_SECRET=
++
+ # Server porti (hosting o'zi beradi, lokalda tegmaysiz)
+ PORT=3000
+diff --git a/public/admin.html b/public/admin.html
+index 486a8a1..9cb597e 100644
+--- a/public/admin.html
++++ b/public/admin.html
+@@ -36,8 +36,8 @@
+     <button>Kirish</button>
+   </form>
+   <table>
+-    <thead><tr><th>#</th><th>Mijoz</th><th>Telefon</th><th>Mahsulotlar</th><th>Jami</th><th>Holat</th><th>Vaqt</th></tr></thead>
+-    <tbody id="royxat"><tr><td colspan="7">Token kiriting</td></tr></tbody>
++    <thead><tr><th>#</th><th>Mijoz</th><th>Telefon</th><th>Mahsulotlar</th><th>Jami</th><th>Holat</th><th>To'lov</th><th>Vaqt</th></tr></thead>
++    <tbody id="royxat"><tr><td colspan="8">Token kiriting</td></tr></tbody>
+   </table>
+   <p class="izoh">Yangi buyurtma yoki holat o'zgarsa, ro'yxat o'zi yangilanadi — sahifani qayta ochish shart emas.</p>
+ </main>
+@@ -65,7 +65,7 @@
+   async function yukla() {
+     const r = await fetch('/admin/orders', { headers: { Authorization: 'Bearer ' + token } });
+     if (r.status === 401) {
+-      el('royxat').innerHTML = "<tr><td colspan='7'>Token noto'g'ri</td></tr>";
++      el('royxat').innerHTML = "<tr><td colspan='8'>Token noto'g'ri</td></tr>";
+       return;
+     }
+     const list = await r.json();
+@@ -75,8 +75,9 @@
+           <td>${o.id}</td><td>${esc(o.customer)}</td><td>${esc(o.phone)}</td>
+           <td>${o.items.map((i) => `${esc(i.name)} × ${i.qty}`).join('<br>')}</td>
+           <td>${o.total.toLocaleString('ru-RU')} so'm</td><td>${STATUS[o.status] || o.status}</td>
++          <td>${o.payment ? esc(o.payment.label) : '—'}</td>
+           <td>${new Date(o.created_at).toLocaleTimeString('ru-RU')}</td></tr>`).join('')
+-      : "<tr><td colspan='7'>Hali buyurtma yo'q</td></tr>";
++      : "<tr><td colspan='8'>Hali buyurtma yo'q</td></tr>";
+     oxirgiId = eng;
+   }
+ 
+diff --git a/src/api/app.module.ts b/src/api/app.module.ts
+index 6c7bc37..886b901 100644
+--- a/src/api/app.module.ts
++++ b/src/api/app.module.ts
+@@ -1,10 +1,11 @@
+ import { Module } from '@nestjs/common';
+ import { DatabaseModule } from '../infrastructure/database.module';
+ import { AppController } from './app.controller';
++import { PaymentModule } from './payment/payment.module';
+ import { TelegramModule } from './telegram/telegram.module';
+ 
+ @Module({
+-  imports: [DatabaseModule, TelegramModule],
++  imports: [DatabaseModule, TelegramModule, PaymentModule],
+   controllers: [AppController],
+ })
+ export class AppModule {}
+diff --git a/src/api/live/admin.controller.spec.ts b/src/api/live/admin.controller.spec.ts
+index 26c5482..289bb91 100644
+--- a/src/api/live/admin.controller.spec.ts
++++ b/src/api/live/admin.controller.spec.ts
+@@ -18,17 +18,13 @@ const order = {
+ 
+ describe('AdminController', () => {
+   let app: INestApplication;
++  const orderSvc = { recent: jest.fn(async () => [order]) };
+ 
+   beforeAll(async () => {
+     config.ADMIN_PANEL_TOKEN = 'sinov-token';
+     const mod = await Test.createTestingModule({
+       controllers: [AdminController],
+-      providers: [
+-        {
+-          provide: OrderService,
+-          useValue: { recent: jest.fn(async () => [order]) },
+-        },
+-      ],
++      providers: [{ provide: OrderService, useValue: orderSvc }],
+     }).compile();
+     app = mod.createNestApplication();
+     await app.init();
+@@ -66,6 +62,25 @@ describe('AdminController', () => {
+     ]);
+   });
+ 
++  it("GET /admin/orders — to'lov bor bo'lsa holati ko'rinadi", async () => {
++    const paid = {
++      ...order,
++      payments: [
++        { id: 3, payment_id: 'pay_old', status: 'FAILED' },
++        { id: 5, payment_id: 'pay_new', status: 'AMOUNT_MISMATCH' },
++      ],
++    };
++    orderSvc.recent.mockResolvedValueOnce([paid]);
++    const res = await request(app.getHttpServer())
++      .get('/admin/orders')
++      .set('Authorization', 'Bearer sinov-token');
++    expect(res.body[0].payment).toEqual({
++      paymentId: 'pay_new',
++      status: 'AMOUNT_MISMATCH',
++      label: 'summa mos emas',
++    });
++  });
++
+   it('GET /admin — panel sahifasi (socket.io klienti bilan)', async () => {
+     const res = await request(app.getHttpServer()).get('/admin');
+     expect(res.status).toBe(200);
+diff --git a/src/api/live/admin.controller.ts b/src/api/live/admin.controller.ts
+index a97e616..dd5b2cd 100644
+--- a/src/api/live/admin.controller.ts
++++ b/src/api/live/admin.controller.ts
+@@ -7,9 +7,18 @@ import {
+ } from '@nestjs/common';
+ import { readFileSync } from 'fs';
+ import { join } from 'path';
++import { PAYMENT_STATUS_LABEL, Payment } from '../../core/entity';
+ import { OrderService } from '../order/order.service';
+ import { isAdminToken } from './admin-token';
+ 
++function paymentView(p: Payment) {
++  return {
++    paymentId: p.payment_id,
++    status: p.status,
++    label: PAYMENT_STATUS_LABEL[p.status],
++  };
++}
++
+ @Controller('admin')
+ export class AdminController {
+   constructor(private readonly orders: OrderService) {}
+@@ -29,14 +38,19 @@ export class AdminController {
+     if (!isAdminToken(token))
+       throw new UnauthorizedException("Token noto'g'ri");
+     const orders = await this.orders.recent(20);
+-    return orders.map((o) => ({
+-      id: o.id,
+-      status: o.status,
+-      total: o.total,
+-      customer: o.user?.name ?? '',
+-      phone: o.phone,
+-      items: o.items.map((i) => ({ name: i.product.name, qty: i.qty })),
+-      created_at: o.created_at,
+-    }));
++    return orders.map((o) => {
++      // Oxirgi to'lov (eng katta id). To'lov bo'lmasa — maydon umuman qo'shilmaydi (javob shakli eski holatda qoladi)
++      const last = [...(o.payments ?? [])].sort((a, b) => b.id - a.id)[0];
++      return {
++        id: o.id,
++        status: o.status,
++        total: o.total,
++        customer: o.user?.name ?? '',
++        phone: o.phone,
++        items: o.items.map((i) => ({ name: i.product.name, qty: i.qty })),
++        created_at: o.created_at,
++        ...(last ? { payment: paymentView(last) } : {}),
++      };
++    });
+   }
+ }
+diff --git a/src/api/order/order.service.ts b/src/api/order/order.service.ts
+index 45ee96b..02fe1fc 100644
+--- a/src/api/order/order.service.ts
++++ b/src/api/order/order.service.ts
+@@ -61,7 +61,11 @@ export class OrderService {
+   }
+ 
+   recent(limit = 5): Promise<Order[]> {
+-    return this.repo.find({ order: { id: 'DESC' }, take: limit });
++    return this.repo.find({
++      order: { id: 'DESC' },
++      take: limit,
++      relations: { payments: true },
++    });
+   }
+ 
+   // Status o'zgaradi; bekor qilinsa mahsulotlar omborga qaytadi — yana tranzaksiya
+diff --git a/src/api/payment/payment.controller.ts b/src/api/payment/payment.controller.ts
+new file mode 100644
+index 0000000..6e8e69c
+--- /dev/null
++++ b/src/api/payment/payment.controller.ts
+@@ -0,0 +1,39 @@
++import {
++  Body,
++  Controller,
++  Headers,
++  HttpCode,
++  Post,
++  Req,
++  UnauthorizedException,
++} from '@nestjs/common';
++import { config } from '../../config';
++import { PaymentService, RecordResult } from './payment.service';
++import { verifyWebhookSignature } from './signature';
++
++@Controller('payments')
++export class PaymentController {
++  constructor(private readonly payments: PaymentService) {}
++
++  // To'lov xizmati shu manzilga JSON yuboradi: { paymentId, orderId, status, amount }.
++  // X-Signature — tana xom baytlarining HMAC-SHA256 (hex) qiymati, kalit: PAYMENT_WEBHOOK_SECRET.
++  // Imzo avval tekshiriladi — noto'g'ri bo'lsa bazaga hech narsa yozilmaydi.
++  @Post('webhook')
++  @HttpCode(200)
++  async webhook(
++    @Req() req: { rawBody?: Buffer },
++    @Headers('x-signature') signature: string | undefined,
++    @Body() body: unknown,
++  ): Promise<RecordResult> {
++    if (
++      !verifyWebhookSignature(
++        req.rawBody,
++        signature,
++        config.PAYMENT_WEBHOOK_SECRET,
++      )
++    ) {
++      throw new UnauthorizedException("Imzo noto'g'ri");
++    }
++    return this.payments.record(body);
++  }
++}
+diff --git a/src/api/payment/payment.module.ts b/src/api/payment/payment.module.ts
+new file mode 100644
+index 0000000..a2a6c1a
+--- /dev/null
++++ b/src/api/payment/payment.module.ts
+@@ -0,0 +1,12 @@
++import { Module } from '@nestjs/common';
++import { TypeOrmModule } from '@nestjs/typeorm';
++import { Order, Payment } from '../../core/entity';
++import { PaymentController } from './payment.controller';
++import { PaymentService } from './payment.service';
++
++@Module({
++  imports: [TypeOrmModule.forFeature([Order, Payment])],
++  controllers: [PaymentController],
++  providers: [PaymentService],
++})
++export class PaymentModule {}
+diff --git a/src/api/payment/payment.service.ts b/src/api/payment/payment.service.ts
+new file mode 100644
+index 0000000..b17054e
+--- /dev/null
++++ b/src/api/payment/payment.service.ts
+@@ -0,0 +1,83 @@
++import {
++  BadRequestException,
++  Injectable,
++  NotFoundException,
++} from '@nestjs/common';
++import { InjectRepository } from '@nestjs/typeorm';
++import { Repository } from 'typeorm';
++import { Order, Payment, PaymentStatus } from '../../core/entity';
++
++export interface WebhookBody {
++  paymentId: string;
++  orderId: number;
++  status: 'paid' | 'failed';
++  amount: number;
++}
++
++export interface RecordResult {
++  ok: true;
++  duplicate: boolean;
++  status?: PaymentStatus;
++}
++
++// Tana shakli tekshiruvi — imzo tekshiruvidan keyin ishlaydi
++export function parseWebhookBody(body: unknown): WebhookBody | null {
++  if (typeof body !== 'object' || body === null) return null;
++  const b = body as Record<string, unknown>;
++  if (typeof b.paymentId !== 'string' || b.paymentId === '') return null;
++  if (b.paymentId.length > 255) return null;
++  if (!Number.isInteger(b.orderId) || (b.orderId as number) <= 0) return null;
++  if (b.status !== 'paid' && b.status !== 'failed') return null;
++  if (!Number.isInteger(b.amount) || (b.amount as number) < 0) return null;
++  return {
++    paymentId: b.paymentId,
++    orderId: b.orderId as number,
++    status: b.status,
++    amount: b.amount as number,
++  };
++}
++
++// PostgreSQL 23505 — unique_violation (payment_id takrori)
++function isUniqueViolation(err: unknown): boolean {
++  const e = err as { code?: string; driverError?: { code?: string } };
++  return e?.code === '23505' || e?.driverError?.code === '23505';
++}
++
++@Injectable()
++export class PaymentService {
++  constructor(
++    @InjectRepository(Order) private readonly orders: Repository<Order>,
++    @InjectRepository(Payment) private readonly payments: Repository<Payment>,
++  ) {}
++
++  async record(body: unknown): Promise<RecordResult> {
++    const data = parseWebhookBody(body);
++    if (!data) throw new BadRequestException("Noto'g'ri ma'lumot");
++
++    const order = await this.orders.findOne({ where: { id: data.orderId } });
++    if (!order)
++      throw new NotFoundException(`Buyurtma topilmadi: #${data.orderId}`);
++
++    // «To'landi» faqat summa buyurtma jamiga teng bo'lsa. Mos kelmasa to'lov yoziladi, lekin holat boshqa.
++    const status: PaymentStatus =
++      data.status === 'failed'
++        ? 'FAILED'
++        : data.amount === order.total
++          ? 'PAID'
++          : 'AMOUNT_MISMATCH';
++
++    // Yozish atomik: ikki bir xil so'rov bir vaqtda kelsa, ikkinchisi unique xatoga uchraydi — ikkinchi qator yo'q
++    try {
++      await this.payments.insert({
++        payment_id: data.paymentId,
++        order: { id: order.id },
++        amount: data.amount,
++        status,
++      });
++    } catch (err) {
++      if (isUniqueViolation(err)) return { ok: true, duplicate: true };
++      throw err;
++    }
++    return { ok: true, duplicate: false, status };
++  }
++}
+diff --git a/src/api/payment/payment.webhook.spec.ts b/src/api/payment/payment.webhook.spec.ts
+new file mode 100644
+index 0000000..2778abc
+--- /dev/null
++++ b/src/api/payment/payment.webhook.spec.ts
+@@ -0,0 +1,174 @@
++import { INestApplication } from '@nestjs/common';
++import { getRepositoryToken } from '@nestjs/typeorm';
++import { Test } from '@nestjs/testing';
++import { createHmac } from 'crypto';
++import request from 'supertest';
++import { config } from '../../config';
++import { Order, Payment } from '../../core/entity';
++import { PaymentController } from './payment.controller';
++import { PaymentService } from './payment.service';
++
++const SECRET = 'sinov-kalit';
++const sign = (raw: string, key = SECRET) =>
++  createHmac('sha256', key).update(raw).digest('hex');
++
++// Baza o'rniga mock: buyurtma jami 100 000, to'lov insert'i — yozib boradi
++const orderRepo = { findOne: jest.fn() };
++const paymentRepo = { insert: jest.fn() };
++
++let app: INestApplication;
++
++beforeAll(async () => {
++  const mod = await Test.createTestingModule({
++    controllers: [PaymentController],
++    providers: [
++      PaymentService,
++      { provide: getRepositoryToken(Order), useValue: orderRepo },
++      { provide: getRepositoryToken(Payment), useValue: paymentRepo },
++    ],
++  }).compile();
++  app = mod.createNestApplication({ rawBody: true });
++  await app.init();
++});
++
++afterAll(() => app.close());
++
++beforeEach(() => {
++  jest.clearAllMocks();
++  config.PAYMENT_WEBHOOK_SECRET = SECRET;
++  orderRepo.findOne.mockResolvedValue({ id: 7, total: 100000 });
++  paymentRepo.insert.mockResolvedValue({});
++});
++
++// Tanani aynan shu matn bilan yuboramiz — imzo shu baytlar ustida hisoblanadi
++const send = (raw: string, signature?: string) => {
++  const req = request(app.getHttpServer())
++    .post('/payments/webhook')
++    .set('Content-Type', 'application/json');
++  if (signature !== undefined) req.set('X-Signature', signature);
++  return req.send(raw);
++};
++
++const body = (over: Record<string, unknown> = {}) =>
++  JSON.stringify({
++    paymentId: 'pay_1',
++    orderId: 7,
++    status: 'paid',
++    amount: 100000,
++    ...over,
++  });
++
++describe('POST /payments/webhook — imzo', () => {
++  it("kalit bo'sh — hatto to'g'ri imzo ham rad, bazaga yozilmaydi", async () => {
++    config.PAYMENT_WEBHOOK_SECRET = '';
++    const raw = body();
++    const res = await send(raw, sign(raw, ''));
++    expect(res.status).toBe(401);
++    expect(paymentRepo.insert).not.toHaveBeenCalled();
++    expect(orderRepo.findOne).not.toHaveBeenCalled();
++  });
++
++  it("X-Signature yo'q — 401", async () => {
++    const res = await send(body());
++    expect(res.status).toBe(401);
++    expect(paymentRepo.insert).not.toHaveBeenCalled();
++  });
++
++  it("noto'g'ri imzo (boshqa kalit) — 401, bazaga yozilmaydi", async () => {
++    const raw = body();
++    const res = await send(raw, sign(raw, 'boshqa'));
++    expect(res.status).toBe(401);
++    expect(paymentRepo.insert).not.toHaveBeenCalled();
++  });
++
++  it("qisqa / noto'g'ri formatdagi imzo — 401 (xato bermaydi)", async () => {
++    const raw = body();
++    expect((await send(raw, 'abc')).status).toBe(401);
++    expect((await send(raw, 'z'.repeat(64))).status).toBe(401);
++  });
++
++  it('imzo JSON qayta seriyalangandan keyin emas, xom baytlardan — qayta formatlangan tana rad etiladi', async () => {
++    const raw = body();
++    const pretty = JSON.stringify(JSON.parse(raw), null, 2);
++    // imzo ixcham JSON'ga, yuborilgan matn esa boshqacha bo'shliqli — shu farq ham rad etilishi kerak
++    const res = await send(pretty, sign(raw));
++    expect(res.status).toBe(401);
++    expect(paymentRepo.insert).not.toHaveBeenCalled();
++  });
++
++  it("to'g'ri imzo — yoziladi", async () => {
++    const raw = body();
++    const res = await send(raw, sign(raw));
++    expect(res.status).toBe(200);
++    expect(paymentRepo.insert).toHaveBeenCalledTimes(1);
++  });
++});
++
++describe('POST /payments/webhook — holat va summa', () => {
++  it("to'langan va summa mos — PAID", async () => {
++    const raw = body();
++    const res = await send(raw, sign(raw));
++    expect(res.body).toEqual({ ok: true, duplicate: false, status: 'PAID' });
++    expect(paymentRepo.insert).toHaveBeenCalledWith({
++      payment_id: 'pay_1',
++      order: { id: 7 },
++      amount: 100000,
++      status: 'PAID',
++    });
++  });
++
++  it("summa mos emas — to'lov yoziladi, holat «summa mos emas» (to'landi emas)", async () => {
++    const raw = body({ amount: 90000 });
++    const res = await send(raw, sign(raw));
++    expect(res.status).toBe(200);
++    expect(res.body.status).toBe('AMOUNT_MISMATCH');
++    expect(paymentRepo.insert).toHaveBeenCalledWith(
++      expect.objectContaining({ amount: 90000, status: 'AMOUNT_MISMATCH' }),
++    );
++  });
++
++  it('status failed — FAILED', async () => {
++    const raw = body({ status: 'failed' });
++    const res = await send(raw, sign(raw));
++    expect(res.body.status).toBe('FAILED');
++  });
++
++  it('buyurtma topilmadi — 404, yozilmaydi', async () => {
++    orderRepo.findOne.mockResolvedValue(null);
++    const raw = body({ orderId: 999 });
++    const res = await send(raw, sign(raw));
++    expect(res.status).toBe(404);
++    expect(paymentRepo.insert).not.toHaveBeenCalled();
++  });
++
++  it("noto'g'ri tana (imzo to'g'ri) — 400", async () => {
++    const raw = body({ status: 'maybe' });
++    const res = await send(raw, sign(raw));
++    expect(res.status).toBe(400);
++    expect(paymentRepo.insert).not.toHaveBeenCalled();
++  });
++});
++
++describe('POST /payments/webhook — takror', () => {
++  it("bir xil paymentId ikkinchi marta — unique xato, bazada ikkinchi qator yo'q, 200", async () => {
++    const raw = body();
++    paymentRepo.insert.mockResolvedValueOnce({}).mockRejectedValueOnce(
++      Object.assign(new Error('duplicate key'), {
++        code: '23505',
++        driverError: { code: '23505' },
++      }),
++    );
++    const first = await send(raw, sign(raw));
++    const second = await send(raw, sign(raw));
++    expect(first.body.duplicate).toBe(false);
++    expect(second.status).toBe(200);
++    expect(second.body).toEqual({ ok: true, duplicate: true });
++  });
++
++  it('boshqa xato (unique emas) — qayta otiladi (500)', async () => {
++    paymentRepo.insert.mockRejectedValueOnce(new Error('boshqa xato'));
++    const raw = body();
++    const res = await send(raw, sign(raw));
++    expect(res.status).toBe(500);
++  });
++});
+diff --git a/src/api/payment/signature.ts b/src/api/payment/signature.ts
+new file mode 100644
+index 0000000..582f53b
+--- /dev/null
++++ b/src/api/payment/signature.ts
+@@ -0,0 +1,16 @@
++import { createHmac, timingSafeEqual } from 'crypto';
++
++// Webhook imzosi: HMAC-SHA256 (hex) — xom tana baytlaridan hisoblanadi (JSON parse qilinmagan matn).
++// Kalit bo'sh bo'lsa — hech narsa tekshirilmaydi, hamma xabar rad etiladi.
++export function verifyWebhookSignature(
++  rawBody: Buffer | undefined,
++  header: string | undefined,
++  secret: string,
++): boolean {
++  if (!secret || !rawBody || !header) return false;
++  if (!/^[0-9a-f]{64}$/i.test(header)) return false;
++  const expected = createHmac('sha256', secret).update(rawBody).digest();
++  const given = Buffer.from(header, 'hex');
++  // timingSafeEqual uzunliklari teng bo'lishini talab qiladi (regex tufayli bu yerda doim 32 bayt)
++  return timingSafeEqual(expected, given);
++}
+diff --git a/src/config/index.ts b/src/config/index.ts
+index 9600927..9a8aec9 100644
+--- a/src/config/index.ts
++++ b/src/config/index.ts
+@@ -10,6 +10,8 @@ export const config = {
+   BOT_TOKEN: String(process.env.BOT_TOKEN || ''),
+   // jonli panel (/admin) va WebSocket ulanishi uchun maxfiy so'z — o'zingiz o'ylab topasiz
+   ADMIN_PANEL_TOKEN: String(process.env.ADMIN_PANEL_TOKEN || ''),
++  // To'lov xizmati webhook'i imzosi (HMAC-SHA256 kaliti). Bo'sh bo'lsa hamma webhook rad etiladi
++  PAYMENT_WEBHOOK_SECRET: String(process.env.PAYMENT_WEBHOOK_SECRET || ''),
+   // "123,456" → [123, 456]
+   ADMIN_TELEGRAM_IDS: String(process.env.ADMIN_TELEGRAM_IDS || '')
+     .split(',')
+diff --git a/src/core/entity/index.ts b/src/core/entity/index.ts
+index df6d2c8..269d4d5 100644
+--- a/src/core/entity/index.ts
++++ b/src/core/entity/index.ts
+@@ -2,6 +2,8 @@ export { CartItem } from './cart-item.entity';
+ export { OrderItem } from './order-item.entity';
+ export { Order } from './order.entity';
+ export type { OrderStatus } from './order.entity';
++export { Payment, PAYMENT_STATUS_LABEL } from './payment.entity';
++export type { PaymentStatus } from './payment.entity';
+ export { Product } from './product.entity';
+ export { User } from './user.entity';
+ export type { Role, UserState } from './user.entity';
+diff --git a/src/core/entity/order.entity.ts b/src/core/entity/order.entity.ts
+index ecf23e2..0ade4c6 100644
+--- a/src/core/entity/order.entity.ts
++++ b/src/core/entity/order.entity.ts
+@@ -8,6 +8,7 @@ import {
+   PrimaryGeneratedColumn,
+ } from 'typeorm';
+ import { OrderItem } from './order-item.entity';
++import { Payment } from './payment.entity';
+ import { User } from './user.entity';
+ 
+ export type OrderStatus = 'NEW' | 'CONFIRMED' | 'DELIVERED' | 'CANCELLED';
+@@ -33,6 +34,9 @@ export class Order {
+   @OneToMany(() => OrderItem, (i) => i.order, { cascade: true, eager: true })
+   items: OrderItem[];
+ 
++  @OneToMany(() => Payment, (p) => p.order)
++  payments: Payment[];
++
+   @CreateDateColumn({ name: 'created_at' })
+   created_at: Date;
+ }
+diff --git a/src/core/entity/payment.entity.ts b/src/core/entity/payment.entity.ts
+new file mode 100644
+index 0000000..3520621
+--- /dev/null
++++ b/src/core/entity/payment.entity.ts
+@@ -0,0 +1,41 @@
++import {
++  Column,
++  CreateDateColumn,
++  Entity,
++  JoinColumn,
++  ManyToOne,
++  PrimaryGeneratedColumn,
++} from 'typeorm';
++import { Order } from './order.entity';
++
++// To'lov holati: to'landi / to'lanmadi / summa mos emas. «To'landi» faqat summa buyurtma jamiga teng bo'lsa.
++export type PaymentStatus = 'PAID' | 'FAILED' | 'AMOUNT_MISMATCH';
++
++export const PAYMENT_STATUS_LABEL: Record<PaymentStatus, string> = {
++  PAID: "to'landi",
++  FAILED: "to'lanmadi",
++  AMOUNT_MISMATCH: 'summa mos emas',
++};
++
++// payment_id — to'lov xizmatining id'si. UNIQUE: bir xil to'lov ikki marta kelsa ham bazada bitta qator.
++@Entity('payments')
++export class Payment {
++  @PrimaryGeneratedColumn()
++  id: number;
++
++  @Column({ name: 'payment_id', type: 'varchar', unique: true })
++  payment_id: string;
++
++  @ManyToOne(() => Order, (o) => o.payments)
++  @JoinColumn({ name: 'order_id' })
++  order: Order;
++
++  @Column({ type: 'integer' })
++  amount: number;
++
++  @Column({ type: 'varchar' })
++  status: PaymentStatus;
++
++  @CreateDateColumn({ name: 'created_at' })
++  created_at: Date;
++}
+diff --git a/src/infrastructure/data-source.ts b/src/infrastructure/data-source.ts
+index 1f90ea5..dbd4827 100644
+--- a/src/infrastructure/data-source.ts
++++ b/src/infrastructure/data-source.ts
+@@ -1,8 +1,16 @@
+ import 'reflect-metadata';
+ import { DataSource } from 'typeorm';
+ import { config } from '../config';
+-import { CartItem, Order, OrderItem, Product, User } from '../core/entity';
++import {
++  CartItem,
++  Order,
++  OrderItem,
++  Payment,
++  Product,
++  User,
++} from '../core/entity';
+ import { Init1762200000000 } from './migrations/1762200000000-init';
++import { Payments1762300000000 } from './migrations/1762300000000-payments';
+ 
+ // Bitta ulanish sozlamasi — ham Nest (DatabaseModule), ham typeorm CLI (migration:run) shuni ishlatadi
+ export const dataSourceOptions = {
+@@ -11,8 +19,8 @@ export const dataSourceOptions = {
+   ssl: config.DATABASE_URL.includes('sslmode=require')
+     ? { rejectUnauthorized: false }
+     : false,
+-  entities: [Product, User, CartItem, Order, OrderItem],
+-  migrations: [Init1762200000000],
++  entities: [Product, User, CartItem, Order, OrderItem, Payment],
++  migrations: [Init1762200000000, Payments1762300000000],
+   synchronize: false, // jadvallar faqat migratsiya bilan o'zgaradi
+   logging: config.DB_LOGGING ? ['query', 'error'] : ['error'],
+ };
+diff --git a/src/infrastructure/migrations/1762300000000-payments.ts b/src/infrastructure/migrations/1762300000000-payments.ts
+new file mode 100644
+index 0000000..9d31bfb
+--- /dev/null
++++ b/src/infrastructure/migrations/1762300000000-payments.ts
+@@ -0,0 +1,21 @@
++import { MigrationInterface, QueryRunner } from 'typeorm';
++
++// To'lovlar jadvali. payment_id UNIQUE — takroriy webhook bazada ikkinchi qator yarata olmaydi.
++export class Payments1762300000000 implements MigrationInterface {
++  name = 'Payments1762300000000';
++
++  public async up(q: QueryRunner): Promise<void> {
++    await q.query(`CREATE TABLE "payments" (
++      "id" SERIAL PRIMARY KEY,
++      "payment_id" VARCHAR NOT NULL UNIQUE,
++      "order_id" INTEGER NOT NULL REFERENCES "orders"("id"),
++      "amount" INTEGER NOT NULL,
++      "status" VARCHAR NOT NULL,
++      "created_at" TIMESTAMP NOT NULL DEFAULT now()
++    )`);
++  }
++
++  public async down(q: QueryRunner): Promise<void> {
++    await q.query(`DROP TABLE "payments"`);
++  }
++}
+diff --git a/src/main.ts b/src/main.ts
+index 5f561dd..032a84d 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -3,7 +3,7 @@ import { AppModule } from './api/app.module';
+ import { config } from './config';
+ 
+ async function main() {
+-  const app = await NestFactory.create(AppModule);
++  const app = await NestFactory.create(AppModule, { rawBody: true }); // webhook imzosi xom baytlardan tekshiriladi
+   await app.listen(config.PORT);
+   console.log(`Server ${config.PORT}-portda ishlayapti`);
+ }
