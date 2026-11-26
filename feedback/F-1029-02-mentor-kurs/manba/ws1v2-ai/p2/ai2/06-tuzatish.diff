@@ -1,0 +1,11 @@
+--- ws1p2-ai2/OrderBotNest/src/api/live/panel/orders-panel.html	2026-11-26 18:20:34.360437393 +0500
++++ ws1p2-ai2-tuzatish/OrderBotNest/src/api/live/panel/orders-panel.html	2026-11-26 18:25:34.488174371 +0500
+@@ -115,7 +115,7 @@
+         socket.on('order:changed', function () { loadOrders(); });
+         socket.on('connect_error', function (err) {
+           // Server tokenni rad etdi (yoki tarmoq yo'q) — socket o'zi qayta urinmaydi
+-          setState('disconnected');
++          setState(socket.active ? 'connecting' : 'disconnected');
+           say(err && err.message === 'UNAUTHORIZED' ? 'Token noto\'g\'ri — ulanish rad etildi' : 'Ulanib bo\'lmadi');
+         });
+         socket.on('disconnect', function () {

@@ -1,0 +1,749 @@
+diff --git a/.env.example b/.env.example
+index f37d900..af0efe0 100644
+--- a/.env.example
++++ b/.env.example
+@@ -3,6 +3,9 @@
+ # @BotFather beradi (Telegramda /newbot)
+ BOT_TOKEN=
+ 
++# Admin paneli (GET /admin/panel) tokeni — uzun tasodifiy qator; bo'sh bo'lsa panel kirmaydi
++ADMIN_TOKEN=
++
+ # Admin bo'ladigan Telegram id'lar, vergul bilan (o'zingiznikini @userinfobot dan oling)
+ ADMIN_TELEGRAM_IDS=
+ 
+diff --git a/nest-cli.json b/nest-cli.json
+index d50e6ab..8306cb2 100644
+--- a/nest-cli.json
++++ b/nest-cli.json
+@@ -2,5 +2,5 @@
+   "$schema": "https://json.schemastore.org/nest-cli",
+   "collection": "@nestjs/schematics",
+   "sourceRoot": "src",
+-  "compilerOptions": { "deleteOutDir": true }
++  "compilerOptions": { "deleteOutDir": true, "assets": ["api/live/panel/*.html"] }
+ }
+diff --git a/package.json b/package.json
+index c802881..900bbc1 100644
+--- a/package.json
++++ b/package.json
+@@ -22,11 +22,14 @@
+     "@nestjs/common": "^11.1.0",
+     "@nestjs/core": "^11.1.0",
+     "@nestjs/platform-express": "^11.1.0",
++    "@nestjs/platform-socket.io": "^11.2.12",
+     "@nestjs/typeorm": "^11.0.3",
++    "@nestjs/websockets": "^11.2.12",
+     "dotenv": "^17.2.3",
+     "pg": "^8.23.1",
+     "reflect-metadata": "^0.2.2",
+     "rxjs": "^7.8.1",
++    "socket.io": "^4.8.4",
+     "telegraf": "^4.16.3",
+     "typeorm": "^1.1.2"
+   },
+@@ -39,6 +42,7 @@
+     "@types/supertest": "^7.2.1",
+     "jest": "^30.0.0",
+     "prettier": "^3.5.0",
++    "socket.io-client": "^4.8.4",
+     "supertest": "^7.3.1",
+     "ts-jest": "^29.3.0",
+     "ts-node": "^10.9.2",
+diff --git a/src/api/live/admin-auth.ts b/src/api/live/admin-auth.ts
+new file mode 100644
+index 0000000..b5919cd
+--- /dev/null
++++ b/src/api/live/admin-auth.ts
+@@ -0,0 +1,13 @@
++import { createHash, timingSafeEqual } from 'crypto';
++import { config } from '../../config';
++
++// Admin tokenini tekshiradi. ADMIN_TOKEN bo'sh bo'lsa — hech kim kira olmaydi (xavfsiz tomon).
++// Ikkala tomon ham SHA-256 dan o'tkaziladi: uzunlik farqi va vaqt orqali ma'lumot oqmasin.
++export function isAdminToken(token: unknown): boolean {
++  const expected = config.ADMIN_TOKEN;
++  if (!expected || typeof token !== 'string' || token.length === 0)
++    return false;
++  const a = createHash('sha256').update(token).digest();
++  const b = createHash('sha256').update(expected).digest();
++  return timingSafeEqual(a, b);
++}
+diff --git a/src/api/live/admin-token.guard.spec.ts b/src/api/live/admin-token.guard.spec.ts
+new file mode 100644
+index 0000000..1571b1c
+--- /dev/null
++++ b/src/api/live/admin-token.guard.spec.ts
+@@ -0,0 +1,31 @@
++import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
++import { config } from '../../config';
++import { AdminTokenGuard } from './admin-token.guard';
++
++const ctxWith = (authorization?: string): ExecutionContext =>
++  ({
++    switchToHttp: () => ({
++      getRequest: () => ({ headers: authorization ? { authorization } : {} }),
++    }),
++  }) as unknown as ExecutionContext;
++
++describe('AdminTokenGuard (GET /admin/orders)', () => {
++  const guard = new AdminTokenGuard();
++  beforeAll(() => {
++    config.ADMIN_TOKEN = 'http-token-456';
++  });
++
++  it("to'g'ri Bearer token — o'tkazadi", () => {
++    expect(guard.canActivate(ctxWith('Bearer http-token-456'))).toBe(true);
++  });
++
++  it("sarlavha yo'q yoki noto'g'ri — 401", () => {
++    expect(() => guard.canActivate(ctxWith())).toThrow(UnauthorizedException);
++    expect(() => guard.canActivate(ctxWith('Bearer xato'))).toThrow(
++      UnauthorizedException,
++    );
++    expect(() => guard.canActivate(ctxWith('Basic http-token-456'))).toThrow(
++      UnauthorizedException,
++    );
++  });
++});
+diff --git a/src/api/live/admin-token.guard.ts b/src/api/live/admin-token.guard.ts
+new file mode 100644
+index 0000000..7d2ec9f
+--- /dev/null
++++ b/src/api/live/admin-token.guard.ts
+@@ -0,0 +1,20 @@
++import {
++  CanActivate,
++  ExecutionContext,
++  Injectable,
++  UnauthorizedException,
++} from '@nestjs/common';
++import { isAdminToken } from './admin-auth';
++
++// GET so'rovlari uchun: «Authorization: Bearer <token>» sarlavhasi majburiy
++@Injectable()
++export class AdminTokenGuard implements CanActivate {
++  canActivate(ctx: ExecutionContext): boolean {
++    const req = ctx
++      .switchToHttp()
++      .getRequest<{ headers: Record<string, string | undefined> }>();
++    const m = /^Bearer (.+)$/.exec(req.headers.authorization ?? '');
++    if (!m || !isAdminToken(m[1])) throw new UnauthorizedException();
++    return true;
++  }
++}
+diff --git a/src/api/live/orders-live.gateway.ts b/src/api/live/orders-live.gateway.ts
+new file mode 100644
+index 0000000..1463291
+--- /dev/null
++++ b/src/api/live/orders-live.gateway.ts
+@@ -0,0 +1,19 @@
++import { OnGatewayInit, WebSocketGateway } from '@nestjs/websockets';
++import type { Server, Socket } from 'socket.io';
++import { isAdminToken } from './admin-auth';
++import { OrdersLiveService } from './orders-live.service';
++
++@WebSocketGateway()
++export class OrdersLiveGateway implements OnGatewayInit {
++  constructor(private readonly live: OrdersLiveService) {}
++
++  afterInit(server: Server) {
++    // Token faqat handshake auth'dan olinadi (URL query'dan emas).
++    // Noto'g'ri yoki yo'q bo'lsa ulanish hech qachon ochilmaydi — mijoz connect_error oladi.
++    server.use((socket: Socket, next) => {
++      if (isAdminToken(socket.handshake.auth?.token)) return next();
++      next(new Error('UNAUTHORIZED'));
++    });
++    this.live.attach(server);
++  }
++}
+diff --git a/src/api/live/orders-live.module.ts b/src/api/live/orders-live.module.ts
+new file mode 100644
+index 0000000..19b27e7
+--- /dev/null
++++ b/src/api/live/orders-live.module.ts
+@@ -0,0 +1,11 @@
++import { Module } from '@nestjs/common';
++import { OrdersPanelController } from './orders-panel.controller';
++import { OrdersLiveGateway } from './orders-live.gateway';
++import { OrdersLiveService } from './orders-live.service';
++
++@Module({
++  controllers: [OrdersPanelController],
++  providers: [OrdersLiveService, OrdersLiveGateway],
++  exports: [OrdersLiveService],
++})
++export class OrdersLiveModule {}
+diff --git a/src/api/live/orders-live.service.ts b/src/api/live/orders-live.service.ts
+new file mode 100644
+index 0000000..d1b49b9
+--- /dev/null
++++ b/src/api/live/orders-live.service.ts
+@@ -0,0 +1,19 @@
++import { Injectable } from '@nestjs/common';
++import type { Server } from 'socket.io';
++
++export type OrderChangeReason = 'NEW_ORDER' | 'STATUS_CHANGED';
++
++// Jonli panel uchun: faqat «qaysi buyurtma, nega» konverti yuboriladi — buyurtmaning o'zi emas.
++@Injectable()
++export class OrdersLiveService {
++  private server: Server | null = null;
++
++  attach(server: Server) {
++    this.server = server;
++  }
++
++  // Chaqiriladi FAQAT tranzaksiya COMMIT bo'lgandan keyin (order.service.ts da)
++  notifyOrderChanged(orderId: number, reason: OrderChangeReason) {
++    this.server?.emit('order:changed', { orderId, reason });
++  }
++}
+diff --git a/src/api/live/orders-live.spec.ts b/src/api/live/orders-live.spec.ts
+new file mode 100644
+index 0000000..2e2d77a
+--- /dev/null
++++ b/src/api/live/orders-live.spec.ts
+@@ -0,0 +1,109 @@
++import { INestApplication } from '@nestjs/common';
++import { Test } from '@nestjs/testing';
++import { IoAdapter } from '@nestjs/platform-socket.io';
++import { io, Socket } from 'socket.io-client';
++import { config } from '../../config';
++import { isAdminToken } from './admin-auth';
++import { OrdersLiveModule } from './orders-live.module';
++import { OrdersLiveService } from './orders-live.service';
++
++const TOKEN = 'test-admin-token-123';
++
++describe('isAdminToken', () => {
++  beforeEach(() => {
++    config.ADMIN_TOKEN = TOKEN;
++  });
++
++  it("to'g'ri token — ruxsat", () => {
++    expect(isAdminToken(TOKEN)).toBe(true);
++  });
++
++  it("noto'g'ri, bo'sh, yo'q yoki raqam — rad", () => {
++    expect(isAdminToken('boshqa')).toBe(false);
++    expect(isAdminToken('')).toBe(false);
++    expect(isAdminToken(undefined)).toBe(false);
++    expect(isAdminToken(123)).toBe(false);
++  });
++
++  it("ADMIN_TOKEN sozlanmagan bo'lsa — hech kim kira olmaydi", () => {
++    config.ADMIN_TOKEN = '';
++    expect(isAdminToken('')).toBe(false);
++    expect(isAdminToken('istalgan')).toBe(false);
++  });
++});
++
++describe('OrdersLiveGateway (socket.io handshake)', () => {
++  let app: INestApplication;
++  let url: string;
++  let live: OrdersLiveService;
++  const sockets: Socket[] = [];
++
++  beforeAll(async () => {
++    config.ADMIN_TOKEN = TOKEN;
++    const mod = await Test.createTestingModule({
++      imports: [OrdersLiveModule],
++    }).compile();
++    app = mod.createNestApplication();
++    app.useWebSocketAdapter(new IoAdapter(app));
++    await app.listen(0, '127.0.0.1');
++    const port = (app.getHttpServer().address() as { port: number }).port;
++    url = `http://127.0.0.1:${port}`;
++    live = mod.get(OrdersLiveService);
++  });
++
++  afterAll(async () => {
++    sockets.forEach((s) => s.disconnect());
++    await app.close();
++  });
++
++  const connect = (opts: Parameters<typeof io>[1]) => {
++    const s = io(url, {
++      reconnection: false,
++      transports: ['websocket'],
++      ...opts,
++    });
++    sockets.push(s);
++    return s;
++  };
++
++  const expectRejected = (s: Socket) =>
++    new Promise<Error>((resolve, reject) => {
++      s.on('connect', () =>
++        reject(new Error('ulanib qoldi — rad etilishi kerak edi')),
++      );
++      s.on('connect_error', (err) => resolve(err));
++    });
++
++  it("token yo'q — ulanish rad etiladi", async () => {
++    const err = await expectRejected(connect({}));
++    expect(err.message).toBe('UNAUTHORIZED');
++  });
++
++  it("noto'g'ri token — ulanish rad etiladi", async () => {
++    const err = await expectRejected(connect({ auth: { token: 'xato' } }));
++    expect(err.message).toBe('UNAUTHORIZED');
++  });
++
++  it("token URL query'da bo'lsa — qabul qilinmaydi (faqat handshake auth)", async () => {
++    const s = io(`${url}?token=${TOKEN}`, {
++      reconnection: false,
++      transports: ['websocket'],
++    });
++    sockets.push(s);
++    const err = await expectRejected(s);
++    expect(err.message).toBe('UNAUTHORIZED');
++  });
++
++  it("to'g'ri token — ulanadi va faqat {orderId, reason} konverti keladi", async () => {
++    const s = connect({ auth: { token: TOKEN } });
++    await new Promise<void>((resolve, reject) => {
++      s.on('connect', () => resolve());
++      s.on('connect_error', reject);
++    });
++    const got = new Promise<unknown>((resolve) =>
++      s.once('order:changed', resolve),
++    );
++    live.notifyOrderChanged(42, 'STATUS_CHANGED');
++    expect(await got).toEqual({ orderId: 42, reason: 'STATUS_CHANGED' });
++  });
++});
+diff --git a/src/api/live/orders-panel.controller.ts b/src/api/live/orders-panel.controller.ts
+new file mode 100644
+index 0000000..4efae94
+--- /dev/null
++++ b/src/api/live/orders-panel.controller.ts
+@@ -0,0 +1,13 @@
++import { Controller, Get, Header } from '@nestjs/common';
++import { readFileSync } from 'fs';
++import { join } from 'path';
++
++@Controller('admin')
++export class OrdersPanelController {
++  // Admin paneli: GET /admin/panel — oddiy HTML sahifa (token sahifada kiritiladi)
++  @Get('panel')
++  @Header('Content-Type', 'text/html; charset=utf-8')
++  panel(): string {
++    return readFileSync(join(__dirname, 'panel', 'orders-panel.html'), 'utf8');
++  }
++}
+diff --git a/src/api/live/panel/orders-panel.html b/src/api/live/panel/orders-panel.html
+new file mode 100644
+index 0000000..6d08adf
+--- /dev/null
++++ b/src/api/live/panel/orders-panel.html
+@@ -0,0 +1,133 @@
++<!doctype html>
++<html lang="uz">
++<head>
++  <meta charset="utf-8">
++  <meta name="viewport" content="width=device-width, initial-scale=1">
++  <title>Jonli buyurtmalar</title>
++  <style>
++    body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f5f6f8; color: #1d2330; }
++    h1 { font-size: 20px; margin: 0 0 12px; }
++    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
++    input[type=password] { flex: 1 1 220px; padding: 8px; border: 1px solid #b9c0cc; border-radius: 6px; }
++    button { padding: 8px 14px; border: 0; border-radius: 6px; background: #2352d6; color: #fff; cursor: pointer; }
++    .state { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
++    .dot { width: 12px; height: 12px; border-radius: 50%; background: #9aa3b2; }
++    .state[data-state=connected] .dot { background: #1c9b4a; }
++    .state[data-state=connecting] .dot { background: #e0a100; }
++    .state[data-state=disconnected] .dot { background: #d33b3b; }
++    .msg { color: #5b6475; font-size: 14px; margin-bottom: 10px; min-height: 18px; }
++    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; }
++    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e6e9ef; font-size: 14px; }
++    th { background: #eef1f6; }
++    tr.flash td { background: #fff7d6; }
++    @media (prefers-color-scheme: dark) {
++      body { background: #141821; color: #e6e9ef; }
++      table { background: #1e2430; }
++      th { background: #272f3d; }
++      th, td { border-bottom-color: #2f3746; }
++      input[type=password] { background: #1e2430; color: #e6e9ef; border-color: #465064; }
++      .msg { color: #9aa3b2; }
++    }
++  </style>
++</head>
++<body>
++  <h1>Jonli buyurtmalar</h1>
++  <div class="bar">
++    <input id="token" type="password" placeholder="Admin token" autocomplete="off">
++    <button id="connect" type="button">Ulash</button>
++    <span id="state" class="state" data-state="disconnected"><span class="dot"></span><span id="stateText">ulanmagan</span></span>
++  </div>
++  <div id="msg" class="msg"></div>
++  <table>
++    <thead><tr><th>#</th><th>Holat</th><th>Jami</th><th>Telefon</th><th>Vaqt</th></tr></thead>
++    <tbody id="rows"><tr><td colspan="5">Ulanmagan — token kiriting</td></tr></tbody>
++  </table>
++
++  <script src="/socket.io/socket.io.js"></script>
++  <script>
++    (function () {
++      var LABELS = { connected: 'ulangan', connecting: 'ulanmoqda', disconnected: 'ulanmagan' };
++      var stateEl = document.getElementById('state');
++      var stateText = document.getElementById('stateText');
++      var msgEl = document.getElementById('msg');
++      var rowsEl = document.getElementById('rows');
++      var tokenEl = document.getElementById('token');
++      var btn = document.getElementById('connect');
++      var token = '';
++      var socket = null;
++
++      function setState(s) {
++        stateEl.setAttribute('data-state', s);
++        stateText.textContent = LABELS[s];
++      }
++      function say(text) { msgEl.textContent = text || ''; }
++
++      // Ro'yxat har safar token bilan GET orqali qayta olinadi (hodisada ham, ulanganda ham)
++      function loadOrders() {
++        if (!token) return;
++        fetch('/admin/orders', { headers: { Authorization: 'Bearer ' + token } })
++          .then(function (r) {
++            if (r.status === 401) throw new Error('Token noto\'g\'ri');
++            if (!r.ok) throw new Error('Server xatosi: ' + r.status);
++            return r.json();
++          })
++          .then(function (list) { render(list); say(''); })
++          .catch(function (e) { say(e.message); });
++      }
++
++      function cell(text) {
++        var td = document.createElement('td');
++        td.textContent = text == null ? '' : String(text);
++        return td;
++      }
++
++      function render(list) {
++        rowsEl.textContent = '';
++        if (!list.length) {
++          var empty = document.createElement('tr');
++          var td = cell('Buyurtma yo\'q');
++          td.colSpan = 5;
++          empty.appendChild(td);
++          rowsEl.appendChild(empty);
++          return;
++        }
++        list.forEach(function (o) {
++          var tr = document.createElement('tr');
++          tr.appendChild(cell('#' + o.id));
++          tr.appendChild(cell(o.status));
++          tr.appendChild(cell(o.total));
++          tr.appendChild(cell(o.phone));
++          tr.appendChild(cell(new Date(o.created_at).toLocaleString()));
++          rowsEl.appendChild(tr);
++        });
++      }
++
++      function connect() {
++        token = tokenEl.value.trim();
++        if (!token) { say('Token kiriting'); return; }
++        if (socket) socket.disconnect();
++        // Token URL'ga qo'shilmaydi: handshake auth orqali yuboriladi
++        socket = io({ auth: { token: token }, reconnectionAttempts: 10 });
++        setState('connecting');
++        say('');
++
++        socket.on('connect', function () { setState('connected'); say(''); loadOrders(); });
++        socket.on('order:changed', function () { loadOrders(); });
++        socket.on('connect_error', function (err) {
++          // Server tokenni rad etdi (yoki tarmoq yo'q) — socket o'zi qayta urinmaydi
++          setState('disconnected');
++          say(err && err.message === 'UNAUTHORIZED' ? 'Token noto\'g\'ri — ulanish rad etildi' : 'Ulanib bo\'lmadi');
++        });
++        socket.on('disconnect', function () {
++          // socket.active = true bo'lsa, kutubxona o'zi qayta ulanmoqda
++          setState(socket.active ? 'connecting' : 'disconnected');
++        });
++        socket.io.on('reconnect_attempt', function () { setState('connecting'); });
++      }
++
++      btn.addEventListener('click', connect);
++      tokenEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') connect(); });
++    })();
++  </script>
++</body>
++</html>
+diff --git a/src/api/order/admin-orders.controller.ts b/src/api/order/admin-orders.controller.ts
+new file mode 100644
+index 0000000..bf4b754
+--- /dev/null
++++ b/src/api/order/admin-orders.controller.ts
+@@ -0,0 +1,22 @@
++import { Controller, Get, UseGuards } from '@nestjs/common';
++import { AdminTokenGuard } from '../live/admin-token.guard';
++import { OrderService } from './order.service';
++
++@Controller('admin')
++@UseGuards(AdminTokenGuard)
++export class AdminOrdersController {
++  constructor(private readonly orders: OrderService) {}
++
++  // Panel hodisa kelganda shu yerdan qayta so'raydi: GET /admin/orders + Authorization: Bearer
++  @Get('orders')
++  async list() {
++    const list = await this.orders.recent(20);
++    return list.map((o) => ({
++      id: o.id,
++      status: o.status,
++      total: o.total,
++      phone: o.phone,
++      created_at: o.created_at,
++    }));
++  }
++}
+diff --git a/src/api/order/order.module.ts b/src/api/order/order.module.ts
+index 213848a..f27f08c 100644
+--- a/src/api/order/order.module.ts
++++ b/src/api/order/order.module.ts
+@@ -1,10 +1,13 @@
+ import { Module } from '@nestjs/common';
+ import { TypeOrmModule } from '@nestjs/typeorm';
+ import { Order } from '../../core/entity';
++import { OrdersLiveModule } from '../live/orders-live.module';
++import { AdminOrdersController } from './admin-orders.controller';
+ import { OrderService } from './order.service';
+ 
+ @Module({
+-  imports: [TypeOrmModule.forFeature([Order])],
++  imports: [TypeOrmModule.forFeature([Order]), OrdersLiveModule],
++  controllers: [AdminOrdersController],
+   providers: [OrderService],
+   exports: [OrderService],
+ })
+diff --git a/src/api/order/order.service.spec.ts b/src/api/order/order.service.spec.ts
+index 5c204b5..838de00 100644
+--- a/src/api/order/order.service.spec.ts
++++ b/src/api/order/order.service.spec.ts
+@@ -2,6 +2,7 @@ import { Test } from '@nestjs/testing';
+ import { getRepositoryToken } from '@nestjs/typeorm';
+ import { DataSource } from 'typeorm';
+ import { Order, User } from '../../core/entity';
++import { OrdersLiveService } from '../live/orders-live.service';
+ import { OrderService } from './order.service';
+ 
+ // Baza o'rniga soxta (mock) EntityManager: findOne mahsulotni qaytaradi, query va save — yozib qoladi
+@@ -13,6 +14,7 @@ const manager = {
+   delete: jest.fn(),
+ };
+ const dataSource = { transaction: jest.fn((cb) => cb(manager)) };
++const live = { notifyOrderChanged: jest.fn() };
+ 
+ const user = { id: 1, phone: '+998901234567' } as User;
+ const cart = [{ product: { id: 4, name: 'Kolonka' }, qty: 2 }] as any;
+@@ -25,6 +27,7 @@ beforeEach(async () => {
+       OrderService,
+       { provide: getRepositoryToken(Order), useValue: {} },
+       { provide: DataSource, useValue: dataSource },
++      { provide: OrdersLiveService, useValue: live },
+     ],
+   }).compile();
+   service = mod.get(OrderService);
+@@ -76,4 +79,27 @@ describe('OrderService.place', () => {
+     const order = await service.place(user, cart);
+     expect(order.total).toBe(100000);
+   });
++
++  it('COMMIT dan keyin jonli xabar: faqat orderId va reason', async () => {
++    manager.findOne.mockResolvedValue({
++      id: 4,
++      name: 'Kolonka',
++      stock: 10,
++      price: 50000,
++    });
++    manager.save.mockResolvedValueOnce({ id: 77, total: 100000 });
++    await service.place(user, cart);
++    expect(live.notifyOrderChanged).toHaveBeenCalledWith(77, 'NEW_ORDER');
++  });
++
++  it("xato bo'lsa jonli xabar yuborilmaydi", async () => {
++    manager.findOne.mockResolvedValue({
++      id: 4,
++      name: 'Kolonka',
++      stock: 0,
++      price: 50000,
++    });
++    await expect(service.place(user, cart)).rejects.toThrow();
++    expect(live.notifyOrderChanged).not.toHaveBeenCalled();
++  });
+ });
+diff --git a/src/api/order/order.service.ts b/src/api/order/order.service.ts
+index 45ee96b..6b8ad29 100644
+--- a/src/api/order/order.service.ts
++++ b/src/api/order/order.service.ts
+@@ -9,12 +9,14 @@ import {
+   Product,
+   User,
+ } from '../../core/entity';
++import { OrdersLiveService } from '../live/orders-live.service';
+ 
+ @Injectable()
+ export class OrderService {
+   constructor(
+     @InjectRepository(Order) private readonly repo: Repository<Order>,
+     private readonly ds: DataSource,
++    private readonly live: OrdersLiveService,
+   ) {}
+ 
+   // Buyurtma — bitta tranzaksiya: har mahsulot ombordan ayiriladi (UPDATE),
+@@ -24,40 +26,46 @@ export class OrderService {
+   place(user: User, cart: CartItem[]): Promise<Order> {
+     if (!user.phone) throw new Error("Telefon raqami yo'q");
+     if (cart.length === 0) throw new Error("Savat bo'sh");
+-    return this.ds.transaction(async (m) => {
+-      const items: OrderItem[] = [];
+-      for (const c of cart) {
+-        // 1) Qatorni qulflab o'qiymiz (SELECT ... FOR UPDATE): ikkinchi mijoz shu qatorni biz tugatguncha kutadi
+-        const p = await m.findOne(Product, {
+-          where: { id: c.product.id },
+-          lock: { mode: 'pessimistic_write' },
+-        });
+-        if (!p) throw new Error(`Mahsulot topilmadi: ${c.product.name}`);
+-        if (p.stock < c.qty) {
+-          throw new Error(`${p.name}: omborda faqat ${p.stock} ta qoldi`);
++    return this.ds
++      .transaction(async (m) => {
++        const items: OrderItem[] = [];
++        for (const c of cart) {
++          // 1) Qatorni qulflab o'qiymiz (SELECT ... FOR UPDATE): ikkinchi mijoz shu qatorni biz tugatguncha kutadi
++          const p = await m.findOne(Product, {
++            where: { id: c.product.id },
++            lock: { mode: 'pessimistic_write' },
++          });
++          if (!p) throw new Error(`Mahsulot topilmadi: ${c.product.name}`);
++          if (p.stock < c.qty) {
++            throw new Error(`${p.name}: omborda faqat ${p.stock} ta qoldi`);
++          }
++          // 2) Ayiramiz. Bazadagi CHECK (stock >= 0) — oxirgi qo'riqchi: kod xato qilsa ham manfiy bo'lmaydi.
++          //    Diqqat: tranzaksiya ichida xato chiqsa, keyingi so'rovlar ham rad etiladi
++          //    («current transaction is aborted») — faqat ROLLBACK qoladi.
++          await m.query(
++            `UPDATE products SET stock = stock - $1 WHERE id = $2`,
++            [c.qty, p.id],
++          );
++          items.push(
++            m.create(OrderItem, { product: p, qty: c.qty, price: p.price }),
++          );
+         }
+-        // 2) Ayiramiz. Bazadagi CHECK (stock >= 0) — oxirgi qo'riqchi: kod xato qilsa ham manfiy bo'lmaydi.
+-        //    Diqqat: tranzaksiya ichida xato chiqsa, keyingi so'rovlar ham rad etiladi
+-        //    («current transaction is aborted») — faqat ROLLBACK qoladi.
+-        await m.query(`UPDATE products SET stock = stock - $1 WHERE id = $2`, [
+-          c.qty,
+-          p.id,
+-        ]);
+-        items.push(
+-          m.create(OrderItem, { product: p, qty: c.qty, price: p.price }),
+-        );
+-      }
+-      const order = m.create(Order, {
+-        user,
+-        phone: user.phone!,
+-        status: 'NEW',
+-        total: items.reduce((s, i) => s + i.price * i.qty, 0),
+-        items,
++        const order = m.create(Order, {
++          user,
++          phone: user.phone!,
++          status: 'NEW',
++          total: items.reduce((s, i) => s + i.price * i.qty, 0),
++          items,
++        });
++        const saved = await m.save(order);
++        await m.delete(CartItem, { user: { id: user.id } });
++        return saved;
++      })
++      .then((saved) => {
++        // Tranzaksiya COMMIT bo'ldi — endi jonli panelga xabar
++        this.live.notifyOrderChanged(saved.id, 'NEW_ORDER');
++        return saved;
+       });
+-      const saved = await m.save(order);
+-      await m.delete(CartItem, { user: { id: user.id } });
+-      return saved;
+-    });
+   }
+ 
+   recent(limit = 5): Promise<Order[]> {
+@@ -66,22 +74,28 @@ export class OrderService {
+ 
+   // Status o'zgaradi; bekor qilinsa mahsulotlar omborga qaytadi — yana tranzaksiya
+   setStatus(id: number, status: OrderStatus): Promise<Order> {
+-    return this.ds.transaction(async (m) => {
+-      // Buyurtma qatorini qulflaymiz: «Bekor» ikki marta bir vaqtda bosilsa,
+-      // ikkinchisi birinchisi tugashini kutadi va CANCELLED ni ko'radi — ombor bir marta qaytadi
+-      await m.query('SELECT id FROM orders WHERE id = $1 FOR UPDATE', [id]);
+-      const order = await m.findOneBy(Order, { id });
+-      if (!order) throw new Error(`Buyurtma topilmadi: #${id}`);
+-      if (order.status === 'CANCELLED') {
+-        throw new Error(`#${id} allaqachon bekor qilingan`);
+-      }
+-      if (status === 'CANCELLED') {
+-        for (const i of order.items) {
+-          await m.increment(Product, { id: i.product.id }, 'stock', i.qty);
++    return this.ds
++      .transaction(async (m) => {
++        // Buyurtma qatorini qulflaymiz: «Bekor» ikki marta bir vaqtda bosilsa,
++        // ikkinchisi birinchisi tugashini kutadi va CANCELLED ni ko'radi — ombor bir marta qaytadi
++        await m.query('SELECT id FROM orders WHERE id = $1 FOR UPDATE', [id]);
++        const order = await m.findOneBy(Order, { id });
++        if (!order) throw new Error(`Buyurtma topilmadi: #${id}`);
++        if (order.status === 'CANCELLED') {
++          throw new Error(`#${id} allaqachon bekor qilingan`);
+         }
+-      }
+-      order.status = status;
+-      return m.save(order);
+-    });
++        if (status === 'CANCELLED') {
++          for (const i of order.items) {
++            await m.increment(Product, { id: i.product.id }, 'stock', i.qty);
++          }
++        }
++        order.status = status;
++        return m.save(order);
++      })
++      .then((order) => {
++        // COMMIT'dan keyin — ro'yxat qayta yuklansin
++        this.live.notifyOrderChanged(order.id, 'STATUS_CHANGED');
++        return order;
++      });
+   }
+ }
+diff --git a/src/config/index.ts b/src/config/index.ts
+index a080938..30090b8 100644
+--- a/src/config/index.ts
++++ b/src/config/index.ts
+@@ -8,6 +8,8 @@ export const config = {
+   // true bo'lsa TypeORM har SQL so'rovni terminalga yozadi — o'rganish uchun
+   DB_LOGGING: process.env.DB_LOGGING === 'true',
+   BOT_TOKEN: String(process.env.BOT_TOKEN || ''),
++  // Admin paneli (jonli buyurtmalar) uchun maxfiy token; bo'sh bo'lsa panel ishlamaydi
++  ADMIN_TOKEN: String(process.env.ADMIN_TOKEN || ''),
+   // "123,456" → [123, 456]
+   ADMIN_TELEGRAM_IDS: String(process.env.ADMIN_TELEGRAM_IDS || '')
+     .split(',')
+diff --git a/src/main.ts b/src/main.ts
+index 5f561dd..9b8ad3a 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -1,9 +1,11 @@
+ import { NestFactory } from '@nestjs/core';
++import { IoAdapter } from '@nestjs/platform-socket.io';
+ import { AppModule } from './api/app.module';
+ import { config } from './config';
+ 
+ async function main() {
+   const app = await NestFactory.create(AppModule);
++  app.useWebSocketAdapter(new IoAdapter(app));
+   await app.listen(config.PORT);
+   console.log(`Server ${config.PORT}-portda ishlayapti`);
+ }

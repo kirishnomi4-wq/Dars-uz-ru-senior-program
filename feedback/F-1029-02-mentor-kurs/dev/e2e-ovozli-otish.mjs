@@ -23,7 +23,7 @@ const CFG = {
   'cicd-01': { PROOF: {"7": "Tests:       1 failed, 24 passed, 25 total", "12": "https://github.com/siz/OrderBotNest/actions/runs/41831", "21": "npx tsc --noEmit"}, FINAL_C: [1, 2, 0, 2, 2, 1, 2, 3], REQ: 0, TEST: 0, LAST: 0 },
   'cicd-02': { PROOF: {"7": "Cache hit for: node-cache-Linux-x64-npm-abc", "11": "success", "21": "https://github.com/siz/OrderBotNest/pull/1"} /* 26.11 F-1125-01: Tekshiruv 5 qo'shildi, Amaliyot 3 → 21 */, FINAL_C: [1, 1, 2, 1, 1, 2, 2, 2], REQ: 0, TEST: 0, LAST: 0 },
   'tgpg-01': { PROOF: {"5": "savat bo'sh", "12": "6", "17": "WAITING_PHONE", "23": "omborda faqat 0 ta"}, FINAL_C: [0, 1, 2, 3, 0, 1, 2, 3], REQ: 0, TEST: 0, LAST: 0 },
-  'ws1-01': { PROOF: {"7": "LOG [Live] panel ulandi: abc", "12": "NATIJA: 4/4 ✓", "20": "NATIJA: 4/4 ✓"}, FINAL_C: [0, 1, 2, 3, 1, 2, 3, 0], REQ: 0, TEST: 0, LAST: 0 },
+  'ws1-01': { PROOF: {"7": "LOG [Live] panel ulandi: abc", "12": "NATIJA: 4/4 ✓", "21": "NATIJA: 4/4 ✓"}, FINAL_C: [0, 1, 2, 3, 1, 2, 3, 0], REQ: 0, TEST: 0, LAST: 0 },
   'ws2-01': { PROOF: {"9": "#7", "12": "3", "16": "14:05:31 GET /admin/orders → 7 ta, eng yangisi #7"}, FINAL_C: [0, 2, 1, 3, 0, 1, 2, 3], REQ: 0, TEST: 0, LAST: 0 },
   'wh-01': { PROOF: {"8": "← 200 {\"ok\":true,\"duplicate\":false}", "11": "← 200 {\"ok\":true,\"duplicate\":true}", "17": "Tests: 3 failed, 3 passed, 6 total"}, FINAL_C: [2, 0, 1, 3, 2, 0, 1, 3], REQ: 0, TEST: 0, LAST: 0 },
   'nest-02': { PROOF: { 4: '[Nest] 4120  - 10/31/2026, 2:12:07 PM     LOG [NestApplication] Nest application successfully started', 15: '3b9f1c2a', 19: '7e5d0a91', 23: 'CarService, CarEntityRepository, car.module.ts' }, FINAL_C: [1, 3, 0, 2, 1, 0, 3, 2], REQ: 13, TEST: 28, LAST: 29 } // F-1031-09: 29 ekran,

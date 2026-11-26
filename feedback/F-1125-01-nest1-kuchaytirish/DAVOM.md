@@ -1,6 +1,15 @@
 # F-1125-01 · Mentor Nest-1 darsini kuchaytirish — DAVOM
 
-## ▶▶▶ YANGI SEANS SHU YERDAN (26.11 kech — Jest-2 va Telegraf + PG saytda gsxmq0whz; qaror sahifasi v8 javobi kutilmoqda)
+## ▶▶▶ YANGI SEANS SHU YERDAN (26.11 18:27 — v8 javobi bajarilmoqda: Jest-1, CI/CD-1, CI/CD-2 saytda q38fklvd1; WS-1 ishda)
+
+**Foydalanuvchi javobi (qaror sahifasi v8):** «1) Jest-1: A — 20-ekranni satr bosishga aylantir · 2) Qolgan 5 dars, agentlar: A — ruxsat, darsma-dars». AskUserQuestion: «Ha, ci-sinov ga push qil» (OrderBotNest `ci-sinov` — main'ga tegilmaydi).
+- **Jest-1 ✓** — 20-ekran LineCheck (1-AI `toBeTruthy`, 45-satr), commit 6c0c0719.
+- **CI/CD-1 ✓** — 2-topshiriq CI tilida (agentlar ×2), 20-ekran satr bosish; GitHub run 22, 23 yashil; commit b9975a17 + 1f304a04.
+- **CI/CD-2 ✓** — 2-topshiriq; yangi 20-ekran «Tekshiruv 5» (2-AI `postgres:16`, README'da 18; tuzatish PG 18 da + run 42); commit 1f304a04, deploy **q38fklvd1**, saytda e2e UZ `passed: true`, `checks: 5`.
+- **WS-1 — ishda:** agentlar ×2 (`ws1v2-ai/p2-prompt.txt`, nusxalar `$S/ws1p2-ai1|ai2`). 2-AI natijasi sinaldi (`manba/drive-ws1v2-p2.sh`, `ws1v2-p2-panel.mjs`): server tomoni to'g'ri; **topilma — panel `connect_error` da doim «ulanmagan»** (`orders-panel.html` 118), server o'chganda socket.io qayta urinsa ham 16 s «ulanmagan»; tuzatish `active` bilan → «ulanmoqda» (`p2/ai2/05-panel.txt`, `06-tuzatish-panel.txt`). 1-AI kutilmoqda.
+- **Keyin:** WS-2, Webhook (har biriga 2 agent), so'ng qaror sahifasi v9 + JURNAL. Push yo'q (internetLesson).
+
+## (oldingi) 26.11 kech — Jest-2 va Telegraf + PG saytda gsxmq0whz; qaror sahifasi v8 javobi kutilgan edi
 
 **26.11 kech:** foydalanuvchi «davom et» → **Telegraf + PG ✓** (agentsiz: 25-ekran «Tekshiruv 5» — 2-AI migratsiyasi 28-satr, FK yo'q; PostgreSQL'da yurgizilgan `orderbot-ai2/p1/07-fk-*`), commit 6110581d, deploy **gsxmq0whz**, e2e saytda `passed: true`. Jest-2 RU jadvali xatosi (modul darajasidagi `t()`) tuzatildi. **Qaror sahifasi v8** — 2 savol: 1) Jest-1: `toBeTruthy` tekshiruvini (20-ekran) LineCheck'ga aylantirish — tavsiya A; 2) CI/CD-1 → CI/CD-2 → WS-1 → WS-2 → Webhook: har biriga 2 agent — tavsiya A. **Agentlar yuborilmagan — javob kutilmoqda.** Generator `tungi-qa/sahifa/qur-v8.py <deploy>`.
 

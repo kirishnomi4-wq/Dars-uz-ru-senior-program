@@ -1,0 +1,44 @@
+# TUZATILGAN nusxa: src/api/live/panel/orders-panel.html:118 — «setState('disconnected');» → «setState(socket.active ? 'connecting' : 'disconnected');»
+# panel: http://localhost:3100/admin/panel · token #token · tugma #connect · holat #stateText
+  0.7s  [server] Server 3100-portda ishlayapti
+  0.8s  panel ochildi: http://localhost:3100/admin/panel
+  0.8s  [konsol xato] Failed to load resource: the server responded with a status of 404 (Not Found)
+  0.8s  token kiritildi (#token)
+  2.2s  [tarmoq] GET http://localhost:3100/socket.io/?EIO=4&transport=polling
+  2.2s  bosildi: #connect
+  2.2s  HOLAT: «ulanmoqda»
+  2.2s  [tarmoq] POST http://localhost:3100/socket.io/?EIO=4&transport=polling&sid=Fyrk_88y2UU7BnZdAAAA
+  2.2s  [tarmoq] GET http://localhost:3100/socket.io/?EIO=4&transport=polling&sid=Fyrk_88y2UU7BnZdAAAA
+  2.2s  [tarmoq] websocket ws://localhost:3100/socket.io/?EIO=4&transport=websocket&sid=Fyrk_88y2UU7BnZdAAAA
+  2.2s  [tarmoq] GET http://localhost:3100/socket.io/?EIO=4&transport=polling&sid=Fyrk_88y2UU7BnZdAAAA
+  2.2s  [tarmoq] GET http://localhost:3100/admin/orders → 200 · Authorization: bor
+  2.4s  HOLAT: «ulangan»
+  6.7s  [server] — Bobur botda buyurtma beradi (/start → Klaviatura → Buyurtma → telefon)
+  6.7s  [server] bot → 5987654321: Salom, Bobur! Bu CoddyCamp do'koni boti.
+  6.7s  [server] bot → 5987654321: Buyurtma #3 qabul qilindi!
+  6.7s  [server] bot → 111: 🆕 Yangi buyurtma #3 — Bobur, 120 000 so'm. /orders
+  6.8s  [tarmoq] GET http://localhost:3100/admin/orders → 200 · Authorization: bor
+  8.7s  [server] — admin (Jasur) #3 ni tasdiqlaydi
+  8.8s  [server] bot → 111: Salom, Jasur! Bu CoddyCamp do'koni boti.
+  8.8s  [server] bot → 111: #3 · Bobur · 120 000 so'm · ✅ Tasdiqlangan
+  8.8s  [server] bot → 5987654321: Buyurtmangiz #3: ✅ Tasdiqlangan
+  8.8s  [tarmoq] GET http://localhost:3100/admin/orders → 200 · Authorization: bor
+ 15.5s  — server to'xtatildi (Ctrl+C)
+ 15.7s  HOLAT: «ulanmoqda»
+ 16.7s  [tarmoq] GET http://localhost:3100/socket.io/?EIO=4&transport=polling
+ 16.7s  [konsol xato] Failed to load resource: net::ERR_CONNECTION_REFUSED
+ 18.5s  [tarmoq] GET http://localhost:3100/socket.io/?EIO=4&transport=polling
+ 18.5s  [konsol xato] Failed to load resource: net::ERR_CONNECTION_REFUSED
+ 22.0s  [tarmoq] GET http://localhost:3100/socket.io/?EIO=4&transport=polling
+ 22.0s  [konsol xato] Failed to load resource: net::ERR_CONNECTION_REFUSED
+ 27.0s  [tarmoq] GET http://localhost:3100/socket.io/?EIO=4&transport=polling
+ 27.0s  [konsol xato] Failed to load resource: net::ERR_CONNECTION_REFUSED
+ 27.7s  — server qayta ishga tushirildi
+ 28.2s  [server] Server 3100-portda ishlayapti
+ 32.0s  [tarmoq] GET http://localhost:3100/socket.io/?EIO=4&transport=polling
+ 32.0s  [tarmoq] POST http://localhost:3100/socket.io/?EIO=4&transport=polling&sid=f_idOuRBtzFWWq03AAAA
+ 32.0s  [tarmoq] GET http://localhost:3100/socket.io/?EIO=4&transport=polling&sid=f_idOuRBtzFWWq03AAAA
+ 32.0s  [tarmoq] websocket ws://localhost:3100/socket.io/?EIO=4&transport=websocket&sid=f_idOuRBtzFWWq03AAAA
+ 32.0s  [tarmoq] GET http://localhost:3100/admin/orders → 200 · Authorization: bor
+ 32.1s  HOLAT: «ulangan»
+ 38.4s  ro'yxat oxirida (3 qator): #3 CONFIRMED 120000 +998907654321 11/26/2026, 6:25:45 PM | #2 CONFIRMED 120000 +998907654321 11/26/2026, 6:24:33 PM | #1 CONFIRMED 120000 +998907654321 11/26/2026, 6:24:21 PM

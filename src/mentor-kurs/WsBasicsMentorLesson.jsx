@@ -4127,7 +4127,7 @@ const MDT = {
  "5": {
   "type": "MCRetry",
   "kicker": "Tekshiruv 1",
-  "eyebrow": "Tekshiruv · 1 / 4",
+  "eyebrow": "Tekshiruv · 1 / 5",
   "title": "npm run live -- \"\" — tokensiz ulanamiz. Gateway disconnect() qiladi. Terminal klienti nima yozadi?",
   "q": "Gateway'ni ko'rdingiz, endi tekshirib olaylik. Birinchi tekshiruv. Terminal klientini tokensiz ishga tushirdik. Gateway tokenni rad etadi va disconnect qiladi. Klient terminalida nima chiqadi? Variantni tanlang.",
   "ok": "To'g'ri. Ulanish avval ochiladi, chunki token handle connection ichida, ulanish ochilgandan keyin tekshiriladi. Shuning uchun bir lahza connect, keyin io server disconnect, active false: server yopgan ulanishga klient o'zi qayta ulanmaydi. Demak, bu holatda panel belgisi ulanmagan, sabab token.",
@@ -4351,7 +4351,7 @@ const MDT = {
  "11": {
   "type": "LineCheck",
   "kicker": "Tekshiruv 2",
-  "eyebrow": "Tekshiruv · 2 / 4 — qaysi satr xato?",
+  "eyebrow": "Tekshiruv · 2 / 5 — qaysi satr xato?",
   "title": "Bu panelda belgi «Ulangan», terminal klienti order-changed ni oladi, lekin brauzerda yangi qator chiqmaydi. Sababchi satrni toping",
   "q": "Panel kodini ko'rdingiz, endi o'zingiz toping. Ikkinchi tekshiruv. Bu panelda belgi ulangan, terminal klienti hodisani oladi, lekin brauzerda yangi qator chiqmaydi. Bo'lakda bitta satr funksiyani chaqirmaydi, faqat qaytaradi. O'sha satrni bosing.",
   "ok": "To'g'ri. Strelka funksiya yukla'ni qaytaradi, lekin chaqirmaydi: qavs yo'q. Hodisa keladi, tinglovchi ishlaydi, get so'rovi ketmaydi, ro'yxat eski qoladi. Brauzerda o'n besh soniya kutdik, ro'yxat o'zgarmadi, terminal klienti esa ikkala hodisani ko'rdi. Demak, hodisa kelsa-yu ekran o'zgarmasa, tinglovchi ichini tekshiring.",
@@ -4530,7 +4530,7 @@ const MDT = {
  "16": {
   "type": "MCRetry",
   "kicker": "Tekshiruv 3",
-  "eyebrow": "Tekshiruv · 3 / 4",
+  "eyebrow": "Tekshiruv · 3 / 5",
   "title": "Admin noutbukida Wi-Fi o'chdi: ulanish uzilmadi, lekin paket ham o'tmaydi. Panel belgisi qachon «Ulanmoqda…» bo'ladi?",
   "q": "Muzlashni ko'rdingiz, endi tekshirib olaylik. Uchinchi tekshiruv. Admin noutbukida Wi-Fi o'chdi: ulanish uzilmadi, lekin hech narsa o'tmaydi. Panel belgisi qachon ulanmoqda bo'ladi? Variantni tanlang.",
   "ok": "To'g'ri. Ulanish rasman uzilmagan, shuning uchun hech kim darhol aytmaydi. Server har yigirma besh soniyada ping yuboradi va yigirma soniya kutadi; javob kelmasa ping timeout, belgi ulanmoqda. Eng uzog'i qirq besh soniya. Demak, javob bermaydigan tarmoqni faqat ping aniqlaydi, kechikish bilan.",
@@ -4553,27 +4553,27 @@ const MDT = {
  "17": {
   "type": "Lesson",
   "kicker": "5-bosqich · AI",
-  "title": "Yangi ko'nikma davomi: ikki AI'ga bitta oddiy prompt — «jonli panel, WebSocket bilan»; ikkalasi ishlaydigan panel yozdi, ikkalasi bir xil yo'lni tanladi",
+  "title": "Yangi ko'nikma davomi: ikki AI'ga bitta vazifa ikki xil topshiriq bilan — oddiysida ikkalasi xom ws tanladi, socket.io tilidagisida aytilgan yo'ldan bordi",
   "seg": [
    [
     "a",
-    "Yana AI bosqichi: <b>panel yozdi AI, siz qabul qilasiz</b> — oddiy prompt, ishorasiz",
-    "Avvalgi darslardagi kabi oxirgi bosqich AI bilan. Prompt oddiy: do'kon admini uchun jonli buyurtmalar paneli, bot buyurtma olsa yoki holat o'zgarsa, sahifa o'zi yangilansin, WebSocket bilan. Socket.io, token, hodisa tarkibi, bu so'zlar promptda yo'q."
+    "Yana AI bosqichi: <b>panelni AI yozadi, siz qabul qilasiz</b> — bitta vazifa, ikki topshiriq",
+    "Avvalgi darslardagi kabi oxirgi bosqich AI bilan. Ikki xil AI'ga bitta vazifani ikki xil topshiriq bilan berdik: do'kon admini uchun jonli buyurtmalar paneli. Har AI loyihaning alohida nusxasida ishladi, baza va Telegram'siz."
    ],
    [
     "b",
-    "Ikkalasi <b>xom <code>ws</code></b> tanladi — socket.io emas; qayta ulanishni o'zi yozdi",
-    "Ikkala AI ham bir xil yo'lni tanladi: socket.io emas, xom ws kutubxonasi. Brauzerda kutubxonasiz. Ishlaydi, lekin qayta ulanish, ping, polling'ga tushish, bularni o'zi qo'lda yozgan. Shuning uchun birinchisi sakkiz yuz ellik besh satr, ikkinchisi besh yuz o'n ikki."
+    "Ikki topshiriq: <b>oddiy</b> — «WebSocket bilan»; <b>socket.io tilida</b> — gateway, token <code>auth</code> da, konvert, uch holat",
+    "Birinchi topshiriq oddiy: sahifa o'zi yangilansin, WebSocket bilan. Ikkinchisi socket.io tilida: alohida gateway, token handshake auth'da, manzilga emas, hodisada faqat orderId va reason, COMMIT'dan keyin. Panel uch holatni ko'rsatsin va ro'yxatni token bilan qayta so'rasin. Bular siz 1–4-bosqichda ko'rgan qarorlar."
    ],
    [
     "c",
-    "Ikkalasi tokenni o'zi qo'shdi — lekin <b>URL'da: <code>?token=</code></b>; hodisada butun buyurtma",
-    "Yaxshi tomoni: promptda yo'q bo'lsa ham, ikkalasi tokenni o'zi qo'shdi, telefon raqamlari bor deb. Lekin token manzilda: savol belgisi token. Va har hodisada butun buyurtma ketadi, mijoz telefoni bilan. Ulanganda esa to'liq ro'yxat keladi."
+    "Oddiy: ikkalasi <b>xom <code>ws</code></b>, token <b>URL'da</b>, hodisada butun buyurtma",
+    "Oddiy topshiriqda ikkala AI ham socket.io emas, xom ws tanladi: qayta ulanish va pingni qo'lda yozdi. Tokenni o'zi qo'shdi, lekin manzilda: savol belgisi token. Har hodisada butun buyurtma ketadi, mijoz telefoni bilan. Ikkalasi bazasiz, mock bilan sinagan."
    ],
    [
     "d",
-    "Xulosa: ikkalasi <b>bazasiz, mock bilan sinagan</b> — haqiqiy bazada biz sinab ko'ramiz",
-    "Xulosa: ikkala javob ham ishonchli ko'rinadi, testlari yashil. Lekin ikkalasi o'zi aytdi: Postgres yo'q edi, haqiqiy bot, baza va panel oqimi sinalmadi. Keyingi ekranda ikkalasini haqiqiy bazada, haqiqiy bot oqimi bilan sinaymiz."
+    "socket.io tilida: <b>aytilgan yo'l</b> — token <code>auth</code> da, konvert; haqiqiy bazada to'rttalasi yashil",
+    "Socket.io tilidagi topshiriqda ikkalasi aytilganini qildi: socket.io, token auth'da, manzildagi token rad etiladi, hodisada faqat konvert. Haqiqiy bazada testlar va smoke yashil. Lekin ikkalasi panelni brauzerda ochmagan. Biz ochdik, bittasida xato chiqdi, uni beshinchi tekshiruvda topasiz. Avval oddiy topshiriqni haqiqiy bazada ko'ramiz."
    ]
   ]
  },
@@ -4607,7 +4607,7 @@ const MDT = {
  "19": {
   "type": "MCRetry",
   "kicker": "Tekshiruv 4",
-  "eyebrow": "Tekshiruv · 4 / 4",
+  "eyebrow": "Tekshiruv · 4 / 5",
   "title": "AI paneli ws://…/ws/orders?token=panel-sir ga ulanadi. Ishlaydi, server tokenni tekshiradi. Bu yerda nima xavf?",
   "q": "AI panellarini ko'rdingiz, endi tekshirib olaylik. To'rtinchi tekshiruv. AI paneli tokenni manzilga qo'shib ulanadi, savol belgisi token. Server uni tekshiradi, hammasi ishlaydi. Bu yerda nima xavf? Variantni tanlang.",
   "ok": "To'g'ri. Tekshiruv ishlaydi, xavf boshqa joyda: manzil ko'p joyga yoziladi. Brauzer tarixi, server va proxy loglari, hosting monitoringi, ularning hammasida token ochiq qoladi. Socket.io'da token auth bilan, ulanish ma'lumotida ketadi. Demak, maxfiy qiymat manzilga emas, sarlavha yoki ulanish ma'lumotiga yoziladi.",
@@ -5343,6 +5343,51 @@ const P7 = mkPractice(7, [[], [0, 1], [2, 3], []], {
   code: [{ step: 1, file: F.env, lines: kod('ENV', { [lineN('ENV', /ADMIN_PANEL_TOKEN/)]: 'e' }) }, { step: 2, file: F.cli, lines: kod('CLIENT'), copy: false }],
 });
 function ScreenP7(p) { return <Practice p={p} S={P7.S} steps={P7.steps} trouble={P7.trouble} proof={P7.proof} code={P7.code} tree={FILES()} />; }
+// ============================================================
+//  20 (saytda) · Tekshiruv 5 — 2-AI paneli (socket.io tilida): qaysi satr server o'chganda «ulanmagan» qo'yadi (F-1125-01, M56; MD «## AI-T5»)
+//  Matn shu yerda (generator o'qimaydi), RU — t(). Haqiqiy kod: feedback/F-1029-02-mentor-kurs/manba/ws1v2-ai/p2/ai2/orders-panel.html
+//  110–125 (aynan, dasturda ko'chirilgan). Haqiqiy brauzerda (ws1v2-p2-panel.mjs): server Ctrl+C → 16 s «ulanmagan», socket.io o'zi urinib ulandi (p2/ai2/05-panel.txt).
+//  Tuzatish yurgizilgan: 118 → socket.active bilan — «ulanmoqda», keyin «ulangan» (p2/ai2/06-tuzatish-panel.txt). Explorer yo'q (M61-3).
+// ============================================================
+const LC5_SRC = [
+  [110, "        socket = io({ auth: { token: token }, reconnectionAttempts: 10 });"],
+  [111, "        setState('connecting');"],
+  [112, "        say('');"],
+  [113, ""],
+  [114, "        socket.on('connect', function () { setState('connected'); say(''); loadOrders(); });"],
+  [115, "        socket.on('order:changed', function () { loadOrders(); });"],
+  [116, "        socket.on('connect_error', function (err) {"],
+  [117, "          // Server tokenni rad etdi (yoki tarmoq yo'q) — socket o'zi qayta urinmaydi"],
+  [118, "          setState('disconnected');"],
+  [119, "          say(err && err.message === 'UNAUTHORIZED' ? 'Token noto\\'g\\'ri — ulanish rad etildi' : 'Ulanib bo\\'lmadi');"],
+  [120, "        });"],
+  [121, "        socket.on('disconnect', function () {"],
+  [122, "          // socket.active = true bo'lsa, kutubxona o'zi qayta ulanmoqda"],
+  [123, "          setState(socket.active ? 'connecting' : 'disconnected');"],
+  [124, "        });"],
+  [125, "        socket.io.on('reconnect_attempt', function () { setState('connecting'); });"]
+];
+// 119-satr 1280 da uzun — matn o'zgarmaydi, faqat tor ekranda keyingi qatorga o'tadi (M61-3)
+const WRAP = (h) => '<span style="white-space:pre-wrap;overflow-wrap:anywhere">' + h + '</span>';
+const LC5_LINES = LC5_SRC.map(([n, s]) => ({ n, h: !s ? '' : s.length > 100 ? WRAP(tsLine(s)) : tsLine(s) }));
+const LC5_TARGET = LC5_LINES.findIndex((l) => l.n === 118);
+const LC5_FIXED = LC5_LINES.flatMap((l) => (l.n === 118 ? [{ ...l, n: '', gone: true }, { n: 118, neu: true, h: tsLine("          setState(socket.active ? 'connecting' : 'disconnected');") }] : [l]));
+// Natija — haqiqiy brauzer, server Ctrl+C, 12 s, qayta yondi (05-panel.txt, 06-tuzatish-panel.txt); funksiya — t() til tanlangandan keyin
+const LC5_RUN = () => [
+  { n: '', h: t('<span class="p">AI yozgani</span> · server to\'xtadi → <span class="er">ulanmagan 16 s</span> (socket.io shu vaqt 4 marta urindi) → ulangan', '<span class="p">как написал AI</span> · сервер остановлен → <span class="er">ulanmagan 16 с</span> (socket.io за это время пробовал 4 раза) → ulangan') },
+  { n: '', h: t('<span class="p">tuzatilgani</span> · server to\'xtadi → <span class="ok">ulanmoqda 16 s</span> → ulangan (o\'zi, hech narsa bosilmadi)', '<span class="p">исправленный</span> · сервер остановлен → <span class="ok">ulanmoqda 16 с</span> → ulangan (сам, ничего не нажимали)') },
+];
+function ScreenAI5(p) {
+  return <LineCheck {...p} kicker={t('Tekshiruv 5', 'Проверка 5')} eyebrow={t('Tekshiruv · 5 / 5 — qaysi satr?', 'Проверка · 5 / 5 — какая строка?')}
+    title={t("Server 12 soniya o'chdi. socket.io o'zi qayta urinib ulandi, lekin 2-AI paneli 16 soniya «ulanmagan» ko'rsatdi. Qaysi satr?", 'Сервер был выключен 12 секунд. socket.io сам пробовал снова и подключился, но панель 2-го AI 16 секунд показывала «ulanmagan». Какая строка?')}
+    task={t("Qoida (13-ekran): uzilish yoki xato bo'lsa, <code>active</code> bo'lsa «ulanmoqda», bo'lmasa «ulanmagan». Bu 2-AI ning socket.io tilidagi topshiriqdagi paneli. Haqiqiy brauzerda serverni o'chirib-yoqdik. <b>Qaysi satr holatni noto'g'ri qo'yadi? Bosing.</b>", 'Правило (13-й экран): при разрыве или ошибке — если <code>active</code>, то «ulanmoqda», иначе «ulanmagan». Это панель 2-го AI из задания на языке socket.io. В настоящем браузере мы выключили и включили сервер. <b>Какая строка ставит состояние неправильно? Нажмите.</b>')}
+    q={t("Beshinchi, oxirgi tekshiruv. Bu ikkinchi AI socket.io tilidagi topshiriqda yozgan panel. Haqiqiy brauzerda serverni o'chirib, o'n ikki soniyadan keyin yoqdik. Socket.io o'zi qayta urindi va ulandi, lekin panel o'n olti soniya ulanmagan deb turdi. Qaysi satr holatni noto'g'ri qo'yadi? O'sha satrni bosing.", 'Пятая, последняя проверка. Это панель, которую второй AI написал в задании на языке socket.io. В настоящем браузере мы выключили сервер и через двенадцать секунд включили. Socket.io сам пробовал снова и подключился, но панель шестнадцать секунд показывала ulanmagan. Какая строка ставит состояние неправильно? Нажмите на эту строку.')}
+    file={t('orders-panel.html · 2-AI, socket.io tilida', 'orders-panel.html · 2-й AI, на языке socket.io')} lines={LC5_LINES} target={LC5_TARGET}
+    fixed={LC5_FIXED} fixedExtra={[{ file: t('haqiqiy brauzer · server Ctrl+C, 12 s, qayta yondi', 'настоящий браузер · сервер Ctrl+C, 12 с, снова включён'), lines: LC5_RUN() }]}
+    ok={t("To'g'ri. Bir yuz o'n sakkizinchi satr har qanday ulanish xatosida ulanmagan qo'yadi. Ustidagi izoh qayta urinmaydi deydi, lekin server o'chganda socket.io qayta urinadi, active true. Pastdagi disconnect satrida AI active'ni tekshirgan, bu yerda unutgan. Tuzatdik: xuddi shu sinovda panel ulanmoqda dedi va o'zi ulandi. Demak, AI panelini serverni o'chirib-yoqib, brauzerda tekshiring.", 'Верно. Строка сто восемнадцать при любой ошибке подключения ставит ulanmagan. Комментарий над ней говорит, что повторов не будет, но когда сервер выключен, socket.io пробует снова, active true. В строке disconnect ниже AI проверил active, а здесь забыл. Исправили: в той же проверке панель показала ulanmoqda и подключилась сама. Итак, панель от AI проверяйте в браузере, выключая и включая сервер.')}
+    okShort={<span dangerouslySetInnerHTML={html(t("118-satr: <code>connect_error</code> da doim «ulanmagan». Server o'chganda socket.io qayta urinadi (<code>active=true</code>). <code>socket.active ? 'connecting' : 'disconnected'</code> bilan — «ulanmoqda», keyin o'zi «ulangan».", "Строка 118: в <code>connect_error</code> всегда «ulanmagan». Когда сервер выключен, socket.io пробует снова (<code>active=true</code>). С <code>socket.active ? 'connecting' : 'disconnected'</code> — «ulanmoqda», потом сам «ulangan»."))} />}
+    hint={t("Bu satr holatni to'g'ri qo'yadi yoki holatga tegmaydi. Ulanish xatosi kelganda holatni qaysi satr qo'yadi va u active'ga qaraydimi?", 'Эта строка ставит состояние правильно или не трогает его. Какая строка ставит состояние при ошибке подключения, и смотрит ли она на active?')} />;
+}
 
 // ============================================================
 //  8 · Hodisa: tranzaksiyadan keyin, ichida faqat «nima o'zgardi» (telegram.service.ts, admin.controller.ts)
@@ -5529,19 +5574,28 @@ function Cmp17() {
     <div className="z-rule">{t("Ikkalasi ishonchli ko'rinadi, testlari yashil — lekin ", "Оба выглядят надёжно, тесты зелёные — но ")}<b>{t("bazasiz sinagan", "проверяли без базы")}</b>{t(". Keyingi ekranda haqiqiy bazada sinaymiz.", ". На следующем экране проверим на настоящей базе.")}</div>
   </div>;
 }
+// F-1125-01 (26.11, M56): 2-topshiriq «socket.io tilida» — manba/ws1v2-ai/p2-prompt.txt (aynan), natija p2/XULOSA.md; jadval — funksiya (t() til tanlangandan keyin)
+const P2_WS = "OrderBotNest'ga do'kon admini uchun jonli buyurtmalar paneli qo'sh, socket.io bilan. Server: alohida gateway; ulanishda admin tokeni handshake'dagi auth bilan tekshirilsin (manzilga qo'shilmasin), noto'g'ri yoki yo'q bo'lsa ulanish rad etilsin. Hodisa: bot yangi buyurtma olganda yoki admin holatni o'zgartirganda — faqat konvert { orderId, reason }, buyurtmaning o'zi emas; hodisa tranzaksiya COMMIT bo'lgandan keyin yuborilsin. Panel (oddiy HTML sahifa): ulanish holatini uch xil ko'rsatsin (ulangan, ulanmoqda, ulanmagan), hodisa kelganda ro'yxatni token bilan GET orqali qayta so'rasin. Mavjud testlar yashil qolsin. Qaysi fayllar qo'shilgani va o'zgarganini yoz.";
+const RES17 = () => [
+  [t('1-AI (kuchli model)', '1-й AI (сильная модель)'), <>+855 {t('satr', 'строк')} · {t('xom', 'голый')} <code>ws</code> · <code>?token=</code></>, <>+745 {t('satr', 'строк')} · socket.io <code>/admin</code> · <code>auth.token</code> · <code>{'{ orderId, reason }'}</code></>],
+  [t('2-AI (kuchsizroq model)', '2-й AI (модель слабее)'), <>+512 {t('satr', 'строк')} · {t('xom', 'голый')} <code>ws</code> · <code>?token=</code></>, <>+494 {t('satr', 'строки')} · socket.io · <code>auth.token</code> · <code>{'{ orderId, reason }'}</code></>],
+  [t('Haqiqiy bazada', 'На настоящей базе'), <>tsc ✓ · test 35/35, 28/28 · smoke 5/5</>, <>tsc ✓ · test 39/39, 36/36 · smoke 5/5 · {t("manzildagi token", 'токен в адресе')} <b className="ok">{t('rad', 'отклонён')}</b></>],
+];
 const S17 = mkS(17, [{ v: 'stage' }, { v: 'prompt' }, { v: 'cards' }, { v: 'quote' }]);
 function Screen17(p) {
   return <Lesson p={p} S={S17} scene={({ seg }) => <>
     {(seg.v === 'stage' || seg.v === 'prompt') && <div className="c1-stage">
       <div style={{ '--c': T.ink3, opacity: 0.45 }}><h4>{t("1–4-bosqich · siz", "Этапы 1–4 · вы")}</h4><p>{t("gateway, token, hodisa, panel, uch holat", "gateway, токен, событие, панель, три состояния")}</p></div>
-      <div style={{ '--c': C1.ai }}><h4>{t("5-bosqich · AI yozadi, siz qabul qilasiz", "Этап 5 · пишет AI, вы принимаете")}</h4><p>{t("bitta prompt → ikki panel → haqiqiy bazada sinov", "один промпт → две панели → проверка на настоящей базе")}</p></div>
+      <div style={{ '--c': C1.ai }}><h4>{t("5-bosqich · AI yozadi, siz qabul qilasiz", "Этап 5 · пишет AI, вы принимаете")}</h4><p>{t("bitta vazifa, ikki topshiriq → to'rt panel → haqiqiy bazada va brauzerda sinov", "одна задача, два задания → четыре панели → проверка на настоящей базе и в браузере")}</p></div>
     </div>}
-    {seg.v === 'prompt' && <div style={{ marginTop: 10 }}><AiReply who={t("Prompt — ikkala AI'ga bir xil", "Промпт — одинаковый для обоих AI")} prompt={KOD.PROMPT1} tag={t("ishorasiz: socket.io, token, hodisa tarkibi yo'q", "без подсказок: нет socket.io, токена, состава события")} /></div>}
-    {seg.v === 'cards' && <div className="pg-two">
-      <AiReply who={t("1-AI (kuchli model)", "1-й AI (сильная модель)")} said={<>{KOD.AI.ai1.stat}{t(" · xom ", " · голый ")}<code>ws</code> (<code>@nestjs/platform-ws</code>) · <code>ws://…/admin/ws?token=…</code>{t(" · ulanganda 30 ta (snapshot), keyin ", " · при подключении 30 (snapshot), потом ")}<code>order/created</code>, <code>order/updated</code> — <b>{t("butun buyurtma", "весь заказ")}</b> · <code>OrderService</code>{t(" va uning testi o'zgardi · ", " и его тест изменены · ")}<code>timingSafeEqual</code>, <code>textContent</code></>} />
-      <AiReply who={t("2-AI (kuchsizroq model)", "2-й AI (модель слабее)")} said={<>{KOD.AI.ai2.stat}{t(" · xuddi shu yo'l: xom ", " · тот же путь: голый ")}<code>ws</code> · <code>/ws/orders?token=…</code> · snapshot 50 ta · <code>created</code> / <code>updated</code>{t(" — butun buyurtma · ", " — весь заказ · ")}<code>OrderService</code>{t(" va testi o'zgardi", " и тест изменены")}</>} />
+    {seg.v === 'prompt' && <div className="pg-two" style={{ marginTop: 10 }}>
+      <AiReply who={t("1-topshiriq · oddiy", "1-е задание · простое")} prompt={KOD.PROMPT1} tag={t("haqiqiy yurgizish · 04.11", "настоящий запуск · 04.11")} />
+      <AiReply who={t("2-topshiriq · socket.io tilida", "2-е задание · на языке socket.io")} prompt={P2_WS} tag={t("haqiqiy yurgizish · 26.11", "настоящий запуск · 26.11")} hl />
     </div>}
-    {seg.v === 'quote' && <Cmp17 />}
+    {seg.v === 'cards' && <Cmp17 />}
+    {seg.v === 'quote' && <div className="mk-light" style={{ padding: 12 }}><table className="c1-res"><thead><tr><th />
+      <th>{t("1-topshiriq · oddiy", "1-е задание · простое")}</th><th>{t("2-topshiriq · socket.io tilida", "2-е задание · на языке socket.io")}</th></tr></thead>
+      <tbody>{RES17().map(([who, a, b]) => <tr key={who}><td>{who}</td><td>{a}</td><td>{b}</td></tr>)}</tbody></table></div>}
   </>} />;
 }
 
@@ -5856,7 +5910,7 @@ function Cover({ onStart, resume }) {
     </div></div>
   );
 }
-const SCREENS = [Screen1, Screen2, Screen3, Screen4, Screen5, Screen6, ScreenP7, Screen8, Screen9, Screen10, Screen11, ScreenP12, Screen13, Screen14, Screen15, Screen16, Screen17, Screen18, Screen19, ScreenP20, Screen21, Screen22, Screen23, Screen24, Screen25];
+const SCREENS = [Screen1, Screen2, Screen3, Screen4, Screen5, Screen6, ScreenP7, Screen8, Screen9, Screen10, Screen11, ScreenP12, Screen13, Screen14, Screen15, Screen16, Screen17, Screen18, Screen19, ScreenAI5, ScreenP20, Screen21, Screen22, Screen23, Screen24, Screen25];
 const PRACTICE_COUNT = [ScreenP7, ScreenP12, ScreenP20].filter((S) => SCREENS.includes(S)).length; // 26.11 (F-1125-01): havola bo'yicha — build (minify) funksiya nomini qisqartiradi, nom bo'yicha son 0 chiqib passed doim false edi
 export default function WsBasicsMentorLesson({ studentName, lang = 'uz', onFinished, startAt }) {
   setLang(lang);
@@ -5942,7 +5996,7 @@ ru(HOMEWORK25, [
   { t: 'Сдача — git push → ссылка на репозиторий в домашнее задание на платформе' },
 ]);
 RU_S.TITLE = 'Живая панель: сервер сам присылает сообщение';
-RU_S.COVER = ['Всего около 1 часа 15–30 минут: озвучка ~25 минут · три практики 50–65 минут · 4 проверки · самопроверка 8 вопросов. После экрана 12 можно сделать перерыв', 'Нужно: урок для менторов CI/CD-2 (ваша копия OrderBotNest) · токен бота и PostgreSQL с урока Telegraf · Node.js 20+ · VS Code · браузер · AI-помощник', 'Проект: github.com/Azizbekcrypto/OrderBotNest — ws1-start (= cicd2-done) → ws1-done; каждый вывод — с настоящих сервера, базы и браузера'];
+RU_S.COVER = ['Всего около 1 часа 15–30 минут: озвучка ~25 минут · три практики 50–65 минут · 5 проверок · самопроверка 8 вопросов. После экрана 12 можно сделать перерыв', 'Нужно: урок для менторов CI/CD-2 (ваша копия OrderBotNest) · токен бота и PostgreSQL с урока Telegraf · Node.js 20+ · VS Code · браузер · AI-помощник', 'Проект: github.com/Azizbekcrypto/OrderBotNest — ws1-start (= cicd2-done) → ws1-done; каждый вывод — с настоящих сервера, базы и браузера'];
 RU_S.FIN_INTRO = 'Вы всё посмотрели, теперь проверьте себя. Итоговый тест, восемь вопросов: запрос–ответ, токен, return, состав события, слушатель, три состояния, ping и токен у AI. На каждый вопрос одна попытка, после ответа откроются верный ответ и пояснение. Шесть и больше — урок усвоен. Если меньше, вернитесь к указанным экранам и пройдите тест заново.';
 RU_S.FIN_PASS = 'Урок усвоен. Теперь, если ученик скажет, что экран не меняется, вы сначала посмотрите на знак, потом в терминал сервера.';
 RU_S.NEXT_T = 'WebSocket: если соединение оборвалось';
@@ -6078,7 +6132,7 @@ const RU_MDT = {
  },
  "5": {
   "kicker": "Проверка 1",
-  "eyebrow": "Проверка · 1 / 4",
+  "eyebrow": "Проверка · 1 / 5",
   "title": "npm run live -- \"\" — подключаемся без токена. Gateway делает disconnect(). Что напишет терминальный клиент?",
   "q": "Вы видели gateway, теперь проверим. Первая проверка. Запустили терминальный клиент без токена. Gateway отклоняет токен и делает disconnect. Что выйдет в терминале клиента? Выберите вариант.",
   "ok": "Верно. Соединение сначала открывается, потому что токен проверяется внутри handle connection, уже после открытия соединения. Поэтому на мгновение connect, потом io server disconnect, active false: к соединению, закрытому сервером, клиент сам не переподключается. Значит, в этом случае знак панели «не подключено», причина — токен.",
@@ -6263,7 +6317,7 @@ const RU_MDT = {
  },
  "11": {
   "kicker": "Проверка 2",
-  "eyebrow": "Проверка · 2 / 4 — какая строка с ошибкой?",
+  "eyebrow": "Проверка · 2 / 5 — какая строка с ошибкой?",
   "title": "В этой панели знак «Ulangan», терминальный клиент получает order-changed, но в браузере новая строка не появляется. Найдите строку-виновника",
   "q": "Вы видели код панели, теперь найдите сами. Вторая проверка. В этой панели знак «подключено», терминальный клиент получает событие, но в браузере новая строка не появляется. Одна строка во фрагменте не вызывает функцию, а только возвращает её. Нажмите на эту строку.",
   "ok": "Верно. Стрелочная функция возвращает yukla, но не вызывает: скобок нет. Событие приходит, слушатель срабатывает, get-запрос не уходит, список остаётся старым. Мы ждали в браузере пятнадцать секунд, список не изменился, а терминальный клиент видел оба события. Значит, если событие приходит, а экран не меняется, проверьте, что внутри слушателя.",
@@ -6413,7 +6467,7 @@ const RU_MDT = {
  },
  "16": {
   "kicker": "Проверка 3",
-  "eyebrow": "Проверка · 3 / 4",
+  "eyebrow": "Проверка · 3 / 5",
   "title": "На ноутбуке админа выключился Wi-Fi: соединение не оборвалось, но и пакеты не проходят. Когда знак панели станет «Ulanmoqda…»?",
   "q": "Вы видели заморозку, теперь проверим. Третья проверка. На ноутбуке админа выключился Wi-Fi: соединение не оборвалось, но ничего не проходит. Когда знак панели станет «подключается»? Выберите вариант.",
   "ok": "Верно. Официально соединение не оборвалось, поэтому сразу никто не скажет. Сервер каждые двадцать пять секунд шлёт ping и ждёт двадцать секунд; если ответа нет — ping timeout, знак «подключается». Максимум — сорок пять секунд. Значит, неотвечающую сеть определяет только ping, с задержкой.",
@@ -6434,23 +6488,23 @@ const RU_MDT = {
  },
  "17": {
   "kicker": "Этап 5 · AI",
-  "title": "Продолжение нового навыка: двум AI один простой промпт — «живая панель, на WebSocket»; оба написали рабочую панель, оба выбрали один путь",
+  "title": "Продолжение нового навыка: двум AI одна задача в двух разных заданиях — в простом оба выбрали голый ws, в задании на языке socket.io пошли сказанным путём",
   "seg": {
    "a": [
-    "Снова этап AI: <b>панель написал AI, вы принимаете</b> — простой промпт, без подсказок",
-    "Как на прошлых уроках, последний этап — с AI. Промпт простой: живая панель заказов для админа магазина, если бот получил заказ или изменился статус, страница обновляется сама, на WebSocket. Socket.io, токен, состав события — этих слов в промпте нет."
+    "Снова этап AI: <b>панель пишет AI, вы принимаете</b> — одна задача, два задания",
+    "Как на прошлых уроках, последний этап — с AI. Двум разным AI мы дали одну задачу в двух разных заданиях: живая панель заказов для админа магазина. Каждый AI работал в отдельной копии проекта, без базы и Telegram."
    ],
    "b": [
-    "Оба выбрали <b>голый <code>ws</code></b> — не socket.io; переподключение написали сами",
-    "Оба AI выбрали один путь: не socket.io, а голую библиотеку ws. В браузере без библиотеки. Работает, но переподключение, ping, откат на polling они написали вручную. Поэтому у первого восемьсот пятьдесят пять строк, у второго пятьсот двенадцать."
+    "Два задания: <b>простое</b> — «через WebSocket»; <b>на языке socket.io</b> — gateway, токен в <code>auth</code>, конверт, три состояния",
+    "Первое задание простое: страница обновляется сама, через WebSocket. Второе на языке socket.io: отдельный gateway, токен в handshake auth, не в адресе, в событии только orderId и reason, после COMMIT. Панель показывает три состояния и заново запрашивает список с токеном. Это решения, которые вы видели на этапах 1–4."
    ],
    "c": [
-    "Оба сами добавили токен — но <b>в URL: <code>?token=</code></b>; в событии весь заказ",
-    "Хорошая сторона: хоть в промпте этого нет, оба сами добавили токен, потому что есть номера телефонов. Но токен в адресе: знак вопроса token. И в каждом событии уходит весь заказ, с телефоном клиента. А при подключении приходит полный список."
+    "Простое: оба <b>голый <code>ws</code></b>, токен <b>в URL</b>, в событии весь заказ",
+    "В простом задании оба AI выбрали не socket.io, а голый ws: переподключение и ping написали вручную. Токен добавили сами, но в адресе: вопросительный знак token. В каждом событии уходит весь заказ, с телефоном клиента. Оба проверяли без базы, с mock."
    ],
    "d": [
-    "Итог: оба <b>проверяли без базы, с mock</b> — на настоящей базе проверим мы",
-    "Итог: оба ответа выглядят надёжно, тесты зелёные. Но оба сами сказали: Postgres не было, настоящий поток бота, базы и панели не проверялся. На следующем экране проверим оба на настоящей базе, с настоящим потоком бота."
+    "На языке socket.io: <b>сказанный путь</b> — токен в <code>auth</code>, конверт; на настоящей базе все четыре зелёные",
+    "В задании на языке socket.io оба сделали сказанное: socket.io, токен в auth, токен в адресе отклоняется, в событии только конверт. На настоящей базе тесты и smoke зелёные. Но ни один не открыл панель в браузере. Мы открыли, в одной нашлась ошибка, её вы найдёте в пятой проверке. Сначала посмотрим простое задание на настоящей базе."
    ]
   }
  },
@@ -6478,7 +6532,7 @@ const RU_MDT = {
  },
  "19": {
   "kicker": "Проверка 4",
-  "eyebrow": "Проверка · 4 / 4",
+  "eyebrow": "Проверка · 4 / 5",
   "title": "Панель от AI подключается к ws://…/ws/orders?token=panel-sir. Работает, сервер проверяет токен. В чём здесь опасность?",
   "q": "Вы видели панели от AI, теперь проверим. Четвёртая проверка. Панель от AI подключается, добавляя токен в адрес, знак вопроса token. Сервер его проверяет, всё работает. В чём здесь опасность? Выберите вариант.",
   "ok": "Верно. Проверка работает, опасность в другом: адрес записывается во многие места. История браузера, логи сервера и proxy, мониторинг хостинга — во всех них токен остаётся открытым. В socket.io токен уходит через auth, в данных соединения. Значит, секретное значение пишется не в адрес, а в заголовок или данные соединения.",

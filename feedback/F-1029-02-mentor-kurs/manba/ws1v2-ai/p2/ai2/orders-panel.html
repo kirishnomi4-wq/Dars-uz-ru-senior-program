@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Jonli buyurtmalar</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f5f6f8; color: #1d2330; }
+    h1 { font-size: 20px; margin: 0 0 12px; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 14px; }
+    input[type=password] { flex: 1 1 220px; padding: 8px; border: 1px solid #b9c0cc; border-radius: 6px; }
+    button { padding: 8px 14px; border: 0; border-radius: 6px; background: #2352d6; color: #fff; cursor: pointer; }
+    .state { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; background: #9aa3b2; }
+    .state[data-state=connected] .dot { background: #1c9b4a; }
+    .state[data-state=connecting] .dot { background: #e0a100; }
+    .state[data-state=disconnected] .dot { background: #d33b3b; }
+    .msg { color: #5b6475; font-size: 14px; margin-bottom: 10px; min-height: 18px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e6e9ef; font-size: 14px; }
+    th { background: #eef1f6; }
+    tr.flash td { background: #fff7d6; }
+    @media (prefers-color-scheme: dark) {
+      body { background: #141821; color: #e6e9ef; }
+      table { background: #1e2430; }
+      th { background: #272f3d; }
+      th, td { border-bottom-color: #2f3746; }
+      input[type=password] { background: #1e2430; color: #e6e9ef; border-color: #465064; }
+      .msg { color: #9aa3b2; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Jonli buyurtmalar</h1>
+  <div class="bar">
+    <input id="token" type="password" placeholder="Admin token" autocomplete="off">
+    <button id="connect" type="button">Ulash</button>
+    <span id="state" class="state" data-state="disconnected"><span class="dot"></span><span id="stateText">ulanmagan</span></span>
+  </div>
+  <div id="msg" class="msg"></div>
+  <table>
+    <thead><tr><th>#</th><th>Holat</th><th>Jami</th><th>Telefon</th><th>Vaqt</th></tr></thead>
+    <tbody id="rows"><tr><td colspan="5">Ulanmagan — token kiriting</td></tr></tbody>
+  </table>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    (function () {
+      var LABELS = { connected: 'ulangan', connecting: 'ulanmoqda', disconnected: 'ulanmagan' };
+      var stateEl = document.getElementById('state');
+      var stateText = document.getElementById('stateText');
+      var msgEl = document.getElementById('msg');
+      var rowsEl = document.getElementById('rows');
+      var tokenEl = document.getElementById('token');
+      var btn = document.getElementById('connect');
+      var token = '';
+      var socket = null;
+
+      function setState(s) {
+        stateEl.setAttribute('data-state', s);
+        stateText.textContent = LABELS[s];
+      }
+      function say(text) { msgEl.textContent = text || ''; }
+
+      // Ro'yxat har safar token bilan GET orqali qayta olinadi (hodisada ham, ulanganda ham)
+      function loadOrders() {
+        if (!token) return;
+        fetch('/admin/orders', { headers: { Authorization: 'Bearer ' + token } })
+          .then(function (r) {
+            if (r.status === 401) throw new Error('Token noto\'g\'ri');
+            if (!r.ok) throw new Error('Server xatosi: ' + r.status);
+            return r.json();
+          })
+          .then(function (list) { render(list); say(''); })
+          .catch(function (e) { say(e.message); });
+      }
+
+      function cell(text) {
+        var td = document.createElement('td');
+        td.textContent = text == null ? '' : String(text);
+        return td;
+      }
+
+      function render(list) {
+        rowsEl.textContent = '';
+        if (!list.length) {
+          var empty = document.createElement('tr');
+          var td = cell('Buyurtma yo\'q');
+          td.colSpan = 5;
+          empty.appendChild(td);
+          rowsEl.appendChild(empty);
+          return;
+        }
+        list.forEach(function (o) {
+          var tr = document.createElement('tr');
+          tr.appendChild(cell('#' + o.id));
+          tr.appendChild(cell(o.status));
+          tr.appendChild(cell(o.total));
+          tr.appendChild(cell(o.phone));
+          tr.appendChild(cell(new Date(o.created_at).toLocaleString()));
+          rowsEl.appendChild(tr);
+        });
+      }
+
+      function connect() {
+        token = tokenEl.value.trim();
+        if (!token) { say('Token kiriting'); return; }
+        if (socket) socket.disconnect();
+        // Token URL'ga qo'shilmaydi: handshake auth orqali yuboriladi
+        socket = io({ auth: { token: token }, reconnectionAttempts: 10 });
+        setState('connecting');
+        say('');
+
+        socket.on('connect', function () { setState('connected'); say(''); loadOrders(); });
+        socket.on('order:changed', function () { loadOrders(); });
+        socket.on('connect_error', function (err) {
+          // Server tokenni rad etdi (yoki tarmoq yo'q) — socket o'zi qayta urinmaydi
+          setState('disconnected');
+          say(err && err.message === 'UNAUTHORIZED' ? 'Token noto\'g\'ri — ulanish rad etildi' : 'Ulanib bo\'lmadi');
+        });
+        socket.on('disconnect', function () {
+          // socket.active = true bo'lsa, kutubxona o'zi qayta ulanmoqda
+          setState(socket.active ? 'connecting' : 'disconnected');
+        });
+        socket.io.on('reconnect_attempt', function () { setState('connecting'); });
+      }
+
+      btn.addEventListener('click', connect);
+      tokenEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') connect(); });
+    })();
+  </script>
+</body>
+</html>

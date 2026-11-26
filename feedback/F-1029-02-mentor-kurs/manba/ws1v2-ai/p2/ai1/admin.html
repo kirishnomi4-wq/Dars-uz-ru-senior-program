@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Buyurtmalar paneli</title>
+  <style>
+    :root {
+      --bg: #f5f6f8; --card: #ffffff; --text: #1d2330; --muted: #6b7280; --line: #e3e6eb;
+      --ok: #15803d; --ok-bg: #dcfce7; --wait: #a16207; --wait-bg: #fef3c7;
+      --off: #b91c1c; --off-bg: #fee2e2; --accent: #2563eb; --flash: #fff7cc;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #12151b; --card: #1b2029; --text: #e6e8ec; --muted: #9aa3b2; --line: #2b313c;
+        --ok: #4ade80; --ok-bg: #12301d; --wait: #facc15; --wait-bg: #3a300c;
+        --off: #f87171; --off-bg: #3b1515; --accent: #60a5fa; --flash: #3a3410;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text);
+      font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    main { max-width: 1000px; margin: 0 auto; padding: 20px 16px 40px; }
+    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    h1 { font-size: 20px; margin: 0; }
+    .state { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+      font-weight: 600; font-size: 14px; }
+    .state::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+    .state[data-state="connected"] { color: var(--ok); background: var(--ok-bg); }
+    .state[data-state="connecting"] { color: var(--wait); background: var(--wait-bg); }
+    .state[data-state="connecting"]::before { animation: pulse 1s ease-in-out infinite; }
+    .state[data-state="disconnected"] { color: var(--off); background: var(--off-bg); }
+    @keyframes pulse { 50% { opacity: .25; } }
+    @media (prefers-reduced-motion: reduce) { .state::before { animation: none !important; } }
+    .note { color: var(--muted); font-size: 13px; margin: 6px 0 0; min-height: 1.2em; }
+    form, .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+    form { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; margin: 16px 0; }
+    input { flex: 1 1 220px; min-width: 0; padding: 8px 10px; font: inherit; color: var(--text);
+      background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+    button { padding: 8px 14px; font: inherit; font-weight: 600; border-radius: 8px; cursor: pointer;
+      border: 1px solid var(--accent); background: var(--accent); color: #fff; }
+    button.ghost { background: transparent; color: var(--accent); }
+    [hidden] { display: none !important; }
+    .bar { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 8px; }
+    .bar h2 { font-size: 16px; margin: 0; }
+    .card { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+    tr:last-child td { border-bottom: 0; }
+    td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    td small { color: var(--muted); }
+    tbody td { transition: background-color 2s; }
+    tr.flash td { background: var(--flash); transition: none; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 13px; white-space: nowrap;
+      background: var(--bg); border: 1px solid var(--line); }
+    .badge.NEW { color: var(--accent); }
+    .badge.CONFIRMED { color: var(--ok); }
+    .badge.DELIVERED { color: var(--muted); }
+    .badge.CANCELLED { color: var(--off); }
+    .empty { padding: 24px; text-align: center; color: var(--muted); }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Buyurtmalar — jonli panel</h1>
+    <div>
+      <span id="state" class="state" data-state="disconnected" role="status" aria-live="polite">Ulanmagan</span>
+      <p id="stateNote" class="note"></p>
+    </div>
+  </header>
+
+  <!-- method="post": JavaScript ishlamay qolsa ham token manzilga (?token=) tushmaydi -->
+  <form id="login" method="post" autocomplete="off">
+    <input id="token" type="password" placeholder="Admin tokeni (.env → ADMIN_PANEL_TOKEN)" aria-label="Admin tokeni" required>
+    <button type="submit">Ulanish</button>
+  </form>
+  <form id="logout" hidden>
+    <span class="note" style="flex:1;margin:0">Token shu tabda saqlangan (tab yopilsa o'chadi).</span>
+    <button type="submit" class="ghost">Chiqish</button>
+  </form>
+
+  <div class="bar">
+    <h2>Oxirgi buyurtmalar</h2>
+    <span id="updated" class="note"></span>
+  </div>
+  <div class="card">
+    <table>
+      <thead><tr><th>#</th><th>Mijoz</th><th>Mahsulotlar</th><th>Jami</th><th>Holati</th><th>Vaqt</th></tr></thead>
+      <tbody id="rows"><tr><td colspan="6" class="empty">Ro'yxatni ko'rish uchun tokenni kiriting.</td></tr></tbody>
+    </table>
+  </div>
+</main>
+
+<!-- socket.io klienti shu serverning o'zidan keladi -->
+<script src="/socket.io/socket.io.js"></script>
+<script>
+(() => {
+  const STATUS_UZ = { NEW: 'Yangi', CONFIRMED: 'Tasdiqlangan', DELIVERED: 'Yetkazilgan', CANCELLED: 'Bekor qilingan' };
+  const STATE_UZ = { connected: 'Ulangan', connecting: 'Ulanmoqda…', disconnected: 'Ulanmagan' };
+  const KEY = 'orderbot.adminToken';
+  const $ = (id) => document.getElementById(id);
+
+  let socket = null;
+  let token = '';
+  let lastChanged = null;
+
+  const store = {
+    get() { try { return sessionStorage.getItem(KEY) || ''; } catch { return ''; } },
+    set(v) { try { sessionStorage.setItem(KEY, v); } catch { /* saqlab bo'lmasa — faqat xotirada */ } },
+    clear() { try { sessionStorage.removeItem(KEY); } catch { /* */ } },
+  };
+
+  // Uch holat: connected · connecting · disconnected
+  function setState(state, note) {
+    const el = $('state');
+    el.dataset.state = state;
+    el.textContent = STATE_UZ[state];
+    $('stateNote').textContent = note || '';
+    const loggedIn = Boolean(token);
+    $('login').hidden = loggedIn;
+    $('logout').hidden = !loggedIn;
+  }
+
+  function connect(t) {
+    closeSocket();
+    token = t;
+    if (typeof io !== 'function') {
+      setState('disconnected', "socket.io klienti yuklanmadi — server ishlayaptimi? Sahifani yangilang.");
+      return;
+    }
+    setState('connecting', 'Serverga ulanmoqda');
+    // Token faqat handshake auth ichida ketadi — manzilga qo'shilmaydi
+    socket = io('/admin', { auth: { token } });
+
+    socket.on('connect', () => {
+      setState('connected', '');
+      refresh(); // ulanganda (va qayta ulanganda) ro'yxatni yangilaymiz — uzilish paytidagi o'zgarishlar ham ko'rinadi
+    });
+    socket.on('connect_error', (err) => {
+      // socket.active = true → klient o'zi qayta urinadi (server javob bermayapti)
+      // socket.active = false → server rad etdi (token noto'g'ri), qayta urinilmaydi
+      if (socket && socket.active) {
+        setState('connecting', "Server bilan aloqa yo'q, qayta urinilmoqda");
+      } else if (err && err.message === 'unauthorized') {
+        forget("Token noto'g'ri — server ulanishni rad etdi");
+      } else {
+        setState('disconnected', "Ulanib bo'lmadi: " + (err && err.message));
+      }
+    });
+    socket.on('disconnect', (reason) => {
+      if (socket && socket.active) setState('connecting', 'Aloqa uzildi, qayta ulanmoqda');
+      else setState('disconnected', reason === 'io server disconnect' ? 'Server ulanishni yopdi' : '');
+    });
+    // Hodisada faqat { orderId, reason } keladi — buyurtmaning o'zini GET bilan so'raymiz
+    socket.on('order:changed', (e) => {
+      lastChanged = e && typeof e.orderId === 'number' ? e.orderId : null;
+      refresh();
+    });
+  }
+
+  function closeSocket() {
+    if (socket) { socket.removeAllListeners(); socket.disconnect(); socket = null; }
+  }
+
+  function forget(note) {
+    closeSocket();
+    token = '';
+    store.clear();
+    setState('disconnected', note);
+  }
+
+  // Ro'yxat GET /admin/orders orqali, token Authorization sarlavhasida.
+  // Bir vaqtda bittadan so'rov: so'rov ketayotganda yangi hodisa kelsa — tugagach yana bir marta so'raymiz.
+  let loading = false;
+  let again = false;
+  async function refresh() {
+    if (!token) return;
+    if (loading) { again = true; return; }
+    loading = true;
+    try {
+      do {
+        again = false;
+        const t = token;
+        const res = await fetch('/admin/orders', {
+          headers: { Authorization: 'Bearer ' + t },
+          cache: 'no-store',
+        });
+        if (t !== token) return; // shu orada chiqib ketildi yoki boshqa token kiritildi
+        if (res.status === 401) { forget("Token noto'g'ri yoki eskirgan"); return; }
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        render(await res.json());
+      } while (again);
+    } catch (e) {
+      $('updated').textContent = "Ro'yxat yuklanmadi: " + e.message;
+    } finally {
+      loading = false;
+    }
+  }
+
+  const som = (n) => Number(n).toLocaleString('ru-RU') + " so'm";
+  const time = (d) => new Date(d).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+  const td = (text, cls) => { const el = document.createElement('td'); el.textContent = text; if (cls) el.className = cls; return el; };
+
+  // Faqat textContent: mijoz ismi Telegram'dan keladi, HTML sifatida qo'yilmaydi
+  function render(list) {
+    const rows = $('rows');
+    rows.replaceChildren();
+    if (!Array.isArray(list) || list.length === 0) {
+      const tr = document.createElement('tr');
+      const cell = td("Hozircha buyurtma yo'q.", 'empty');
+      cell.colSpan = 6;
+      tr.append(cell);
+      rows.append(tr);
+    } else {
+      for (const o of list) {
+        const tr = document.createElement('tr');
+        if (o.id === lastChanged) tr.className = 'flash';
+        const who = td(o.customer);
+        const phone = document.createElement('small');
+        phone.textContent = o.phone;
+        who.append(document.createElement('br'), phone);
+        const items = td(o.items.map((i) => i.name + ' × ' + i.qty).join(', '));
+        const st = document.createElement('td');
+        const badge = document.createElement('span');
+        badge.className = 'badge ' + o.status;
+        badge.textContent = STATUS_UZ[o.status] || o.status;
+        st.append(badge);
+        tr.append(td('#' + o.id, 'num'), who, items, td(som(o.total), 'num'), st, td(time(o.createdAt), 'num'));
+        rows.append(tr);
+        if (o.id === lastChanged) setTimeout(() => tr.classList.remove('flash'), 50);
+      }
+    }
+    lastChanged = null;
+    $('updated').textContent = 'Yangilandi: ' + new Date().toLocaleTimeString('ru-RU');
+  }
+
+  $('login').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const t = $('token').value.trim();
+    if (!t) return;
+    $('token').value = '';
+    store.set(t);
+    connect(t);
+  });
+  $('logout').addEventListener('submit', (e) => {
+    e.preventDefault();
+    forget('Chiqildi');
+    $('rows').replaceChildren();
+    $('updated').textContent = '';
+  });
+
+  const saved = store.get();
+  if (saved) connect(saved);
+  else setState('disconnected', 'Tokenni kiriting');
+})();
+</script>
+</body>
+</html>

@@ -116,7 +116,7 @@ const MDT = {
  "5": {
   "type": "MCRetry",
   "kicker": "Tekshiruv 1",
-  "eyebrow": "Tekshiruv · 1 / 4",
+  "eyebrow": "Tekshiruv · 1 / 5",
   "title": "npm run live -- \"\" — tokensiz ulanamiz. Gateway disconnect() qiladi. Terminal klienti nima yozadi?",
   "q": "Gateway'ni ko'rdingiz, endi tekshirib olaylik. Birinchi tekshiruv. Terminal klientini tokensiz ishga tushirdik. Gateway tokenni rad etadi va disconnect qiladi. Klient terminalida nima chiqadi? Variantni tanlang.",
   "ok": "To'g'ri. Ulanish avval ochiladi, chunki token handle connection ichida, ulanish ochilgandan keyin tekshiriladi. Shuning uchun bir lahza connect, keyin io server disconnect, active false: server yopgan ulanishga klient o'zi qayta ulanmaydi. Demak, bu holatda panel belgisi ulanmagan, sabab token.",
@@ -340,7 +340,7 @@ const MDT = {
  "11": {
   "type": "LineCheck",
   "kicker": "Tekshiruv 2",
-  "eyebrow": "Tekshiruv · 2 / 4 — qaysi satr xato?",
+  "eyebrow": "Tekshiruv · 2 / 5 — qaysi satr xato?",
   "title": "Bu panelda belgi «Ulangan», terminal klienti order-changed ni oladi, lekin brauzerda yangi qator chiqmaydi. Sababchi satrni toping",
   "q": "Panel kodini ko'rdingiz, endi o'zingiz toping. Ikkinchi tekshiruv. Bu panelda belgi ulangan, terminal klienti hodisani oladi, lekin brauzerda yangi qator chiqmaydi. Bo'lakda bitta satr funksiyani chaqirmaydi, faqat qaytaradi. O'sha satrni bosing.",
   "ok": "To'g'ri. Strelka funksiya yukla'ni qaytaradi, lekin chaqirmaydi: qavs yo'q. Hodisa keladi, tinglovchi ishlaydi, get so'rovi ketmaydi, ro'yxat eski qoladi. Brauzerda o'n besh soniya kutdik, ro'yxat o'zgarmadi, terminal klienti esa ikkala hodisani ko'rdi. Demak, hodisa kelsa-yu ekran o'zgarmasa, tinglovchi ichini tekshiring.",
@@ -519,7 +519,7 @@ const MDT = {
  "16": {
   "type": "MCRetry",
   "kicker": "Tekshiruv 3",
-  "eyebrow": "Tekshiruv · 3 / 4",
+  "eyebrow": "Tekshiruv · 3 / 5",
   "title": "Admin noutbukida Wi-Fi o'chdi: ulanish uzilmadi, lekin paket ham o'tmaydi. Panel belgisi qachon «Ulanmoqda…» bo'ladi?",
   "q": "Muzlashni ko'rdingiz, endi tekshirib olaylik. Uchinchi tekshiruv. Admin noutbukida Wi-Fi o'chdi: ulanish uzilmadi, lekin hech narsa o'tmaydi. Panel belgisi qachon ulanmoqda bo'ladi? Variantni tanlang.",
   "ok": "To'g'ri. Ulanish rasman uzilmagan, shuning uchun hech kim darhol aytmaydi. Server har yigirma besh soniyada ping yuboradi va yigirma soniya kutadi; javob kelmasa ping timeout, belgi ulanmoqda. Eng uzog'i qirq besh soniya. Demak, javob bermaydigan tarmoqni faqat ping aniqlaydi, kechikish bilan.",
@@ -542,27 +542,27 @@ const MDT = {
  "17": {
   "type": "Lesson",
   "kicker": "5-bosqich · AI",
-  "title": "Yangi ko'nikma davomi: ikki AI'ga bitta oddiy prompt — «jonli panel, WebSocket bilan»; ikkalasi ishlaydigan panel yozdi, ikkalasi bir xil yo'lni tanladi",
+  "title": "Yangi ko'nikma davomi: ikki AI'ga bitta vazifa ikki xil topshiriq bilan — oddiysida ikkalasi xom ws tanladi, socket.io tilidagisida aytilgan yo'ldan bordi",
   "seg": [
    [
     "a",
-    "Yana AI bosqichi: <b>panel yozdi AI, siz qabul qilasiz</b> — oddiy prompt, ishorasiz",
-    "Avvalgi darslardagi kabi oxirgi bosqich AI bilan. Prompt oddiy: do'kon admini uchun jonli buyurtmalar paneli, bot buyurtma olsa yoki holat o'zgarsa, sahifa o'zi yangilansin, WebSocket bilan. Socket.io, token, hodisa tarkibi, bu so'zlar promptda yo'q."
+    "Yana AI bosqichi: <b>panelni AI yozadi, siz qabul qilasiz</b> — bitta vazifa, ikki topshiriq",
+    "Avvalgi darslardagi kabi oxirgi bosqich AI bilan. Ikki xil AI'ga bitta vazifani ikki xil topshiriq bilan berdik: do'kon admini uchun jonli buyurtmalar paneli. Har AI loyihaning alohida nusxasida ishladi, baza va Telegram'siz."
    ],
    [
     "b",
-    "Ikkalasi <b>xom <code>ws</code></b> tanladi — socket.io emas; qayta ulanishni o'zi yozdi",
-    "Ikkala AI ham bir xil yo'lni tanladi: socket.io emas, xom ws kutubxonasi. Brauzerda kutubxonasiz. Ishlaydi, lekin qayta ulanish, ping, polling'ga tushish, bularni o'zi qo'lda yozgan. Shuning uchun birinchisi sakkiz yuz ellik besh satr, ikkinchisi besh yuz o'n ikki."
+    "Ikki topshiriq: <b>oddiy</b> — «WebSocket bilan»; <b>socket.io tilida</b> — gateway, token <code>auth</code> da, konvert, uch holat",
+    "Birinchi topshiriq oddiy: sahifa o'zi yangilansin, WebSocket bilan. Ikkinchisi socket.io tilida: alohida gateway, token handshake auth'da, manzilga emas, hodisada faqat orderId va reason, COMMIT'dan keyin. Panel uch holatni ko'rsatsin va ro'yxatni token bilan qayta so'rasin. Bular siz 1–4-bosqichda ko'rgan qarorlar."
    ],
    [
     "c",
-    "Ikkalasi tokenni o'zi qo'shdi — lekin <b>URL'da: <code>?token=</code></b>; hodisada butun buyurtma",
-    "Yaxshi tomoni: promptda yo'q bo'lsa ham, ikkalasi tokenni o'zi qo'shdi, telefon raqamlari bor deb. Lekin token manzilda: savol belgisi token. Va har hodisada butun buyurtma ketadi, mijoz telefoni bilan. Ulanganda esa to'liq ro'yxat keladi."
+    "Oddiy: ikkalasi <b>xom <code>ws</code></b>, token <b>URL'da</b>, hodisada butun buyurtma",
+    "Oddiy topshiriqda ikkala AI ham socket.io emas, xom ws tanladi: qayta ulanish va pingni qo'lda yozdi. Tokenni o'zi qo'shdi, lekin manzilda: savol belgisi token. Har hodisada butun buyurtma ketadi, mijoz telefoni bilan. Ikkalasi bazasiz, mock bilan sinagan."
    ],
    [
     "d",
-    "Xulosa: ikkalasi <b>bazasiz, mock bilan sinagan</b> — haqiqiy bazada biz sinab ko'ramiz",
-    "Xulosa: ikkala javob ham ishonchli ko'rinadi, testlari yashil. Lekin ikkalasi o'zi aytdi: Postgres yo'q edi, haqiqiy bot, baza va panel oqimi sinalmadi. Keyingi ekranda ikkalasini haqiqiy bazada, haqiqiy bot oqimi bilan sinaymiz."
+    "socket.io tilida: <b>aytilgan yo'l</b> — token <code>auth</code> da, konvert; haqiqiy bazada to'rttalasi yashil",
+    "Socket.io tilidagi topshiriqda ikkalasi aytilganini qildi: socket.io, token auth'da, manzildagi token rad etiladi, hodisada faqat konvert. Haqiqiy bazada testlar va smoke yashil. Lekin ikkalasi panelni brauzerda ochmagan. Biz ochdik, bittasida xato chiqdi, uni beshinchi tekshiruvda topasiz. Avval oddiy topshiriqni haqiqiy bazada ko'ramiz."
    ]
   ]
  },
@@ -596,7 +596,7 @@ const MDT = {
  "19": {
   "type": "MCRetry",
   "kicker": "Tekshiruv 4",
-  "eyebrow": "Tekshiruv · 4 / 4",
+  "eyebrow": "Tekshiruv · 4 / 5",
   "title": "AI paneli ws://…/ws/orders?token=panel-sir ga ulanadi. Ishlaydi, server tokenni tekshiradi. Bu yerda nima xavf?",
   "q": "AI panellarini ko'rdingiz, endi tekshirib olaylik. To'rtinchi tekshiruv. AI paneli tokenni manzilga qo'shib ulanadi, savol belgisi token. Server uni tekshiradi, hammasi ishlaydi. Bu yerda nima xavf? Variantni tanlang.",
   "ok": "To'g'ri. Tekshiruv ishlaydi, xavf boshqa joyda: manzil ko'p joyga yoziladi. Brauzer tarixi, server va proxy loglari, hosting monitoringi, ularning hammasida token ochiq qoladi. Socket.io'da token auth bilan, ulanish ma'lumotida ketadi. Demak, maxfiy qiymat manzilga emas, sarlavha yoki ulanish ma'lumotiga yoziladi.",

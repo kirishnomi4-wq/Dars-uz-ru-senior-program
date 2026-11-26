@@ -23,9 +23,9 @@ Loyiha: **OrderBotNest** — teglar `ws1-start` (= `cicd2-done` 87a5bb1) · `ws1
 | Kursdagi o'rni | CI/CD-2 → **shu** → WebSocket-2: ulanish uzilsa (M31: raqam yozilmaydi). |
 | Til | M9 + M32. Atamalar inglizcha: WebSocket, socket.io, gateway, event (hodisa), listener (tinglovchi), handshake, polling, transport, ping. «Doimiy ulanish», «so'rov–javob», «konvert» — o'zbekcha. Ovozda `order-changed` — «order changed». |
 | Misol-ip | **OrderBotNest** `ws1-done`: do'kon admini kompyuterda `/admin` panelini ochib qo'ygan; mijoz Bobur botda Klaviatura buyuradi → panelda yangi qator; admin Jasur botda «Tasdiqlash» bosadi → panelda holat. Hodisa `order-changed { orderId, reason: 'new' | 'status' }`. |
-| AI | 2 tajriba (ruxsat 04.11): bitta oddiy prompt (`ws1v2-ai/p1-prompt.txt`), `ai1` kuchli, `ai2` kuchsizroq; ikkalasi o'zi bazasiz sinagan, haqiqiy PostgreSQL bilan biz sinadik (`ws1v2-ai/*/0N`). |
+| AI | 2 tajriba (ruxsat 04.11): bitta oddiy prompt (`ws1v2-ai/p1-prompt.txt`), `ai1` kuchli, `ai2` kuchsizroq; ikkalasi o'zi bazasiz sinagan, haqiqiy PostgreSQL bilan biz sinadik (`ws1v2-ai/*/0N`). 26.11 (F-1125-01): 2-topshiriq socket.io tilida (`ws1v2-ai/p2-prompt.txt`, `p2/`) — haqiqiy baza, bot oqimi va brauzerda sinaldi (`manba/drive-ws1v2-p2.sh`). |
 | Haqiqiylik (M10) | 04.11: Node 24.18 · NestJS 11.2.8 · `@nestjs/websockets` 11.2.8 · socket.io 4.8.4 · PostgreSQL 18 (vaqtinchalik klaster) · headless Chrome. Telegram serveri o'rniga smoke'dagi usul (`bot.handleUpdate` — bot kodi haqiqiy). Telefonda Telegram bilan — mentor o'zi (amaliyot). |
-| Hajm | **25 ekran** · 6 bosqich · 3 amaliyot · 4 tekshiruv · 8 savol · ovoz ≈ 25 daq · amaliyot ≈ 50–65 daq · jami ≈ 1 s 15 – 1 s 30 daq |
+| Hajm | **26 ekran** (26.11, F-1125-01: 17-ekran ikki topshiriq, «## AI-T5» Tekshiruv 5 saytda 20-ekran; MD raqamlari 20–25 saytda 21–26) · 6 bosqich · 3 amaliyot · 5 tekshiruv · 8 savol · ovoz ≈ 25 daq · amaliyot ≈ 50–65 daq · jami ≈ 1 s 15 – 1 s 30 daq |
 | Me'yor | CI/CD-2 v2 bilan bir xil (≤ 5 segment, ≤ 60 so'z, M17, «Xulosa», kalit 8–14 so'z, M32, M33, M42, M43, M46, M47, M48) |
 
 ---
@@ -134,7 +134,7 @@ Loyiha: **OrderBotNest** — teglar `ws1-start` (= `cicd2-done` 87a5bb1) · `ws1
 - Manba: `order-bot` `ws1-done` `src/api/live/live.gateway.ts`, `admin-token.ts`, `live.module.ts`, `telegram.module.ts` (haqiqiy satrlar).
 
 ## 5 · Tekshiruv 1 — tokensiz klient nima ko'radi  ← `MCRetry`
-- Kicker: `Tekshiruv 1` · Eyebrow: `Tekshiruv · 1 / 4`
+- Kicker: `Tekshiruv 1` · Eyebrow: `Tekshiruv · 1 / 5`
 - Sarlavha: **`npm run live -- ""` — tokensiz ulanamiz. Gateway `disconnect()` qiladi. Terminal klienti nima yozadi?**
 - Material (`above`, M42): `live.gateway.ts` 26–30 (`if (!isAdminToken(…)) { client.disconnect(); return; }`); ostida `$ npm run live -- ""`.
 - Ovoz: «Gateway'ni ko'rdingiz, endi tekshirib olaylik. Birinchi tekshiruv. Terminal klientini tokensiz ishga tushirdik. Gateway tokenni rad etadi va disconnect qiladi. Klient terminalida nima chiqadi? Variantni tanlang.»
@@ -234,7 +234,7 @@ Loyiha: **OrderBotNest** — teglar `ws1-start` (= `cicd2-done` 87a5bb1) · `ws1
 - Manba: `ws1v2-out/10-panel.txt`, `10a/b/c-*.png`, `04-token-hodisa.txt`, `12-ci-github.txt` (aynan).
 
 ## 11 · Tekshiruv 2 — qaysi satr ro'yxatni yangilamaydi  ← `LineCheck`
-- Kicker: `Tekshiruv 2` · Eyebrow: `Tekshiruv · 2 / 4 — qaysi satr xato?` · Sarlavha: **Bu panelda belgi «Ulangan», terminal klienti `order-changed` ni oladi, lekin brauzerda yangi qator chiqmaydi. Sababchi satrni toping**
+- Kicker: `Tekshiruv 2` · Eyebrow: `Tekshiruv · 2 / 5 — qaysi satr xato?` · Sarlavha: **Bu panelda belgi «Ulangan», terminal klienti `order-changed` ni oladi, lekin brauzerda yangi qator chiqmaydi. Sababchi satrni toping**
 - Shart (`task`): «Qoida: hodisa kelganda ro'yxatni qayta so'raydigan funksiya **chaqirilishi** kerak. Bu bo'lakda bitta satr funksiyani chaqirmaydi, faqat qaytaradi. **O'sha satrni bosing.**»
 - Ovoz (`q`): «Panel kodini ko'rdingiz, endi o'zingiz toping. Ikkinchi tekshiruv. Bu panelda belgi ulangan, terminal klienti hodisani oladi, lekin brauzerda yangi qator chiqmaydi. Bo'lakda bitta satr funksiyani chaqirmaydi, faqat qaytaradi. O'sha satrni bosing.»
 - Fayl: `public/admin.html` `ulan()` bo'lagi (`11b` dagi buzilgan nusxa, 7 satr): `function ulan() {` · `if (ulanish) ulanish.close();` · `ulanish = io({ auth: { token } });` · `holatQoy('ulanmoqda');` · `ulanish.on('connect', () => holatQoy('ulangan'));` · `ulanish.on('disconnect', …);` · **`ulanish.on('order-changed', () => yukla);` ← xato satr** → `target` = shu satr (✅ KOD).
@@ -315,7 +315,7 @@ Loyiha: **OrderBotNest** — teglar `ws1-start` (= `cicd2-done` 87a5bb1) · `ws1
 - Manba: `ws1v2-out/06-muzlash-ping.txt` (aynan); socket.io standart `pingInterval: 25000`, `pingTimeout: 20000`.
 
 ## 16 · Tekshiruv 3 — server javob bermasa  ← `MCRetry`
-- Kicker: `Tekshiruv 3` · Eyebrow: `Tekshiruv · 3 / 4`
+- Kicker: `Tekshiruv 3` · Eyebrow: `Tekshiruv · 3 / 5`
 - Sarlavha: **Admin noutbukida Wi-Fi o'chdi: ulanish uzilmadi, lekin paket ham o'tmaydi. Panel belgisi qachon «Ulanmoqda…» bo'ladi?**
 - Material (`above`): terminal `06` qisqa: `connect · ulangan` · `— server jarayoni muzlatildi` · `disconnect: ping timeout · active=true → ulanmoqda`.
 - Ovoz: «Muzlashni ko'rdingiz, endi tekshirib olaylik. Uchinchi tekshiruv. Admin noutbukida Wi-Fi o'chdi: ulanish uzilmadi, lekin hech narsa o'tmaydi. Panel belgisi qachon ulanmoqda bo'ladi? Variantni tanlang.»
@@ -329,18 +329,18 @@ Loyiha: **OrderBotNest** — teglar `ws1-start` (= `cicd2-done` 87a5bb1) · `ws1
 
 ---
 
-## 17 · AI panel yozdi — ikki to'plam  ← `Lesson`
-- Kicker: `5-bosqich · AI` · Sarlavha: **Yangi ko'nikma davomi: ikki AI'ga bitta oddiy prompt — «jonli panel, WebSocket bilan»; ikkalasi ishlaydigan panel yozdi, ikkalasi bir xil yo'lni tanladi**
-- Sahna: 1-segmentda bosqich kartasi («1–4-bosqich · siz» xira → «5-bosqich · AI yozadi, siz qabul qilasiz»); 2-segmentda prompt kartasi (`p1-prompt.txt`); 3-segmentda ikki `AiReply`: «1-AI (kuchli model)» — 17 fayl, +855 satr: xom `ws` (`@nestjs/platform-ws`), `ws://…/admin/ws?token=…`, ulanganda 30 ta buyurtma (snapshot), keyin `order/created`, `order/updated` — butun buyurtma, `OrderService` + uning testi o'zgardi, `timingSafeEqual`, `textContent`; «2-AI (kuchsizroq model)» — 15 fayl, +512 satr: xuddi shu yo'l, `/ws/orders?token=…`, snapshot 50 ta; 4-segmentda ikki AI javobidan iqtibos: «PostgreSQL yo'qligi uchun … haqiqiy baza bilan ishga tushirilmadi» · «haqiqiy bot → baza → panel oqimi sinalmadi».
-1. **Yana AI bosqichi: ==panel yozdi AI, siz qabul qilasiz== — oddiy prompt, ishorasiz**
-   Ovoz: «Avvalgi darslardagi kabi oxirgi bosqich AI bilan. Prompt oddiy: do'kon admini uchun jonli buyurtmalar paneli, bot buyurtma olsa yoki holat o'zgarsa, sahifa o'zi yangilansin, WebSocket bilan. Socket.io, token, hodisa tarkibi, bu so'zlar promptda yo'q.» · bosqich + prompt
-2. **Ikkalasi ==xom `ws`== tanladi — socket.io emas; qayta ulanishni o'zi yozdi**
-   Ovoz: «Ikkala AI ham bir xil yo'lni tanladi: socket.io emas, xom ws kutubxonasi. Brauzerda kutubxonasiz. Ishlaydi, lekin qayta ulanish, ping, polling'ga tushish, bularni o'zi qo'lda yozgan. Shuning uchun birinchisi sakkiz yuz ellik besh satr, ikkinchisi besh yuz o'n ikki.» · AI kartalari
-3. **Ikkalasi tokenni o'zi qo'shdi — lekin ==URL'da: `?token=`==; hodisada butun buyurtma**
-   Ovoz: «Yaxshi tomoni: promptda yo'q bo'lsa ham, ikkalasi tokenni o'zi qo'shdi, telefon raqamlari bor deb. Lekin token manzilda: savol belgisi token. Va har hodisada butun buyurtma ketadi, mijoz telefoni bilan. Ulanganda esa to'liq ro'yxat keladi.» · token va hodisa
-4. **Xulosa: ikkalasi ==bazasiz, mock bilan sinagan== — haqiqiy bazada biz sinab ko'ramiz**
-   Ovoz: «Xulosa: ikkala javob ham ishonchli ko'rinadi, testlari yashil. Lekin ikkalasi o'zi aytdi: Postgres yo'q edi, haqiqiy bot, baza va panel oqimi sinalmadi. Keyingi ekranda ikkalasini haqiqiy bazada, haqiqiy bot oqimi bilan sinaymiz.»
-- Manba: `ws1v2-ai/00-promptlar.md`, `p1-prompt.txt`, `ai1/diff-stat.txt`, `ai2/diff-stat.txt`, `XULOSA.md`.
+## 17 · AI panel yozdi — ikki topshiriq  ← `Lesson`
+- Kicker: `5-bosqich · AI` · Sarlavha: **Yangi ko'nikma davomi: ikki AI'ga bitta vazifa ikki xil topshiriq bilan — oddiysida ikkalasi xom ws tanladi, socket.io tilidagisida aytilgan yo'ldan bordi**
+- Sahna (26.11, F-1125-01 — Nest-1 darajasi, M56): 1-segmentda bosqich kartasi («1–4-bosqich · siz» xira → «5-bosqich · AI yozadi, siz qabul qilasiz»); 2-segmentda ikki topshiriq kartasi (`p1-prompt.txt` 04.11 · `p2-prompt.txt` 26.11); 3-segmentda oddiy topshiriq jadvali (`Cmp17`, F-1109-06: xom `ws`, token `?token=`, hodisada butun buyurtma, mock bilan sinagan); 4-segmentda natija jadvali 2 × 2: oddiy — 1-AI +855 / 2-AI +512 satr, xom `ws`, token manzilda; socket.io tilida — 1-AI +745 / 2-AI +494 satr, socket.io, token `auth` da (manzildagisi rad), hodisa `{ orderId, reason }`; «Haqiqiy bazada» — tsc ✓, test 35/35 · 28/28 · 39/39 · 36/36, smoke 5/5 to'rttalasida.
+1. **Yana AI bosqichi: ==panelni AI yozadi, siz qabul qilasiz== — bitta vazifa, ikki topshiriq**
+   Ovoz: «Avvalgi darslardagi kabi oxirgi bosqich AI bilan. Ikki xil AI'ga bitta vazifani ikki xil topshiriq bilan berdik: do'kon admini uchun jonli buyurtmalar paneli. Har AI loyihaning alohida nusxasida ishladi, baza va Telegram'siz.» · bosqich
+2. **Ikki topshiriq: ==oddiy== — «WebSocket bilan»; ==socket.io tilida== — gateway, token `auth` da, konvert, uch holat**
+   Ovoz: «Birinchi topshiriq oddiy: sahifa o'zi yangilansin, WebSocket bilan. Ikkinchisi socket.io tilida: alohida gateway, token handshake auth'da, manzilga emas, hodisada faqat orderId va reason, COMMIT'dan keyin. Panel uch holatni ko'rsatsin va ro'yxatni token bilan qayta so'rasin. Bular siz 1–4-bosqichda ko'rgan qarorlar.» · ikki topshiriq
+3. **Oddiy: ikkalasi ==xom `ws`==, token ==URL'da==, hodisada butun buyurtma**
+   Ovoz: «Oddiy topshiriqda ikkala AI ham socket.io emas, xom ws tanladi: qayta ulanish va pingni qo'lda yozdi. Tokenni o'zi qo'shdi, lekin manzilda: savol belgisi token. Har hodisada butun buyurtma ketadi, mijoz telefoni bilan. Ikkalasi bazasiz, mock bilan sinagan.» · oddiy jadval
+4. **socket.io tilida: ==aytilgan yo'l== — token `auth` da, konvert; haqiqiy bazada to'rttalasi yashil**
+   Ovoz: «Socket.io tilidagi topshiriqda ikkalasi aytilganini qildi: socket.io, token auth'da, manzildagi token rad etiladi, hodisada faqat konvert. Haqiqiy bazada testlar va smoke yashil. Lekin ikkalasi panelni brauzerda ochmagan. Biz ochdik, bittasida xato chiqdi, uni beshinchi tekshiruvda topasiz. Avval oddiy topshiriqni haqiqiy bazada ko'ramiz.» · 2 × 2 jadval
+- Manba: `ws1v2-ai/00-promptlar.md`, `p1-prompt.txt`, `p2-prompt.txt`, `ai*/diff-stat.txt`, `p2/ai*/diff-stat.txt`, `p2/ai*/00-javob.md`, `p2/ai*/01-tsc-test.txt`, `02-smoke.txt`, `03-token.txt`, `04-token-hodisa.txt`, `XULOSA.md`, `p2/XULOSA.md`.
 
 ## 18 · AI panellari haqiqiy bazada: ishladi, lekin…  ← `Lesson`
 - Kicker: `5-bosqich · ichida` · Sarlavha: **Haqiqiy PostgreSQL bilan: ikkalasi ishladi — smoke 5/5, tokensiz yopildi, buyurtma va tasdiq keldi; to'rt joyni esa siz qaror qilasiz**
@@ -356,7 +356,7 @@ Loyiha: **OrderBotNest** — teglar `ws1-start` (= `cicd2-done` 87a5bb1) · `ws1
 - Manba: `ws1v2-ai/ai1/01–04`, `ai2/01–04`, `XULOSA.md` (aynan).
 
 ## 19 · Tekshiruv 4 — token URL'da  ← `MCRetry`
-- Kicker: `Tekshiruv 4` · Eyebrow: `Tekshiruv · 4 / 4`
+- Kicker: `Tekshiruv 4` · Eyebrow: `Tekshiruv · 4 / 5`
 - Sarlavha: **AI paneli `ws://…/ws/orders?token=panel-sir` ga ulanadi. Ishlaydi, server tokenni tekshiradi. Bu yerda nima xavf?**
 - Material (`above`): AI-2 klient satri `ulanmoqda… ws://localhost:3100/ws/orders?token=panel-sir` (`ws1v2-ai/ai2/04`); ostida bizning `io({ auth: { token } })`.
 - Ovoz: «AI panellarini ko'rdingiz, endi tekshirib olaylik. To'rtinchi tekshiruv. AI paneli tokenni manzilga qo'shib ulanadi, savol belgisi token. Server uni tekshiradi, hammasi ishlaydi. Bu yerda nima xavf? Variantni tanlang.»
@@ -367,6 +367,12 @@ Loyiha: **OrderBotNest** — teglar `ws1-start` (= `cicd2-done` 87a5bb1) · `ws1
 - Xato izohlari: 2 — «Tekshiruv bor, lekin token manzil bilan loglarga yoziladi — kim o'qisa, panelga kiradi.» · 3 — «Qabul qiladi — ulanish ishladi (`ws1v2-ai/ai2/04`); muammo xavfsizlikda.» · 4 — «Token faqat ulanishda tekshiriladi; tezlikka ta'siri yo'q.»
 - Maslahat: «Manzil satridagi matn qayerlarga yozilib qoladi?»
 - Manba: `ws1v2-ai/ai2/04-token-hodisa.txt`, `ws1v2-out/04`.
+
+## AI-T5 · Tekshiruv 5 — 2-AI paneli (socket.io tilida): qaysi satr server o'chganda «ulanmagan» qo'yadi  ← `LineCheck` (F-1125-01, M56; kod `ws1/parts/06b-ai.jsx`, saytda 20-ekran; matn kodda — generator bu bo'limni o'qimaydi; MD raqamlari 20–25 saytda 21–26)
+- Kicker (kodda): `Tekshiruv 5` · Eyebrow: `Tekshiruv · 5 / 5 — qaysi satr?` · Sarlavha: «Server 12 soniya o'chdi. socket.io o'zi qayta urinib ulandi, lekin 2-AI paneli 16 soniya «ulanmagan» ko'rsatdi. Qaysi satr?»
+- Kod: `ws1v2-ai/p2/ai2/orders-panel.html` 110–125 (aynan), explorer daraxtisiz (M61-3); to'g'ri satr 118 `setState('disconnected');` (`connect_error` ichida; ustidagi izoh — «socket o'zi qayta urinmaydi»). Qoida — 13-ekran: uzilish yoki xato bo'lsa, `active` bo'lsa «ulanmoqda», bo'lmasa «ulanmagan»; AI 123-satrda (`disconnect`) shuni qilgan.
+- Biz sinadik (haqiqiy brauzer, `ws1v2-p2-panel.mjs`): server Ctrl+C → 15.3 s dan 31.7 s gacha «ulanmagan», socket.io shu vaqt 4 marta urindi va o'zi ulandi (`p2/ai2/05-panel.txt`). 1-AI panelida xuddi shu sinov — «Ulanmoqda…», keyin «Ulangan» (`p2/ai1/05-panel.txt`).
+- Tuzatish: 118 → `setState(socket.active ? 'connecting' : 'disconnected');` — yurgizilgan: xuddi shu sinovda «ulanmoqda» 15.7 → 32.1 s «ulangan» (`p2/ai2/06-tuzatish-panel.txt`); noto'g'ri tokenda `active=false` — «ulanmagan» qoladi (`p2/ai2/03-token.txt`).
 
 ## 20 · Amaliyot 3 — AI'ga aniq prompt, to'rt savol  ← `Practice`
 - Kicker: `Amaliyot 3 / 3` · Eyebrow: `Hozir o'zingizda · 20 daqiqa` · Sarlavha: **O'z AI'ingizga panelga yangi hodisa qo'shtiring — bekor qilingan buyurtma qizil bo'lsin; to'rt savol bilan qabul qiling, smoke bilan tekshiring** · `tableAt: 3`

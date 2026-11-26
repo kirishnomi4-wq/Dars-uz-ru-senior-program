@@ -1,0 +1,14 @@
+ .env.example                       |   5 +
+ README.md                          |  17 ++-
+ package.json                       |   4 +
+ public/admin.html                  | 261 ++++++++++++++++++++++++++++++++++++
+ src/api/app.module.ts              |   3 +-
+ src/api/order/order.service.ts     |  37 +++++-
+ src/api/panel/admin-token.guard.ts |  20 +++
+ src/api/panel/admin-token.ts       |  22 ++++
+ src/api/panel/orders.gateway.ts    |  58 ++++++++
+ src/api/panel/panel.controller.ts  |  45 +++++++
+ src/api/panel/panel.module.ts      |  14 ++
+ src/api/panel/panel.spec.ts        | 262 +++++++++++++++++++++++++++++++++++++
+ src/config/index.ts                |   2 +
+ 13 files changed, 745 insertions(+), 5 deletions(-)

@@ -1,0 +1,22 @@
+# rejim: yoq
+  0.0s  ulanmoqda… http://localhost:3100/admin  (auth yo'q)
+  0.0s  connect_error: unauthorized · active=false
+  2.0s  — klient yopildi
+
+# rejim: notogri
+  0.0s  ulanmoqda… http://localhost:3100/admin  auth: {"token":"notogri"}
+  0.0s  connect_error: unauthorized · active=false
+  2.0s  — klient yopildi
+
+# rejim: manzilda
+  0.0s  ulanmoqda… http://localhost:3100/admin?token=panel-sir  (auth yo'q)
+  0.0s  connect_error: unauthorized · active=false
+  2.0s  — klient yopildi
+
+# ro'yxat GET /admin/orders — tokensiz
+HTTP 401
+# ro'yxat GET /admin/orders — noto'g'ri token
+HTTP 401
+# ro'yxat GET /admin/orders — to'g'ri token
+[]
+HTTP 200

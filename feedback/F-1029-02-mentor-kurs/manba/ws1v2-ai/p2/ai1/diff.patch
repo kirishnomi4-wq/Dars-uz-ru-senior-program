@@ -1,0 +1,923 @@
+diff --git a/.env.example b/.env.example
+index f37d900..7c3eebc 100644
+--- a/.env.example
++++ b/.env.example
+@@ -6,6 +6,11 @@ BOT_TOKEN=
+ # Admin bo'ladigan Telegram id'lar, vergul bilan (o'zingiznikini @userinfobot dan oling)
+ ADMIN_TELEGRAM_IDS=
+ 
++# Jonli buyurtmalar paneli (http://localhost:3000/admin) uchun maxfiy kalit — uzun tasodifiy satr.
++# Yaratish: node -e "console.log(require('crypto').randomBytes(24).toString('hex'))"
++# Bo'sh qolsa panel ishlamaydi (hamma ulanish rad etiladi).
++ADMIN_PANEL_TOKEN=
++
+ # PostgreSQL (lokal: PG-1 darsida o'rnatilgan). Baza oldindan yaratilgan bo'lsin: CREATE DATABASE shop;
+ DATABASE_URL=postgresql://postgres:parol@localhost:5432/shop
+ 
+diff --git a/README.md b/README.md
+index d58b25a..9db2b83 100644
+--- a/README.md
++++ b/README.md
+@@ -35,6 +35,17 @@ Hammasi bazada: server qayta ishga tushsa ham savat, buyurtmalar, telefonlar qol
+ | admin | `/orders` | oxirgi 5 buyurtma, har birida «✅ Tasdiqlash / 🚚 Yetkazildi / ❌ Bekor» |
+ | admin | status tugmasi | status o'zgaradi, mijozga xabar boradi; bekor qilinsa mahsulot omborga qaytadi |
+ 
++## Jonli buyurtmalar paneli (admin)
++
++`.env` ga `ADMIN_PANEL_TOKEN=` — uzun tasodifiy satr (bo'sh bo'lsa panel ishlamaydi). Brauzerda `http://localhost:3000/admin`, tokenni kiriting.
++
++| Qism | Nima |
++|---|---|
++| `GET /admin` | panel sahifasi (`public/admin.html`): holat «Ulangan / Ulanmoqda… / Ulanmagan», oxirgi 20 buyurtma |
++| socket.io, namespace `/admin` | ulanishda token **handshake `auth.token`** dan tekshiriladi (manzildagi `?token=` o'qilmaydi); yo'q/noto'g'ri — ulanish rad etiladi (`connect_error: unauthorized`) |
++| hodisa `order:changed` | faqat `{ orderId, reason }`, `reason`: `created` yoki `status_changed`; tranzaksiya **COMMIT bo'lgandan keyin** yuboriladi, ROLLBACK bo'lsa — yuborilmaydi |
++| `GET /admin/orders` | ro'yxat, token `Authorization: Bearer <token>` sarlavhasida; panel har hodisada va har ulanishda shuni qayta so'raydi |
++
+ ## Baza
+ 
+ | Jadval | Nima | Muhim ustun / qoida |
+@@ -55,7 +66,7 @@ Qo'lda: `npm run migration:run` · `npm run migration:revert` · entity o'zgarga
+ ```
+ src/
+   main.ts                           — serverni ko'taradi
+-  config/index.ts                   — .env o'qiladi (BOT_TOKEN, ADMIN_TELEGRAM_IDS, DATABASE_URL, DB_LOGGING, PORT)
++  config/index.ts                   — .env o'qiladi (BOT_TOKEN, ADMIN_TELEGRAM_IDS, ADMIN_PANEL_TOKEN, DATABASE_URL, DB_LOGGING, PORT)
+   core/entity/                      — jadvallar: product, user, cart-item, order, order-item
+   infrastructure/data-source.ts     — bitta ulanish sozlamasi (Nest ham, typeorm CLI ham)
+   infrastructure/database.module.ts — TypeOrmModule.forRoot + migratsiyalar avto
+@@ -66,7 +77,9 @@ src/
+   api/catalog/                      — mahsulotlar: sahifalash (LIMIT/OFFSET)
+   api/user/                         — foydalanuvchi: SELECT → INSERT, rol, telefon, state
+   api/cart/                         — savat: INSERT … ON CONFLICT DO UPDATE
+-  api/order/                        — buyurtma: tranzaksiya, status, bekor → ombor qaytadi
++  api/order/                        — buyurtma: tranzaksiya, status, bekor → ombor qaytadi; COMMIT'dan keyin changes$ xabari
++  api/panel/                        — admin paneli: socket.io gateway, token tekshiruvi, GET /admin/orders
++public/admin.html                   — jonli panel sahifasi
+ scripts/smoke.js                    — npm run smoke: Telegram'siz tekshiruv
+ ```
+ 
+diff --git a/package.json b/package.json
+index c802881..bd9559a 100644
+--- a/package.json
++++ b/package.json
+@@ -22,11 +22,14 @@
+     "@nestjs/common": "^11.1.0",
+     "@nestjs/core": "^11.1.0",
+     "@nestjs/platform-express": "^11.1.0",
++    "@nestjs/platform-socket.io": "^11.2.8",
+     "@nestjs/typeorm": "^11.0.3",
++    "@nestjs/websockets": "^11.2.8",
+     "dotenv": "^17.2.3",
+     "pg": "^8.23.1",
+     "reflect-metadata": "^0.2.2",
+     "rxjs": "^7.8.1",
++    "socket.io": "^4.8.3",
+     "telegraf": "^4.16.3",
+     "typeorm": "^1.1.2"
+   },
+@@ -39,6 +42,7 @@
+     "@types/supertest": "^7.2.1",
+     "jest": "^30.0.0",
+     "prettier": "^3.5.0",
++    "socket.io-client": "^4.8.3",
+     "supertest": "^7.3.1",
+     "ts-jest": "^29.3.0",
+     "ts-node": "^10.9.2",
+diff --git a/public/admin.html b/public/admin.html
+new file mode 100644
+index 0000000..b2efdaa
+--- /dev/null
++++ b/public/admin.html
+@@ -0,0 +1,261 @@
++<!doctype html>
++<html lang="uz">
++<head>
++  <meta charset="utf-8">
++  <meta name="viewport" content="width=device-width, initial-scale=1">
++  <meta name="referrer" content="no-referrer">
++  <title>Buyurtmalar paneli</title>
++  <style>
++    :root {
++      --bg: #f5f6f8; --card: #ffffff; --text: #1d2330; --muted: #6b7280; --line: #e3e6eb;
++      --ok: #15803d; --ok-bg: #dcfce7; --wait: #a16207; --wait-bg: #fef3c7;
++      --off: #b91c1c; --off-bg: #fee2e2; --accent: #2563eb; --flash: #fff7cc;
++    }
++    @media (prefers-color-scheme: dark) {
++      :root {
++        --bg: #12151b; --card: #1b2029; --text: #e6e8ec; --muted: #9aa3b2; --line: #2b313c;
++        --ok: #4ade80; --ok-bg: #12301d; --wait: #facc15; --wait-bg: #3a300c;
++        --off: #f87171; --off-bg: #3b1515; --accent: #60a5fa; --flash: #3a3410;
++      }
++    }
++    * { box-sizing: border-box; }
++    body { margin: 0; background: var(--bg); color: var(--text);
++      font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
++    main { max-width: 1000px; margin: 0 auto; padding: 20px 16px 40px; }
++    header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
++    h1 { font-size: 20px; margin: 0; }
++    .state { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
++      font-weight: 600; font-size: 14px; }
++    .state::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
++    .state[data-state="connected"] { color: var(--ok); background: var(--ok-bg); }
++    .state[data-state="connecting"] { color: var(--wait); background: var(--wait-bg); }
++    .state[data-state="connecting"]::before { animation: pulse 1s ease-in-out infinite; }
++    .state[data-state="disconnected"] { color: var(--off); background: var(--off-bg); }
++    @keyframes pulse { 50% { opacity: .25; } }
++    @media (prefers-reduced-motion: reduce) { .state::before { animation: none !important; } }
++    .note { color: var(--muted); font-size: 13px; margin: 6px 0 0; min-height: 1.2em; }
++    form, .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
++    form { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; margin: 16px 0; }
++    input { flex: 1 1 220px; min-width: 0; padding: 8px 10px; font: inherit; color: var(--text);
++      background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
++    button { padding: 8px 14px; font: inherit; font-weight: 600; border-radius: 8px; cursor: pointer;
++      border: 1px solid var(--accent); background: var(--accent); color: #fff; }
++    button.ghost { background: transparent; color: var(--accent); }
++    [hidden] { display: none !important; }
++    .bar { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 8px; }
++    .bar h2 { font-size: 16px; margin: 0; }
++    .card { overflow-x: auto; }
++    table { width: 100%; border-collapse: collapse; }
++    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
++    th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
++    tr:last-child td { border-bottom: 0; }
++    td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
++    td small { color: var(--muted); }
++    tbody td { transition: background-color 2s; }
++    tr.flash td { background: var(--flash); transition: none; }
++    .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 13px; white-space: nowrap;
++      background: var(--bg); border: 1px solid var(--line); }
++    .badge.NEW { color: var(--accent); }
++    .badge.CONFIRMED { color: var(--ok); }
++    .badge.DELIVERED { color: var(--muted); }
++    .badge.CANCELLED { color: var(--off); }
++    .empty { padding: 24px; text-align: center; color: var(--muted); }
++  </style>
++</head>
++<body>
++<main>
++  <header>
++    <h1>Buyurtmalar — jonli panel</h1>
++    <div>
++      <span id="state" class="state" data-state="disconnected" role="status" aria-live="polite">Ulanmagan</span>
++      <p id="stateNote" class="note"></p>
++    </div>
++  </header>
++
++  <!-- method="post": JavaScript ishlamay qolsa ham token manzilga (?token=) tushmaydi -->
++  <form id="login" method="post" autocomplete="off">
++    <input id="token" type="password" placeholder="Admin tokeni (.env → ADMIN_PANEL_TOKEN)" aria-label="Admin tokeni" required>
++    <button type="submit">Ulanish</button>
++  </form>
++  <form id="logout" hidden>
++    <span class="note" style="flex:1;margin:0">Token shu tabda saqlangan (tab yopilsa o'chadi).</span>
++    <button type="submit" class="ghost">Chiqish</button>
++  </form>
++
++  <div class="bar">
++    <h2>Oxirgi buyurtmalar</h2>
++    <span id="updated" class="note"></span>
++  </div>
++  <div class="card">
++    <table>
++      <thead><tr><th>#</th><th>Mijoz</th><th>Mahsulotlar</th><th>Jami</th><th>Holati</th><th>Vaqt</th></tr></thead>
++      <tbody id="rows"><tr><td colspan="6" class="empty">Ro'yxatni ko'rish uchun tokenni kiriting.</td></tr></tbody>
++    </table>
++  </div>
++</main>
++
++<!-- socket.io klienti shu serverning o'zidan keladi -->
++<script src="/socket.io/socket.io.js"></script>
++<script>
++(() => {
++  const STATUS_UZ = { NEW: 'Yangi', CONFIRMED: 'Tasdiqlangan', DELIVERED: 'Yetkazilgan', CANCELLED: 'Bekor qilingan' };
++  const STATE_UZ = { connected: 'Ulangan', connecting: 'Ulanmoqda…', disconnected: 'Ulanmagan' };
++  const KEY = 'orderbot.adminToken';
++  const $ = (id) => document.getElementById(id);
++
++  let socket = null;
++  let token = '';
++  let lastChanged = null;
++
++  const store = {
++    get() { try { return sessionStorage.getItem(KEY) || ''; } catch { return ''; } },
++    set(v) { try { sessionStorage.setItem(KEY, v); } catch { /* saqlab bo'lmasa — faqat xotirada */ } },
++    clear() { try { sessionStorage.removeItem(KEY); } catch { /* */ } },
++  };
++
++  // Uch holat: connected · connecting · disconnected
++  function setState(state, note) {
++    const el = $('state');
++    el.dataset.state = state;
++    el.textContent = STATE_UZ[state];
++    $('stateNote').textContent = note || '';
++    const loggedIn = Boolean(token);
++    $('login').hidden = loggedIn;
++    $('logout').hidden = !loggedIn;
++  }
++
++  function connect(t) {
++    closeSocket();
++    token = t;
++    if (typeof io !== 'function') {
++      setState('disconnected', "socket.io klienti yuklanmadi — server ishlayaptimi? Sahifani yangilang.");
++      return;
++    }
++    setState('connecting', 'Serverga ulanmoqda');
++    // Token faqat handshake auth ichida ketadi — manzilga qo'shilmaydi
++    socket = io('/admin', { auth: { token } });
++
++    socket.on('connect', () => {
++      setState('connected', '');
++      refresh(); // ulanganda (va qayta ulanganda) ro'yxatni yangilaymiz — uzilish paytidagi o'zgarishlar ham ko'rinadi
++    });
++    socket.on('connect_error', (err) => {
++      // socket.active = true → klient o'zi qayta urinadi (server javob bermayapti)
++      // socket.active = false → server rad etdi (token noto'g'ri), qayta urinilmaydi
++      if (socket && socket.active) {
++        setState('connecting', "Server bilan aloqa yo'q, qayta urinilmoqda");
++      } else if (err && err.message === 'unauthorized') {
++        forget("Token noto'g'ri — server ulanishni rad etdi");
++      } else {
++        setState('disconnected', "Ulanib bo'lmadi: " + (err && err.message));
++      }
++    });
++    socket.on('disconnect', (reason) => {
++      if (socket && socket.active) setState('connecting', 'Aloqa uzildi, qayta ulanmoqda');
++      else setState('disconnected', reason === 'io server disconnect' ? 'Server ulanishni yopdi' : '');
++    });
++    // Hodisada faqat { orderId, reason } keladi — buyurtmaning o'zini GET bilan so'raymiz
++    socket.on('order:changed', (e) => {
++      lastChanged = e && typeof e.orderId === 'number' ? e.orderId : null;
++      refresh();
++    });
++  }
++
++  function closeSocket() {
++    if (socket) { socket.removeAllListeners(); socket.disconnect(); socket = null; }
++  }
++
++  function forget(note) {
++    closeSocket();
++    token = '';
++    store.clear();
++    setState('disconnected', note);
++  }
++
++  // Ro'yxat GET /admin/orders orqali, token Authorization sarlavhasida.
++  // Bir vaqtda bittadan so'rov: so'rov ketayotganda yangi hodisa kelsa — tugagach yana bir marta so'raymiz.
++  let loading = false;
++  let again = false;
++  async function refresh() {
++    if (!token) return;
++    if (loading) { again = true; return; }
++    loading = true;
++    try {
++      do {
++        again = false;
++        const t = token;
++        const res = await fetch('/admin/orders', {
++          headers: { Authorization: 'Bearer ' + t },
++          cache: 'no-store',
++        });
++        if (t !== token) return; // shu orada chiqib ketildi yoki boshqa token kiritildi
++        if (res.status === 401) { forget("Token noto'g'ri yoki eskirgan"); return; }
++        if (!res.ok) throw new Error('HTTP ' + res.status);
++        render(await res.json());
++      } while (again);
++    } catch (e) {
++      $('updated').textContent = "Ro'yxat yuklanmadi: " + e.message;
++    } finally {
++      loading = false;
++    }
++  }
++
++  const som = (n) => Number(n).toLocaleString('ru-RU') + " so'm";
++  const time = (d) => new Date(d).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
++  const td = (text, cls) => { const el = document.createElement('td'); el.textContent = text; if (cls) el.className = cls; return el; };
++
++  // Faqat textContent: mijoz ismi Telegram'dan keladi, HTML sifatida qo'yilmaydi
++  function render(list) {
++    const rows = $('rows');
++    rows.replaceChildren();
++    if (!Array.isArray(list) || list.length === 0) {
++      const tr = document.createElement('tr');
++      const cell = td("Hozircha buyurtma yo'q.", 'empty');
++      cell.colSpan = 6;
++      tr.append(cell);
++      rows.append(tr);
++    } else {
++      for (const o of list) {
++        const tr = document.createElement('tr');
++        if (o.id === lastChanged) tr.className = 'flash';
++        const who = td(o.customer);
++        const phone = document.createElement('small');
++        phone.textContent = o.phone;
++        who.append(document.createElement('br'), phone);
++        const items = td(o.items.map((i) => i.name + ' × ' + i.qty).join(', '));
++        const st = document.createElement('td');
++        const badge = document.createElement('span');
++        badge.className = 'badge ' + o.status;
++        badge.textContent = STATUS_UZ[o.status] || o.status;
++        st.append(badge);
++        tr.append(td('#' + o.id, 'num'), who, items, td(som(o.total), 'num'), st, td(time(o.createdAt), 'num'));
++        rows.append(tr);
++        if (o.id === lastChanged) setTimeout(() => tr.classList.remove('flash'), 50);
++      }
++    }
++    lastChanged = null;
++    $('updated').textContent = 'Yangilandi: ' + new Date().toLocaleTimeString('ru-RU');
++  }
++
++  $('login').addEventListener('submit', (e) => {
++    e.preventDefault();
++    const t = $('token').value.trim();
++    if (!t) return;
++    $('token').value = '';
++    store.set(t);
++    connect(t);
++  });
++  $('logout').addEventListener('submit', (e) => {
++    e.preventDefault();
++    forget('Chiqildi');
++    $('rows').replaceChildren();
++    $('updated').textContent = '';
++  });
++
++  const saved = store.get();
++  if (saved) connect(saved);
++  else setState('disconnected', 'Tokenni kiriting');
++})();
++</script>
++</body>
++</html>
+diff --git a/src/api/app.module.ts b/src/api/app.module.ts
+index 6c7bc37..fcd8e62 100644
+--- a/src/api/app.module.ts
++++ b/src/api/app.module.ts
+@@ -1,10 +1,11 @@
+ import { Module } from '@nestjs/common';
+ import { DatabaseModule } from '../infrastructure/database.module';
+ import { AppController } from './app.controller';
++import { PanelModule } from './panel/panel.module';
+ import { TelegramModule } from './telegram/telegram.module';
+ 
+ @Module({
+-  imports: [DatabaseModule, TelegramModule],
++  imports: [DatabaseModule, TelegramModule, PanelModule],
+   controllers: [AppController],
+ })
+ export class AppModule {}
+diff --git a/src/api/order/order.service.ts b/src/api/order/order.service.ts
+index 45ee96b..1b1f049 100644
+--- a/src/api/order/order.service.ts
++++ b/src/api/order/order.service.ts
+@@ -1,5 +1,6 @@
+ import { Injectable } from '@nestjs/common';
+ import { InjectRepository } from '@nestjs/typeorm';
++import { Observable, Subject } from 'rxjs';
+ import { DataSource, Repository } from 'typeorm';
+ import {
+   CartItem,
+@@ -10,8 +11,20 @@ import {
+   User,
+ } from '../../core/entity';
+ 
++// Buyurtma o'zgardi degan xabar — faqat «konvert»: qaysi buyurtma va nima uchun.
++// Buyurtmaning o'zi (telefon, mahsulotlar) bu yerga kirmaydi — kerak bo'lsa GET bilan so'raladi.
++export type OrderChangeReason = 'created' | 'status_changed';
++export interface OrderChange {
++  orderId: number;
++  reason: OrderChangeReason;
++}
++
+ @Injectable()
+ export class OrderService {
++  private readonly changes = new Subject<OrderChange>();
++  // Faqat tranzaksiya COMMIT bo'lgandan keyin chiqadi; ROLLBACK bo'lsa — hech narsa
++  readonly changes$: Observable<OrderChange> = this.changes.asObservable();
++
+   constructor(
+     @InjectRepository(Order) private readonly repo: Repository<Order>,
+     private readonly ds: DataSource,
+@@ -24,7 +37,7 @@ export class OrderService {
+   place(user: User, cart: CartItem[]): Promise<Order> {
+     if (!user.phone) throw new Error("Telefon raqami yo'q");
+     if (cart.length === 0) throw new Error("Savat bo'sh");
+-    return this.ds.transaction(async (m) => {
++    const tx = this.ds.transaction(async (m) => {
+       const items: OrderItem[] = [];
+       for (const c of cart) {
+         // 1) Qatorni qulflab o'qiymiz (SELECT ... FOR UPDATE): ikkinchi mijoz shu qatorni biz tugatguncha kutadi
+@@ -58,6 +71,11 @@ export class OrderService {
+       await m.delete(CartItem, { user: { id: user.id } });
+       return saved;
+     });
++    // ds.transaction() COMMIT'dan keyin resolve bo'ladi — xabar shundan keyingina ketadi
++    return tx.then((saved) => {
++      this.notify(saved.id, 'created');
++      return saved;
++    });
+   }
+ 
+   recent(limit = 5): Promise<Order[]> {
+@@ -66,7 +84,8 @@ export class OrderService {
+ 
+   // Status o'zgaradi; bekor qilinsa mahsulotlar omborga qaytadi — yana tranzaksiya
+   setStatus(id: number, status: OrderStatus): Promise<Order> {
+-    return this.ds.transaction(async (m) => {
++    let changed = false;
++    const tx = this.ds.transaction(async (m) => {
+       // Buyurtma qatorini qulflaymiz: «Bekor» ikki marta bir vaqtda bosilsa,
+       // ikkinchisi birinchisi tugashini kutadi va CANCELLED ni ko'radi — ombor bir marta qaytadi
+       await m.query('SELECT id FROM orders WHERE id = $1 FOR UPDATE', [id]);
+@@ -80,8 +99,22 @@ export class OrderService {
+           await m.increment(Product, { id: i.product.id }, 'stock', i.qty);
+         }
+       }
++      changed = order.status !== status;
+       order.status = status;
+       return m.save(order);
+     });
++    return tx.then((order) => {
++      if (changed) this.notify(order.id, 'status_changed');
++      return order;
++    });
++  }
++
++  // Xabar yuborish buyurtmani buzmasligi kerak: buyurtma allaqachon bazada (COMMIT bo'lgan)
++  private notify(orderId: number, reason: OrderChangeReason) {
++    try {
++      this.changes.next({ orderId, reason });
++    } catch (e) {
++      console.error('Buyurtma xabari yuborilmadi:', (e as Error).message);
++    }
+   }
+ }
+diff --git a/src/api/panel/admin-token.guard.ts b/src/api/panel/admin-token.guard.ts
+new file mode 100644
+index 0000000..6e44980
+--- /dev/null
++++ b/src/api/panel/admin-token.guard.ts
+@@ -0,0 +1,20 @@
++import {
++  CanActivate,
++  ExecutionContext,
++  Injectable,
++  UnauthorizedException,
++} from '@nestjs/common';
++import { bearerToken, isAdminToken } from './admin-token';
++
++// HTTP so'rov uchun: token faqat "Authorization: Bearer ..." sarlavhasida.
++// Manzildagi ?token=... qabul qilinmaydi — manzil brauzer tarixida va server loglarida qoladi.
++@Injectable()
++export class AdminTokenGuard implements CanActivate {
++  canActivate(ctx: ExecutionContext): boolean {
++    const req = ctx
++      .switchToHttp()
++      .getRequest<{ headers: Record<string, unknown> }>();
++    if (isAdminToken(bearerToken(req.headers.authorization))) return true;
++    throw new UnauthorizedException("Admin tokeni yo'q yoki noto'g'ri");
++  }
++}
+diff --git a/src/api/panel/admin-token.ts b/src/api/panel/admin-token.ts
+new file mode 100644
+index 0000000..ed16e1b
+--- /dev/null
++++ b/src/api/panel/admin-token.ts
+@@ -0,0 +1,22 @@
++import { createHash, timingSafeEqual } from 'crypto';
++import { config } from '../../config';
++
++const sha256 = (s: string) => createHash('sha256').update(s, 'utf8').digest();
++
++// Admin paneli tokenini tekshiradi (WebSocket ulanishi ham, GET /admin/orders ham shu yerdan o'tadi).
++// .env da ADMIN_PANEL_TOKEN bo'sh bo'lsa — hech kim o'tmaydi.
++// timingSafeEqual: solishtirish vaqti tokenning qaysi harfi to'g'ri ekanini oshkor qilmaydi.
++export function isAdminToken(candidate: unknown): boolean {
++  const expected = config.ADMIN_PANEL_TOKEN;
++  if (!expected) return false;
++  if (typeof candidate !== 'string' || candidate.length === 0) return false;
++  if (candidate.length > 1024) return false;
++  return timingSafeEqual(sha256(candidate), sha256(expected));
++}
++
++// "Authorization: Bearer <token>" sarlavhasidan tokenni ajratadi
++export function bearerToken(header: unknown): string | undefined {
++  if (typeof header !== 'string') return undefined;
++  const m = /^Bearer\s+(\S+)\s*$/i.exec(header);
++  return m ? m[1] : undefined;
++}
+diff --git a/src/api/panel/orders.gateway.ts b/src/api/panel/orders.gateway.ts
+new file mode 100644
+index 0000000..065f579
+--- /dev/null
++++ b/src/api/panel/orders.gateway.ts
+@@ -0,0 +1,58 @@
++import { Logger, OnModuleDestroy } from '@nestjs/common';
++import {
++  OnGatewayInit,
++  WebSocketGateway,
++  WebSocketServer,
++} from '@nestjs/websockets';
++import { Subscription } from 'rxjs';
++import type { Namespace } from 'socket.io';
++import { config } from '../../config';
++import { type OrderChange, OrderService } from '../order/order.service';
++import { isAdminToken } from './admin-token';
++
++export const ADMIN_NAMESPACE = '/admin';
++export const ORDER_CHANGED = 'order:changed';
++
++// Jonli panel uchun alohida gateway (HTTP server bilan bitta portda, socket.io).
++// Panelga faqat konvert { orderId, reason } boradi — buyurtmaning o'zini panel GET bilan so'raydi.
++@WebSocketGateway({ namespace: ADMIN_NAMESPACE })
++export class OrdersGateway implements OnGatewayInit, OnModuleDestroy {
++  @WebSocketServer() private server: Namespace;
++  private sub?: Subscription;
++  private readonly log = new Logger('OrdersGateway');
++
++  constructor(private readonly orders: OrderService) {}
++
++  afterInit(ns: Namespace) {
++    if (!config.ADMIN_PANEL_TOKEN) {
++      this.log.warn(
++        "ADMIN_PANEL_TOKEN bo'sh — admin paneliga ulanishlar rad etiladi (.env.example ga qarang)",
++      );
++    }
++    // Ulanish bosqichida (handshake) tekshiriladi: token faqat auth ichidan olinadi.
++    // Manzildagi ?token=... ataylab o'qilmaydi. Rad etilsa ulanish umuman ochilmaydi —
++    // mijozga connect_error 'unauthorized' boradi.
++    ns.use((socket, next) => {
++      const auth = socket.handshake.auth as { token?: unknown } | undefined;
++      if (isAdminToken(auth?.token)) return next();
++      this.log.warn(`Panelga ulanish rad etildi (${socket.handshake.address})`);
++      next(new Error('unauthorized'));
++    });
++    // OrderService xabarni faqat tranzaksiya COMMIT bo'lgandan keyin chiqaradi
++    this.sub = this.orders.changes$.subscribe((c) => this.broadcast(c));
++  }
++
++  onModuleDestroy() {
++    this.sub?.unsubscribe();
++  }
++
++  private broadcast(change: OrderChange) {
++    // Faqat ikki maydon — tasodifan boshqa ma'lumot ketib qolmasin
++    const envelope = { orderId: change.orderId, reason: change.reason };
++    try {
++      this.server.emit(ORDER_CHANGED, envelope);
++    } catch (e) {
++      this.log.error(`Panelga xabar yuborilmadi: ${(e as Error).message}`);
++    }
++  }
++}
+diff --git a/src/api/panel/panel.controller.ts b/src/api/panel/panel.controller.ts
+new file mode 100644
+index 0000000..ef93c97
+--- /dev/null
++++ b/src/api/panel/panel.controller.ts
+@@ -0,0 +1,45 @@
++import { Controller, Get, Header, UseGuards } from '@nestjs/common';
++import { readFileSync } from 'fs';
++import { join } from 'path';
++import { Order } from '../../core/entity';
++import { OrderService } from '../order/order.service';
++import { AdminTokenGuard } from './admin-token.guard';
++
++// src/api/panel → loyiha ildizi (dist/api/panel dan ham xuddi shunday)
++const PANEL_HTML = join(__dirname, '..', '..', '..', 'public', 'admin.html');
++
++// Panel ko'radigan shakl: faqat kerakli maydonlar (telegram_id, ichki id'lar chiqmaydi)
++const toPanelOrder = (o: Order) => ({
++  id: o.id,
++  status: o.status,
++  total: o.total,
++  phone: o.phone,
++  customer: o.user?.name ?? '',
++  items: (o.items ?? []).map((i) => ({
++    name: i.product?.name ?? '',
++    qty: i.qty,
++    price: i.price,
++  })),
++  createdAt: o.created_at,
++});
++
++@Controller('admin')
++export class PanelController {
++  constructor(private readonly orders: OrderService) {}
++
++  // Panel sahifasi o'zi ochiq: unda ma'lumot yo'q, ro'yxat token bilan alohida so'raladi
++  @Get()
++  @Header('Content-Type', 'text/html; charset=utf-8')
++  @Header('Cache-Control', 'no-store')
++  page(): string {
++    return readFileSync(PANEL_HTML, 'utf8');
++  }
++
++  @Get('orders')
++  @UseGuards(AdminTokenGuard)
++  @Header('Cache-Control', 'no-store')
++  async list() {
++    const list = await this.orders.recent(20);
++    return list.map(toPanelOrder);
++  }
++}
+diff --git a/src/api/panel/panel.module.ts b/src/api/panel/panel.module.ts
+new file mode 100644
+index 0000000..9ab8842
+--- /dev/null
++++ b/src/api/panel/panel.module.ts
+@@ -0,0 +1,14 @@
++import { Module } from '@nestjs/common';
++import { OrderModule } from '../order/order.module';
++import { AdminTokenGuard } from './admin-token.guard';
++import { OrdersGateway } from './orders.gateway';
++import { PanelController } from './panel.controller';
++
++// Do'kon admini uchun jonli buyurtmalar paneli: sahifa (GET /admin),
++// ro'yxat (GET /admin/orders) va socket.io gateway (/admin namespace)
++@Module({
++  imports: [OrderModule],
++  controllers: [PanelController],
++  providers: [OrdersGateway, AdminTokenGuard],
++})
++export class PanelModule {}
+diff --git a/src/api/panel/panel.spec.ts b/src/api/panel/panel.spec.ts
+new file mode 100644
+index 0000000..af88776
+--- /dev/null
++++ b/src/api/panel/panel.spec.ts
+@@ -0,0 +1,262 @@
++import { INestApplication } from '@nestjs/common';
++import { Test } from '@nestjs/testing';
++import { getRepositoryToken } from '@nestjs/typeorm';
++import { AddressInfo } from 'net';
++import { io, ManagerOptions, Socket, SocketOptions } from 'socket.io-client';
++import request from 'supertest';
++import { DataSource } from 'typeorm';
++import { config } from '../../config';
++import { Order, User } from '../../core/entity';
++import { OrderService } from '../order/order.service';
++import { AdminTokenGuard } from './admin-token.guard';
++import { ORDER_CHANGED, OrdersGateway } from './orders.gateway';
++import { PanelController } from './panel.controller';
++
++const TOKEN = 'test-admin-token-123';
++config.ADMIN_PANEL_TOKEN = TOKEN;
++
++// Baza o'rniga soxta EntityManager (order.service.spec.ts dagidek)
++const manager = {
++  findOne: jest.fn(async () => ({
++    id: 4,
++    name: 'Kolonka',
++    stock: 10,
++    price: 50000,
++  })),
++  findOneBy: jest.fn(async () => ({ id: 7, status: 'NEW', items: [] })),
++  query: jest.fn(),
++  increment: jest.fn(),
++  create: jest.fn((_cls, data) => data),
++  save: jest.fn(async (o) => ({ id: 1, ...o })),
++  delete: jest.fn(),
++};
++
++// ds.transaction: callback ishlaydi, keyin «COMMIT» — test o'zi qachon bo'lishini boshqaradi.
++// commitGate bo'sh bo'lsa darhol COMMIT; rollback = true bo'lsa — xato (ROLLBACK).
++let commitGate: Promise<void> | null = null;
++let rollback = false;
++const dataSource = {
++  transaction: jest.fn(async (cb: (m: typeof manager) => Promise<unknown>) => {
++    const result = await cb(manager);
++    if (rollback) throw new Error('ROLLBACK');
++    if (commitGate) await commitGate;
++    return result;
++  }),
++};
++
++const repo = {
++  find: jest.fn(async () => [
++    {
++      id: 1,
++      status: 'NEW',
++      total: 100000,
++      phone: '+998901234567',
++      user: { id: 1, name: 'Aziza', telegram_id: '5123456789' },
++      items: [
++        { id: 9, qty: 2, price: 50000, product: { id: 4, name: 'Kolonka' } },
++      ],
++      created_at: new Date('2026-11-26T10:00:00Z'),
++    },
++  ]),
++};
++
++const user = { id: 1, phone: '+998901234567' } as User;
++const cart = [{ product: { id: 4, name: 'Kolonka' }, qty: 2 }] as any;
++
++let app: INestApplication;
++let url: string;
++let orders: OrderService;
++const sockets: Socket[] = [];
++
++beforeAll(async () => {
++  const mod = await Test.createTestingModule({
++    controllers: [PanelController],
++    providers: [
++      OrdersGateway,
++      AdminTokenGuard,
++      OrderService,
++      { provide: getRepositoryToken(Order), useValue: repo },
++      { provide: DataSource, useValue: dataSource },
++    ],
++  }).compile();
++  app = mod.createNestApplication({ logger: false });
++  await app.listen(0);
++  const { port } = app.getHttpServer().address() as AddressInfo;
++  url = `http://127.0.0.1:${port}`;
++  orders = app.get(OrderService);
++});
++
++beforeEach(() => jest.clearAllMocks());
++
++afterEach(() => {
++  commitGate = null;
++  rollback = false;
++  while (sockets.length) sockets.pop()!.disconnect();
++});
++
++afterAll(() => app.close());
++
++function client(opts: Partial<ManagerOptions & SocketOptions> = {}) {
++  const s = io(`${url}/admin`, {
++    transports: ['websocket'],
++    reconnection: false,
++    forceNew: true,
++    ...opts,
++  });
++  sockets.push(s);
++  return s;
++}
++
++// Ulanadi yoki rad etiladi: 'connected' yoki connect_error xabari
++function outcome(s: Socket): Promise<string> {
++  return new Promise((resolve) => {
++    s.once('connect', () => resolve('connected'));
++    s.once('connect_error', (e) => resolve(`rejected:${e.message}`));
++  });
++}
++
++async function adminClient() {
++  const s = client({ auth: { token: TOKEN } });
++  expect(await outcome(s)).toBe('connected');
++  const got: unknown[] = [];
++  s.on(ORDER_CHANGED, (e) => got.push(e));
++  return { s, got };
++}
++
++const until = async (cond: () => boolean, ms = 2000) => {
++  const end = Date.now() + ms;
++  while (!cond()) {
++    if (Date.now() > end) throw new Error('kutish vaqti tugadi');
++    await new Promise((r) => setTimeout(r, 10));
++  }
++};
++
++describe('WebSocket /admin: handshake auth', () => {
++  it("token yo'q — ulanish rad etiladi", async () => {
++    expect(await outcome(client())).toBe('rejected:unauthorized');
++  });
++
++  it("token noto'g'ri — ulanish rad etiladi", async () => {
++    expect(await outcome(client({ auth: { token: 'xato' } }))).toBe(
++      'rejected:unauthorized',
++    );
++  });
++
++  it('token manzilda (?token=) — qabul qilinmaydi', async () => {
++    expect(await outcome(client({ query: { token: TOKEN } }))).toBe(
++      'rejected:unauthorized',
++    );
++  });
++
++  it("token auth ichida to'g'ri — ulanadi", async () => {
++    expect(await outcome(client({ auth: { token: TOKEN } }))).toBe('connected');
++  });
++
++  it("ADMIN_PANEL_TOKEN bo'sh — hech kim ulanmaydi", async () => {
++    config.ADMIN_PANEL_TOKEN = '';
++    try {
++      expect(await outcome(client({ auth: { token: '' } }))).toBe(
++        'rejected:unauthorized',
++      );
++    } finally {
++      config.ADMIN_PANEL_TOKEN = TOKEN;
++    }
++  });
++});
++
++describe('Hodisa: faqat konvert, faqat COMMIT dan keyin', () => {
++  it("yangi buyurtma → { orderId, reason: 'created' }, boshqa maydon yo'q", async () => {
++    const { got } = await adminClient();
++    await orders.place(user, cart);
++    await until(() => got.length === 1);
++    expect(got[0]).toEqual({ orderId: 1, reason: 'created' });
++    expect(Object.keys(got[0] as object).sort()).toEqual(['orderId', 'reason']);
++  });
++
++  it("COMMIT bo'lmaguncha hodisa ketmaydi", async () => {
++    const { got } = await adminClient();
++    let commit!: () => void;
++    commitGate = new Promise((r) => (commit = r));
++    const placing = orders.place(user, cart); // INSERT bo'ldi, COMMIT kutilmoqda
++    await until(() => manager.delete.mock.calls.length > 0);
++
++    commitGate = null; // boshqa tranzaksiya (status) darhol COMMIT bo'ladi
++    await orders.setStatus(7, 'CONFIRMED');
++    await until(() => got.length === 1);
++    expect(got).toEqual([{ orderId: 7, reason: 'status_changed' }]); // buyurtma hali yo'q
++
++    commit();
++    await placing;
++    await until(() => got.length === 2);
++    expect(got[1]).toEqual({ orderId: 1, reason: 'created' });
++  });
++
++  it('ROLLBACK — hodisa umuman ketmaydi', async () => {
++    const { got } = await adminClient();
++    rollback = true;
++    await expect(orders.place(user, cart)).rejects.toThrow('ROLLBACK');
++    rollback = false;
++    await orders.setStatus(7, 'DELIVERED'); // keyingi hodisa birinchi bo'lib kelishi kerak
++    await until(() => got.length >= 1);
++    expect(got).toEqual([{ orderId: 7, reason: 'status_changed' }]);
++  });
++
++  it('rad etilgan klientga hodisa bormaydi', async () => {
++    const bad = client({ auth: { token: 'xato' } });
++    const badGot: unknown[] = [];
++    bad.on(ORDER_CHANGED, (e) => badGot.push(e));
++    expect(await outcome(bad)).toBe('rejected:unauthorized');
++    const { got } = await adminClient();
++    await orders.place(user, cart);
++    await until(() => got.length === 1);
++    expect(badGot).toEqual([]);
++  });
++});
++
++describe('HTTP: GET /admin/orders', () => {
++  it("token yo'q — 401", async () => {
++    const res = await request(app.getHttpServer()).get('/admin/orders');
++    expect(res.status).toBe(401);
++  });
++
++  it("token noto'g'ri — 401", async () => {
++    const res = await request(app.getHttpServer())
++      .get('/admin/orders')
++      .set('Authorization', 'Bearer xato');
++    expect(res.status).toBe(401);
++  });
++
++  it('token manzilda (?token=) — 401', async () => {
++    const res = await request(app.getHttpServer()).get(
++      `/admin/orders?token=${TOKEN}`,
++    );
++    expect(res.status).toBe(401);
++  });
++
++  it("to'g'ri token — ro'yxat, keshlanmaydi, telegram_id chiqmaydi", async () => {
++    const res = await request(app.getHttpServer())
++      .get('/admin/orders')
++      .set('Authorization', `Bearer ${TOKEN}`);
++    expect(res.status).toBe(200);
++    expect(res.headers['cache-control']).toBe('no-store');
++    expect(res.body).toEqual([
++      {
++        id: 1,
++        status: 'NEW',
++        total: 100000,
++        phone: '+998901234567',
++        customer: 'Aziza',
++        items: [{ name: 'Kolonka', qty: 2, price: 50000 }],
++        createdAt: '2026-11-26T10:00:00.000Z',
++      },
++    ]);
++    expect(JSON.stringify(res.body)).not.toContain('5123456789');
++  });
++
++  it('GET /admin — panel sahifasi (HTML)', async () => {
++    const res = await request(app.getHttpServer()).get('/admin');
++    expect(res.status).toBe(200);
++    expect(res.headers['content-type']).toContain('text/html');
++    expect(res.text).toContain('/socket.io/socket.io.js');
++  });
++});
+diff --git a/src/config/index.ts b/src/config/index.ts
+index a080938..534f5bb 100644
+--- a/src/config/index.ts
++++ b/src/config/index.ts
+@@ -14,4 +14,6 @@ export const config = {
+     .map((s) => s.trim())
+     .filter(Boolean)
+     .map(Number),
++  // Admin paneli (/admin) uchun maxfiy kalit. Bo'sh bo'lsa panelga hech kim ulana olmaydi.
++  ADMIN_PANEL_TOKEN: String(process.env.ADMIN_PANEL_TOKEN || '').trim(),
+ };

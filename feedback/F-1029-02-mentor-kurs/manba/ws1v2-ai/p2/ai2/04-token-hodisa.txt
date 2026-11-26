@@ -1,0 +1,21 @@
+# rejim: togri — 2.5 s dan keyin Bobur buyurtma beradi, 2 s dan keyin admin tasdiqlaydi
+  0.0s  ulanmoqda… http://localhost:3100  auth: {"token":"panel-sir"}
+  0.0s  connect · ulangan (id 0cmBzJOvQ8Qos_wcAAAA)
+  2.3s  hodisa «order:changed»: {"orderId":1,"reason":"NEW_ORDER"}
+  4.3s  hodisa «order:changed»: {"orderId":1,"reason":"STATUS_CHANGED"}
+  7.0s  disconnect: io client disconnect · active=false
+  7.0s  — klient yopildi
+
+# Server logi
+Telegram bot ulandi
+18:24:19 Server 3100-portda ishlayapti
+18:24:21 — Bobur botda buyurtma beradi (/start → Klaviatura → Buyurtma → telefon)
+18:24:21 bot → 5987654321: Salom, Bobur! Bu CoddyCamp do'koni boti.
+18:24:21 bot (tugma javobi): Klaviatura savatga qo'shildi (1 ta).
+18:24:21 bot → 5987654321: Buyurtma uchun telefon raqamingizni yozing (masalan, +998901234567):
+18:24:21 bot → 5987654321: Buyurtma #1 qabul qilindi!
+18:24:23 — admin (Jasur) #1 ni tasdiqlaydi
+18:24:23 bot → 111: Salom, Jasur! Bu CoddyCamp do'koni boti.
+18:24:23 bot (tugma javobi): #1 → ✅ Tasdiqlangan
+18:24:23 bot → 111: #1 · Bobur · 120 000 so'm · ✅ Tasdiqlangan
+18:24:23 bot → 5987654321: Buyurtmangiz #1: ✅ Tasdiqlangan

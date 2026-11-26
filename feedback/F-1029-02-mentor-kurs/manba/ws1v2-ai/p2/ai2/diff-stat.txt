@@ -1,0 +1,19 @@
+ .env.example                             |   3 +
+ nest-cli.json                            |   2 +-
+ package.json                             |   4 +
+ src/api/live/admin-auth.ts               |  13 +++
+ src/api/live/admin-token.guard.spec.ts   |  31 +++++++
+ src/api/live/admin-token.guard.ts        |  20 +++++
+ src/api/live/orders-live.gateway.ts      |  19 +++++
+ src/api/live/orders-live.module.ts       |  11 +++
+ src/api/live/orders-live.service.ts      |  19 +++++
+ src/api/live/orders-live.spec.ts         | 109 +++++++++++++++++++++++++
+ src/api/live/orders-panel.controller.ts  |  13 +++
+ src/api/live/panel/orders-panel.html     | 133 +++++++++++++++++++++++++++++++
+ src/api/order/admin-orders.controller.ts |  22 +++++
+ src/api/order/order.module.ts            |   5 +-
+ src/api/order/order.service.spec.ts      |  26 ++++++
+ src/api/order/order.service.ts           | 110 ++++++++++++++-----------
+ src/config/index.ts                      |   2 +
+ src/main.ts                              |   2 +
+ 18 files changed, 494 insertions(+), 50 deletions(-)

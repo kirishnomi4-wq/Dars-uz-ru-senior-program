@@ -22,19 +22,28 @@ function Cmp17() {
     <div className="z-rule">{t("Ikkalasi ishonchli ko'rinadi, testlari yashil — lekin ", "Оба выглядят надёжно, тесты зелёные — но ")}<b>{t("bazasiz sinagan", "проверяли без базы")}</b>{t(". Keyingi ekranda haqiqiy bazada sinaymiz.", ". На следующем экране проверим на настоящей базе.")}</div>
   </div>;
 }
+// F-1125-01 (26.11, M56): 2-topshiriq «socket.io tilida» — manba/ws1v2-ai/p2-prompt.txt (aynan), natija p2/XULOSA.md; jadval — funksiya (t() til tanlangandan keyin)
+const P2_WS = "OrderBotNest'ga do'kon admini uchun jonli buyurtmalar paneli qo'sh, socket.io bilan. Server: alohida gateway; ulanishda admin tokeni handshake'dagi auth bilan tekshirilsin (manzilga qo'shilmasin), noto'g'ri yoki yo'q bo'lsa ulanish rad etilsin. Hodisa: bot yangi buyurtma olganda yoki admin holatni o'zgartirganda — faqat konvert { orderId, reason }, buyurtmaning o'zi emas; hodisa tranzaksiya COMMIT bo'lgandan keyin yuborilsin. Panel (oddiy HTML sahifa): ulanish holatini uch xil ko'rsatsin (ulangan, ulanmoqda, ulanmagan), hodisa kelganda ro'yxatni token bilan GET orqali qayta so'rasin. Mavjud testlar yashil qolsin. Qaysi fayllar qo'shilgani va o'zgarganini yoz.";
+const RES17 = () => [
+  [t('1-AI (kuchli model)', '1-й AI (сильная модель)'), <>+855 {t('satr', 'строк')} · {t('xom', 'голый')} <code>ws</code> · <code>?token=</code></>, <>+745 {t('satr', 'строк')} · socket.io <code>/admin</code> · <code>auth.token</code> · <code>{'{ orderId, reason }'}</code></>],
+  [t('2-AI (kuchsizroq model)', '2-й AI (модель слабее)'), <>+512 {t('satr', 'строк')} · {t('xom', 'голый')} <code>ws</code> · <code>?token=</code></>, <>+494 {t('satr', 'строки')} · socket.io · <code>auth.token</code> · <code>{'{ orderId, reason }'}</code></>],
+  [t('Haqiqiy bazada', 'На настоящей базе'), <>tsc ✓ · test 35/35, 28/28 · smoke 5/5</>, <>tsc ✓ · test 39/39, 36/36 · smoke 5/5 · {t("manzildagi token", 'токен в адресе')} <b className="ok">{t('rad', 'отклонён')}</b></>],
+];
 const S17 = mkS(17, [{ v: 'stage' }, { v: 'prompt' }, { v: 'cards' }, { v: 'quote' }]);
 function Screen17(p) {
   return <Lesson p={p} S={S17} scene={({ seg }) => <>
     {(seg.v === 'stage' || seg.v === 'prompt') && <div className="c1-stage">
       <div style={{ '--c': T.ink3, opacity: 0.45 }}><h4>{t("1–4-bosqich · siz", "Этапы 1–4 · вы")}</h4><p>{t("gateway, token, hodisa, panel, uch holat", "gateway, токен, событие, панель, три состояния")}</p></div>
-      <div style={{ '--c': C1.ai }}><h4>{t("5-bosqich · AI yozadi, siz qabul qilasiz", "Этап 5 · пишет AI, вы принимаете")}</h4><p>{t("bitta prompt → ikki panel → haqiqiy bazada sinov", "один промпт → две панели → проверка на настоящей базе")}</p></div>
+      <div style={{ '--c': C1.ai }}><h4>{t("5-bosqich · AI yozadi, siz qabul qilasiz", "Этап 5 · пишет AI, вы принимаете")}</h4><p>{t("bitta vazifa, ikki topshiriq → to'rt panel → haqiqiy bazada va brauzerda sinov", "одна задача, два задания → четыре панели → проверка на настоящей базе и в браузере")}</p></div>
     </div>}
-    {seg.v === 'prompt' && <div style={{ marginTop: 10 }}><AiReply who={t("Prompt — ikkala AI'ga bir xil", "Промпт — одинаковый для обоих AI")} prompt={KOD.PROMPT1} tag={t("ishorasiz: socket.io, token, hodisa tarkibi yo'q", "без подсказок: нет socket.io, токена, состава события")} /></div>}
-    {seg.v === 'cards' && <div className="pg-two">
-      <AiReply who={t("1-AI (kuchli model)", "1-й AI (сильная модель)")} said={<>{KOD.AI.ai1.stat}{t(" · xom ", " · голый ")}<code>ws</code> (<code>@nestjs/platform-ws</code>) · <code>ws://…/admin/ws?token=…</code>{t(" · ulanganda 30 ta (snapshot), keyin ", " · при подключении 30 (snapshot), потом ")}<code>order/created</code>, <code>order/updated</code> — <b>{t("butun buyurtma", "весь заказ")}</b> · <code>OrderService</code>{t(" va uning testi o'zgardi · ", " и его тест изменены · ")}<code>timingSafeEqual</code>, <code>textContent</code></>} />
-      <AiReply who={t("2-AI (kuchsizroq model)", "2-й AI (модель слабее)")} said={<>{KOD.AI.ai2.stat}{t(" · xuddi shu yo'l: xom ", " · тот же путь: голый ")}<code>ws</code> · <code>/ws/orders?token=…</code> · snapshot 50 ta · <code>created</code> / <code>updated</code>{t(" — butun buyurtma · ", " — весь заказ · ")}<code>OrderService</code>{t(" va testi o'zgardi", " и тест изменены")}</>} />
+    {seg.v === 'prompt' && <div className="pg-two" style={{ marginTop: 10 }}>
+      <AiReply who={t("1-topshiriq · oddiy", "1-е задание · простое")} prompt={KOD.PROMPT1} tag={t("haqiqiy yurgizish · 04.11", "настоящий запуск · 04.11")} />
+      <AiReply who={t("2-topshiriq · socket.io tilida", "2-е задание · на языке socket.io")} prompt={P2_WS} tag={t("haqiqiy yurgizish · 26.11", "настоящий запуск · 26.11")} hl />
     </div>}
-    {seg.v === 'quote' && <Cmp17 />}
+    {seg.v === 'cards' && <Cmp17 />}
+    {seg.v === 'quote' && <div className="mk-light" style={{ padding: 12 }}><table className="c1-res"><thead><tr><th />
+      <th>{t("1-topshiriq · oddiy", "1-е задание · простое")}</th><th>{t("2-topshiriq · socket.io tilida", "2-е задание · на языке socket.io")}</th></tr></thead>
+      <tbody>{RES17().map(([who, a, b]) => <tr key={who}><td>{who}</td><td>{a}</td><td>{b}</td></tr>)}</tbody></table></div>}
   </>} />;
 }
 
@@ -349,7 +358,7 @@ function Cover({ onStart, resume }) {
     </div></div>
   );
 }
-const SCREENS = [Screen1, Screen2, Screen3, Screen4, Screen5, Screen6, ScreenP7, Screen8, Screen9, Screen10, Screen11, ScreenP12, Screen13, Screen14, Screen15, Screen16, Screen17, Screen18, Screen19, ScreenP20, Screen21, Screen22, Screen23, Screen24, Screen25];
+const SCREENS = [Screen1, Screen2, Screen3, Screen4, Screen5, Screen6, ScreenP7, Screen8, Screen9, Screen10, Screen11, ScreenP12, Screen13, Screen14, Screen15, Screen16, Screen17, Screen18, Screen19, ScreenAI5, ScreenP20, Screen21, Screen22, Screen23, Screen24, Screen25];
 const PRACTICE_COUNT = [ScreenP7, ScreenP12, ScreenP20].filter((S) => SCREENS.includes(S)).length; // 26.11 (F-1125-01): havola bo'yicha — build (minify) funksiya nomini qisqartiradi, nom bo'yicha son 0 chiqib passed doim false edi
 export default function WsBasicsMentorLesson({ studentName, lang = 'uz', onFinished, startAt }) {
   setLang(lang);
