@@ -434,6 +434,7 @@ const EN_PHRASES = [
   /can't resolve dependencies/g, /invalid controller/g, /Dependency Injection/g, /Hello World/g, /Cannot GET/g,
   /Bad Request/g, /Not Found/g, /does not exist/g, /Potential solutions/g, /Car with id [\w' ]+? not found/g,
   /\b[Bb]ackslash\b/g, // F-1109-01 (M49): `\` belgisi o'z nomi bilan; ko'rik saytida o'zbekcha ovoz uchun tts-server «bekslesh» qiladi
+  /\bCI CD\b/g, // F-1130-22: «CI/CD» ovozga «CI CD» bo'lib ketadi (voice ichida) — platforma ovoz matnida «/» ni taqiqlaydi
 ];
 // F-1109-02 (M49): o'quvchi darsi kodi (m4-03, m4a-03, m11-03) ovozga so'z bilan ketadi — raqam bo'lib ketsa «0» «o» harfi
 // bo'lib o'qiladi («m4 o uch»). Faqat o'zbekcha ovozda; ekranda va «Matn»da kod o'zgarmaydi.
@@ -445,6 +446,8 @@ const kodOvoz = (t) => t.replace(/\bm(\d{1,2})(a?)-(\d)(\d)\b/g, (_, m, a, d1, d
 const voice = (t) => {
   const keep = [];
   let out = LANG === 'ru' ? (t || '') : kodOvoz(t || '');
+  // F-1130-22: ekranda «CI/CD» qoladi, ovozga qiyshiq chiziqsiz (inglizcha talaffuz EN_PHRASES orqali)
+  out = out.replace(/\bCI\/CD\b/g, 'CI CD');
   EN_PHRASES.forEach((re) => { out = out.replace(re, (m) => { keep.push(m); return `\u0000${keep.length - 1}\u0000`; }); });
   return (LANG === 'ru' ? RU_MARK : UZ) + out.replace(/\u0000(\d+)\u0000/g, (_, i) => `[English pronunciation] ${keep[i]} [end]`);
 };
@@ -5986,7 +5989,7 @@ const RU_MDT = {
   "q": "Вы видели workflow от AI на конвейере, теперь проверим себя. Четвёртая проверка. Это test yml, который написал первый AI, в папке workflows внутри github. Когда его запушили без изменений, run девятнадцать стал красным, на шаге npm ci: missing webpack from lock file. На вашей машине Node двадцать четыре. Какая строка — причина? Нажмите на неё.",
   "ok": "Верно. Семнадцатая строка: node version двадцать два. На раннере Node двадцать два и npm десять, а lock записан npm одиннадцать, npm ci читает его по-другому. Мы поменяли только это число на двадцать четыре: run двадцать один зелёный. Но шагов tsc и build ещё нет, ошибка типа пройдёт зелёной. Значит, версия как на вашей машине, а дальше — остальные из четырёх вопросов.",
   "okShort": "Строка 17: <code>node-version: 22</code> — на раннере npm 10, lock записан npm 11 → <code>npm ci</code> ✗. С <code>24</code> run 21 зелёный. Шагов <code>tsc</code> и <code>build</code> пока нет (четыре вопроса с экрана 19).",
-  "hint": "Ошибка на шаге <code>npm ci</code>, но причина раньше: какая строка выбирает Node на раннере, а значит и npm?",
+  "hint": "Ошибка на шаге npm ci, но причина раньше: какая строка выбирает Node на раннере, а значит и npm?",
   "task": "Файл <code>test.yml</code> от 1-го AI запушили без изменений: run 19 красный, на шаге «Установка библиотек» — <code>npm error Missing: webpack@5.112.2 from lock file</code>. На вашей машине <code>node --version</code> → <code>v24.18.0</code>, lock записан npm этой версии Node (экран 17). <b>Какая строка — причина? Нажмите.</b>"
  },
  "21": {

@@ -1324,3 +1324,12 @@ Oldingi seans 17:59 dan keyin ham ishlagan, jurnal yozilmagan (seans uzildi). Fa
 
 ## 27.11 22:45 — F-1127-30: SEANS YOPILDI
 - Foydalanuvchi: «xoaltni saqla ertaga dalshe yangi sesiyadan davom etamz xozir notebokni ochiryapman». Qaror sahifasi nusxasi va yakuniy tekshiruv natijalari scratchpad'dan `qaror-F-1127-30/` ga ko'chirildi. Lokal serverlar to'xtatilgan. Commit/push yo'q (116 fayl) — buyruq kutiladi. Yangi seans — DAVOM.md tepasi.
+
+## 30.11 15:59 — F-1130-20/21/22: LMS paketi (12 dars, oddiy .jsx) + ovoz tuzatishi
+- Foydalanuvchi: «12 darsni LMS'ga yuklash kerak, Telegram'dan tashlab beraman» → «oddiy jsx bo'lsa ham mayli, oz.jsx shart emas, ovozlari LMS'ga tushadigan bo'lsin».
+- Paket `lms-2026-11-30/`: `src/mentor-kurs/*.jsx` (yig.sh 12/12 AYNAN = sayt jjwzcfopm), kurs tartibida 01–12, README (uz/ru nomi, md5, ikki til = bitta fayl, ovoz = platforma ElevenLabs). 1-zip yuborildi; commit 2004cc21 (faqat mentor, pathspec; `arxiv/F-1127-01-oldin` HEAD bilan 93/93 teng — qo'shilmadi).
+- `.oz.jsx` ham yasalib sinaldi (Webhook uz 27/27 teng), lekin foydalanuvchi oddiy .jsx ni tanladi — kerak emas.
+- Ovoz qoidasi (`LESSON_PROMPT_WITH_UNLOCK.md` «Audio segments»): 24 dump `til-tekshiruv.mjs` (vite build+preview :5361 — dev-server ENOSPC), skript scratchpad `ovoz-qoida.mjs`: marker · `/ % + = × ²` (inglizcha hududdan tashqari) · ≤80 so'z · ruxsat etilgan teg ≤2 · qo'shni teg · `[English pronunciation]/[end]` juftligi.
+- Topildi va tuzatildi: F-1130-21 (CI/CD-1 RU 20 hint `<code>`; ekranda ham AYNAN chiqardi) · F-1130-22 («CI/CD» `/` bilan, 3 dars × 2 til, 15 matn) → `voice()` da `CI CD` + EN_PHRASES. Isbot: oldin/keyin dump — ekran farqi faqat cicd-01 RU 20 (`<code>` olib tashlangani), ovoz farqi faqat CI/CD + shu hint; nazorat wh-01 uz 0 farq.
+- Tuzoq: `ru-txt.py cicd1` eski `.txt` dan `.json` ni qayta yozdi (o'zbekcha qoldiq qaytdi) — darhol `git checkout HEAD` bilan tiklandi; 9 darsda `.txt` eski (o'lchov scratchpad nusxasida). Manba — `.json`.
+- Qayta yuborish: `mentor-darslar-yangilanish-08-09-10.zip` (3 fayl + README). Qolgan 9 da faqat ishlamaydigan dvigatel qatori — qayta yuklash shart emas.
