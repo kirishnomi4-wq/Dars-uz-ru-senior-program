@@ -1,0 +1,147 @@
+<title>Mentor darslari: RU'dagi o'zbekcha qoldiq</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Qaror varag'i: bitta ustun, har savol — surat + variantlar yonma-yon; oxirida javob bloki */
+:root {
+  --bg: #f5f6f8; --card: #ffffff; --fg: #1b1f27; --muted: #5d6573; --line: #dde1e8;
+  --accent: #d9481c; --ok: #13804f; --okbg: #e6f4ec; --bad: #b42318; --badbg: #fdecea; --chip: #eef0f4;
+  --f-head: "Space Grotesk", "Inter", system-ui, sans-serif; --f-body: "Inter", system-ui, sans-serif; --f-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12151b; --card: #1a1e26; --fg: #e8ebf0; --muted: #9aa3b2; --line: #2b313c;
+  --accent: #ff7a4d; --ok: #4cc38a; --okbg: #15291f; --bad: #ff8a80; --badbg: #2e1b1a; --chip: #232833; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12151b; --card: #1a1e26; --fg: #e8ebf0; --muted: #9aa3b2; --line: #2b313c;
+  --accent: #ff7a4d; --ok: #4cc38a; --okbg: #15291f; --bad: #ff8a80; --badbg: #2e1b1a; --chip: #232833; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+h1, h2, h3 { font-family: var(--f-head); text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(24px, 3.2vw, 34px); line-height: 1.15; }
+h2 { font-size: 22px; }
+h3 { font-size: 16px; }
+p { margin: 0; max-width: 72ch; }
+.eyebrow { font: 600 12px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.sub { color: var(--muted); }
+section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 22px; display: grid; gap: 14px; min-width: 0; }
+code, .mono { font-family: var(--f-mono); font-size: .9em; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 14px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-weight: 600; color: var(--muted); font-size: 12.5px; }
+td.n { text-align: right; }
+tr.sum td { font-weight: 700; border-bottom: 0; }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+figure { margin: 0; display: grid; gap: 6px; min-width: 0; }
+figure img { border: 1px solid var(--line); border-radius: 8px; display: block; width: 100%; height: auto; }
+figcaption { font-size: 13px; color: var(--muted); }
+.tag { display: inline-block; font: 600 11.5px/1.6 var(--f-mono); padding: 0 7px; border-radius: 999px; }
+.tag.bad { color: var(--bad); background: var(--badbg); }
+.tag.ok { color: var(--ok); background: var(--okbg); }
+ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.opt { border: 1px solid var(--line); border-radius: 10px; padding: 14px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.opt.rec { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok) inset; }
+.opt h3 { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.pm { display: grid; gap: 4px; font-size: 14px; }
+.pm div::before { font-family: var(--f-mono); margin-right: 6px; }
+.pm .p::before { content: "+"; color: var(--ok); }
+.pm .m::before { content: "−"; color: var(--bad); }
+.answer { display: grid; gap: 16px; }
+fieldset { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 8px; margin: 0; min-width: 0; }
+legend { font-weight: 600; padding: 0 6px; }
+label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+input[type=radio] { margin-top: 4px; accent-color: var(--accent); }
+textarea { width: 100%; box-sizing: border-box; min-height: 64px; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+textarea:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.out { font-family: var(--f-mono); font-size: 13px; background: var(--chip); border-radius: 8px; padding: 10px 12px; white-space: pre-wrap; word-break: break-word; }
+button { font: 600 15px/1 var(--f-body); color: #fff; background: var(--accent); border: 0; border-radius: 8px; padding: 12px 18px; cursor: pointer; justify-self: start; }
+.note { font-size: 13px; color: var(--muted); }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:10px">
+    <div class="eyebrow">Fidbek F-1127-30 · mentor kursi, 12 dars · 27.11</div>
+    <h1>RU'dagi o'zbekcha qoldiq — tugadi, saytda</h1>
+    <p class="note"><b>Javob: 3) A · 4) A (27.11).</b> Ikkalasi ham tuzatildi va saytga chiqdi (deploy jjwzcfopm): amaliyotda har «Kodni ochish» o'z namunasini ochadi (Jest-1/2, CI/CD-2), PostgreSQL-2 24-ekranda «Matn» ovoz matnini ko'rsatadi. Ochiq savol qolmadi.</p>
+    <p class="sub">12 darsning hammasi tuzatildi va saytga chiqdi: <span class="mono">coddycamp-mentor-kurs.vercel.app</span>. Pastda natija va o'sha 2 savol (javob berilgan).</p>
+  </header>
+
+  <section>
+    <h2>Natija</h2>
+    <div class="tbl"><table>
+      <thead><tr><th>Tekshiruv</th><th>Natija</th></tr></thead>
+      <tbody>
+        <tr><td>Kod izohi, xato matni, terminal, bot, panel, test nomi, AI prompti</td><td>ruscha — 11 dars tuzatildi (Nest-1/2 da faqat AI prompti)</td></tr>
+        <tr><td>O'zbekcha versiya: eski va yangi nusxa solishtiruvi</td><td><span class="tag ok">12/12 · 0 farq</span> ekran matni va ovoz</td></tr>
+        <tr><td>Ovoz bilan boshidan oxirigacha avtomatik o'tish (1280)</td><td><span class="tag ok">24/24 passed</span> RU va UZ, xato 0</td></tr>
+        <tr><td>RU'da qolgan lotin so'zlar</td><td>faqat ataylab: mahsulot nomi, baza qiymati, kod nomi, terilgan buyruq so'zi, qavsdagi asl yozuv</td></tr>
+        <tr><td>Darvozalar</td><td>o'zgarishdan oldingi holat bilan bir xil</td></tr>
+      </tbody>
+    </table></div>
+    <div class="shots">
+      <figure><img src="img/sayt-ws1-s1.jpg" alt="Saytda WebSocket-1 1-ekran RU" loading="lazy"><figcaption><span class="tag ok">saytda</span> WebSocket-1, 1-ekran (2-rasmingiz)</figcaption></figure>
+      <figure><img src="img/sayt-wh-s4.jpg" alt="Saytda Webhook 4-ekran RU" loading="lazy"><figcaption><span class="tag ok">saytda</span> Webhook, 4-ekran (1-rasmingiz)</figcaption></figure>
+    </div>
+    <p class="note">Yo'l-yo'lakay qo'shimcha tuzatildi: «Nusxalash» RU'da ham o'zbekcha nusxalardi; «Вышло иначе?» oynasining oxirgi qatori o'zbekcha edi; PostgreSQL-2 24-ekran kartochkalari RU'da chiqmas edi. Amaliyotda mentor haqiqiy loyihaga yozadigan qiymat (masalan <span class="mono">"120 000 so'm"</span>) asl holida qoldi, aks holda uning testi yiqiladi.</p>
+  </section>
+
+  <section>
+    <div class="eyebrow">3-savol</div>
+    <h2>Amaliyotda 2-namuna ochilmaydi — tuzataymi?</h2>
+    <p>Bitta faylga ikki namuna tushgan amaliyotda «Kodni ochish» tugmalarining hammasi birinchi namunani ochadi. Jest-1 8-amaliyotda 3-qadam kodi (to'g'rilangan test) umuman ko'rinmaydi: mentor 2-tugmani bosadi, lekin 1-qadamdagi kodni ko'radi. Xuddi shunday Jest-1 17, Jest-2 7 va 17 da. UZ'da ham shunday.</p>
+    <div class="shots"><figure><img src="img/jest1-p8-kod2.jpg" alt="Jest-1 8-amaliyot, 3-qadam tugmasi 1-qadam kodini ochgan" loading="lazy"><figcaption><span class="tag bad">hozir</span> 3-qadamning «Kodni ochish» tugmasi — ichida 1-qadam kodi (<span class="mono">\u00a0</span> yo'q)</figcaption></figure></div>
+    <div class="opts">
+      <div class="opt rec"><h3>A · Tuzataman <span class="tag ok">tavsiya</span></h3><p>Dvigatelda tugma o'z qadamidagi namunani ochadi (bitta joy, hamma dars). O'zbekcha versiya ham o'zgaradi — yashirin qolgan namunalar ko'rinadi; tekshiruv va saytga chiqarish qayta.</p></div>
+      <div class="opt"><h3>B · Tegmayman</h3><p>Hozirgidek qoladi.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="eyebrow">4-savol</div>
+    <h2>PostgreSQL-2 24-ekranda «Matn» raqam ko'rsatadi — tuzataymi?</h2>
+    <p>«Matn» tugmasi ovoz matnini ko'rsatishi kerak, bu ekranda esa «0,1 · 2 · 3 · 0,1,2,3» chiqadi. Sababi: ekran ma'lumotida kartochka ro'yxati ham <span class="mono">show</span> nomli maydonda turibdi. UZ'da ham shunday.</p>
+    <div class="shots"><figure><img src="img/pg2-s24-matn.jpg" alt="PostgreSQL-2 24-ekran UZ, Matn ochiq" loading="lazy"><figcaption><span class="tag bad">hozir</span> UZ, «Matn» ochiq — chapda raqamlar</figcaption></figure></div>
+    <div class="opts">
+      <div class="opt rec"><h3>A · Tuzataman <span class="tag ok">tavsiya</span></h3><p>Maydon nomini almashtiraman (<span class="mono">show</span> → <span class="mono">cards</span>): «Matn» ovoz matnini ko'rsatadi, kartochkalar o'z joyida qoladi. O'zbekcha «Matn» ham o'zgaradi.</p></div>
+      <div class="opt"><h3>B · Tegmayman</h3><p>Hozirgidek qoladi.</p></div>
+    </div>
+  </section>
+
+  <section class="answer">
+    <h2>Javobingiz</h2>
+    <fieldset><legend>3-savol: amaliyotdagi 2-namuna</legend>
+      <label><input type="radio" name="q1" id="q1a" value="A" checked> <span>A · tuzat (tavsiya)</span></label>
+      <label><input type="radio" name="q1" id="q1b" value="B"> <span>B · tegma</span></label>
+      <label><input type="radio" name="q1" id="q1c" value="Boshqa"> <span>Boshqa (izohda yozing)</span></label>
+      <textarea id="q1n" placeholder="Izoh (ixtiyoriy)"></textarea>
+    </fieldset>
+    <fieldset><legend>4-savol: PostgreSQL-2 «Matn»</legend>
+      <label><input type="radio" name="q2" id="q2a" value="A" checked> <span>A · tuzat (tavsiya)</span></label>
+      <label><input type="radio" name="q2" id="q2b" value="B"> <span>B · tegma</span></label>
+      <label><input type="radio" name="q2" id="q2c" value="Boshqa"> <span>Boshqa (izohda yozing)</span></label>
+      <textarea id="q2n" placeholder="Izoh (ixtiyoriy)"></textarea>
+    </fieldset>
+    <div class="out" id="out" aria-live="polite"></div>
+    <button type="button" id="copy">Javobni nusxalash</button>
+    <p class="note" id="msg">Nusxalab, chatga qo'ying.</p>
+  </section>
+</div>
+
+<script>
+const val = (n) => (document.querySelector('input[name="' + n + '"]:checked') || {}).value || '';
+const build = () => {
+  const n1 = document.getElementById('q1n').value.trim(), n2 = document.getElementById('q2n').value.trim();
+  return 'F-1127-30 javob: 3) ' + val('q1') + (n1 ? ' — ' + n1 : '') + ' · 4) ' + val('q2') + (n2 ? ' — ' + n2 : '');
+};
+const out = document.getElementById('out');
+const upd = () => { out.textContent = build(); };
+document.querySelectorAll('input, textarea').forEach((el) => el.addEventListener('input', upd));
+upd();
+document.getElementById('copy').addEventListener('click', () => {
+  const txt = build(); const msg = document.getElementById('msg');
+  const sel = () => { const r = document.createRange(); r.selectNodeContents(out); const s = getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent = 'Matn belgilandi: Ctrl+C bilan nusxalang.'; };
+  try { navigator.clipboard.writeText(txt).then(() => { msg.textContent = 'Nusxalandi. Chatga qo\'ying.'; }, sel); } catch (e) { sel(); }
+});
+</script>

@@ -39,7 +39,7 @@ function Seq2({ c }) {
         <div className="w1-sq">
           <div className="hd" /><div className="hd">{t("Panel", "Панель")}</div><div className="hd">{t("Server · bot", "Сервер · бот")}</div>
           <div className="tm">1</div><div className="l2r">GET /admin/orders →</div><div className="zm">[]</div>
-          <div className="tm">20:19:16</div><div className="stale">{t("ekran: bo'sh", "экран: пусто")}</div><div>{t("Bobur: «Buyurtma #1 qabul qilindi!»", "Бобур: «Buyurtma #1 qabul qilindi!»")}</div>
+          <div className="tm">20:19:16</div><div className="stale">{t("ekran: bo'sh", "экран: пусто")}</div><div>{t("Bobur: «Buyurtma #1 qabul qilindi!»", "Бобур: «Заказ #1 принят!»")}</div>
           <div className="tm">…</div><div className="stale">{t("ekran eski — so'ramadi", "экран старый — не спросила")}</div><div className="z-mut">{t("bazada #1 bor", "в базе есть #1")}</div>
           <div className="tm">2</div><div className="l2r">GET /admin/orders →</div><div className="zm">[{'{'}"id":1,"customer":"Bobur",…{'}'}]</div>
           <div className={'tm' + (c ? ' hl' : '')}>token?</div><div className={'l2r' + (c ? ' hl' : '')}>{t("tokensiz GET →", "GET без токена →")}</div><div className={c ? 'hl' : ''}><span className="z-tag r">401</span></div>
@@ -133,7 +133,7 @@ const CAUSE6 = ['client.disconnect() — ulanish yopiladi, lekin funksiyadan chi
 // F-1120-02 (M52): 1-segment (x) — mentor client.disconnect() dan keyingi return; ni o'zi bosadi → satr o'chadi
 const ACT6 = () => kod('GATEWAY', { [RET]: 'x' }, GW.con, GW.con + 7).map((l) => (l.n === RET ? { ...l, h: '<span class="n1-act" data-act="1">' + l.h + '</span>' } : l));
 const RetMini = ({ broken, cli, log, pins }) => <N1Mini><FlowMini tag={t('tokensiz klient → gateway → server logi', 'клиент без токена → gateway → лог сервера')}
-  boxes={[[t('tokensiz klient', 'клиент без токена'), cli ? 'io server disconnect' : 'npm run live -- ""', ''], ['handleConnection', broken ? t("return yo'q", 'нет return') : 'disconnect() · return', broken ? 'bad' : ''], [t('server logi', 'лог сервера'), !broken ? t("bo'sh — to'g'ri", 'пусто — верно') : log ? '[Live] panel ulandi' : '?', broken && log ? 'bad' : '']]}
+  boxes={[[t('tokensiz klient', 'клиент без токена'), cli ? 'io server disconnect' : 'npm run live -- ""', ''], ['handleConnection', broken ? t("return yo'q", 'нет return') : 'disconnect() · return', broken ? 'bad' : ''], [t('server logi', 'лог сервера'), !broken ? t("bo'sh — to'g'ri", 'пусто — верно') : log ? t('[Live] panel ulandi', '[Live] панель подключена') : '?', broken && log ? 'bad' : '']]}
   res={broken ? [log ? t("log yolg'on: rad etilgan klient «ulandi»", 'лог врёт: отклонённый клиент «подключён»') : '?', 'bad'] : null} pins={pins} /></N1Mini>;
 const S6 = mkS(6, [{ v: 'act' }, { v: 'code' }, { v: 'cli' }, { v: 'log' }, { v: 'cause' }]);
 function Screen6(p) {
@@ -160,6 +160,6 @@ function Scene6({ b }) {
 //  7 · Amaliyot 1 — server va terminal klienti
 // ============================================================
 const P7 = mkPractice(7, [[], [0, 1], [2, 3], []], {
-  code: [{ step: 1, file: F.env, lines: kod('ENV', { [lineN('ENV', /ADMIN_PANEL_TOKEN/)]: 'e' }) }, { step: 2, file: F.cli, lines: kod('CLIENT'), copy: false }],
+  code: [{ step: 1, file: F.env, get lines() { return ruLines(kod('ENV', { [lineN('ENV', /ADMIN_PANEL_TOKEN/)]: 'e' })); } }, { step: 2, file: F.cli, lines: kod('CLIENT'), copy: false }], // F-1127-30: .env nusxasi RU da ruscha izoh bilan
 });
 function ScreenP7(p) { return <Practice p={p} S={P7.S} steps={P7.steps} trouble={P7.trouble} proof={P7.proof} code={P7.code} tree={FILES()} />; }

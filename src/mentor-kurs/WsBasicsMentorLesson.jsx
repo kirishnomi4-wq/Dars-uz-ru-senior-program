@@ -14,7 +14,7 @@ import { useAudio, useSfx, useNextLessonAccess } from '@lesson/runtime';
 const UZ = "[O'zbekcha tallaffuz] ";
 const RU_MARK = '[Русское произношение] ';
 
-// UZ-RU (F-1030-38). Ikki yo'l:
+// UZ-RU (F-1030-38). Uch yo'l:
 // 1) t(uz, ru) — sahna va dvigateldagi yozuv uchun; faqat render ichida chaqiriladi (modul darajasida EMAS).
 // 2) Ekran ma'lumotlari (S, kod satrlari, qadamlar, uyga vazifa) o'zbekcha holicha qoladi; ruschasi parts/08-ru.jsx da
 //    ru(obj, {…}) bilan ro'yxatga olinadi. setLang('ru') ildizda bir marta ishlaydi: o'zbekcha nusxa saqlanadi va
@@ -26,6 +26,36 @@ const t = (uz, ru) => (LANG === 'ru' && ru != null ? ru : uz);
 const RU_OF = new Map();
 const UZ_OF = new Map();
 const ru = (obj, tr) => { RU_OF.set(obj, tr); return obj; };
+// 3) F-1127-30 (M24.3): kod oynasi, terminal va dastur yozuvlari (bot, panel, xato matni) — satr-lug'at. Dars o'z lug'atini
+//    09-ru.gen.jsx da ruKod({ line: {uz: ru}, frag: [[uz, ru]] }) bilan beradi (manba ru/kod/<dars>.json).
+//    ruT(s) — ruscha satr yoki null: butun satr aniq → vaqt belgisisiz (12:34:56[.789] …) → satr ichidagi bo'laklar (uzunidan qisqasiga).
+//    ruL(s) — render paytida (JSX matni). Highlighter o'z HTML'ini manbasi bilan ruHl(fn, src, h) orqali qayd qiladi; html()
+//    render paytida (LANG = ru) ruschasini hisoblaydi (hRu) — modul darajasida hisoblangan kod/terminal satrlari ham almashadi.
+//    Ma'lumot o'zbekcha qoladi: regex, kalit, satr raqami unga qarab ishlaydi.
+const RU_LINE = new Map();
+let RU_FRAG = [];
+const RU_SRC = new Map();
+const RU_HTML = new Map();
+function ruKod(dict) {
+  Object.keys(dict.line || {}).forEach((k) => { RU_LINE.set(k, dict.line[k]); });
+  RU_FRAG = RU_FRAG.concat(dict.frag || []).sort((a, b) => b[0].length - a[0].length);
+  RU_HTML.clear();
+}
+function ruT(s) {
+  if (typeof s !== 'string' || !s) return null;
+  if (RU_LINE.has(s)) return RU_LINE.get(s);
+  const m = /^(\d\d:\d\d:\d\d(?:\.\d+)? )(.*)$/.exec(s);
+  if (m && RU_LINE.has(m[2])) return m[1] + RU_LINE.get(m[2]);
+  const o = RU_FRAG.reduce((a, p) => (a.indexOf(p[0]) >= 0 ? a.split(p[0]).join(p[1]) : a), s);
+  return o !== s ? o : null;
+}
+function ruL(s) { if (LANG !== 'ru') return s; const r = ruT(s); return r == null ? s : r; }
+function ruHl(fn, src, h) { if (typeof h === 'string') RU_SRC.set(h, [fn, src]); return h; }
+function hRu(h) {
+  if (LANG !== 'ru' || typeof h !== 'string' || !RU_SRC.has(h)) return h;
+  if (!RU_HTML.has(h)) { const [fn, src] = RU_SRC.get(h); const r = ruT(src); RU_HTML.set(h, r != null && r !== src ? fn(r) : h); }
+  return RU_HTML.get(h);
+}
 const isPlain = (x) => x && typeof x === 'object' && !React.isValidElement(x);
 const snap = (x) => (Array.isArray(x) ? x.map(snap) : isPlain(x) ? Object.keys(x).reduce((o, k) => { o[k] = snap(x[k]); return o; }, {}) : x); // reduce — .oz.jsx Chrome 70 ga mos
 function ruMerge(b, r) {
@@ -383,7 +413,7 @@ function useCss() {
 // ============================================================
 //  DVIGATEL — segment-qadam, sahna qobig'i, umumiy komponentlar
 // ============================================================
-const html = (s) => ({ __html: s });
+const html = (s) => ({ __html: hRu(s) }); // F-1127-30: RU da highlighter HTML ruschasi (RU_HTML)
 // F-1102-22 (M40): chap panel gapining uzunligi — CSS `.mk-key[data-len]` shu bilan o'lchamni moslaydi (teglarsiz belgi soni)
 const lenTag = (s) => {
   if (typeof s !== 'string') return undefined;
@@ -418,7 +448,8 @@ const voice = (t) => {
   EN_PHRASES.forEach((re) => { out = out.replace(re, (m) => { keep.push(m); return `\u0000${keep.length - 1}\u0000`; }); });
   return (LANG === 'ru' ? RU_MARK : UZ) + out.replace(/\u0000(\d+)\u0000/g, (_, i) => `[English pronunciation] ${keep[i]} [end]`);
 };
-const HELP_ROW = ['Hech biri emas', "Skrinshot + xato matnini mentor-kurs Telegram guruhiga yuboring; darsni to'xtatmang, keyingi ekranga o'ting"];
+// F-1127-30: render paytida (t modul darajasida RU'da o'zbekcha qolardi)
+const HELP_ROW = () => [t('Hech biri emas', 'Ничего не подошло'), t("Skrinshot + xato matnini mentor-kurs Telegram guruhiga yuboring; darsni to'xtatmang, keyingi ekranga o'ting", 'Скриншот и текст ошибки отправьте в Telegram-группу курса для менторов; урок не останавливайте, переходите к следующему экрану')];
 const vis = (at, beat) => at == null || at <= beat;
 
 // useAudio(segments) → currentId. Qadam faqat oldinga o'sadi. `ask` segmenti: ovoz savol beradi va
@@ -581,7 +612,7 @@ function CodePanel({ file, lines, beat = 99, focus = [], numbers = true, style, 
           const hl = anyFocus && l.id && focus.includes(l.id);
           const mk = marks[i] || '';
           const cls = `mk-ln${v ? ' in' : ''}${hl ? ' hl' : (anyFocus && v && !l.keep ? ' dim' : '')}${l.gone ? ' gone' : ''}${l.neu ? ' new' : ''}${onLine ? ' clk' : ''}${mk ? ' ' + mk : ''}`;
-          return <div key={i} className={cls} data-at={l.at} onClick={onLine ? () => onLine(i, l) : undefined}>{numbers && <span className="n">{l.n != null ? l.n : i + 1}</span>}<span dangerouslySetInnerHTML={html(l.h)} /></div>;
+          return <div key={i} className={cls} data-at={l.at} onClick={onLine ? () => onLine(i, l) : undefined}>{numbers && <span className="n">{l.n != null ? l.n : i + 1}</span>}<span dangerouslySetInnerHTML={l.asl ? { __html: l.h } : html(l.h)} /></div>;
         })}
       </div>
     </div>
@@ -782,7 +813,9 @@ function CopyBtn({ text }) {
   const [ok, setOk] = useState(false);
   return <button className="mk-copy" onClick={() => { try { navigator.clipboard.writeText(text); setOk(true); setTimeout(() => setOk(false), 1200); } catch (e) {} }}>{ok ? t('nusxalandi', 'скопировано') : t('nusxalash', 'копировать')}</button>;
 }
-const plain = (lines) => lines.map((l) => l.h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\\`/g, '`').replace(/\\\$/g, '$')).join('\n');
+// F-1127-30: RU da ruscha nusxa — hRu bosilgan paytda LANG ga qarab (o'zbekchada o'zgarmaydi). `asl: true` qator —
+// mentor haqiqiy loyihaga yozadigan qiymat (test kutgan so'm, tugma matni): ekranda ham, nusxada ham asl holida (CodePanel bilan bir xil)
+const plain = (lines) => lines.map((l) => (l.asl ? l.h : hRu(l.h)).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\\`/g, '`').replace(/\\\$/g, '$')).join('\n');
 // «Boshqacha chiqdimi?» oynasi (F-1102-12): sahifa ustida, orqa fon xiralashadi; ✕ / tashqarini bosish / Esc — yopadi
 function TroubleModal({ rows, onClose }) {
   useEffect(() => {
@@ -810,15 +843,16 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
   const { seg, beat } = b;
   const [checked, setChecked] = useState(p.stored && p.stored.checked ? p.stored.checked : []);
   const [proofVal, setProofVal] = useState(p.stored && p.stored.proof ? p.stored.proof : '');
-  const [openFile, setOpenFile] = useState(null);
+  // F-1127-30 (3A): ochiq namuna — fayl va qadam; bitta faylga bir necha qadam namunasi tushsa, har tugma o'z qadamini ochadi
+  const [open, setOpen] = useState(null);
   const [tOpen, setTOpen] = useState(false); // F-1031-03: «Boshqacha chiqdimi?» jadvali yopiq, bosilganda ochiladi
   const proofOk = !proof || proof.check(proofVal.trim());
   const report = (n, pv) => p.onAnswer({ type: 'practice', checked: n, proof: pv, proofOk: !proof || proof.check(pv.trim()), done: n.length === steps.length && (!proof || proof.check(pv.trim())) });
   const toggle = (i) => { const n = checked.includes(i) ? checked.filter((x) => x !== i) : [...checked, i]; setChecked(n); report(n, proofVal); };
   const onProof = (v) => { setProofVal(v); report(checked, v); };
   const allDone = checked.length === steps.length && proofOk;
-  const rows = trouble ? [...trouble, HELP_ROW] : [HELP_ROW];
-  const cur = code && openFile ? code.find((c) => c.file === openFile) : null;
+  const rows = trouble ? [...trouble, HELP_ROW()] : [HELP_ROW()];
+  const cur = code && open ? ((open.step != null && code.find((c) => c.step === open.step)) || code.find((c) => c.file === open.file)) : null;
   return (
     <Stage kicker={S.kicker} idx={p.idx} total={p.total} audio={b.audio} onBack={p.onBack} onNext={p.onNext} onRestart={p.onRestart} nextReady={b.done && allDone} nextDisabled={!(b.done && allDone)} lockHint={!allDone ? (proof ? t("Katakchalar va isbotni to'ldiring", 'Отметьте пункты и заполните подтверждение') : t('Katakchalarni belgilang', 'Отметьте пункты')) : t("Ustoz gapirib bo'lgach ochiladi", 'Откроется, когда учитель договорит')}>
       <div className="mk-body">
@@ -839,11 +873,11 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
           {cur ? (<>
             {/* F-1031-05: qaytish tugmasi oynadan tashqarida, katta — kod ko'rilgach qadamlarga qaytish ko'rinib tursin */}
             <div className="mk-codebar">
-              <button className="mk-btn" onClick={() => setOpenFile(null)}>{t('← Qadamlarga qaytish', '← Назад к шагам')}</button>
+              <button className="mk-btn" onClick={() => setOpen(null)}>{t('← Qadamlarga qaytish', '← Назад к шагам')}</button>
               <span className="what">{cur.copy === false ? t('Kod namunasi', 'Образец кода') : t('Kod', 'Код')} · <b>{baseName(cur.file)}</b></span>
               <span className="end">{cur.copy === false ? <span className="mk-tag" style={{ margin: 0, color: T.accent }}>{t("namuna — o'zingiz yozing, nusxalash yo'q", 'образец — напишите сами, без копирования')}</span> : <CopyBtn text={plain(cur.lines)} />}</span>
             </div>
-            <Ide files={tree || code.map((c) => c.file)} clickable={code.map((c) => c.file)} active={cur.file} onOpen={setOpenFile}>
+            <Ide files={tree || code.map((c) => c.file)} clickable={code.map((c) => c.file)} active={cur.file} onOpen={(f) => setOpen({ file: f })}>
               <CodePanel file={cur.file} lines={cur.lines} style={{ fontSize: 12.5 }} />
             </Ide>
           </>) : (<>
@@ -857,7 +891,7 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
                     {s.cmds.map((cm) => <div key={cm} className="cmd"><code>{cm}</code><CopyBtn text={cm} /></div>)}
                     {/* 04.11: «Kodni ochish» va «Kutilgan» bitta qatorda (sig'masa o'tadi) — 1280×720 da qadamlar sig'sin */}
                     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 12px', margin: c ? '4px 0 2px' : 0 }}>
-                      {c && <button className="mk-btn soft sm" style={{ borderColor: T.ink, color: T.ink }} onClick={() => setOpenFile(c.file)}>{t('Kodni ochish', 'Открыть код')} · {baseName(c.file)}{c.copy === false ? t(' (namuna)', ' (образец)') : ''}</button>}
+                      {c && <button className="mk-btn soft sm" style={{ borderColor: T.ink, color: T.ink }} onClick={() => setOpen({ file: c.file, step: c.step })}>{t('Kodni ochish', 'Открыть код')} · {baseName(c.file)}{c.copy === false ? t(' (namuna)', ' (образец)') : ''}</button>}
                       <div className="exp">{t('Kutilgan:', 'Ожидается:')} {s.exp}</div>
                     </div>
                   </div>
@@ -1207,7 +1241,7 @@ function BotMap({ loc = {}, restart, on, chat, clients = 1, tx, note = {}, ops =
   const dbChip = (d, i) => box(d[0], 506, 152 + i * 35, 222, 32, BM.pg, <div style={{ display: 'flex', alignItems: 'center', gap: 6, height: 20, whiteSpace: 'nowrap' }}>
     <span style={{ font: `700 11.5px ${MONO}`, color: BM.pg }}>{d[3]}</span>
     {ops[d[0]] ? <span style={{ font: `700 9.5px/1.4 ${MONO}`, color: '#fff', background: ops[d[0]] === 'DELETE' ? T.yellow : ops[d[0]] === 'INSERT' ? T.green : T.accent, borderRadius: 4, padding: '0 4px' }}>{ops[d[0]]}</span> : null}
-    <span style={{ marginLeft: 'auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', font: `500 10px/15px ${MONO}`, color: T.ink2, paddingRight: badge[d[0]] != null ? 18 : 0 }}>{note[d[0]] || d[4]}</span>{badgeEl(d[0])}
+    <span style={{ marginLeft: 'auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', font: `500 10px/15px ${MONO}`, color: T.ink2, paddingRight: badge[d[0]] != null ? 18 : 0 }}>{ruL(note[d[0]]) || d[4]}</span>{badgeEl(d[0])}
   </div>, { padding: '4px 8px' });
   const memLit = memItems.some((d) => lit(d[0])) && memItems.length > 0;
   const dbLit = dbItems.some((d) => lit(d[0])) && dbItems.length > 0;
@@ -1219,8 +1253,8 @@ function BotMap({ loc = {}, restart, on, chat, clients = 1, tx, note = {}, ops =
     <div className="n1-abs n1-st" data-st={st('phone') === 'dim' ? 'dim' : undefined} style={{ left: 20, top: 40, width: 176, height: 196, borderRadius: 14, border: `2px solid ${st('phone') === 'hl' ? BM.tg : T.line}`, background: BM.tgBg, overflow: 'hidden' }}>
       <div style={{ height: 30, background: BM.tg, color: '#fff', font: `700 12px/30px ${SANS}`, padding: '0 10px', whiteSpace: 'nowrap' }}>Telegram · OrderBot</div>
       {chat && <div style={{ padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
-        {chat[0] && <div style={{ alignSelf: 'flex-end', maxWidth: 150, background: '#EFFDDE', borderRadius: '10px 10px 2px 10px', padding: '4px 8px', font: `500 10.5px/1.35 ${SANS}`, color: T.ink, overflowWrap: 'anywhere' }}>{chat[0]}</div>}
-        {chat[1] && <div style={{ alignSelf: 'flex-start', maxWidth: 160, background: T.paper, border: `1.5px solid ${chat[2] === 'bad' ? '#F2A9A9' : chat[2] === 'ok' ? '#BFE3D0' : 'transparent'}`, borderRadius: '10px 10px 10px 2px', padding: '4px 8px', font: `500 10.5px/1.35 ${SANS}`, color: chat[2] === 'bad' ? '#B91C1C' : T.ink, overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 6, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{chat[1]}</div>}
+        {chat[0] && <div style={{ alignSelf: 'flex-end', maxWidth: 150, background: '#EFFDDE', borderRadius: '10px 10px 2px 10px', padding: '4px 8px', font: `500 10.5px/1.35 ${SANS}`, color: T.ink, overflowWrap: 'anywhere' }}>{ruL(chat[0])}</div>}
+        {chat[1] && <div style={{ alignSelf: 'flex-start', maxWidth: 160, background: T.paper, border: `1.5px solid ${chat[2] === 'bad' ? '#F2A9A9' : chat[2] === 'ok' ? '#BFE3D0' : 'transparent'}`, borderRadius: '10px 10px 10px 2px', padding: '4px 8px', font: `500 10.5px/1.35 ${SANS}`, color: chat[2] === 'bad' ? '#B91C1C' : T.ink, overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 6, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{ruL(chat[1])}</div>}
       </div>}
     </div>
     {clients > 1 && <span className="n1-abs" style={{ left: 120, top: 18, background: T.accent, color: '#fff', font: `700 11px/1 ${SANS}`, borderRadius: 9, padding: '4px 8px', whiteSpace: 'nowrap' }}>×{clients} {t('mijoz', 'клиентов')}</span>}
@@ -1248,9 +1282,9 @@ function BotMap({ loc = {}, restart, on, chat, clients = 1, tx, note = {}, ops =
       <div className="n1-abs" style={{ left: 20, top: 250, width: 448, height: 46, borderRadius: 12, border: `2px solid ${BM.jest}`, background: T.paper, display: 'flex', alignItems: 'center', gap: 8, padding: '0 10px', whiteSpace: 'nowrap', overflow: 'hidden' }}>
         <b style={{ font: `700 13px ${SANS}`, color: BM.jest, flex: 'none' }}>{jest.name || 'Jest'}</b>
         {!jest.steps && (jest.files || []).length < 2 && <span style={{ font: `500 10.5px ${MONO}`, color: T.ink3, flex: 'none' }}>{jest.cmd || 'npm test'}</span>}
-        {(jest.steps || []).map(([n, st], i) => <span key={'s' + i} style={{ font: `600 10px/1 ${MONO}`, color: st === 'bad' ? '#B91C1C' : st === 'skip' ? T.ink3 : T.ink, background: st === 'bad' ? '#FEF2F2' : st === 'ok' ? '#E3F5EC' : T.paper, border: `1px ${st === 'skip' ? 'dashed' : 'solid'} ${st === 'bad' ? '#F2A9A9' : st === 'ok' ? '#BFE3D0' : T.line}`, borderRadius: 6, padding: '4px 5px', whiteSpace: 'nowrap', flex: 'none' }}>{st === 'ok' ? '✓ ' : st === 'bad' ? '✕ ' : ''}{n}</span>)}
+        {(jest.steps || []).map(([n0, st], i) => { const n = ruL(n0); return <span key={'s' + i} style={{ font: `600 10px/1 ${MONO}`, color: st === 'bad' ? '#B91C1C' : st === 'skip' ? T.ink3 : T.ink, background: st === 'bad' ? '#FEF2F2' : st === 'ok' ? '#E3F5EC' : T.paper, border: `1px ${st === 'skip' ? 'dashed' : 'solid'} ${st === 'bad' ? '#F2A9A9' : st === 'ok' ? '#BFE3D0' : T.line}`, borderRadius: 6, padding: '4px 5px', whiteSpace: 'nowrap', flex: 'none' }}>{st === 'ok' ? '✓ ' : st === 'bad' ? '✕ ' : ''}{n}</span>; })}
         {(jest.files || []).map((f) => <span key={f} style={{ font: `600 10px/1 ${MONO}`, color: T.ink, background: '#F6F7F9', border: `1px solid ${T.line}`, borderRadius: 6, padding: '4px 6px', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{f}</span>)}
-        <span style={{ marginLeft: 'auto', flex: 'none', font: `700 11px/1 ${MONO}`, color: '#fff', background: jest.res === 'pass' ? T.green : jest.res === 'fail' ? '#DC2626' : T.ink3, borderRadius: 6, padding: '5px 7px' }}>{jest.badge || ((jest.res === 'pass' ? 'PASS' : jest.res === 'fail' ? 'FAIL' : '?') + (jest.txt ? ' · ' + jest.txt : ''))}</span>
+        <span style={{ marginLeft: 'auto', flex: 'none', font: `700 11px/1 ${MONO}`, color: '#fff', background: jest.res === 'pass' ? T.green : jest.res === 'fail' ? '#DC2626' : T.ink3, borderRadius: 6, padding: '5px 7px' }}>{ruL(jest.badge) || ((jest.res === 'pass' ? 'PASS' : jest.res === 'fail' ? 'FAIL' : '?') + (jest.txt ? ' · ' + jest.txt : ''))}</span>
       </div>
       <svg className="n1-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`}><path d="M345 250 L 345 240" fill="none" stroke={BM.jest} strokeWidth="2" strokeDasharray="3 3" /></svg>
     </>}
@@ -4977,7 +5011,9 @@ EN_PHRASES.unshift(/io server disconnect/gi, /transport close/gi, /xhr poll erro
 
 const escH = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const TS_KW = /^(import|from|export|class|implements|private|readonly|public|async|await|function|return|const|let|new|if|throw|for|of|true|false|null|undefined|typeof|as|number|string|in|unknown|type|require)$/;
-function tsLine(src) {
+// F-1127-30: highlighter o'zbekcha HTML qaytaradi va ruschasini RU_HTML ga yozadi (html() render paytida almashtiradi)
+function tsLine(src) { return ruHl(tsH, src, tsH(src)); }
+function tsH(src) {
   const re = /(\/\/.*$|\/\*.*?\*\/|<!--.*?-->)|(`(?:[^`\\]|\\.)*`?|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|(@\w+)|(<\/?[a-zA-Z][\w-]*)|([A-Za-z_$][\w$]*)|(\d+(?:\.\d+)?)/g;
   let out = '', last = 0, m;
   while ((m = re.exec(src))) {
@@ -4993,17 +5029,20 @@ function tsLine(src) {
   }
   return out + escH(src.slice(last));
 }
-const mdLine = (src) => /^#/.test(src) ? `<span class="k">${escH(src)}</span>` : /^\|/.test(src) ? escH(src) : `<span class="cm">${escH(src)}</span>`;
+const mdH = (src) => /^#/.test(src) ? `<span class="k">${escH(src)}</span>` : /^\|/.test(src) ? escH(src) : `<span class="cm">${escH(src)}</span>`;
+const mdLine = (src) => ruHl(mdH, src, mdH(src));
 // Terminal: server logi va npm run live — ulangan yashil, uzilish/xato qizil, ulanmoqda sariq, hodisa ko'k
-function liveLine(l) {
-  const m = /^(\$ )(.*)$/.exec(l);
+function liveLine(l) { return ruHl((r) => liveH(l, r), l, liveH(l, l)); }
+// rang asl (o'zbekcha) satrdan aniqlanadi, ko'rsatiladigan matn — L
+function liveH(l, L) {
+  const m = /^(\$ )(.*)$/.exec(L);
   if (m) return `<span class="p">$ </span><span class="m">${escH(m[2])}</span>`;
-  if (/order-changed|xabar (snapshot|created|updated|order\/)/.test(l)) return `<span class="ev">${escH(l)}</span>`;
-  if (/connect · ulangan|transport: websocket|\[Live\] panel ulandi|NATIJA: \d+\/\d+ ✓|^\s*✓|O'ZGARDI|Tests:\s+\d+ passed|PASS |\bopen$/.test(l)) return `<span class="ok">${escH(l)}</span>`;
-  if (/io server disconnect|close \d{4}|Cannot GET|"statusCode":404|^401$|O'ZGARMADI|SERVER XATO|✕|✗/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/ulanmoqda|xhr poll error|transport close|ping timeout|transport: polling|— server/.test(l)) return `<span class="wn">${escH(l)}</span>`;
-  if (/^\s*#|^LOG \[|^\d\d:\d\d:\d\d — |bot →|bot \(/.test(l)) return `<span class="cm">${escH(l)}</span>`;
-  return escH(l);
+  if (/order-changed|xabar (snapshot|created|updated|order\/)/.test(l)) return `<span class="ev">${escH(L)}</span>`;
+  if (/connect · ulangan|transport: websocket|\[Live\] panel ulandi|NATIJA: \d+\/\d+ ✓|^\s*✓|O'ZGARDI|Tests:\s+\d+ passed|PASS |\bopen$/.test(l)) return `<span class="ok">${escH(L)}</span>`;
+  if (/io server disconnect|close \d{4}|Cannot GET|"statusCode":404|^401$|O'ZGARMADI|SERVER XATO|✕|✗/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/ulanmoqda|xhr poll error|transport close|ping timeout|transport: polling|— server/.test(l)) return `<span class="wn">${escH(L)}</span>`;
+  if (/^\s*#|^LOG \[|^\d\d:\d\d:\d\d — |bot →|bot \(/.test(l)) return `<span class="cm">${escH(L)}</span>`;
+  return escH(L);
 }
 const outLines = (k) => KOD.OUT[k].split('\n').filter((l) => l.trim() !== '');
 const outRange = (k, reA, reB, keep = () => true) => { const L = outLines(k); let a = reA ? L.findIndex((l) => reA.test(l)) : 0; if (a < 0) a = 0; let b = reB ? L.findIndex((l, i) => i > a && reB.test(l)) : L.length; if (b < 0) b = L.length; return L.slice(a, b).filter(keep).map((l) => ({ h: liveLine(l) })); };
@@ -5019,6 +5058,8 @@ const kod = (k, ids = {}, from, to, edit = {}) => { const hl = hlOf(KOD[k].file)
   if (edit[l.n] === false) return [{ ...base, gone: true }];
   return [{ ...base, gone: true }, { h: hl(edit[l.n]), n: l.n, neu: true, ...(ids[l.n] ? { id: ids[l.n] } : {}) }];
 }); };
+// F-1127-30: amaliyotdagi nusxalanadigan kod — RU da ko'rsatish va nusxa (plain) ruscha satrlardan (h — render paytida, getter)
+const ruLines = (L) => L.map((l) => ({ ...l, h: hRu(l.h) }));
 const rngIds = (a, b, id) => Object.fromEntries(Array.from({ length: b - a + 1 }, (_, i) => [a + i, id]));
 const Code = ({ k, ids, from, to, edit, focus, beat, files, active, fresh, style, title }) => <Ide files={compact(files || FILES(), active || KOD[k].file)} active={active || KOD[k].file} fresh={fresh} style={style}>
   <CodePanel file={title || baseName(KOD[k].file)} lines={kod(k, ids, from, to, edit)} focus={focus} beat={beat} />
@@ -5027,7 +5068,7 @@ const Code = ({ k, ids, from, to, edit, focus, beat, files, active, fresh, style
 function AiReply({ who, prompt, said, hl, tag = t('namuna — sizning AI\'ingiz boshqacha yozadi', "образец — ваш AI напишет иначе") }) {
   return <div className={`ai-card${hl ? ' hl' : ''}`}>
     <div className="bar"><span className="lg">AI</span><span className="tt">{who}</span><span className="tg">{tag}</span></div>
-    {prompt && <pre className="pr">{prompt}</pre>}
+    {prompt && <pre className="pr">{ruL(prompt)}</pre>}
     {said && <div className="sd">{said}</div>}
   </div>;
 }
@@ -5050,16 +5091,17 @@ function MC(p, n, more) {
 
 // Brauzerdagi panel — HAQIQIY bosqichlardan (KOD.PANEL: headless Chrome, 10-panel.txt). Maket: ko'rinish chizilgan, har qator va belgi haqiqiy.
 const PCOLS = ['#', 'Mijoz', 'Telefon', 'Mahsulotlar', 'Jami', 'Holat', 'Vaqt'];
+const PCOLS_RU = ['#', 'Клиент', 'Телефон', 'Товары', 'Сумма', 'Статус', 'Время'];
 const pstage = (k) => KOD.PANEL.find((x) => x.k === k);
 function PanelView({ k, note, small }) {
   const st = pstage(k); if (!st) return null;
   const cls = st.belgi === 'Ulangan' ? 'ulangan' : st.belgi === 'Ulanmagan' ? 'ulanmagan' : 'ulanmoqda';
   return <div className={`c1-br${small ? ' sm' : ''}`}>
     <div className="bar"><span className="dots"><i /><i /><i /></span><span className="url">localhost:3000/admin</span><span className="src">{t("haqiqiy brauzer · ", "настоящий браузер · ")}{st.t}</span></div>
-    <div className="hd"><b>Buyurtmalar — jonli panel</b><span className={`belgi ${cls}`}>{st.belgi}</span></div>
+    <div className="hd"><b>{t('Buyurtmalar — jonli panel', 'Заказы — живая панель')}</b><span className={`belgi ${cls}`}>{ruL(st.belgi)}</span></div>
     {note && <div className="note">{note}</div>}
-    <table><thead><tr>{PCOLS.map((c) => <th key={c}>{c}</th>)}</tr></thead>
-      <tbody>{st.rows.map((r, i) => r.msg ? <tr key={i}><td colSpan={7}>{r.msg}</td></tr> : <tr key={i} className={r.yangi ? 'yangi' : ''}>{r.cells.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody></table>
+    <table><thead><tr>{PCOLS.map((c, j) => <th key={c}>{t(c, PCOLS_RU[j])}</th>)}</tr></thead>
+      <tbody>{st.rows.map((r, i) => r.msg ? <tr key={i}><td colSpan={7}>{ruL(r.msg)}</td></tr> : <tr key={i} className={r.yangi ? 'yangi' : ''}>{r.cells.map((c, j) => <td key={j}>{ruL(c)}</td>)}</tr>)}</tbody></table>
   </div>;
 }
 // Oqim: bot → tranzaksiya → hodisa → panel → GET → baza
@@ -5220,7 +5262,7 @@ function Seq2({ c }) {
         <div className="w1-sq">
           <div className="hd" /><div className="hd">{t("Panel", "Панель")}</div><div className="hd">{t("Server · bot", "Сервер · бот")}</div>
           <div className="tm">1</div><div className="l2r">GET /admin/orders →</div><div className="zm">[]</div>
-          <div className="tm">20:19:16</div><div className="stale">{t("ekran: bo'sh", "экран: пусто")}</div><div>{t("Bobur: «Buyurtma #1 qabul qilindi!»", "Бобур: «Buyurtma #1 qabul qilindi!»")}</div>
+          <div className="tm">20:19:16</div><div className="stale">{t("ekran: bo'sh", "экран: пусто")}</div><div>{t("Bobur: «Buyurtma #1 qabul qilindi!»", "Бобур: «Заказ #1 принят!»")}</div>
           <div className="tm">…</div><div className="stale">{t("ekran eski — so'ramadi", "экран старый — не спросила")}</div><div className="z-mut">{t("bazada #1 bor", "в базе есть #1")}</div>
           <div className="tm">2</div><div className="l2r">GET /admin/orders →</div><div className="zm">[{'{'}"id":1,"customer":"Bobur",…{'}'}]</div>
           <div className={'tm' + (c ? ' hl' : '')}>token?</div><div className={'l2r' + (c ? ' hl' : '')}>{t("tokensiz GET →", "GET без токена →")}</div><div className={c ? 'hl' : ''}><span className="z-tag r">401</span></div>
@@ -5314,7 +5356,7 @@ const CAUSE6 = ['client.disconnect() — ulanish yopiladi, lekin funksiyadan chi
 // F-1120-02 (M52): 1-segment (x) — mentor client.disconnect() dan keyingi return; ni o'zi bosadi → satr o'chadi
 const ACT6 = () => kod('GATEWAY', { [RET]: 'x' }, GW.con, GW.con + 7).map((l) => (l.n === RET ? { ...l, h: '<span class="n1-act" data-act="1">' + l.h + '</span>' } : l));
 const RetMini = ({ broken, cli, log, pins }) => <N1Mini><FlowMini tag={t('tokensiz klient → gateway → server logi', 'клиент без токена → gateway → лог сервера')}
-  boxes={[[t('tokensiz klient', 'клиент без токена'), cli ? 'io server disconnect' : 'npm run live -- ""', ''], ['handleConnection', broken ? t("return yo'q", 'нет return') : 'disconnect() · return', broken ? 'bad' : ''], [t('server logi', 'лог сервера'), !broken ? t("bo'sh — to'g'ri", 'пусто — верно') : log ? '[Live] panel ulandi' : '?', broken && log ? 'bad' : '']]}
+  boxes={[[t('tokensiz klient', 'клиент без токена'), cli ? 'io server disconnect' : 'npm run live -- ""', ''], ['handleConnection', broken ? t("return yo'q", 'нет return') : 'disconnect() · return', broken ? 'bad' : ''], [t('server logi', 'лог сервера'), !broken ? t("bo'sh — to'g'ri", 'пусто — верно') : log ? t('[Live] panel ulandi', '[Live] панель подключена') : '?', broken && log ? 'bad' : '']]}
   res={broken ? [log ? t("log yolg'on: rad etilgan klient «ulandi»", 'лог врёт: отклонённый клиент «подключён»') : '?', 'bad'] : null} pins={pins} /></N1Mini>;
 const S6 = mkS(6, [{ v: 'act' }, { v: 'code' }, { v: 'cli' }, { v: 'log' }, { v: 'cause' }]);
 function Screen6(p) {
@@ -5341,7 +5383,7 @@ function Scene6({ b }) {
 //  7 · Amaliyot 1 — server va terminal klienti
 // ============================================================
 const P7 = mkPractice(7, [[], [0, 1], [2, 3], []], {
-  code: [{ step: 1, file: F.env, lines: kod('ENV', { [lineN('ENV', /ADMIN_PANEL_TOKEN/)]: 'e' }) }, { step: 2, file: F.cli, lines: kod('CLIENT'), copy: false }],
+  code: [{ step: 1, file: F.env, get lines() { return ruLines(kod('ENV', { [lineN('ENV', /ADMIN_PANEL_TOKEN/)]: 'e' })); } }, { step: 2, file: F.cli, lines: kod('CLIENT'), copy: false }], // F-1127-30: .env nusxasi RU da ruscha izoh bilan
 });
 function ScreenP7(p) { return <Practice p={p} S={P7.S} steps={P7.steps} trouble={P7.trouble} proof={P7.proof} code={P7.code} tree={FILES()} />; }
 // ============================================================
@@ -5370,23 +5412,24 @@ const LC5_SRC = [
 ];
 // 119-satr 1280 da uzun — matn o'zgarmaydi, faqat tor ekranda keyingi qatorga o'tadi (M61-3)
 const WRAP = (h) => '<span style="white-space:pre-wrap;overflow-wrap:anywhere">' + h + '</span>';
-const LC5_LINES = LC5_SRC.map(([n, s]) => ({ n, h: !s ? '' : s.length > 100 ? WRAP(tsLine(s)) : tsLine(s) }));
+const LC5_H = (s) => (s.length > 100 ? WRAP(tsH(s)) : tsH(s));
+const LC5_LINES = LC5_SRC.map(([n, s]) => ({ n, h: !s ? '' : ruHl(LC5_H, s, LC5_H(s)) })); // F-1127-30: RU — o'ralgan HTML ham almashadi (izoh, xabar matni)
 const LC5_TARGET = LC5_LINES.findIndex((l) => l.n === 118);
 const LC5_FIXED = LC5_LINES.flatMap((l) => (l.n === 118 ? [{ ...l, n: '', gone: true }, { n: 118, neu: true, h: tsLine("          setState(socket.active ? 'connecting' : 'disconnected');") }] : [l]));
 // Natija — haqiqiy brauzer, server Ctrl+C, 12 s, qayta yondi (05-panel.txt, 06-tuzatish-panel.txt); funksiya — t() til tanlangandan keyin
 const LC5_RUN = () => [
-  { n: '', h: t('<span class="p">AI yozgani</span> · server to\'xtadi → <span class="er">ulanmagan 16 s</span> (socket.io shu vaqt 4 marta urindi) → ulangan', '<span class="p">как написал AI</span> · сервер остановлен → <span class="er">ulanmagan 16 с</span> (socket.io за это время пробовал 4 раза) → ulangan') },
-  { n: '', h: t('<span class="p">tuzatilgani</span> · server to\'xtadi → <span class="ok">ulanmoqda 16 s</span> → ulangan (o\'zi, hech narsa bosilmadi)', '<span class="p">исправленный</span> · сервер остановлен → <span class="ok">ulanmoqda 16 с</span> → ulangan (сам, ничего не нажимали)') },
+  { n: '', h: t('<span class="p">AI yozgani</span> · server to\'xtadi → <span class="er">ulanmagan 16 s</span> (socket.io shu vaqt 4 marta urindi) → ulangan', '<span class="p">как написал AI</span> · сервер остановлен → <span class="er">«не подключено» 16 с</span> (socket.io за это время пробовал 4 раза) → «подключено»') },
+  { n: '', h: t('<span class="p">tuzatilgani</span> · server to\'xtadi → <span class="ok">ulanmoqda 16 s</span> → ulangan (o\'zi, hech narsa bosilmadi)', '<span class="p">исправленный</span> · сервер остановлен → <span class="ok">«подключается» 16 с</span> → «подключено» (сам, ничего не нажимали)') },
 ];
 function ScreenAI5(p) {
   return <LineCheck {...p} kicker={t('Tekshiruv 5', 'Проверка 5')} eyebrow={t('Tekshiruv · 5 / 5 — qaysi satr?', 'Проверка · 5 / 5 — какая строка?')}
-    title={t("Server 12 soniya o'chdi. socket.io o'zi qayta urinib ulandi, lekin 2-AI paneli 16 soniya «ulanmagan» ko'rsatdi. Qaysi satr?", 'Сервер был выключен 12 секунд. socket.io сам пробовал снова и подключился, но панель 2-го AI 16 секунд показывала «ulanmagan». Какая строка?')}
-    task={t("Qoida (13-ekran): uzilish yoki xato bo'lsa, <code>active</code> bo'lsa «ulanmoqda», bo'lmasa «ulanmagan». Bu 2-AI ning socket.io tilidagi topshiriqdagi paneli. Haqiqiy brauzerda serverni o'chirib-yoqdik. <b>Qaysi satr holatni noto'g'ri qo'yadi? Bosing.</b>", 'Правило (13-й экран): при разрыве или ошибке — если <code>active</code>, то «ulanmoqda», иначе «ulanmagan». Это панель 2-го AI из задания на языке socket.io. В настоящем браузере мы выключили и включили сервер. <b>Какая строка ставит состояние неправильно? Нажмите.</b>')}
-    q={t("Beshinchi, oxirgi tekshiruv. Bu ikkinchi AI socket.io tilidagi topshiriqda yozgan panel. Haqiqiy brauzerda serverni o'chirib, o'n ikki soniyadan keyin yoqdik. Socket.io o'zi qayta urindi va ulandi, lekin panel o'n olti soniya ulanmagan deb turdi. Qaysi satr holatni noto'g'ri qo'yadi? O'sha satrni bosing.", 'Пятая, последняя проверка. Это панель, которую второй AI написал в задании на языке socket.io. В настоящем браузере мы выключили сервер и через двенадцать секунд включили. Socket.io сам пробовал снова и подключился, но панель шестнадцать секунд показывала ulanmagan. Какая строка ставит состояние неправильно? Нажмите на эту строку.')}
+    title={t("Server 12 soniya o'chdi. socket.io o'zi qayta urinib ulandi, lekin 2-AI paneli 16 soniya «ulanmagan» ko'rsatdi. Qaysi satr?", 'Сервер был выключен 12 секунд. socket.io сам пробовал снова и подключился, но панель 2-го AI 16 секунд показывала «не подключено». Какая строка?')}
+    task={t("Qoida (13-ekran): uzilish yoki xato bo'lsa, <code>active</code> bo'lsa «ulanmoqda», bo'lmasa «ulanmagan». Bu 2-AI ning socket.io tilidagi topshiriqdagi paneli. Haqiqiy brauzerda serverni o'chirib-yoqdik. <b>Qaysi satr holatni noto'g'ri qo'yadi? Bosing.</b>", 'Правило (13-й экран): при разрыве или ошибке — если <code>active</code>, то «подключается», иначе «не подключено». Это панель 2-го AI из задания на языке socket.io. В настоящем браузере мы выключили и включили сервер. <b>Какая строка ставит состояние неправильно? Нажмите.</b>')}
+    q={t("Beshinchi, oxirgi tekshiruv. Bu ikkinchi AI socket.io tilidagi topshiriqda yozgan panel. Haqiqiy brauzerda serverni o'chirib, o'n ikki soniyadan keyin yoqdik. Socket.io o'zi qayta urindi va ulandi, lekin panel o'n olti soniya ulanmagan deb turdi. Qaysi satr holatni noto'g'ri qo'yadi? O'sha satrni bosing.", 'Пятая, последняя проверка. Это панель, которую второй AI написал в задании на языке socket.io. В настоящем браузере мы выключили сервер и через двенадцать секунд включили. Socket.io сам пробовал снова и подключился, но панель шестнадцать секунд показывала «не подключено». Какая строка ставит состояние неправильно? Нажмите на эту строку.')}
     file={t('orders-panel.html · 2-AI, socket.io tilida', 'orders-panel.html · 2-й AI, на языке socket.io')} lines={LC5_LINES} target={LC5_TARGET}
     fixed={LC5_FIXED} fixedExtra={[{ file: t('haqiqiy brauzer · server Ctrl+C, 12 s, qayta yondi', 'настоящий браузер · сервер Ctrl+C, 12 с, снова включён'), lines: LC5_RUN() }]}
-    ok={t("To'g'ri. Bir yuz o'n sakkizinchi satr har qanday ulanish xatosida ulanmagan qo'yadi. Ustidagi izoh qayta urinmaydi deydi, lekin server o'chganda socket.io qayta urinadi, active true. Pastdagi disconnect satrida AI active'ni tekshirgan, bu yerda unutgan. Tuzatdik: xuddi shu sinovda panel ulanmoqda dedi va o'zi ulandi. Demak, AI panelini serverni o'chirib-yoqib, brauzerda tekshiring.", 'Верно. Строка сто восемнадцать при любой ошибке подключения ставит ulanmagan. Комментарий над ней говорит, что повторов не будет, но когда сервер выключен, socket.io пробует снова, active true. В строке disconnect ниже AI проверил active, а здесь забыл. Исправили: в той же проверке панель показала ulanmoqda и подключилась сама. Итак, панель от AI проверяйте в браузере, выключая и включая сервер.')}
-    okShort={<span dangerouslySetInnerHTML={html(t("118-satr: <code>connect_error</code> da doim «ulanmagan». Server o'chganda socket.io qayta urinadi (<code>active=true</code>). <code>socket.active ? 'connecting' : 'disconnected'</code> bilan — «ulanmoqda», keyin o'zi «ulangan».", "Строка 118: в <code>connect_error</code> всегда «ulanmagan». Когда сервер выключен, socket.io пробует снова (<code>active=true</code>). С <code>socket.active ? 'connecting' : 'disconnected'</code> — «ulanmoqda», потом сам «ulangan»."))} />}
+    ok={t("To'g'ri. Bir yuz o'n sakkizinchi satr har qanday ulanish xatosida ulanmagan qo'yadi. Ustidagi izoh qayta urinmaydi deydi, lekin server o'chganda socket.io qayta urinadi, active true. Pastdagi disconnect satrida AI active'ni tekshirgan, bu yerda unutgan. Tuzatdik: xuddi shu sinovda panel ulanmoqda dedi va o'zi ulandi. Demak, AI panelini serverni o'chirib-yoqib, brauzerda tekshiring.", 'Верно. Строка сто восемнадцать при любой ошибке подключения ставит «не подключено». Комментарий над ней говорит, что повторов не будет, но когда сервер выключен, socket.io пробует снова, active true. В строке disconnect ниже AI проверил active, а здесь забыл. Исправили: в той же проверке панель показала «подключается» и подключилась сама. Итак, панель от AI проверяйте в браузере, выключая и включая сервер.')}
+    okShort={<span dangerouslySetInnerHTML={html(t("118-satr: <code>connect_error</code> da doim «ulanmagan». Server o'chganda socket.io qayta urinadi (<code>active=true</code>). <code>socket.active ? 'connecting' : 'disconnected'</code> bilan — «ulanmoqda», keyin o'zi «ulangan».", "Строка 118: в <code>connect_error</code> всегда «не подключено». Когда сервер выключен, socket.io пробует снова (<code>active=true</code>). С <code>socket.active ? 'connecting' : 'disconnected'</code> — «подключается», потом сам «подключено»."))} />}
     hint={t("Bu satr holatni to'g'ri qo'yadi yoki holatga tegmaydi. Ulanish xatosi kelganda holatni qaysi satr qo'yadi va u active'ga qaraydimi?", 'Эта строка ставит состояние правильно или не трогает его. Какая строка ставит состояние при ошибке подключения, и смотрит ли она на active?')} />;
 }
 
@@ -5498,7 +5541,7 @@ function Time15() {
   return <div className="z">
     <div className="z-card">
       <p className="z-h">{t("npm run live · server muzlatildi (kill -STOP) — haqiqiy vaqtlar", "npm run live · сервер заморожен (kill -STOP) — настоящее время")}</p>
-      <svg className="z-svg" viewBox="0 0 780 250" role="img" aria-label="muzlash vaqt o'qi">
+      <svg className="z-svg" viewBox="0 0 780 250" role="img" aria-label={t("muzlash vaqt o'qi", 'ось времени заморозки')}>
         <rect x="152" y="26" width="444" height="196" fill="#FEF3C7" opacity=".55" />
         <text x="374" y="20" textAnchor="middle" fontSize="13" fontWeight="700" fill="#92400E">{gap} s{t(" — klient hech narsa bilmaydi", " — клиент ничего не знает")}</text>
         <line x1="90" y1="222" x2="760" y2="222" stroke="#9CA3AF" />
@@ -5533,7 +5576,7 @@ function Time15() {
 }
 const S15 = mkS(15, [{ v: 'frz' }, { v: 'wait' }, { v: 'ping' }, { v: 'sum' }]);
 function Screen15(p) {
-  const line = <div className="c1-flow"><div style={{ '--c': C1.live }}><b>{FRZ}</b><small>{t("muzlatildi (kill -STOP)", "заморожен (kill -STOP)")}</small></div><span className="ar">→</span><div style={{ '--c': T.ink3 }}><b>+{secs(FRZ, PTO)} s</b><small>{t("javob yo'q — belgi «Ulangan»", "ответа нет — знак «Ulangan»")}</small></div><span className="ar">→</span><div style={{ '--c': T.accent }}><b>{PTO}</b><small>ping timeout</small></div><span className="ar">→</span><div style={{ '--c': T.green }}><b>{CONT}</b><small>{t("davom — darhol ulandi", "продолжение — сразу подключился")}</small></div></div>;
+  const line = <div className="c1-flow"><div style={{ '--c': C1.live }}><b>{FRZ}</b><small>{t("muzlatildi (kill -STOP)", "заморожен (kill -STOP)")}</small></div><span className="ar">→</span><div style={{ '--c': T.ink3 }}><b>+{secs(FRZ, PTO)} s</b><small>{t("javob yo'q — belgi «Ulangan»", "ответа нет — знак «Подключено»")}</small></div><span className="ar">→</span><div style={{ '--c': T.accent }}><b>{PTO}</b><small>ping timeout</small></div><span className="ar">→</span><div style={{ '--c': T.green }}><b>{CONT}</b><small>{t("davom — darhol ulandi", "продолжение — сразу подключился")}</small></div></div>;
   return <Lesson p={p} S={S15} scene={({ seg }) => <>
     {seg.v === 'frz' && <Term title="npm run live" lines={T15.slice(0, 3)} />}
     {seg.v === 'wait' && <div style={{ display: 'grid', gap: 10 }}><Term title="npm run live" lines={T15.slice(0, 3)} />{line}</div>}
@@ -5590,8 +5633,8 @@ function Screen17(p) {
       <div style={{ '--c': C1.ai }}><h4>{t("5-bosqich · AI yozadi, siz qabul qilasiz", "Этап 5 · пишет AI, вы принимаете")}</h4><p>{t("bitta vazifa, ikki topshiriq → to'rt panel → haqiqiy bazada va brauzerda sinov", "одна задача, два задания → четыре панели → проверка на настоящей базе и в браузере")}</p></div>
     </div>}
     {seg.v === 'prompt' && <div className="pg-two" style={{ marginTop: 10 }}>
-      <AiReply who={t("1-topshiriq · oddiy", "1-е задание · простое")} prompt={KOD.PROMPT1} tag={t("haqiqiy yurgizish · 04.11", "настоящий запуск · 04.11")} />
-      <AiReply who={t("2-topshiriq · socket.io tilida", "2-е задание · на языке socket.io")} prompt={P2_WS} tag={t("haqiqiy yurgizish · 26.11", "настоящий запуск · 26.11")} hl />
+      <AiReply who={t("1-topshiriq · oddiy", "1-е задание · простое")} prompt={KOD.PROMPT1} tag={t("haqiqiy yurgizish · 04.11", "настоящий запуск · 04.11 · перевод с узбекского")} />
+      <AiReply who={t("2-topshiriq · socket.io tilida", "2-е задание · на языке socket.io")} prompt={P2_WS} tag={t("haqiqiy yurgizish · 26.11", "настоящий запуск · 26.11 · перевод с узбекского")} hl />
     </div>}
     {seg.v === 'cards' && <Cmp17 />}
     {seg.v === 'quote' && <div className="mk-light" style={{ padding: 12 }}><table className="c1-res"><thead><tr><th />
@@ -5638,8 +5681,9 @@ function Screen19(p) {
 // ============================================================
 //  20 · Amaliyot 3 — AI'ga aniq prompt (MD 20-ekrandan aynan)
 // ============================================================
-const PROMPT20 = KOD.PROMPT2.split('. ').map((s, i, a) => ({ h: escH(s + (i < a.length - 1 ? '.' : '')) }));
-const P20 = mkPractice(20, [[], [0, 1], [2, 3], []], { code: [{ step: 0, file: 'prompt.txt', lines: PROMPT20 }] });
+const PROMPT20 = (src) => src.split('. ').map((s, i, a) => ({ h: escH(s + (i < a.length - 1 ? '.' : '')) }));
+// F-1127-30: prompt RU da ruscha (ko'rsatish va nusxa) — getter, render paytida ruL
+const P20 = mkPractice(20, [[], [0, 1], [2, 3], []], { code: [{ step: 0, file: 'prompt.txt', get lines() { return PROMPT20(ruL(KOD.PROMPT2)); } }] });
 function ScreenP20(p) { return <Practice p={p} S={P20.S} steps={P20.steps} trouble={P20.trouble} proof={P20.proof} code={P20.code} tree={['prompt.txt', F.html, F.gw, F.ctrl]} />; }
 
 // ============================================================
@@ -5781,7 +5825,7 @@ const SUM25 = [
   { k: 'ai', t: "AI real vaqt kodiga to'rt savol: kutubxona (socket.io'mi) · token qayerda · hodisada nima, kim oladi · mavjud fayllardan nima o'zgardi; haqiqiy baza bilan tekshiring (npm run smoke -- live)", st: ['ai'] },
 ];
 // F-1120-02 (M51): xulosa — darsning o'sha rasmi (BotMap + admin paneli); har band rasmning o'z qismini yoritadi.
-// Panel belgilari — admin.html dagi haqiqiy yozuvlar (Ulangan · Ulanmoqda… · Ulanmagan), shuning uchun tarjima qilinmaydi
+// Panel belgilari (Ulangan · Ulanmoqda… · Ulanmagan) — F-1127-30 (A): RU da ruscha (Подключено · Подключается… · Не подключено), ru/kod/ws1.json; BotMap ruL qiladi
 const PNL = (steps, res, badge) => ({ get name() { return t('Admin panel', 'Админ-панель'); }, steps, res, badge });
 const MAP25 = {
   q: { on: ['telegram'], jest: PNL([['GET /admin/orders', ''], ['socket.io', 'ok']], 'pass', 'Ulangan') },
@@ -5959,42 +6003,42 @@ export default function WsBasicsMentorLesson({ studentName, lang = 'uz', onFinis
 
 // ============================================================
 //  RU — AVTO: feedback/F-1029-02-mentor-kurs/dev/ru-qur.py (manba: ru/ws1-*.json, ru/ws1-sahna.js). M24: UZ bo'laklarga tegilmaydi.
-//  Uslub: «Вы», dasturlash atamalari inglizcha; kod va haqiqiy chiqishlar — loyihadagidek. QO'LDA TAHRIRLANMAYDI.
+//  Uslub: «Вы», dasturlash atamalari inglizcha; kod izohi va dastur yozuvlari — ru/kod/<dars>.json (ruKod, F-1127-30). QO'LDA TAHRIRLANMAYDI.
 // ============================================================
 
 // --- sahna (ru/ws1-sahna.js) ---
 // WebSocket-1 · sahna ruschasi (M24): modul darajasidagi ro'yxatlar va ekran obyektlariga qo'shimcha. ru() bitta obyektga bir marta.
-// Panel yorliqlari (Ulangan / Ulanmoqda… / Ulanmagan) — OrderBotNest admin.html ning haqiqiy matni, o'zgarmaydi.
+// Panel va dastur yozuvlari — F-1127-30 (A): ruscha (Подключено / Подключается… / Не подключено, ru/kod/ws1.json); amaliyotda asl yozuv qavsda.
 var RU_S = {
   S1: { plan: ['Общее понятие', 'Gateway и токен', 'Событие и панель', 'Состояние соединения', 'AI', 'Подготовка к классу'] },
 };
-ru(FLOW, [[null, 'Бот', 'Бобур «Buyurtma berish»', null], [null, null, 'транзакция · COMMIT', null], null, [null, 'Панель', 'слушатель → yukla()', null], [null, null, 'с токеном · из базы', null]]);
-ru(STATES, [[null, null, null, 'connect · события приходят', 'соединение открыто'], [null, null, null, null, 'active=true — клиент сам пытается снова'], [null, null, null, null, 'active=false — сервер закрыл (токен), клиент не пытается']]);
-ru(CAUSE6, ['client.disconnect() — соединение закрывается, но из функции не выходит', 'нет return — следующие строки всё равно выполняются', 'client.data.admin = true и лог «panel ulandi» — для отклонённого клиента', 'Если потом сюда добавят комнату или право — отклонённый клиент их получит']);
+ru(FLOW, [[null, 'Бот', 'Бобур «Оформить заказ»', null], [null, null, 'транзакция · COMMIT', null], null, [null, 'Панель', 'слушатель → yukla()', null], [null, null, 'с токеном · из базы', null]]);
+ru(STATES, [[null, 'Подключено', null, 'connect · события приходят', 'соединение открыто'], [null, 'Подключается…', null, null, 'active=true — клиент сам пытается снова'], [null, 'Не подключено', null, null, 'active=false — сервер закрыл (токен), клиент не пытается']]);
+ru(CAUSE6, ['client.disconnect() — соединение закрывается, но из функции не выходит', 'нет return — следующие строки всё равно выполняются', 'client.data.admin = true и лог «панель подключена» — для отклонённого клиента', 'Если потом сюда добавят комнату или право — отклонённый клиент их получит']);
 ru(FOUR18, ['Какая библиотека — socket.io, как в уроке ученика?', 'Где токен — не в адресе (?token=)?', 'Что в событии — и кто его получает?', 'Что изменилось в существующих файлах — git diff --stat, тесты']);
 ru(BLOK21, [['1 Вступление', 's0 экран не обновляется · s1 план', 'в запросе–ответе сервер не говорит (экран 2)'], ['2 Соединение', 's2–s4 дорога закрыта / открыта · s5–s6 конверт · s7–s8 токен', 'без токена — мгновенный connect (5) · return (6)'], ['3 Слушатель', 's9 окно кода', '() => yukla без скобок (11)'], ['4 Состояние', 's10–s11 три знака, при обрыве событие теряется', '45 с (15)'], ['5 Схема и практика', 's12–s14 схема · A1 свой репозиторий + Render · A2 README', 'Render засыпает, телефон — в классе']]);
 ru(DICT22, [['закрытая дорога / открытая дорога', 'запрос–ответ / постоянное соединение'], ['конверт', 'событие (oyin-ozgardi · у нас order-changed) — внутри нет числа'], ['знак', 'состояние соединения (connected, active)'], ['слушатель', null], ['запросить заново', 'GET /oyinlar · у нас GET /admin/orders']]);
-ru(CARDS23, [['Знак на мгновение зелёный, потом красный', null, 'токен — войти заново'], ['Знак жёлтый, потом зелёный', null, 'сервер снова включился — нормально'], ['В авиарежиме знак не изменился', 'ping timeout до 45 с', 'подождите'], ['Число само не изменилось', 'нет события (m12-dars-02)', 'не ошибка — следующий тег'], ['Первое соединение затянулось', 'Render спал', 'подождите минуту'], ['В терминале «null» / «panel ulandi» при отказе', 'нет return', 'экран 6']]);
+ru(CARDS23, [['Знак на мгновение зелёный, потом красный', null, 'токен — войти заново'], ['Знак жёлтый, потом зелёный', null, 'сервер снова включился — нормально'], ['В авиарежиме знак не изменился', 'ping timeout до 45 с', 'подождите'], ['Число само не изменилось', 'нет события (m12-dars-02)', 'не ошибка — следующий тег'], ['Первое соединение затянулось', 'Render спал', 'подождите минуту'], ['В терминале «null» / «панель подключена» при отказе', 'нет return', 'экран 6']]);
 ru(QA23, [
   ['«WebSocket и socket.io — одно и то же?»', 'socket.io — библиотека: если можно, через WebSocket, иначе polling; переподключение и ping готовы.'],
   ['«Почему в событии нет числа?»', 'Чтобы не сбиться, если двое присоединятся сразу — число всегда из Backend.'],
   ['«Событие во время обрыва придёт потом?»', 'Нет: socket.io не хранит старое событие; при переподключении надо запросить заново — следующий урок.'],
-  ['«Если истечёт срок токена?»', 'При следующем соединении Backend закроет — «Ulanmagan», войти заново.'],
+  ['«Если истечёт срок токена?»', 'При следующем соединении Backend закроет — «Не подключено», войти заново.'],
 ]);
 ru(SUM25, [
   { t: 'В запросе–ответе сервер отвечает, только когда спросили; для живой панели — постоянное соединение — socket.io: сначала polling, потом websocket, на одном порту с HTTP' },
   { t: 'Gateway: в handleConnection client.handshake.auth.token — если неверный, disconnect() и return (иначе лог врёт); токен в одном месте (isAdminToken), пустой тоже отклоняется' },
   { t: 'Событие после транзакции: await place(…) → orderChanged(id, \'new\'); внутри только { orderId, reason } — панель заново запрашивает GET /admin/orders с токеном (конверт)' },
   { t: 'Панель: io({ auth: { token } }) (токен не в адресе), слушатель () => yukla() (со скобками), текст через esc()' },
-  { t: 'Три состояния: ulangan · ulanmoqda (active=true: transport close, xhr poll error, ping timeout ≤ 45 с) · ulanmagan (active=false: io server disconnect — токен). Когда сервер включился, клиент подключается сам' },
+  { t: 'Три состояния: «Подключено» · «Подключается…» (active=true: transport close, xhr poll error, ping timeout ≤ 45 с) · «Не подключено» (active=false: io server disconnect — токен). Когда сервер включился, клиент подключается сам' },
   { t: 'Четыре вопроса к коду реального времени от AI: библиотека (socket.io?) · где токен · что в событии, кто получает · что изменилось в существующих файлах; проверяйте с настоящей базой (npm run smoke -- live)' },
 ]);
 ru(HOMEWORK25, [
   { t: 'API — admin.controller.ts: @Get(\'stock\') — токен → товары (имя, остаток)' },
   { t: 'Тест — admin.controller.spec.ts: без токена 401, с токеном 200 и список' },
   { t: 'Панель — admin.html: внутри yukla() заново запрашивается и склад, список внизу (новое событие не открывается)' },
-  { t: 'README — строка «остаток склада» в таблице «Живая панель»' },
-  { t: 'Сдача — git push → ссылка на репозиторий в домашнее задание на платформе' },
+  { t: 'README — строка «остаток склада» в таблице «Живая панель» (в README: Jonli panel)' },
+  { t: 'Сдача — git push → ссылка на репозиторий в домашнее задание на платформе', c: ['git add . && git commit -m "панель: остаток склада"', 'git push'] },
 ]);
 RU_S.TITLE = 'Живая панель: сервер сам присылает сообщение';
 RU_S.COVER = ['Всего около 1 часа 15–30 минут: озвучка ~25 минут · три практики 50–65 минут · 5 проверок · самопроверка 8 вопросов. После экрана 12 можно сделать перерыв', 'Нужно: урок для менторов CI/CD-2 (ваша копия OrderBotNest) · токен бота и PostgreSQL с урока Telegraf · Node.js 20+ · VS Code · браузер · AI-помощник', 'Проект: github.com/Azizbekcrypto/OrderBotNest — ws1-start (= cicd2-done) → ws1-done; каждый вывод — с настоящих сервера, базы и браузера'];
@@ -6008,7 +6052,7 @@ RU_S.YAK = {
   b2: ['Gateway: токен при соединении, <b>disconnect и return</b>', 'Второе: gateway при каждом соединении проверяет handshake auth token. Если неверный — disconnect и return. Если забыть return, клиент закроется, но лог будет врать.'],
   b3: ['Событие <b>после транзакции</b>, внутри только «что изменилось»', 'Третье: событие отправляется после завершения транзакции, внутри только номер заказа и причина. Новый список панель заново запрашивает с токеном. Источник данных один — база.'],
   b4: ['Панель: <b>токен в auth</b>, у слушателя <b>скобки</b>, текст через esc', 'Четвёртое: панель отправляет токен не в адресе, а в auth. В слушателе yukla вызывается со скобками, без скобок список не обновится. Имя клиента — через esc, как текст.'],
-  b5: ['<b>Три состояния</b>: ulangan · ulanmoqda · ulanmagan; ping 45 с', 'Пятое: три состояния. «Подключается», active true: сервер выключен, не отвечает, ping timeout до сорока пяти секунд. «Не подключено», active false: сервер закрыл, токен. Когда сервер включился, клиент подключается сам.'],
+  b5: ['<b>Три состояния</b>: подключено · подключается · не подключено; ping 45 с', 'Пятое: три состояния. «Подключается», active true: сервер выключен, не отвечает, ping timeout до сорока пяти секунд. «Не подключено», active false: сервер закрыл, токен. Когда сервер включился, клиент подключается сам.'],
   b6: ['<b>Четыре вопроса</b> к коду реального времени от AI и настоящая база', 'Шестое: к коду реального времени от AI — четыре вопроса: какая библиотека, где токен, что в событии, что изменилось в существующих файлах. И всегда проверяйте с настоящей базой: npm run smoke live.'],
   hw: ['<b>Домашнее задание</b>: остаток склада в панели — без нового события', 'Домашнее задание: вторая точка реального времени в панели — остаток склада. Новое событие не открывайте: когда приходит order changed, пусть заново запрашивается и склад. Для этого get admin stock, с токеном, и тест на него.'],
   hw2: ['Строка в таблице README; <b>ссылка на репозиторий — на платформу</b>', 'Добавьте строку склада в таблицу живой панели в README. Отмените заказ и посмотрите, как остаток вырос сам. Выложите на GitHub и вставьте ссылку в домашнее задание на платформе. Сорок–шестьдесят минут.'],
@@ -6021,13 +6065,13 @@ git fetch --tags · git checkout ws1-start (= cicd2-done) → ws1-done (src/api/
 GET /admin/orders — сервер отвечает, только когда спросили (polling — переспрашивать снова и снова) · socket.io — подключиться один раз, сервер шлёт сам; сначала polling, потом websocket; на одном порту с HTTP
 ## Шаблон gateway (live.gateway.ts)
 @WebSocketGateway() · handleConnection(client): if (!isAdminToken(client.handshake.auth?.token)) { client.disconnect(); return; } · client.data.admin = true · orderChanged(orderId, reason): this.server?.emit('order-changed', { orderId, reason })
-если забыть return: клиент закрывается, но следующие строки выполняются — лог «panel ulandi» врёт
+если забыть return: клиент закрывается, но следующие строки выполняются — лог «панель подключена» врёт
 ## Событие — после транзакции, конверт
 const order = await this.orders.place(…) → this.live.orderChanged(order.id, 'new') · setStatus → 'status' · внутри только { orderId, reason }; панель заново запрашивает GET /admin/orders (Authorization: Bearer)
 ## Шаблон панели (admin.html)
-<script src="/socket.io/socket.io.js"> · ulanish = io({ auth: { token } }) · on('connect') → Ulangan · on('disconnect'|'connect_error') → ulanish.active ? Ulanmoqda : Ulanmagan · on('order-changed', () => yukla()) — со скобками! · esc() — текст из Telegram
+<script src="/socket.io/socket.io.js"> · ulanish = io({ auth: { token } }) · on('connect') → Подключено · on('disconnect'|'connect_error') → ulanish.active ? Подключается… : Не подключено · on('order-changed', () => yukla()) — со скобками! · esc() — текст из Telegram
 ## Три состояния и сообщения
-Ulangan — connect · Ulanmoqda (active=true) — transport close (сервер выключен), xhr poll error (сервера нет), ping timeout (≤ 45 с без ответа) · Ulanmagan (active=false) — io server disconnect (токен)
+Подключено — connect · Подключается… (active=true) — transport close (сервер выключен), xhr poll error (сервера нет), ping timeout (≤ 45 с) · Не подключено (active=false) — io server disconnect (токен)
 ping: сервер каждые 25 с, ждёт ответа 20 с → 45 с
 ## Проверка
 npm run live · npm run live -- notogri · npm run live -- "" · npm run smoke -- live (4 пункта) · job smoke в CI — 9/9
@@ -6139,11 +6183,11 @@ const RU_MDT = {
   "ok": "Верно. Соединение сначала открывается, потому что токен проверяется внутри handle connection, уже после открытия соединения. Поэтому на мгновение connect, потом io server disconnect, active false: к соединению, закрытому сервером, клиент сам не переподключается. Значит, в этом случае знак панели «не подключено», причина — токен.",
   "okShort": "На мгновение <code>connect</code> → <code>io server disconnect</code>, <code>active=false</code> — закрыл сервер, клиент не пытается.",
   "hint": "Когда проверяется токен — до открытия соединения или после? Кто закрыл — сервер или сеть?",
-  "demak": "<code>io server disconnect</code> — закрыл сервер (токен); клиент не пытается снова — «Ulanmagan».",
+  "demak": "<code>io server disconnect</code> — закрыл сервер (токен); клиент не пытается снова — «Не подключено».",
   "opts": [
    "Только connect_error — соединение вообще не открывается, клиент пытается снова и снова",
    "На мгновение connect, потом io server disconnect — клиент не пытается снова",
-   "ulanmoqda — клиент каждые 3 секунды пытается переподключиться с токеном",
+   "«подключается» — клиент каждые 3 секунды пытается переподключиться с токеном",
    "connect, и соединение остаётся открытым, просто не приходят события"
   ],
   "wrong": {
@@ -6154,7 +6198,7 @@ const RU_MDT = {
  },
  "6": {
   "kicker": "Этап 2 · ломаем",
-  "title": "После disconnect() нет return: клиент всё равно закрыт, но лог сервера написал «panel ulandi» — логу больше нельзя верить",
+  "title": "После disconnect() нет return: клиент всё равно закрыт, но лог сервера написал «панель подключена» — логу больше нельзя верить",
   "seg": {
    "a": [
     "Сломано: <b>после <code>client.disconnect();</code> нет <code>return;</code></b>",
@@ -6165,7 +6209,7 @@ const RU_MDT = {
     "Терминал клиента показывает тот же результат: на мгновение connect, потом io server disconnect, не подключено. Disconnect сработал, соединение закрыто. Со стороны клиента ничего не изменилось."
    ],
    "c": [
-    "Лог сервера: <b><code>panel ulandi</code></b> — для отклонённого клиента; в правильном коде этой строки нет",
+    "Лог сервера: <b><code>панель подключена</code></b> — для отклонённого клиента; в правильном коде этой строки нет",
     "Но посмотрите в лог сервера: Live, панель подключилась. Для отклонённого клиента без токена. В правильном коде, в третьем опыте, этой строки не было вообще. Теперь лог врёт: о том, кто подключился, ему верить нельзя."
    ],
    "d": [
@@ -6208,7 +6252,7 @@ const RU_MDT = {
    },
    {
     "t": "Сервер",
-    "exp": "Mapped {/admin/orders, GET} · Server 3000-portda ishlayapti",
+    "exp": "Mapped {/admin/orders, GET} · Сервер работает на порту 3000 (в терминале: Server 3000-portda ishlayapti)",
     "cmds": [
      "в .env ADMIN_PANEL_TOKEN=<ваше слово>",
      null
@@ -6216,20 +6260,20 @@ const RU_MDT = {
    },
    {
     "t": "Клиент",
-    "exp": "connect · ulangan · transport: websocket · на сервере [Live] panel ulandi",
+    "exp": "connect · подключено · transport: websocket · на сервере «[Live] панель подключена» (в терминале: ulangan · [Live] panel ulandi)",
     "cmds": [
      "второй терминал: npm run live"
     ]
    },
    {
     "t": "Отказ",
-    "exp": "disconnect: io server disconnect · active=false → ulanmagan"
+    "exp": "disconnect: io server disconnect · active=false → не подключено (в терминале: ulanmagan)"
    }
   ],
   "proof": {
-   "label": "Строка «panel ulandi» в логе сервера",
-   "placeholder": "например: LOG [Live] panel ulandi: -GKZthhgExVB6fHnAAAA",
-   "wrong": "Найдите в терминале сервера строку [Live] panel ulandi: … и скопируйте её."
+   "label": "Строка «панель подключена» (в терминале: panel ulandi) в логе сервера",
+   "placeholder": "например (как в терминале): LOG [Live] panel ulandi: -GKZthhgExVB6fHnAAAA",
+   "wrong": "Найдите строку «панель подключена» (в терминале сервера: [Live] panel ulandi: …) и скопируйте её."
   },
   "trouble": [
    [
@@ -6245,7 +6289,7 @@ const RU_MDT = {
     "не сделан npm install (новые пакеты)"
    ],
    [
-    "BOT_TOKEN topilmadi",
+    "BOT_TOKEN не найден (в терминале: BOT_TOKEN topilmadi)",
     "в .env нет токена бота — запишите токен с урока Telegraf"
    ]
   ]
@@ -6299,7 +6343,7 @@ const RU_MDT = {
   "title": "Панель открыта; Бобур заказывает в боте — новая строка появляется сама; админ подтверждает — статус меняется сам; терминальный клиент тоже видит оба события",
   "seg": {
    "a": [
-    "Панель открыта, знак <b>«Ulangan»</b>; в списке прежние заказы",
+    "Панель открыта, знак <b>«Подключено»</b>; в списке прежние заказы",
     "Теперь посмотрим всё вместе. В браузере страница admin, токен введён, знак «подключено», в списке прежние заказы. Это настоящий браузер, настоящий сервер и база. Вместо Telegram — способ из smoke: код бота настоящий, сообщение подаётся изнутри."
    ],
    "b": [
@@ -6307,7 +6351,7 @@ const RU_MDT = {
     "Бобур заказал в боте клавиатуру. В панели в самом верху новая строка, жёлтым цветом: новая. Страница не открывалась заново, никто не нажимал кнопку. Сервер отправил событие, панель заново запросила список."
    ],
    "c": [
-    "Админ подтвердил — <b>статус «Tasdiqlandi»</b>; терминальный клиент тоже видел два события",
+    "Админ подтвердил — <b>статус «Подтверждён»</b>; терминальный клиент тоже видел два события",
     "Админ Жасур нажал в боте кнопку «подтвердить». В панели статус этой строки стал «подтверждён». Справа терминальный клиент: два order changed, первый new, второй status. А в логе сервера сообщения бота и строка «панель подключилась»."
    ],
    "d": [
@@ -6319,7 +6363,7 @@ const RU_MDT = {
  "11": {
   "kicker": "Проверка 2",
   "eyebrow": "Проверка · 2 / 5 — какая строка с ошибкой?",
-  "title": "В этой панели знак «Ulangan», терминальный клиент получает order-changed, но в браузере новая строка не появляется. Найдите строку-виновника",
+  "title": "В этой панели знак «Подключено», терминальный клиент получает order-changed, но в браузере новая строка не появляется. Найдите строку-виновника",
   "q": "Вы видели код панели, теперь найдите сами. Вторая проверка. В этой панели знак «подключено», терминальный клиент получает событие, но в браузере новая строка не появляется. Одна строка во фрагменте не вызывает функцию, а только возвращает её. Нажмите на эту строку.",
   "ok": "Верно. Стрелочная функция возвращает yukla, но не вызывает: скобок нет. Событие приходит, слушатель срабатывает, get-запрос не уходит, список остаётся старым. Мы ждали в браузере пятнадцать секунд, список не изменился, а терминальный клиент видел оба события. Значит, если событие приходит, а экран не меняется, проверьте, что внутри слушателя.",
   "okShort": "<code>() =&gt; yukla</code> — функция возвращается, а не вызывается. Событие приходит, <code>GET</code> не уходит.",
@@ -6336,7 +6380,7 @@ const RU_MDT = {
     "Теперь ваша очередь. Сервер работает. Открываете в браузере страницу admin, делаете заказ боту со своего телефона и видите, что панель обновляется сама. Займёт двадцать минут."
    ],
    "b": [
-    "Шаги 1–2: <b><code>localhost:3000/admin</code>, токен</b> — знак «Ulangan»; заказ в боте — новая строка",
+    "Шаги 1–2: <b><code>localhost:3000/admin</code>, токен</b> — знак «Подключено»; заказ в боте — новая строка",
     "На первом шаге в браузере localhost три тысячи admin, вводите токен: знак «подключено», появляется список. На втором со своего телефона боту: start, каталог, товар и заказ. В панели должна появиться новая жёлтая строка."
    ],
    "c": [
@@ -6351,39 +6395,42 @@ const RU_MDT = {
   "steps": [
    {
     "t": "Панель",
-    "exp": "знак «Ulangan», список"
+    "exp": "знак «Подключено» (на экране: Ulangan), список",
+    "cmds": [
+     "браузер: http://localhost:3000/admin → токен → «Войти» (на экране: Kirish)"
+    ]
    },
    {
     "t": "Заказ",
     "exp": "в панели новая жёлтая строка",
     "cmds": [
-     "телефон: боту /start → /catalog → товар → /cart → «✅ Buyurtma berish»"
+     "телефон: боту /start → /catalog → товар → /cart → «✅ Оформить заказ» (в боте: Buyurtma berish)"
     ]
    },
    {
     "t": "Подтверждение",
-    "exp": "в панели «Tasdiqlandi»",
+    "exp": "в панели «Подтверждён» (на экране: Tasdiqlandi)",
     "cmds": [
-     "в боте /orders → «✅ Tasdiqlash» (в ADMIN_TELEGRAM_IDS ваш id)"
+     "в боте /orders → «✅ Подтвердить» (в боте: Tasdiqlash); ваш id — в ADMIN_TELEGRAM_IDS"
     ]
    },
    {
     "t": "Smoke",
-    "exp": "NATIJA: 4/4 ✓"
+    "exp": "ИТОГ: 4/4 ✓ (в терминале: NATIJA: 4/4 ✓)"
    }
   ],
   "proof": {
    "label": "Строка результата npm run smoke -- live",
-   "placeholder": "например: NATIJA: 4/4 ✓",
-   "wrong": "Вставьте строку NATIJA: … в конце npm run smoke -- live — четыре пункта."
+   "placeholder": "например (как в терминале): NATIJA: 4/4 ✓",
+   "wrong": "Вставьте строку итога в конце npm run smoke -- live (в терминале: NATIJA: …) — четыре пункта."
   },
   "trouble": [
    [
-    "В панели «Token noto'g'ri»",
+    "В панели «Неверный токен» (на экране: Token noto'g'ri)",
     "введённое слово не совпадает с ADMIN_PANEL_TOKEN в .env"
    ],
    [
-    "Знак «Ulanmoqda…» не меняется",
+    "Знак «Подключается…» (на экране: Ulanmoqda…) не меняется",
     "сервер не работает или на другом порту — откройте страницу с этого порта"
    ],
    [
@@ -6391,11 +6438,11 @@ const RU_MDT = {
     "старая страница (до ws1-done) — git checkout ws1-done, перезапуск сервера; есть ли ошибка в консоли (F12)"
    ],
    [
-    "/orders — «Bu buyruq faqat admin uchun»",
+    "/orders — «Эта команда только для админа» (в боте: Bu buyruq faqat admin uchun)",
     "в ADMIN_TELEGRAM_IDS в .env нет вашего id Telegram"
    ],
    [
-    "smoke: baza ulanmagan — live faqat PostgreSQL bilan",
+    "smoke: база не подключена — live только с PostgreSQL (в терминале: baza ulanmagan — live faqat PostgreSQL bilan)",
     "в .env нет DATABASE_URL"
    ]
   ]
@@ -6405,15 +6452,15 @@ const RU_MDT = {
   "title": "Знак панели в трёх состояниях: события приходят · сервер не отвечает, клиент сам пытается · сервер закрыл, клиент не пытается — разницу даёт active",
   "seg": {
    "a": [
-    "«Ulangan» — <b>соединение открыто, события приходят</b>; список свежий",
+    "«Подключено» — <b>соединение открыто, события приходят</b>; список свежий",
     "У знака в панели три состояния. Первое — «подключено»: соединение открыто, события приходят, список свежий. Админ может верить экрану."
    ],
    "b": [
-    "«Ulanmoqda…» — <b><code>active=true</code></b>: сервер не отвечает, клиент сам пытается снова",
+    "«Подключается…» — <b><code>active=true</code></b>: сервер не отвечает, клиент сам пытается снова",
     "Второе — «подключается». Соединение оборвалось, но socket.io сам пытается снова: active true. Причина — сервер выключен, пропал интернет или сервер не отвечает. Список остаётся на экране, но может быть устаревшим."
    ],
    "c": [
-    "«Ulanmagan» — <b><code>active=false</code></b>: сервер закрыл соединение (токен), клиент не пытается",
+    "«Не подключено» — <b><code>active=false</code></b>: сервер закрыл соединение (токен), клиент не пытается",
     "Третье — «не подключено»: active false. Соединение закрыл сам сервер, у нас — когда токен неверный. Клиент не пытается снова, пользователь должен исправить токен. Панель пишет это и как «токен неверный»."
    ],
    "d": [
@@ -6427,7 +6474,7 @@ const RU_MDT = {
   "title": "Сервер остановился: transport close → клиент каждые несколько секунд xhr poll error; сервер включился — клиент подключился сам, никто ничего не нажимал",
   "seg": {
    "a": [
-    "Сервер остановился: <b><code>transport close</code>, <code>active=true</code></b> — знак «Ulanmoqda…»",
+    "Сервер остановился: <b><code>transport close</code>, <code>active=true</code></b> — знак «Подключается…»",
     "Клиент подключён. В терминале сервера Ctrl C, сервер остановился. Клиент сразу: disconnect, transport close, active true, «подключается». Соединение оборвала сеть, а не сервер, поэтому клиент не сдаётся."
    ],
    "b": [
@@ -6446,14 +6493,14 @@ const RU_MDT = {
  },
  "15": {
   "kicker": "Этап 4 · внутри",
-  "title": "Замораживаем процесс сервера: соединение не рвётся, но и ответа нет — клиент 43 секунды стоит «ulangan», потом ping timeout; причина — правило 25 + 20 секунд",
+  "title": "Замораживаем процесс сервера: соединение не рвётся, но и ответа нет — клиент 43 секунды стоит «подключено», потом ping timeout; причина — правило 25 + 20 секунд",
   "seg": {
    "a": [
     "Замораживаем: <b>соединение открыто, но сервер не отвечает</b> — похоже на авиарежим телефона",
     "Теперь случай сложнее. Замораживаем процесс сервера: kill минус STOP. Соединение не рвётся, но сервер ни на что не отвечает. В жизни так бывает, когда телефон в авиарежиме, выключился Wi-Fi или сервер завис."
    ],
    "b": [
-    "Клиент <b>43 секунды стоит «ulangan»</b> — ничего не знает",
+    "Клиент <b>43 секунды стоит «подключено»</b> — ничего не знает",
     "Посмотрите в терминал клиента: ничего. Сорок три секунды он считает себя подключённым. Всё это время знак панели зелёный, но события не приходят. Админ верит экрану, а экран устарел."
    ],
    "c": [
@@ -6469,7 +6516,7 @@ const RU_MDT = {
  "16": {
   "kicker": "Проверка 3",
   "eyebrow": "Проверка · 3 / 5",
-  "title": "На ноутбуке админа выключился Wi-Fi: соединение не оборвалось, но и пакеты не проходят. Когда знак панели станет «Ulanmoqda…»?",
+  "title": "На ноутбуке админа выключился Wi-Fi: соединение не оборвалось, но и пакеты не проходят. Когда знак панели станет «Подключается…»?",
   "q": "Вы видели заморозку, теперь проверим. Третья проверка. На ноутбуке админа выключился Wi-Fi: соединение не оборвалось, но ничего не проходит. Когда знак панели станет «подключается»? Выберите вариант.",
   "ok": "Верно. Официально соединение не оборвалось, поэтому сразу никто не скажет. Сервер каждые двадцать пять секунд шлёт ping и ждёт двадцать секунд; если ответа нет — ping timeout, знак «подключается». Максимум — сорок пять секунд. Значит, неотвечающую сеть определяет только ping, с задержкой.",
   "okShort": "Неотвечающая сеть — <code>ping timeout</code>, до 45 с (25 + 20). Не сразу.",
@@ -6594,20 +6641,20 @@ const RU_MDT = {
    },
    {
     "t": "Тесты",
-    "exp": "Tests: 32 passed · NATIJA: 4/4 ✓"
+    "exp": "Tests: 32 passed · ИТОГ: 4/4 ✓ (в терминале: NATIJA: 4/4 ✓)"
    },
    {
     "t": "Браузер",
     "exp": "строка красная, число обновилось",
     "cmds": [
-     "панель открыта → в боте /orders → «❌ Bekor»"
+     "панель открыта → в боте /orders → «❌ Отменить» (в боте: Bekor)"
     ]
    }
   ],
   "proof": {
    "label": "Строка результата npm run smoke -- live",
-   "placeholder": "например: NATIJA: 4/4 ✓",
-   "wrong": "После изменения AI запустите npm run smoke -- live и вставьте строку NATIJA: …."
+   "placeholder": "например (как в терминале): NATIJA: 4/4 ✓",
+   "wrong": "После изменения AI запустите npm run smoke -- live и вставьте строку итога (в терминале: NATIJA: …)."
   },
   "trouble": [
    [
@@ -6630,7 +6677,7 @@ const RU_MDT = {
  },
  "21": {
   "kicker": "Этап 6 · подготовка к классу",
-  "eyebrow": "m10-02 · «WebSocket: ekran o'zi yangilanadigan ulanish»",
+  "eyebrow": "m10-02 · «WebSocket: соединение, при котором экран обновляется сам»",
   "title": "Урок ученика: «8 / 10» в Maydon Jamoa — телефонный вариант того, что вы сегодня сделали в панели, на socket.io",
   "seg": {
    "a": [
@@ -6725,7 +6772,7 @@ const RU_MDT = {
     "o": [
      "Клиент останется подключённым и получит следующие события, токен не проверяется",
      "Сервер даст ошибку и остановится",
-     "Клиент закроется, но лог сервера напишет «panel ulandi»",
+     "Клиент закроется, но лог сервера напишет «панель подключена»",
      "Клиент будет снова и снова пытаться подключиться"
     ]
    },
@@ -6831,3 +6878,5 @@ function yakRu(passed, segs) {
   ru(P20.proof, RU_MDT[20].proof);
   ru(FINAL, RU_MDT[24].final);
 })();
+// --- kod va dastur yozuvlari (ru/kod/ws1.json) ---
+ruKod({"line": {"} from '@nestjs/websockets';": "} from '@nestjs/websockets';", "// gateway — doimiy ulanishlarni qabul qiladigan klass (socket.io). HTTP server bilan bitta portda turadi (PORT).": "// gateway — класс, который принимает постоянные соединения (socket.io). Стоит на одном порту с HTTP-сервером (PORT).", "// Panel bir marta ulanadi va ulanayotganda tokenni yuboradi: io(manzil, { auth: { token } }).": "// Панель подключается один раз и при подключении отправляет токен: io(адрес, { auth: { token } }).", "// Token ulanish ochilayotganda tekshiriladi: yo'q yoki noto'g'ri bo'lsa — server ulanishni yopadi": "// Токен проверяется при открытии соединения: если его нет или он неверный — сервер закрывает соединение", "// (server yopgan ulanishga klient o'zi qayta ulanmaydi — panelda «Ulanmagan»).": "// (закрытое сервером соединение клиент сам не восстанавливает — в панели «Не подключено»).", "// Hodisa order-changed — { orderId, reason }: qaysi buyurtma va nega o'zgargani.": "// Событие order-changed — { orderId, reason }: какой заказ изменился и почему.", "// Yangi holatni panel GET /admin/orders dan qayta so'raydi — hodisa ichida ro'yxat ham, son ham yo'q.": "// Новое состояние панель заново запрашивает из GET /admin/orders — в событии нет ни списка, ни числа.", "    this.log.log(`panel ulandi: ${client.id}`);": "    this.log.log(`панель подключена: ${client.id}`);", "    if (client.data.admin) this.log.log(`panel uzildi: ${client.id}`);": "    if (client.data.admin) this.log.log(`панель отключена: ${client.id}`);", "  // Bazadagi o'zgarish tugagandan keyin chaqiriladi (tranzaksiya yopilgach). Oladi — hamma ulangan panel.": "  // Вызывается после изменения в базе (транзакция закрыта). Получают все подключённые панели.", "  // server yo'q bo'lsa (masalan, smoke HTTP'siz ishga tushirganda) — hodisa yuborilmaydi, bot ishlayveradi.": "  // нет server (например, smoke без HTTP) — событие не отправляется, бот работает дальше.", "// Panel tokeni — .env dagi ADMIN_PANEL_TOKEN. Bitta qoida ikki joyda ishlatiladi:": "// Токен панели — ADMIN_PANEL_TOKEN из .env. Одно правило используется в двух местах:", "// WebSocket ulanishi ochilayotganda (gateway) va GET /admin/orders so'rovida (controller).": "// при открытии соединения WebSocket (gateway) и в запросе GET /admin/orders (controller).", "// .env da token yozilmagan bo'lsa — hech kim kira olmaydi (bo'sh token ham rad etiladi).": "// Если в .env токен не записан — никто не войдёт (пустой токен тоже отклоняется).", "  // Panel sahifasi: http://localhost:3000/admin — oddiy HTML. Tokenni sahifa so'raydi va brauzerda saqlaydi.": "  // Страница панели: http://localhost:3000/admin — обычный HTML. Токен спрашивает страница и хранит в браузере.", "  @Header('Content-Type', 'text/html; charset=utf-8')": "  @Header('Content-Type', 'text/html; charset=utf-8')", "    return readFileSync(join(process.cwd(), 'public', 'admin.html'), 'utf8');": "    return readFileSync(join(process.cwd(), 'public', 'admin.html'), 'utf8');", "  // Panel shu ro'yxatni ochilganda va har order-changed hodisasidan keyin so'raydi.": "  // Панель запрашивает этот список при открытии и после каждого события order-changed.", "  // Token sarlavhada: Authorization: Bearer <ADMIN_PANEL_TOKEN>": "  // Токен в заголовке: Authorization: Bearer <ADMIN_PANEL_TOKEN>", "      throw new UnauthorizedException(\"Token noto'g'ri\");": "      throw new UnauthorizedException(\"Неверный токен\");", "// Jonli panel: /admin sahifasi, GET /admin/orders va WebSocket gateway (order-changed hodisasi)": "// Живая панель: страница /admin, GET /admin/orders и WebSocket gateway (событие order-changed)", "        'BOT_TOKEN topilmadi. .env faylini oching va @BotFather bergan tokenni yozing (README).',": "        'BOT_TOKEN не найден. Откройте файл .env и запишите токен от @BotFather (README).',", "      console.error('Bot xatosi:', (err as Error).message);": "      console.error('Ошибка бота:', (err as Error).message);", "      .launch(() => console.log('Telegram bot ulandi'))": "      .launch(() => console.log('Telegram-бот подключён'))", "          'Telegram ulanmadi:',": "          'Telegram не подключился:',", "          '— README, «Xatolar» jadvali',": "          '— README, таблица «Ошибки»',", "      /* allaqachon to'xtagan */": "      /* уже остановлен */", "  // ---------- mijoz ----------": "  // ---------- клиент ----------", "      if (!p) return ctx.answerCbQuery('Mahsulot topilmadi');": "      if (!p) return ctx.answerCbQuery('Товар не найден');", "    const kb = catalogKeyboard(items, page, pages);": "    const kb = catalogKeyboard(items, page, pages);", "        await ctx.editMessageText(text, kb);": "        await ctx.editMessageText(text, kb);", "        /* xabar o'zgarmagan bo'lsa Telegram xato beradi — yangisini yuboramiz */": "        /* если сообщение не изменилось, Telegram выдаёт ошибку — отправляем новое */", "    await ctx.reply(text, kb);": "    await ctx.reply(text, kb);", "      // tranzaksiya tugadi — buyurtma bazada; ochiq panellarga xabar beramiz": "      // транзакция завершена — заказ в базе; сообщаем открытым панелям", "  // Matn keldi: telefon kutilayotgan bo'lsa — saqlab buyurtma beramiz": "  // Пришёл текст: если ждём телефон — сохраняем и оформляем заказ", "<!doctype html>": "<!doctype html>", "<meta charset=\"utf-8\">": "<meta charset=\"utf-8\">", "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", "<title>Buyurtmalar — jonli panel</title>": "<title>Заказы — живая панель</title>", "  :root { --ink: #1f2328; --mute: #57606a; --line: #d0d7de; --ok: #1a7f37; --wait: #9a6700; --bad: #cf222e; --bg: #f6f8fa; }": "  :root { --ink: #1f2328; --mute: #57606a; --line: #d0d7de; --ok: #1a7f37; --wait: #9a6700; --bad: #cf222e; --bg: #f6f8fa; }", "  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: var(--ink); background: var(--bg); }": "  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: var(--ink); background: var(--bg); }", "  header { display: flex; align-items: center; gap: 12px; padding: 14px 20px; background: #fff; border-bottom: 1px solid var(--line); }": "  header { display: flex; align-items: center; gap: 12px; padding: 14px 20px; background: #fff; border-bottom: 1px solid var(--line); }", "  #holat { margin-left: auto; padding: 4px 10px; border-radius: 999px; font-weight: 600; font-size: 13px; color: #fff; background: var(--mute); }": "  #holat { margin-left: auto; padding: 4px 10px; border-radius: 999px; font-weight: 600; font-size: 13px; color: #fff; background: var(--mute); }", "  #holat.ulangan { background: var(--ok); }": "  #holat.ulangan { background: var(--ok); }", "  #holat.ulanmoqda { background: var(--wait); }": "  #holat.ulanmoqda { background: var(--wait); }", "  #holat.ulanmagan { background: var(--bad); }": "  #holat.ulanmagan { background: var(--bad); }", "  button { padding: 8px 14px; border: 0; border-radius: 6px; background: var(--ink); color: #fff; font: inherit; cursor: pointer; }": "  button { padding: 8px 14px; border: 0; border-radius: 6px; background: var(--ink); color: #fff; font: inherit; cursor: pointer; }", "  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }": "  table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }", "  th { background: var(--bg); font-size: 13px; color: var(--mute); }": "  th { background: var(--bg); font-size: 13px; color: var(--mute); }", "  tr.yangi td { background: #fff8c5; }": "  tr.yangi td { background: #fff8c5; }", "  .izoh { color: var(--mute); font-size: 13px; margin: 10px 0 0; }": "  .izoh { color: var(--mute); font-size: 13px; margin: 10px 0 0; }", "  <h1>Buyurtmalar — jonli panel</h1>": "  <h1>Заказы — живая панель</h1>", "  <span id=\"holat\">Ulanmagan</span>": "  <span id=\"holat\">Не подключено</span>", "  <form id=\"kirish\">": "  <form id=\"kirish\">", "    <input id=\"token\" type=\"password\" placeholder=\".env dagi ADMIN_PANEL_TOKEN\" autocomplete=\"off\">": "    <input id=\"token\" type=\"password\" placeholder=\"ADMIN_PANEL_TOKEN из .env\" autocomplete=\"off\">", "    <button>Kirish</button>": "    <button>Войти</button>", "    <thead><tr><th>#</th><th>Mijoz</th><th>Telefon</th><th>Mahsulotlar</th><th>Jami</th><th>Holat</th><th>Vaqt</th></tr></thead>": "    <thead><tr><th>#</th><th>Клиент</th><th>Телефон</th><th>Товары</th><th>Сумма</th><th>Статус</th><th>Время</th></tr></thead>", "    <tbody id=\"royxat\"><tr><td colspan=\"7\">Token kiriting</td></tr></tbody>": "    <tbody id=\"royxat\"><tr><td colspan=\"7\">Введите токен</td></tr></tbody>", "  <p class=\"izoh\">Yangi buyurtma yoki holat o'zgarsa, ro'yxat o'zi yangilanadi — sahifani qayta ochish shart emas.</p>": "  <p class=\"izoh\">Новый заказ или смена статуса — список обновится сам, перезагружать страницу не нужно.</p>", "<!-- socket.io klienti: server o'zi beradi (/socket.io/socket.io.js) -->": "<!-- клиент socket.io: его отдаёт сам сервер (/socket.io/socket.io.js) -->", "  // Uch holat: ulangan — hodisalar keladi · ulanmoqda — ulanish yo'q, klient o'zi qayta urinmoqda ·": "  // Три состояния: ulangan — события приходят · ulanmoqda — соединения нет, клиент сам пытается снова ·", "  // ulanmagan — klient urinmayapti (token noto'g'ri — server ulanishni yopdi)": "  // ulanmagan — клиент не пытается (неверный токен — сервер закрыл соединение)", "  const HOLAT = { ulangan: 'Ulangan', ulanmoqda: 'Ulanmoqda…', ulanmagan: 'Ulanmagan' };": "  const HOLAT = { ulangan: 'Подключено', ulanmoqda: 'Подключается…', ulanmagan: 'Не подключено' };", "  const STATUS = { NEW: 'Yangi', CONFIRMED: 'Tasdiqlandi', DELIVERED: 'Yetkazildi', CANCELLED: 'Bekor' };": "  const STATUS = { NEW: 'Новый', CONFIRMED: 'Подтверждён', DELIVERED: 'Доставлен', CANCELLED: 'Отменён' };", "  const el = (id) => document.getElementById(id);": "  const el = (id) => document.getElementById(id);", "  // Telegram'dan kelgan ism va mahsulot nomi — matn sifatida (ichida HTML bo'lsa ham ishlamaydi)": "  // Имя клиента и название товара из Telegram — как текст (даже если внутри HTML, он не сработает)", "  const esc = (v) => String(v).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);": "  const esc = (v) => String(v).replace(/[&<>\"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' })[c]);", "  let ulanish = null;": "  let ulanish = null;", "    el('holat').className = h;": "    el('holat').className = h;", "    el('holat').textContent = HOLAT[h];": "    el('holat').textContent = HOLAT[h];", "  // Ro'yxat — har doim Backend'dan (GET /admin/orders). Hodisa faqat «nimadir o'zgardi» deydi.": "  // Список — всегда из Backend (GET /admin/orders). Событие говорит только «что-то изменилось».", "  async function yukla() {": "  async function yukla() {", "      el('royxat').innerHTML = \"<tr><td colspan='7'>Token noto'g'ri</td></tr>\";": "      el('royxat').innerHTML = \"<tr><td colspan='7'>Неверный токен</td></tr>\";", "    el('royxat').innerHTML = list.length": "    el('royxat').innerHTML = list.length", "      ? list.map((o) => `<tr class=\"${o.id > oxirgiId && oxirgiId ? 'yangi' : ''}\">": "      ? list.map((o) => `<tr class=\"${o.id > oxirgiId && oxirgiId ? 'yangi' : ''}\">", "          <td>${o.id}</td><td>${esc(o.customer)}</td><td>${esc(o.phone)}</td>": "          <td>${o.id}</td><td>${esc(o.customer)}</td><td>${esc(o.phone)}</td>", "          <td>${o.items.map((i) => `${esc(i.name)} × ${i.qty}`).join('<br>')}</td>": "          <td>${o.items.map((i) => `${esc(i.name)} × ${i.qty}`).join('<br>')}</td>", "          <td>${new Date(o.created_at).toLocaleTimeString('ru-RU')}</td></tr>`).join('')": "          <td>${new Date(o.created_at).toLocaleTimeString('ru-RU')}</td></tr>`).join('')", "      : \"<tr><td colspan='7'>Hali buyurtma yo'q</td></tr>\";": "      : \"<tr><td colspan='7'>Заказов пока нет</td></tr>\";", "  function ulan() {": "  function ulan() {", "    if (ulanish) ulanish.close();": "    if (ulanish) ulanish.close();", "    ulanish = io({ auth: { token } });": "    ulanish = io({ auth: { token } });", "    holatQoy('ulanmoqda');": "    holatQoy('ulanmoqda');", "    ulanish.on('connect', () => holatQoy('ulangan'));": "    ulanish.on('connect', () => holatQoy('ulangan'));", "    // uzilish yoki ulanish xatosi: klient o'zi qayta urinayotgan bo'lsa (active) — «ulanmoqda», server yopgan bo'lsa — «ulanmagan»": "    // разрыв или ошибка подключения: если клиент сам пытается снова (active) — «ulanmoqda», если закрыл сервер — «ulanmagan»", "    ulanish.on('disconnect', () => holatQoy(ulanish.active ? 'ulanmoqda' : 'ulanmagan'));": "    ulanish.on('disconnect', () => holatQoy(ulanish.active ? 'ulanmoqda' : 'ulanmagan'));", "    ulanish.on('connect_error', () => holatQoy(ulanish.active ? 'ulanmoqda' : 'ulanmagan'));": "    ulanish.on('connect_error', () => holatQoy(ulanish.active ? 'ulanmoqda' : 'ulanmagan'));", "    ulanish.on('order-changed', () => yukla());": "    ulanish.on('order-changed', () => yukla());", "  el('kirish').addEventListener('submit', (e) => {": "  el('kirish').addEventListener('submit', (e) => {", "    token = el('token').value.trim();": "    token = el('token').value.trim();", "    yukla();": "    yukla();", "    ulan();": "    ulan();", "    el('token').value = token;": "    el('token').value = token;", "// Terminal klienti: jonli panel nima ko'rsa — shu yerda satr bo'lib chiqadi (brauzer kerak emas).": "// Терминальный клиент: что видит живая панель, то выводится здесь строками (браузер не нужен).", "// Manzil: LIVE_URL yoki http://localhost:<PORT>. Token: buyruqdagi argument yoki .env dagi ADMIN_PANEL_TOKEN.": "// Адрес: LIVE_URL или http://localhost:<PORT>. Токен: аргумент команды или ADMIN_PANEL_TOKEN из .env.", "//   npm run live                  — .env dagi token bilan": "//   npm run live                  — с токеном из .env", "//   npm run live -- notogri       — noto'g'ri token bilan (server ulanishni yopadi)": "//   npm run live -- notogri       — с неверным токеном (сервер закроет соединение)", "//   npm run live -- \"\"            — tokensiz": "//   npm run live -- \"\"            — без токена", "const holat = (s) =>": "const holat = (s) =>", "  s.connected ? 'ulangan' : s.active ? 'ulanmoqda' : 'ulanmagan';": "  s.connected ? 'подключено' : s.active ? 'подключается' : 'не подключено';", "console.log(`${t()} ulanmoqda… ${url}`);": "console.log(`${t()} подключается… ${url}`);", "    `${t()} connect · ${holat(s)} · transport: ${s.io.engine.transport.name}`,": "    `${t()} connect · ${holat(s)} · transport: ${s.io.engine.transport.name}`,", "  s.io.engine.once('upgrade', (tr) =>": "  s.io.engine.once('upgrade', (tr) =>", "    console.log(`${t()} transport: ${tr.name}`),": "    console.log(`${t()} transport: ${tr.name}`),", "    `${t()} disconnect: ${reason} · active=${s.active} → ${holat(s)}`,": "    `${t()} disconnect: ${reason} · active=${s.active} → ${holat(s)}`,", "    `${t()} connect_error: ${e.message} · active=${s.active} → ${holat(s)}`,": "    `${t()} connect_error: ${e.message} · active=${s.active} → ${holat(s)}`,", "# Bu faylni nusxalab .env deb nomlang. .env git'ga tushmaydi.": "# Скопируйте этот файл и назовите .env. .env в git не попадает.", "# @BotFather beradi (Telegramda /newbot)": "# Выдаёт @BotFather (в Telegram /newbot)", "# Admin bo'ladigan Telegram id'lar, vergul bilan (o'zingiznikini @userinfobot dan oling)": "# Telegram id администраторов через запятую (свой узнайте у @userinfobot)", "# Jonli panel (http://localhost:3000/admin) va WebSocket ulanishi uchun maxfiy so'z — o'zingiz o'ylab topasiz.": "# Секретное слово для живой панели (http://localhost:3000/admin) и подключения WebSocket — придумайте сами.", "# Bo'sh qolsa panelga hech kim kira olmaydi.": "# Если пусто — в панель никто не войдёт.", "# PostgreSQL (lokal: PG-1 darsida o'rnatilgan). Baza oldindan yaratilgan bo'lsin: CREATE DATABASE shop;": "# PostgreSQL (локально: установлен на уроке PG-1). База должна быть создана заранее: CREATE DATABASE shop;", "DATABASE_URL=postgresql://postgres:parol@localhost:5432/shop": "DATABASE_URL=postgresql://postgres:parol@localhost:5432/shop", "# true — TypeORM har SQL so'rovni terminalga yozadi (o'rganish uchun qulay)": "# true — TypeORM пишет каждый SQL-запрос в терминал (удобно для изучения)", "# Server porti (hosting o'zi beradi, lokalda tegmaysiz)": "# Порт сервера (хостинг задаёт сам, локально не трогаете)", "## Jonli panel (WebSocket)": "## Живая панель (WebSocket)", "Do'kon kompyuterida ochiq turadigan sahifa: **http://localhost:3000/admin** → `.env` dagi `ADMIN_PANEL_TOKEN` ni kiriting.": "Страница, которая открыта на компьютере магазина: **http://localhost:3000/admin** → введите `ADMIN_PANEL_TOKEN` из `.env`.", "Bot yangi buyurtma olganda yoki admin holatni o'zgartirganda ro'yxat **o'zi yangilanadi** — sahifani qayta ochish shart emas.": "Когда бот получает новый заказ или админ меняет статус, список **обновляется сам** — открывать страницу заново не нужно.", "| Real vaqt nuqtasi | Kim nima qiladi | Hodisa | Kim oladi | Panelda nima o'zgaradi |": "| Точка реального времени | Кто что делает | Событие | Кто получает | Что меняется в панели |", "| buyurtmalar ro'yxati | mijoz botda buyurtma beradi | `order-changed` · `reason: 'new'` | hamma ulangan panel | yangi qator (sariq) |": "| список заказов | клиент оформляет заказ в боте | `order-changed` · `reason: 'new'` | все подключённые панели | новая строка (жёлтая) |", "| buyurtma holati | admin botda «Tasdiqlash / Yetkazildi / Bekor» bosadi | `order-changed` · `reason: 'status'` | hamma ulangan panel | «Holat» ustuni |": "| статус заказа | админ нажимает в боте «Подтвердить / Доставлен / Отменить» | `order-changed` · `reason: 'status'` | все подключённые панели | столбец «Статус» |", "`order-changed` — `{ orderId, reason }`: faqat qaysi buyurtma va nega. Yangi ro'yxatni panel `GET /admin/orders` dan qayta so'raydi (token — `Authorization: Bearer …`).": "`order-changed` — `{ orderId, reason }`: только какой заказ и почему. Новый список панель заново запрашивает из `GET /admin/orders` (токен — `Authorization: Bearer …`).", "Hodisa tranzaksiya tugagandan keyin yuboriladi: panel so'raganda buyurtma bazada bor.": "Событие отправляется после завершения транзакции: когда панель спросит, заказ уже в базе.", "- Ulanish — socket.io (`@nestjs/websockets`, `@nestjs/platform-socket.io`), HTTP bilan bitta portda. Token ulanish ochilayotganda tekshiriladi (`auth: { token }`); noto'g'ri bo'lsa server ulanishni yopadi.": "- Соединение — socket.io (`@nestjs/websockets`, `@nestjs/platform-socket.io`), на одном порту с HTTP. Токен проверяется, когда соединение открывается (`auth: { token }`); если неверный — сервер закрывает соединение.", "- Panel belgisi: **Ulangan** — hodisalar keladi · **Ulanmoqda…** — server javob bermayapti, klient o'zi qayta urinmoqda · **Ulanmagan** — token noto'g'ri, klient urinmaydi.": "- Значок панели: **Подключено** — события приходят · **Подключается…** — сервер не отвечает, клиент сам пытается снова · **Не подключено** — неверный токен, клиент не пытается.", "- Brauzersiz tekshirish: `npm run live` — terminal klienti (`npm run live -- notogri` — noto'g'ri token bilan).": "- Проверка без браузера: `npm run live` — терминальный клиент (`npm run live -- notogri` — с неверным токеном).", "- Telegram'siz tekshirish: `npm run smoke -- live`.": "- Проверка без Telegram: `npm run smoke -- live`.", "## Real vaqt": "## Реальное время", "| Real vaqt nuqtasi | Kim nima qiladi | Hodisa | Kim oladi | Ekranda nima o'zgaradi |": "| Точка реального времени | Кто что делает | Событие | Кто получает | Что меняется на экране |", "| «8 / 10» va qo'shilganlar ro'yxati | o'yinchi «Qo'shilaman» ni bosadi | `oyin-ozgardi` · sabab `qoshildi` | hamma ulangan ilova | «8 / 10» → «9 / 10», ro'yxatda yangi o'yinchi |": "| «8 / 10» и список присоединившихся | игрок нажимает «Присоединяюсь» | `oyin-ozgardi` · sabab `qoshildi` | все подключённые приложения | «8 / 10» → «9 / 10», в списке новый игрок |", "| «8 / 10» va qo'shilganlar ro'yxati | o'yinchi o'yindan chiqadi (navbatdagi kirsa — shu hodisa) | `oyin-ozgardi` · sabab `chiqdi` | hamma ulangan ilova | son va ro'yxat yangilanadi |": "| «8 / 10» и список присоединившихся | игрок выходит из игры (если входит следующий из очереди — то же событие) | `oyin-ozgardi` · sabab `chiqdi` | все подключённые приложения | число и список обновляются |", "| «Kelaman» belgilari | o'yinchi «Kelaman» ni bosadi | `oyin-ozgardi` · sabab `tasdiqladi` | hamma ulangan ilova | «Kelishini tasdiqladi: 7 / 9» → «8 / 9» |": "| отметки «Приду» | игрок нажимает «Приду» | `oyin-ozgardi` · sabab `tasdiqladi` | все подключённые приложения | «Подтвердили приход: 7 / 9» → «8 / 9» |", "| «Navbatda: N» | o'yinchi navbatga yoziladi | `oyin-ozgardi` · sabab `navbatga-yozildi` | hamma ulangan ilova | «Navbatda: 1» |": "| «В очереди: N» | игрок записывается в очередь | `oyin-ozgardi` · sabab `navbatga-yozildi` | все подключённые приложения | «В очереди: 1» |", "| o'yinlar ro'yxati | tashkilotchi o'yin e'lon qiladi | `oyin-ozgardi` · sabab `elon-berildi` | hamma ulangan ilova | ro'yxatda yangi karta |": "| список игр | организатор объявляет игру | `oyin-ozgardi` · sabab `elon-berildi` | все подключённые приложения | в списке новая карточка |", "`oyin-ozgardi` — `{ oyinId, sabab }`. Hodisa o'zgarish bo'lganini aytadi; yangi holatni ilova Backend'dan qayta so'raydi.": "`oyin-ozgardi` — `{ oyinId, sabab }`. Событие говорит, что было изменение; новое состояние приложение заново запрашивает у Backend.", "Backend hodisani o'zgarish Database'ga yozib tugatilgandan keyin yuboradi (tranzaksiya bo'lsa — u tugagach); ilova bitta hodisadan keyin `GET /oyinlar` ni bir marta so'raydi — «O'yinlar» va «O'yin» shu javobdan o'qiydi.": "Backend отправляет событие, когда изменение записано в Database (если есть транзакция — после её завершения); после одного события приложение один раз запрашивает `GET /oyinlar` — экраны «Игры» и «Игра» читают этот ответ.", "import { oyinlarniOl } from '@/oyin';": "import { oyinlarniOl } from '@/oyin';", "// Doimiy ulanish (socket.io): ilova Backend'ga bir marta ulanadi, ulanish ochiq turadi.": "// Постоянное соединение (socket.io): приложение подключается к Backend один раз и держит его.", "// Manzil — o'sha EXPO_PUBLIC_API_URL; ulanayotganda token yuboriladi (auth) — Backend uni shu paytda tekshiradi.": "// Адрес — тот же EXPO_PUBLIC_API_URL; при подключении отправляется токен (auth) — Backend проверяет его в этот момент.", "// Hodisa oyin-ozgardi { oyinId, sabab } kelganda ilova GET /oyinlar ni bir marta qayta so'raydi —": "// Когда приходит oyin-ozgardi { oyinId, sabab }, приложение один раз заново запрашивает GET /oyinlar —", "// «O'yinlar» va «O'yin» shu bitta javobdan yangilanadi (oyin.ts). Hodisa o'zgarish bo'lganini aytadi; yangi holat — Backend'dan.": "// «Игры» и «Игра» обновляются из этого одного ответа (oyin.ts). Событие говорит, что было изменение; новое состояние — из Backend.", "// Uch ulanish holati:": "// Три состояния соединения:", "// ulangan — hodisalar keladi · ulanmoqda — ulanish yo'q, ilova o'zi ulanishga urinmoqda (birinchi marta yoki uzilgandan keyin) ·": "// ulangan — события приходят · ulanmoqda — соединения нет, приложение само пытается подключиться (впервые или после обрыва) ·", "// ulanmagan — ilova urinmayapti (token yo'q yoki yaroqsiz, yoki hisobdan chiqilgan)": "// ulanmagan — приложение не пытается (токена нет, он недействителен или выполнен выход)", "export type UlanishHolati = 'ulangan' | 'ulanmoqda' | 'ulanmagan';": "export type UlanishHolati = 'ulangan' | 'ulanmoqda' | 'ulanmagan';", "let ulanish: Socket | null = null;": "let ulanish: Socket | null = null;", "let holat: UlanishHolati = 'ulanmagan';": "let holat: UlanishHolati = 'ulanmagan';", "function holatQoy(yangi: UlanishHolati) {": "function holatQoy(yangi: UlanishHolati) {", "  holat = yangi;": "  holat = yangi;", "  holatniKuzatuvchilar.forEach((k) => k(yangi));": "  holatniKuzatuvchilar.forEach((k) => k(yangi));", "// Uzilish yoki ulanish xatosidan keyin: socket.io o'zi qayta urinayotgan bo'lsa (active) — «ulanmoqda»,": "// После обрыва или ошибки подключения: если socket.io сам пытается снова (active) — «ulanmoqda»,", "// Backend yopgan bo'lsa (token yaroqsiz) yoki ilova o'zi yopgan bo'lsa — «ulanmagan»": "// если закрыл Backend (токен недействителен) или приложение закрыло само — «ulanmagan»", "  holatQoy(ulanish?.active ? 'ulanmoqda' : 'ulanmagan');": "  holatQoy(ulanish?.active ? 'ulanmoqda' : 'ulanmagan');", "// Ulanishni ochadi — token o'qib bo'lingandan keyingina. Ulanish bor bo'lsa — qayta ochilmaydi:": "// Открывает соединение — только когда токен прочитан. Если соединение уже есть — не открывает заново:", "// ekran necha marta ochilsa ham ulanish va uning tinglovchilari bitta.": "// сколько бы раз ни открывался экран, соединение и его слушатели — одни.", "export async function ulan() {": "export async function ulan() {", "  if (ulanish) return;": "  if (ulanish) return;", "  if (!token || ulanish) return;": "  if (!token || ulanish) return;", "  ulanish = io(API, { auth: { token } });": "  ulanish = io(API, { auth: { token } });", "  holatQoy('ulanmoqda');": "  holatQoy('ulanmoqda');", "  ulanish.on('connect', () => {": "  ulanish.on('connect', () => {", "    holatQoy('ulangan');": "    holatQoy('ulangan');", "    ulanish?.on('oyin-ozgardi', () => {": "    ulanish?.on('oyin-ozgardi', () => {", "  ulanish.on('disconnect', uzilishdanKeyin);": "  ulanish.on('disconnect', uzilishdanKeyin);", "  ulanish.on('connect_error', uzilishdanKeyin);": "  ulanish.on('connect_error', uzilishdanKeyin);", "  // Ilova fonda turganda o'zgarish bo'lsa: fondan qaytganda ro'yxat qayta so'raladi": "  // Изменение, пока приложение в фоне: при возврате из фона список запрашивается заново", "  let oldingi: string | null | undefined = AppState.currentState;": "  let oldingi: string | null | undefined = AppState.currentState;", "  ilovaHolati = AppState.addEventListener('change', (yangi: AppStateStatus) => {": "  ilovaHolati = AppState.addEventListener('change', (yangi: AppStateStatus) => {", "    if (oldingi === 'background' && yangi === 'active') qaytaSora();": "    if (oldingi === 'background' && yangi === 'active') qaytaSora();", "    oldingi = yangi;": "    oldingi = yangi;", "// Hodisadan keyin — GET /oyinlar bir marta; xato bo'lsa ekranda eski ro'yxat qoladi (pastga tortib yangilash ishlaydi)": "// После события — GET /oyinlar один раз; при ошибке на экране остаётся старый список (обновление свайпом вниз работает)", "// «Hisobdan chiqish»: ulanish yopiladi. Qayta kirilganda ulan() yangi token bilan yangi ulanish ochadi.": "// «Выйти из аккаунта»: соединение закрывается. При новом входе ulan() открывает соединение с новым токеном.", "export function uzil() {": "export function uzil() {", "  ulanish?.removeAllListeners();": "  ulanish?.removeAllListeners();", "  ulanish?.disconnect();": "  ulanish?.disconnect();", "  ulanish = null;": "  ulanish = null;", "  holatQoy('ulanmagan');": "  holatQoy('ulanmagan');", "// Ekranda belgi uchun: hozirgi holat va uning o'zgarishi": "// Для значка на экране: текущее состояние и его изменение", "  const [h, setH] = useState(holat);": "  const [h, setH] = useState(holat);", "    setH(holat);": "    setH(holat);", "HEAD fb8b8b4 ws1-done: jonli buyurtmalar paneli — socket.io gateway (order-cha": "HEAD fb8b8b4 ws1-done: живая панель заказов — socket.io gateway (order-cha", "@nestjs/websockets 11.2.8": "@nestjs/websockets 11.2.8", "# OrderBotNest serveri (PORT=3100), Nest logi — ishga tushish": "# Сервер OrderBotNest (PORT=3100), лог Nest — запуск", "Telegram bot ulandi": "Telegram-бот подключён", "20:19:12 Server 3100-portda ishlayapti": "20:19:12 Сервер работает на порту 3100", "# GET /admin/orders — Bobur buyurtma berishidan OLDIN va KEYIN (panel o'zi so'ramasa, yangi buyurtmani bilmaydi)": "# GET /admin/orders — ДО и ПОСЛЕ заказа Bobur (если панель сама не спросит, о новом заказе не узнает)", "$ curl -s http://localhost:3100/admin/orders -H 'Authorization: Bearer panel-sir'   # 1-so'rov": "$ curl -s http://localhost:3100/admin/orders -H 'Authorization: Bearer panel-sir'   # запрос 1", "# … 4 soniya: server logi": "# … 4 секунды: лог сервера", "20:19:16 — Bobur botda buyurtma beradi (/start → Klaviatura → Buyurtma → telefon)": "20:19:16 — Bobur оформляет заказ в боте (/start → Klaviatura → Заказ → телефон)", "20:19:16 bot → 5987654321: Salom, Bobur! Bu CoddyCamp do'koni boti.": "20:19:16 бот → 5987654321: Здравствуйте, Bobur! Это бот магазина CoddyCamp.", "20:19:16 bot → 5987654321: Buyurtma uchun telefon raqamingizni yozing (masalan, +998901234567):": "20:19:16 бот → 5987654321: Для заказа напишите номер телефона (например, +998901234567):", "20:19:16 bot → 5987654321: Buyurtma #1 qabul qilindi!": "20:19:16 бот → 5987654321: Заказ #1 принят!", "$ curl -s http://localhost:3100/admin/orders -H 'Authorization: Bearer panel-sir'   # 2-so'rov": "$ curl -s http://localhost:3100/admin/orders -H 'Authorization: Bearer panel-sir'   # запрос 2", "[{\"id\":1,\"status\":\"NEW\",\"total\":120000,\"customer\":\"Bobur\",\"phone\":\"+998907654321\",\"items\":[{\"name\":\"Klaviatura\",\"qty\":1}],\"created_at\":\"2026-11-04T15:19:16.857Z\"}]": "[{\"id\":1,\"status\":\"NEW\",\"total\":120000,\"customer\":\"Bobur\",\"phone\":\"+998907654321\",\"items\":[{\"name\":\"Klaviatura\",\"qty\":1}],\"created_at\":\"2026-11-04T15:19:16.857Z\"}]", "$ curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/admin/orders   # tokensiz": "$ curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/admin/orders   # без токена", "# Tokensiz": "# Без токена", "20:19:20 ulanmoqda… http://localhost:3100": "20:19:20 подключается… http://localhost:3100", "20:19:20 connect · ulangan · transport: websocket": "20:19:20 connect · подключено · transport: websocket", "20:19:20 disconnect: io server disconnect · active=false → ulanmagan": "20:19:20 disconnect: io server disconnect · active=false → не подключено", "# Noto'g'ri token": "# Неверный токен", "$ npm run live -- notogri": "$ npm run live -- notogri", "# Server logi shu paytda ([Live] satri YO'Q — panel ulanmadi)": "# Лог сервера в этот момент (строки [Live] НЕТ — панель не подключилась)", "20:19:19 Server 3100-portda ishlayapti": "20:19:19 Сервер работает на порту 3100", "# Token bilan (.env: ADMIN_PANEL_TOKEN=panel-sir) — 3 s dan keyin Bobur buyurtma beradi, 2 s dan keyin admin tasdiqlaydi": "# С токеном (.env: ADMIN_PANEL_TOKEN=panel-sir) — через 3 с Bobur оформляет заказ, ещё через 2 с админ подтверждает", "20:19:21 ulanmoqda… http://localhost:3100": "20:19:21 подключается… http://localhost:3100", "20:19:21 connect · ulangan · transport: websocket": "20:19:21 connect · подключено · transport: websocket", "# Server logi": "# Лог сервера", "20:19:21 Server 3100-portda ishlayapti": "20:19:21 Сервер работает на порту 3100", "LOG [Live] panel ulandi: ihTR2ZPhfzOWYIrXAAAA": "LOG [Live] панель подключена: ihTR2ZPhfzOWYIrXAAAA", "20:19:24 — Bobur botda buyurtma beradi (/start → Klaviatura → Buyurtma → telefon)": "20:19:24 — Bobur оформляет заказ в боте (/start → Klaviatura → Заказ → телефон)", "20:19:24 bot → 5987654321: Salom, Bobur! Bu CoddyCamp do'koni boti.": "20:19:24 бот → 5987654321: Здравствуйте, Bobur! Это бот магазина CoddyCamp.", "20:19:24 bot (tugma javobi): Klaviatura savatga qo'shildi (1 ta).": "20:19:24 бот (ответ на кнопку): Klaviatura — добавлено в корзину (1 шт.).", "20:19:24 bot → 5987654321: Buyurtma #2 qabul qilindi!": "20:19:24 бот → 5987654321: Заказ #2 принят!", "20:19:26 — admin (Jasur) #2 ni tasdiqlaydi": "20:19:26 — админ (Jasur) подтверждает #2", "20:19:26 bot → 111: Salom, Jasur! Bu CoddyCamp do'koni boti.": "20:19:26 бот → 111: Здравствуйте, Jasur! Это бот магазина CoddyCamp.", "20:19:26 bot (tugma javobi): #2 → \u2705 Tasdiqlangan": "20:19:26 бот (ответ на кнопку): #2 → \u2705 Подтверждён", "20:19:26 bot → 111: #2 · Bobur · 120 000 so'm · \u2705 Tasdiqlangan": "20:19:26 бот → 111: #2 · Bobur · 120 000 сум · \u2705 Подтверждён", "20:19:26 bot → 5987654321: Buyurtmangiz #2: \u2705 Tasdiqlangan": "20:19:26 бот → 5987654321: Ваш заказ #2: \u2705 Подтверждён", "LOG [Live] panel uzildi: ihTR2ZPhfzOWYIrXAAAA": "LOG [Live] панель отключена: ihTR2ZPhfzOWYIrXAAAA", "$ curl -s http://localhost:3100/admin/orders -H 'Authorization: Bearer panel-sir'   # hodisadan keyin panel so'raydigan javob": "$ curl -s http://localhost:3100/admin/orders -H 'Authorization: Bearer panel-sir'   # ответ, который панель запросит после события", "[{\"id\":2,\"status\":\"CONFIRMED\",\"total\":120000,\"customer\":\"Bobur\",\"phone\":\"+998907654321\",\"items\":[{\"name\":\"Klaviatura\",\"qty\":1}],\"created_at\":\"2026-11-04T15:19:24.030Z\"},{\"id\":1,\"status\":\"NEW\",\"total\":120000,\"customer\":\"Bobur\",\"phone\":\"+998907654321\",\"items\":[{\"name\":\"Klaviatura\",\"qty\":1}],\"created_at\":\"2026-11-04T15:19:16.857Z\"}]": "[{\"id\":2,\"status\":\"CONFIRMED\",\"total\":120000,\"customer\":\"Bobur\",\"phone\":\"+998907654321\",\"items\":[{\"name\":\"Klaviatura\",\"qty\":1}],\"created_at\":\"2026-11-04T15:19:24.030Z\"},{\"id\":1,\"status\":\"NEW\",\"total\":120000,\"customer\":\"Bobur\",\"phone\":\"+998907654321\",\"items\":[{\"name\":\"Klaviatura\",\"qty\":1}],\"created_at\":\"2026-11-04T15:19:16.857Z\"}]", "# Klient ochiq turadi; 3-soniyada server to'xtatiladi, 10-soniyada qayta yoqiladi": "# Клиент остаётся открытым; на 3-й секунде сервер останавливается, на 10-й снова включается", "20:19:34 — server to'xtatildi (Ctrl+C)": "20:19:34 — сервер остановлен (Ctrl+C)", "20:19:41 — server qayta ishga tushirildi": "20:19:41 — сервер снова запущен", "20:19:31 ulanmoqda… http://localhost:3100": "20:19:31 подключается… http://localhost:3100", "20:19:31 connect · ulangan · transport: websocket": "20:19:31 connect · подключено · transport: websocket", "20:19:34 disconnect: transport close · active=true → ulanmoqda": "20:19:34 disconnect: transport close · active=true → подключается", "20:19:35 connect_error: xhr poll error · active=true → ulanmoqda": "20:19:35 connect_error: xhr poll error · active=true → подключается", "20:19:37 connect_error: xhr poll error · active=true → ulanmoqda": "20:19:37 connect_error: xhr poll error · active=true → подключается", "20:19:40 connect_error: xhr poll error · active=true → ulanmoqda": "20:19:40 connect_error: xhr poll error · active=true → подключается", "20:19:45 connect · ulangan · transport: websocket": "20:19:45 connect · подключено · transport: websocket", "# Klient ochiq; server jarayoni 52 s muzlatiladi (telefon «uchish rejimi»da yoki Wi-Fi o'chganda shunga o'xshash)": "# Клиент открыт; процесс сервера замораживается на 52 с (похоже на «режим полёта» телефона или выключенный Wi-Fi)", "20:19:56 — server jarayoni muzlatildi (kill -STOP): ulanish uzilmaydi, lekin javob yo'q": "20:19:56 — процесс сервера заморожен (kill -STOP): соединение не рвётся, но ответа нет", "20:20:48 — server davom ettirildi (kill -CONT)": "20:20:48 — процесс сервера продолжен (kill -CONT)", "20:19:54 ulanmoqda… http://localhost:3100": "20:19:54 подключается… http://localhost:3100", "20:19:54 connect · ulangan · transport: websocket": "20:19:54 connect · подключено · transport: websocket", "20:20:39 disconnect: ping timeout · active=true → ulanmoqda": "20:20:39 disconnect: ping timeout · active=true → подключается", "20:20:48 connect · ulangan · transport: websocket": "20:20:48 connect · подключено · transport: websocket", "# 45 s = socket.io (engine.io) standarti: pingInterval 25000 + pingTimeout 20000": "# 45 с = стандарт socket.io (engine.io): pingInterval 25000 + pingTimeout 20000", "# live.gateway.ts: client.disconnect(); dan keyingi return; olib tashlandi (dist'da) — tokensiz klient": "# live.gateway.ts: return; после client.disconnect(); удалён (в dist) — клиент без токена", "20:20:57 ulanmoqda… http://localhost:3100": "20:20:57 подключается… http://localhost:3100", "20:20:57 connect · ulangan · transport: polling": "20:20:57 connect · подключено · transport: polling", "20:20:57 disconnect: io server disconnect · active=false → ulanmagan": "20:20:57 disconnect: io server disconnect · active=false → не подключено", "20:20:56 Server 3100-portda ishlayapti": "20:20:56 Сервер работает на порту 3100", "LOG [Live] panel ulandi: MzXa4MMBOWZg86h7AAAA": "LOG [Live] панель подключена: MzXa4MMBOWZg86h7AAAA", "# ws1-start (= cicd2-done): serverda gateway yo'q — klient (ws1-done dagi live-client.js)": "# ws1-start (= cicd2-done): на сервере нет gateway — клиент (live-client.js из ws1-done)", "20:21:02 ulanmoqda… http://localhost:3100": "20:21:02 подключается… http://localhost:3100", "20:21:02 connect_error: xhr poll error · active=true → ulanmoqda": "20:21:02 connect_error: xhr poll error · active=true → подключается", "20:21:03 connect_error: xhr poll error · active=true → ulanmoqda": "20:21:03 connect_error: xhr poll error · active=true → подключается", "20:21:05 connect_error: xhr poll error · active=true → ulanmoqda": "20:21:05 connect_error: xhr poll error · active=true → подключается", "    \u2713 tokensiz — server ulanishni yopadi, klient qayta urinmaydi": "    \u2713 без токена — сервер закрывает соединение, клиент не пытается снова", "    \u2713 noto'g'ri token — xuddi shunday yopiladi": "    \u2713 неверный токен — закрывается так же", "    \u2713 to'g'ri token — ulanadi va order-changed hodisasini oladi": "    \u2713 верный токен — подключается и получает событие order-changed", "    \u2713 GET /admin/orders tokensiz — 401": "    \u2713 GET /admin/orders без токена — 401", "    \u2713 GET /admin/orders noto'g'ri token — 401": "    \u2713 GET /admin/orders с неверным токеном — 401", "    \u2713 GET /admin/orders token bilan — 200 va ro'yxat": "    \u2713 GET /admin/orders с токеном — 200 и список", "    \u2713 GET /admin — panel sahifasi (socket.io klienti bilan)": "    \u2713 GET /admin — страница панели (с клиентом socket.io)", "20:21:13 10a-panel-ulangan — token kiritildi, Kirish bosildi": "20:21:13 10a-panel-ulangan — токен введён, нажата «Войти»", "  belgi: Ulangan": "  значок: Подключено", "  2 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 so'm | Tasdiqlandi | 20:19:24": "  2 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 сум | Подтверждён | 20:19:24", "  1 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 so'm | Yangi | 20:19:16": "  1 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 сум | Новый | 20:19:16", "20:21:15 10b-yangi-buyurtma — bot buyurtma oldi — sahifa yangilanmadi": "20:21:15 10b-yangi-buyurtma — бот получил заказ — страница не обновлялась", "  [yangi] 3 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 so'm | Yangi | 20:21:15": "  [новая] 3 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 сум | Новый | 20:21:15", "20:21:17 10c-holat-ozgardi — admin tasdiqladi": "20:21:17 10c-holat-ozgardi — админ подтвердил", "  3 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 so'm | Tasdiqlandi | 20:21:15": "  3 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 сум | Подтверждён | 20:21:15", "20:21:19 10e-notogri-token — ikkinchi oyna, token «notogri»": "20:21:19 10e-notogri-token — второе окно, токен «notogri»", "  belgi: Ulanmagan": "  значок: Не подключено", "  Token noto'g'ri": "  Неверный токен", "20:21:23 10d-server-ochdi — server to'xtatildi": "20:21:23 10d-server-ochdi — сервер остановлен", "  belgi: Ulanmoqda…": "  значок: Подключается…", "# server logi": "# лог сервера", "LOG [Live] panel ulandi: VD6rUcHF4jJ41ZE-AAAA": "LOG [Live] панель подключена: VD6rUcHF4jJ41ZE-AAAA", "20:21:15 — Bobur botda buyurtma beradi (/start → Klaviatura → Buyurtma → telefon)": "20:21:15 — Bobur оформляет заказ в боте (/start → Klaviatura → Заказ → телефон)", "20:21:15 bot → 111: \ud83c\udd95 Yangi buyurtma #3 — Bobur, 120 000 so'm. /orders": "20:21:15 бот → 111: \ud83c\udd95 Новый заказ #3 — Bobur, 120 000 сум. /orders", "20:21:17 — admin (Jasur) #3 ni tasdiqlaydi": "20:21:17 — админ (Jasur) подтверждает #3", "LOG [Live] panel uzildi: VD6rUcHF4jJ41ZE-AAAA": "LOG [Live] панель отключена: VD6rUcHF4jJ41ZE-AAAA", "# To'g'ri panel: () => yukla() — hodisadan keyin ro'yxat qayta so'raladi": "# Правильная панель: () => yukla() — после события список запрашивается заново", "90:    ulanish.on('order-changed', () => yukla());": "90:    ulanish.on('order-changed', () => yukla());", "# brauzer (headless Chrome)": "# браузер (headless Chrome)", "20:35:41 panel ochildi · belgi: Ulangan": "20:35:41 панель открыта · значок: Подключено", "OLDIN:": "ДО:", "  Hali buyurtma yo'q": "  Заказов пока нет", "20:35:48 15 s gacha kutildi — ro'yxat O'ZGARDI:": "20:35:48 ждали до 15 с — список ИЗМЕНИЛСЯ:", "  1 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 so'm | Tasdiqlandi | 20:35:45": "  1 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 сум | Подтверждён | 20:35:45", "# o'sha paytda terminal klienti (npm run live)": "# в это же время терминальный клиент (npm run live)", "20:35:37 ulanmoqda… http://localhost:3100": "20:35:37 подключается… http://localhost:3100", "20:35:37 connect · ulangan · transport: polling": "20:35:37 connect · подключено · transport: polling", "# Buzilgan panel: () => yukla (qavssiz) — funksiya chaqirilmaydi, faqat qaytariladi": "# Сломанная панель: () => yukla (без скобок) — функция не вызывается, только возвращается", "90:    ulanish.on('order-changed', () => yukla);": "90:    ulanish.on('order-changed', () => yukla);", "20:35:56 panel ochildi · belgi: Ulangan": "20:35:56 панель открыта · значок: Подключено", "20:36:14 15 s gacha kutildi — ro'yxat O'ZGARMADI:": "20:36:14 ждали до 15 с — список НЕ ИЗМЕНИЛСЯ:", "20:35:54 ulanmoqda… http://localhost:3100": "20:35:54 подключается… http://localhost:3100", "20:35:54 connect · ulangan · transport: websocket": "20:35:54 connect · подключено · transport: websocket", "# ws1-done push → GitHub Actions (main, run 41856397400) — test va smoke (live bilan)": "# ws1-done push → GitHub Actions (main, run 41856397400) — test и smoke (с live)", "## smoke logi (live)": "## лог smoke (live)", "  \u2713 telefon kutish restartdan o'tdi → «Buyurtma #1 qabul qilindi!»": "  \u2713 ожидание телефона пережило рестарт → «Заказ #1 принят!»", "  \u2713 savat restartdan o'tdi → «Savat:»": "  \u2713 корзина пережила рестарт → «Корзина:»", "  \u2713 buyurtma restartdan o'tdi → «#1 · Aziza · 120 000 so'm · \ud83c\udd95 Yangi»": "  \u2713 заказ пережил рестарт → «#1 · Aziza · 120 000 сум · \ud83c\udd95 Новый»", "  \u2713 ortiqcha sotilmadi (sotildi/ombor): 1/0  1/0  1/0": "  \u2713 лишнего не продано (продано/склад): 1/0  1/0  1/0", "  \u2713 ikki marta bir vaqtda bekor — ombor bir marta qaytdi: 0 → 1": "  \u2713 две одновременные отмены — склад вернулся один раз: 0 → 1", "— live: jonli panel — tokensiz ulanish, yangi buyurtma va holat o'zgarishi": "— live: живая панель — соединение без токена, новый заказ и смена статуса", "  \u2713 tokensiz ulanish — server yopdi: io server disconnect": "  \u2713 соединение без токена — сервер закрыл: io server disconnect", "  \u2713 yangi buyurtma → order-changed {\"orderId\":5,\"reason\":\"new\"}": "  \u2713 новый заказ → order-changed {\"orderId\":5,\"reason\":\"new\"}", "  \u2713 GET /admin/orders 200 — eng yuqorida #5 · Bobur": "  \u2713 GET /admin/orders 200 — в самом верху #5 · Bobur", "  \u2713 admin tasdiqladi → order-changed {\"orderId\":5,\"reason\":\"status\"}": "  \u2713 админ подтвердил → order-changed {\"orderId\":5,\"reason\":\"status\"}", "NATIJA: 9/9 \u2713": "ИТОГ: 9/9 \u2713", "token kiritildi, Kirish bosildi": "токен введён, нажата «Войти»", "Ulangan": "Подключено", "Klaviatura × 1": "Klaviatura × 1", "Tasdiqlandi": "Подтверждён", "Yangi": "Новый", "bot buyurtma oldi — sahifa yangilanmadi": "бот получил заказ — страница не обновлялась", "admin tasdiqladi": "админ подтвердил", "ikkinchi oyna, token «notogri»": "второе окно, токен «notogri»", "Ulanmagan": "Не подключено", "Token noto'g'ri": "Неверный токен", "server to'xtatildi": "сервер остановлен", "Ulanmoqda…": "Подключается…", "[chiqish kodi: 0]": "[код выхода: 0]", "$ npm run smoke   # haqiqiy PostgreSQL 18": "$ npm run smoke   # настоящий PostgreSQL 18", "== vaqtinchalik baza: shop_ai1_smoke ==": "== временная база: shop_ai1_smoke ==", "  katalogda 6 ta mahsulot": "  в каталоге 6 товаров", "— restart: har qadam alohida jarayonda (server haqiqatan qayta ishga tushadi)": "— restart: каждый шаг в отдельном процессе (сервер действительно перезапускается)", "— race: 1 ta Planshet, 5 mijoz bir vaqtda (3 raund); keyin ikki marta bekor": "— race: 1 Planshet, 5 клиентов одновременно (3 раунда); потом две отмены одновременно", "  rad etilgan mijoz: «Buyurtma berilmadi: Planshet: omborda faqat 0 ta qoldi»": "  отказ клиенту: «Заказ не оформлен: Planshet: на складе осталось только 0»", "NATIJA: 5/5 \u2713": "ИТОГ: 5/5 \u2713", "# Tokensiz: ws://localhost:3100/admin/ws": "# Без токена: ws://localhost:3100/admin/ws", "20:13:51 ulanmoqda… ws://localhost:3100/admin/ws": "20:13:51 подключается… ws://localhost:3100/admin/ws", "20:13:54 ulanmoqda… ws://localhost:3100/admin/ws?token=notogri": "20:13:54 подключается… ws://localhost:3100/admin/ws?token=notogri", "# To'g'ri token: ws://localhost:3100/admin/ws?token=panel-sir — 2.5 s dan keyin Bobur buyurtma beradi, 2 s dan keyin admin tasdiqlaydi": "# Верный токен: ws://localhost:3100/admin/ws?token=panel-sir — через 2.5 с Bobur оформляет заказ, ещё через 2 с админ подтверждает", "20:13:57 ulanmoqda… ws://localhost:3100/admin/ws?token=panel-sir": "20:13:57 подключается… ws://localhost:3100/admin/ws?token=panel-sir", "20:13:57 xabar snapshot orders: 0 ta": "20:13:57 сообщение snapshot orders: 0", "20:13:59 xabar order/created {\"id\":1,\"customer\":\"Bobur\",\"phone\":\"+998907654321\",\"total\":120000,\"status\":\"NEW\",\"statusText\":\"\ud83c\udd95 Yangi\",\"createdAt\":\"2026-11-04T15:13:59.265Z\",\"items\":[{\"name\":\"Klaviatura\",\"qty\":1,\"price\":120000}]}": "20:13:59 сообщение order/created {\"id\":1,\"customer\":\"Bobur\",\"phone\":\"+998907654321\",\"total\":120000,\"status\":\"NEW\",\"statusText\":\"\ud83c\udd95 Новый\",\"createdAt\":\"2026-11-04T15:13:59.265Z\",\"items\":[{\"name\":\"Klaviatura\",\"qty\":1,\"price\":120000}]}", "20:14:01 xabar order/updated {\"id\":1,\"customer\":\"Bobur\",\"phone\":\"+998907654321\",\"total\":120000,\"status\":\"CONFIRMED\",\"statusText\":\"\u2705 Tasdiqlangan\",\"createdAt\":\"2026-11-04T15:13:59.265Z\",\"items\":[{\"name\":\"Klaviatura\",\"qty\":1,\"price\":120000}]}": "20:14:01 сообщение order/updated {\"id\":1,\"customer\":\"Bobur\",\"phone\":\"+998907654321\",\"total\":120000,\"status\":\"CONFIRMED\",\"statusText\":\"\u2705 Подтверждён\",\"createdAt\":\"2026-11-04T15:13:59.265Z\",\"items\":[{\"name\":\"Klaviatura\",\"qty\":1,\"price\":120000}]}", "== vaqtinchalik baza: shop_ai2_smoke ==": "== временная база: shop_ai2_smoke ==", "# Tokensiz: ws://localhost:3100/ws/orders": "# Без токена: ws://localhost:3100/ws/orders", "20:14:23 ulanmoqda… ws://localhost:3100/ws/orders": "20:14:23 подключается… ws://localhost:3100/ws/orders", "20:14:26 ulanmoqda… ws://localhost:3100/ws/orders?token=notogri": "20:14:26 подключается… ws://localhost:3100/ws/orders?token=notogri", "# To'g'ri token: ws://localhost:3100/ws/orders?token=panel-sir — 2.5 s dan keyin Bobur buyurtma beradi, 2 s dan keyin admin tasdiqlaydi": "# Верный токен: ws://localhost:3100/ws/orders?token=panel-sir — через 2.5 с Bobur оформляет заказ, ещё через 2 с админ подтверждает", "20:14:29 ulanmoqda… ws://localhost:3100/ws/orders?token=panel-sir": "20:14:29 подключается… ws://localhost:3100/ws/orders?token=panel-sir", "20:14:29 xabar snapshot orders: 0 ta": "20:14:29 сообщение snapshot orders: 0", "20:14:31 xabar created {\"id\":1,\"status\":\"NEW\",\"total\":120000,\"phone\":\"+998907654321\",\"customer\":\"Bobur\",\"createdAt\":\"2026-11-04T15:14:31.271Z\",\"items\":[{\"name\":\"Klaviatura\",\"qty\":1,\"price\":120000}]}": "20:14:31 сообщение created {\"id\":1,\"status\":\"NEW\",\"total\":120000,\"phone\":\"+998907654321\",\"customer\":\"Bobur\",\"createdAt\":\"2026-11-04T15:14:31.271Z\",\"items\":[{\"name\":\"Klaviatura\",\"qty\":1,\"price\":120000}]}", "20:14:33 xabar updated {\"id\":1,\"status\":\"CONFIRMED\",\"total\":120000,\"phone\":\"+998907654321\",\"customer\":\"Bobur\",\"createdAt\":\"2026-11-04T15:14:31.271Z\",\"items\":[{\"name\":\"Klaviatura\",\"qty\":1,\"price\":120000}]}": "20:14:33 сообщение updated {\"id\":1,\"status\":\"CONFIRMED\",\"total\":120000,\"phone\":\"+998907654321\",\"customer\":\"Bobur\",\"createdAt\":\"2026-11-04T15:14:31.271Z\",\"items\":[{\"name\":\"Klaviatura\",\"qty\":1,\"price\":120000}]}", "OrderBotNest'ga do'kon admini uchun jonli buyurtmalar paneli kerak: bot yangi buyurtma olganda yoki admin buyurtma holatini o'zgartirganda, brauzerdagi panel sahifani yangilamasdan o'zi yangilansin. WebSocket bilan qilib ber.": "OrderBotNest нужна живая панель заказов для админа магазина: когда бот получает новый заказ или админ меняет статус заказа, панель в браузере должна обновляться сама, без перезагрузки страницы. Сделай через WebSocket.", "Loyiha: OrderBotNest (NestJS + Telegraf + TypeORM), ws1-done tegida jonli panel bor: src/api/live/live.gateway.ts (socket.io, order-changed { orderId, reason }), src/api/live/admin.controller.ts (GET /admin/orders, Bearer token), public/admin.html. Vazifa: 1) panelda CANCELLED holatidagi buyurtma qatori qizil fonli bo'lsin; 2) panel tepasida bugungi buyurtmalar soni chiqsin (GET /admin/orders javobidan hisoblang). Shartlar: socket.io qolsin (xom ws emas); token manzilga yozilmasin (faqat auth va Authorization sarlavhasi); hodisa tarkibi o'zgarmasin ({ orderId, reason }, buyurtma ma'lumoti hodisaga qo'shilmasin); mijoz ismi esc() bilan qolsin; src/api/order/ va src/api/telegram/ ga tegma. Javobda: o'zgargan fayllar ro'yxati va npm test natijasi.": "Проект: OrderBotNest (NestJS + Telegraf + TypeORM), на теге ws1-done есть живая панель: src/api/live/live.gateway.ts (socket.io, order-changed { orderId, reason }), src/api/live/admin.controller.ts (GET /admin/orders, Bearer token), public/admin.html. Задача: 1) в панели строка заказа со статусом CANCELLED должна быть с красным фоном; 2) вверху панели пусть выводится число заказов за сегодня (посчитай из ответа GET /admin/orders). Условия: socket.io остаётся (не голый ws); токен не пишется в адрес (только auth и заголовок Authorization); состав события не меняется ({ orderId, reason }, данные заказа в событие не добавляются); имя клиента остаётся через esc(); не трогай src/api/order/ и src/api/telegram/. В ответе: список изменённых файлов и результат npm test.", "[\u2705 Buyurtma berish]": "[\u2705 Оформить заказ]", "Buyurtma #… qabul qilindi!": "Заказ #… принят!", "          // Server tokenni rad etdi (yoki tarmoq yo'q) — socket o'zi qayta urinmaydi": "          // Сервер отклонил токен (или нет сети) — socket сам снова не пытается", "          say(err && err.message === 'UNAUTHORIZED' ? 'Token noto\\'g\\'ri — ulanish rad etildi' : 'Ulanib bo\\'lmadi');": "          say(err && err.message === 'UNAUTHORIZED' ? 'Неверный токен — соединение отклонено' : 'Не удалось подключиться');", "          // socket.active = true bo'lsa, kutubxona o'zi qayta ulanmoqda": "          // если socket.active = true, библиотека сама переподключается", "OrderBotNest'ga do'kon admini uchun jonli buyurtmalar paneli qo'sh, socket.io bilan. Server: alohida gateway; ulanishda admin tokeni handshake'dagi auth bilan tekshirilsin (manzilga qo'shilmasin), noto'g'ri yoki yo'q bo'lsa ulanish rad etilsin. Hodisa: bot yangi buyurtma olganda yoki admin holatni o'zgartirganda — faqat konvert { orderId, reason }, buyurtmaning o'zi emas; hodisa tranzaksiya COMMIT bo'lgandan keyin yuborilsin. Panel (oddiy HTML sahifa): ulanish holatini uch xil ko'rsatsin (ulangan, ulanmoqda, ulanmagan), hodisa kelganda ro'yxatni token bilan GET orqali qayta so'rasin. Mavjud testlar yashil qolsin. Qaysi fayllar qo'shilgani va o'zgarganini yoz.": "Добавь в OrderBotNest живую панель заказов для админа магазина, на socket.io. Сервер: отдельный gateway; при подключении токен админа проверяется через auth в handshake (не добавлять в адрес), если токен неверный или его нет — соединение отклоняется. Событие: когда бот получает новый заказ или админ меняет статус — только конверт { orderId, reason }, а не сам заказ; событие отправляется после COMMIT транзакции. Панель (обычная HTML-страница): пусть показывает три состояния соединения («подключено», «подключается», «не подключено»), а когда приходит событие — заново запрашивает список через GET с токеном. Существующие тесты должны остаться зелёными. Напиши, какие файлы добавлены и какие изменены."}, "frag": [[" so'm", " сум"], ["xabar created", "сообщение created"], ["xabar updated", "сообщение updated"], ["xabar order/", "сообщение order/"], ["xabar snapshot orders: 0 ta", "сообщение snapshot orders: 0"], ["panel ulandi: ", "панель подключена: "], ["panel uzildi: ", "панель отключена: "]]});

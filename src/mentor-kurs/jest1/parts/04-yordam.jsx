@@ -72,7 +72,9 @@ EN_PHRASES.unshift(/No tests found/g, /serializes to the same string/g, /Cannot 
 // Kod rang beruvchi (TgPg dan). Matn — KOD (03b-kod.gen.jsx), HTML'siz.
 const escH = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const TS_KW = /^(import|from|export|class|private|readonly|public|async|await|function|return|const|let|new|if|throw|for|of|true|false|null|undefined|typeof|as|number|string|in|unknown)$/;
-function tsLine(src) {
+// F-1127-30: highlighter o'zbekcha HTML qaytaradi va ruschasini RU_HTML ga yozadi (html() render paytida almashtiradi; lug'at — ru/kod/jest1.json)
+function tsLine(src) { return ruHl(tsH, src, tsH(src)); }
+function tsH(src) {
   const re = /(\/\/.*$|\/\*.*?\*\/)|(`(?:[^`\\]|\\.)*`?|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|(@\w+)|([A-Za-z_$][\w$]*)|(\d+(?:\.\d+)?)/g;
   let out = '', last = 0, m;
   while ((m = re.exec(src))) {
@@ -88,21 +90,23 @@ function tsLine(src) {
   return out + escH(src.slice(last));
 }
 // Jest terminali: PASS yashil, FAIL qizil, ✓ / ✕, ● sarlavha, Expected / Received, > satr
-function jestLine(l) {
-  const m = /^(\$ )(.*)$/.exec(l);
+function jestLine(l) { return ruHl((r) => jestH(l, r), l, jestH(l, l)); }
+// rang asl (o'zbekcha) satrdan aniqlanadi, ko'rsatiladigan matn — L (F-1127-30)
+function jestH(l, L) {
+  const m = /^(\$ )(.*)$/.exec(L);
   if (m) return `<span class="p">$ </span><span class="m">${escH(m[2])}</span>`;
-  if (/^PASS /.test(l)) return `<span class="jp">PASS</span>${escH(l.slice(4))}`;
-  if (/^FAIL /.test(l)) return `<span class="jf">FAIL</span>${escH(l.slice(4))}`;
-  if (/^\s*✓/.test(l)) return `<span class="ok">${escH(l)}</span>`;
-  if (/^\s*✕|^\s*●/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/^\s*(Expected|- Expected|Expected substring)/.test(l)) return `<span class="ok">${escH(l)}</span>`;
-  if (/^\s*(Received|\+ Received|Received string|\+ )/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/^\s*>\s*\d+ \|/.test(l)) return `<span class="wn">${escH(l)}</span>`;
-  if (/No tests found|error|Error|Cannot find|\[chiqish kodi: 1\]/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/^Tests:.*failed/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/^Tests:|\[chiqish kodi: 0\]/.test(l)) return `<span class="ok">${escH(l)}</span>`;
-  if (/^\s*(#|at |\(|—)/.test(l)) return `<span class="cm">${escH(l)}</span>`;
-  return escH(l);
+  if (/^PASS /.test(l)) return `<span class="jp">PASS</span>${escH(L.slice(4))}`;
+  if (/^FAIL /.test(l)) return `<span class="jf">FAIL</span>${escH(L.slice(4))}`;
+  if (/^\s*✓/.test(l)) return `<span class="ok">${escH(L)}</span>`;
+  if (/^\s*✕|^\s*●/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/^\s*(Expected|- Expected|Expected substring)/.test(l)) return `<span class="ok">${escH(L)}</span>`;
+  if (/^\s*(Received|\+ Received|Received string|\+ )/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/^\s*>\s*\d+ \|/.test(l)) return `<span class="wn">${escH(L)}</span>`;
+  if (/No tests found|error|Error|Cannot find|\[chiqish kodi: 1\]/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/^Tests:.*failed/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/^Tests:|\[chiqish kodi: 0\]/.test(l)) return `<span class="ok">${escH(L)}</span>`;
+  if (/^\s*(#|at |\(|—)/.test(l)) return `<span class="cm">${escH(L)}</span>`;
+  return escH(L);
 }
 // out(k, a, b, meta) — KOD.OUT[k] satrlari a..b (1 dan, bo'sh satrsiz); meta {satr: {id}} — yoritish
 const outLines = (k) => KOD.OUT[k].split('\n').filter((l) => l.trim() !== '');
@@ -116,6 +120,9 @@ const kod = (k, ids = {}, from, to, edit = {}) => KOD[k].lines.filter((l) => (fr
   if (edit[l.n] == null) return [base];
   return [{ ...base, gone: true }, { h: tsLine(edit[l.n]), n: l.n, neu: true, ...(ids[l.n] ? { id: ids[l.n] } : {}) }];
 });
+// F-1127-30: amaliyot namunasida haqiqiy dastur chiqishi bilan solishtiriladigan satr (test kutgan so'm, tugma/xabar matni) — asl:
+// dvigatel uni RU da ham ekranda va nusxada o'zbekcha chiqaradi (mentorning OrderBotNest'i o'zbekcha qaytaradi). Izoh va it() nomi — ruscha.
+const aslN = (lines, ns) => lines.map((l) => (ns.includes(l.n) ? { ...l, asl: true } : l));
 const Code = ({ k, ids, from, to, edit, focus, beat, files, active, fresh, style, title }) => <Ide files={compact(files || FILES(F.txs, F.kbs), active || KOD[k].file)} active={active || KOD[k].file} fresh={fresh} style={style}>
   <CodePanel file={title || baseName(KOD[k].file)} lines={kod(k, ids, from, to, edit)} focus={focus} beat={beat} />
 </Ide>;
@@ -124,7 +131,7 @@ const Code = ({ k, ids, from, to, edit, focus, beat, files, active, fresh, style
 function AiReply({ who, prompt, said, diff, hl, tag = t('namuna — sizning AI\'ingiz boshqacha yozadi', "образец — ваш AI напишет иначе") }) {
   return <div className={`ai-card${hl ? ' hl' : ''}`}>
     <div className="bar"><span className="lg">AI</span><span className="tt">{who}</span><span className="tg">{tag}</span></div>
-    {prompt && <pre className="pr">{prompt}</pre>}
+    {prompt && <pre className="pr">{ruL(prompt)}</pre>}
     {said && <div className="sd">{said}</div>}
     {diff && <pre className="df">{diff}</pre>}
   </div>;
@@ -136,7 +143,8 @@ const mkPractice = (n, hls, extra = {}) => {
   const m = MDT[n]; const pr = m.proof;
   return {
     S: mkS(n, hls.map((hl) => ({ hl })), { tableAt: 3 }), steps: m.steps, trouble: m.trouble,
-    proof: { label: pr.label, placeholder: pr.placeholder, check: (v) => new RegExp(pr.re, pr.flags).test(v), wrong: pr.wrong }, ...extra,
+    // F-1127-30: shablon tekshiruv paytida MDT dan o'qiladi — RU (ru-qur: proof.re) ruscha test nomini ham qabul qiladi; UZ da o'sha shablon. re/flags — ru(P.proof) tekshiruvi (ruCheck) uchun
+    proof: { label: pr.label, placeholder: pr.placeholder, re: pr.re, flags: pr.flags, check: (v) => { const q = MDT[n].proof || pr; return new RegExp(q.re, q.flags).test(v); }, wrong: pr.wrong }, ...extra,
   };
 };
 const Demak = (n) => <span dangerouslySetInnerHTML={html(MDT[n].demak)} />;

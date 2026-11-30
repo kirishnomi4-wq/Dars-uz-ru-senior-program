@@ -1,11 +1,13 @@
 // TgPg · sahna ruschasi (M24): modul darajasidagi ro'yxatlar va ekran obyektlariga qo'shimcha. ru() bitta obyektga bir marta.
-// Bot xabarlari (b) va tugmalar — OrderBotNest ning haqiqiy matni, o'zgarmaydi; faqat izoh qatorlari (sep) tarjima qilinadi.
+// F-1127-30 (A): bot xabarlari (b), tugmalar (kb) va mijoz bosgan tugma (u) — RU da ruscha: ru/kod/tgpg.json, TgFlow ruL qiladi (_LUGAT.md).
+// Bu yerda — faqat izoh qatorlari (sep) va sahna ro'yxatlari.
 var RU_S = {
   S1: { plan: ['Проект и проблема', 'План и промпт', 'Подключение и каталог', 'Пользователь, state, корзина', 'Заказ и транзакция', 'Подготовка к классу'] },
 };
 ru(SVC2, [[null, 'товары и склад', null], [null, 'пользователь, роль, state', null], [null, 'корзина', null], [null, 'заказ, статус админа', null]]);
 ru(FLOW2, [null, null, null, null, null, null, null, null, null, [null, 'админ Жасур'], null, null, null]);
 ru(FLOW3B, [[null, 'сервер перезапустился'], null, null, null, null, [null, 'перезапуск в момент запроса телефона'], null, null]);
+ru(PART7, ['контекст', 'цель', 'условия', 'граница', 'ответ']); // F-1127-30: 7-ekran prompt qismlari yorlig'i (SUM28 bilan bir xil)
 ru(PROMPT1, [
   [null, 'Это проект NestJS + Telegraf (Telegram-бот заказов). Сейчас каталог, корзина, пользователи и заказы в памяти (Map и array) — при перезапуске сервера всё пропадает. Переносим их в PostgreSQL поэтапно.\n\n'],
   [null, 'Этап 1 — только подключение к базе и каталог:\n'],
@@ -16,12 +18,12 @@ ru(PROMPT1, [
 ru(FLOW11B, [[null, 'сервер перезапустился'], null, null]);
 ru(FLOW15, [null, null, [null, 'сервер перезапустился'], null, null]);
 ru(CHK24, [[null, null, 'объём = запрошенный этап (1145 строк — нет)'], null, [null, 'перезапуск', 'посреди разговора · smoke restart'], null, [null, 'много клиентов', 'smoke race · отмена дважды']]);
-ru(FOUND24, ['сделал работу, о которой не просили (22 файла)', 'не заметил промежуточного состояния', 'в проверке ушёл один запрос в Telegram (401)', 'в нашем коде: дважды «Bekor» → склад 2']);
+ru(FOUND24, ['сделал работу, о которой не просили (22 файла)', 'не заметил промежуточного состояния', 'в проверке ушёл один запрос в Telegram (401)', 'в нашем коде: дважды «Отменить» → склад 2']);
 ru(ADD25, [[null, 'практика, после того как AI написал'], ['/start дважды — SELECT count(*)', 'практика, проверка в Telegram'], ['перезапуск, когда спрошено имя', 'конец практики'], ['sslmode=require не удалять', 'шаг Neon'], ['файлы AI — git diff --stat', 'шаг Antigravity']]);
 ru(CARDS26, [
-  ['Бот не отвечает', 'Telegram ulanmadi: 401: Unauthorized (сервер «работает»)', 'токен — BotFather'],
-  ['Сервер не запускается', null, '.env'],
-  ['После перезапуска имя забыто', 'ошибки нет, «Salom! Ismingiz nima?»', 'state не пишется в базу — SELECT … FROM users'],
+  ['Бот не отвечает', 'Telegram не подключился: 401: Unauthorized, сервер «работает» (в терминале: Telegram ulanmadi)', 'токен — BotFather'],
+  ['Сервер не запускается', 'DATABASE_URL не найден. Впишите в .env URL от Neon (в терминале: DATABASE_URL topilmadi)', '.env'],
+  ['После перезапуска имя забыто', 'ошибки нет, «Здравствуйте! Как вас зовут?» (в Telegram: Salom! Ismingiz nima?)', 'state не пишется в базу — SELECT … FROM users'],
   ['Большой id', 'value "5123456789" is out of range for type integer · или duplicate key', 'bigint; сначала поиск или ON CONFLICT'],
 ]);
 ru(QA26, [
@@ -40,11 +42,11 @@ ru(SUM28, [
   { t: 'Пять проверок на каждом этапе: diff · build · перезапуск · psql · много клиентов (npm run smoke). Класс: m5-04 — \\d users, дважды /start, перезапуск, когда спрошено имя' },
 ]);
 ru(HOMEWORK28, [
-  { t: 'Своя копия — новый репозиторий на GitHub, выложите в него OrderBotNest (tgpg-done или ваш 4-й этап)' },
+  { t: 'Своя копия — новый репозиторий на GitHub, выложите в него OrderBotNest (tgpg-done или ваш 4-й этап)', c: ['git remote set-url origin <ваш репозиторий>', null] },
   { t: '/report — только для админа: число и сумма заказов за сегодня (CANCELLED не считается), топ-3 по order_items (JOIN, GROUP BY, SUM). Тот же SQL напишите сами в psql и сравните с ответом бота' },
   { t: 'Предупреждение — после COMMIT сообщение админу о товаре с остатком меньше 2; внутри транзакции запрос в Telegram не отправлять' },
   { t: 'Пять проверок — diff · build · перезапуск · psql · много клиентов' },
-  { t: 'README «Работа с AI»: промпт каждого этапа, где AI вышел за рамки, какие ошибки нашла проверка → git push → ссылка на репозиторий в домашнее задание на платформе' },
+  { t: 'README «Работа с AI»: промпт каждого этапа, где AI вышел за рамки, какие ошибки нашла проверка → git push → ссылка на репозиторий в домашнее задание на платформе', c: ['git add -A && git commit -m "report + предупреждение"', null] },
 ]);
 RU_S.SPOKEN = [['бэкслеша ', 'backslash '], ['Бэкслеш ', 'Backslash '], ['бэкслеш ', 'backslash ']];  // F-1109-01: ruscha ovoz → «Matn»da `\d products` kabi kod
 RU_S.TITLE = 'Бот заказов: переносим в базу вместе с AI';
@@ -79,20 +81,20 @@ entity описывает · миграция создаёт · таблица m
 ## Ловушки (все из настоящих запусков)
 промежуточное состояние: заказ в памяти, склад в базе → после перезапуска заказа нет, а склад уменьшен
 Telegram id > 2 147 483 647 → BIGINT; node-pg и TypeORM возвращают BIGINT строкой: "5123456789" === 5123456789 → false (в Mongoose number)
-колонка INTEGER → value "5123456789" is out of range for type integer, бот «Tushunmadim»
+колонка INTEGER → value "5123456789" is out of range for type integer, бот «Не понял» (Tushunmadim)
 сначала SELECT, потом INSERT — без UNIQUE в 19/20 попыток 2 строки → UNIQUE + INSERT … ON CONFLICT DO UPDATE (upsert Mongoose без unique index тоже 2 документа)
 findOneBy без блокировки → save: 1 планшет продан пятерым, CHECK молчит (0 не отрицательное) → lock: pessimistic_write или UPDATE … WHERE stock >= qty
 запрос после ошибки CHECK в транзакции → current transaction is aborted → проверка до UPDATE; CHECK — последний сторож
-дважды одновременно «Bekor» → склад вернулся дважды → строка заказа FOR UPDATE
+дважды одновременно «Отменить» (Bekor) → склад вернулся дважды → строка заказа FOR UPDATE
 ## Пять проверок
 diff · build (tsc, nest build) · перезапуск посреди разговора · psql (\\d, CHECK, bigint, SELECT) · много клиентов (npm run smoke -- race)
 ## Ошибки
-BOT_TOKEN topilmadi → .env · DATABASE_URL topilmadi → .env · Unable to connect … database "shop" does not exist → CREATE DATABASE shop · password authentication failed → пароль · Telegram ulanmadi: 401 → токен (сервер продолжает работать) · 409 Conflict → вторая копия (не проверено)
+BOT_TOKEN / DATABASE_URL не найден (topilmadi) → .env · Unable to connect … database "shop" does not exist → CREATE DATABASE shop · password authentication failed → пароль · Telegram не подключился: 401 (ulanmadi) → токен (сервер работает) · 409 Conflict → вторая копия (не проверено)
 ## Подготовка к классу (m5-04, 20 экранов)
 TelegramBotNest dars-03-done → dars-04-done · Neon (sslmode=require) · промпт Antigravity из 3 строк · synchronize: true · вы добавляете: \\d users (bigint), дважды /start, перезапуск, когда спрошено имя, git diff --stat
 ## Ваше домашнее задание (60–90 минут)
 /report (JOIN + GROUP BY + SUM, без CANCELLED) + предупреждение о малом остатке (после COMMIT) + пять проверок + README «Работа с AI» → GitHub → ссылка на репозиторий на платформу`;
-// 2-tur (05.11): skaner tuzatilgandan keyin topilgan modul ro'yxatlari. Bot xabarlari — haqiqiy chiqish, o'zgarmaydi; faqat 'sep' izohlari
+// 2-tur (05.11): skaner tuzatilgandan keyin topilgan modul ro'yxatlari — faqat 'sep' izohlari (bot xabarlari — ru/kod/tgpg.json, F-1127-30)
 ru(FLOW3A, [[null, '1-й процесс']]);
 ru(FLOW11A, [[null, 'после 1-го этапа']]);
 ru(FLOW15B, [[null, 'после 2-го этапа (корзина ещё в памяти)']]);

@@ -2,7 +2,7 @@
 var RU_S = {
   S1: { plan: ['Общее понятие', 'Телефон: edge case', 'Заказ: error path', 'Граница и «не должно быть»', 'HTTP-тест и AI', 'Подготовка к классу'] },
 };
-ru(MUT, [[null, 'regex 9–13 → 8–13 цифр (проходят 8 цифр)'], [null, null], [null, 'place: UPDATE ДО проверки склада'], [null, 'сообщение «Telefon raqami yo\'q» → «Raqam yo\'q»'], [null, 'place: убрана проверка пустой корзины']]);
+ru(MUT, [[null, 'regex 9–13 → 8–13 цифр (проходят 8 цифр)'], [null, null], [null, 'place: UPDATE ДО проверки склада'], [null, 'сообщение «Нет телефона» → «Нет номера»'], [null, 'place: убрана проверка пустой корзины']]);
 ru(MUT_COLS, [['Мы', null], null, null]);
 ru(PATHS2, [
   { h: 'Happy path — ожидаемый ввод', ex: [null, 'на складе 10'], q: 'Заказ принят. Все тесты Jest-1 были на этом пути.', t: 'тест: верен ли результат' },
@@ -37,7 +37,7 @@ ru(HOMEWORK25, [
   { t: 'cart.service.spec.ts — mock repo (query, delete): add — query 1 раз, RETURNING qty → результат; если query отклонён — await … rejects.toThrow, других вызовов нет' },
   { t: 'user.service.spec.ts — mock repo (findOne, create, save): есть — save 0 · нет — save 1 · роль изменилась — save 1' },
   { t: 'Три поломки — getOrCreate: уберите проверку if (!user) · add: rows[0].qty → rows.length · проверка роли !== → === ; после каждой npm test и git checkout' },
-  { t: 'Раздел README «Тесты»: поломка → имя покрасневшего теста (3 строки) → git push → ссылка на репозиторий в домашнее задание на платформе' },
+  { t: 'Раздел README «Тесты»: поломка → имя покрасневшего теста (3 строки) → git push → ссылка на репозиторий в домашнее задание на платформе', c: ['git add . && git commit -m "тесты edge и error path"', null] },
 ]);
 RU_S.TITLE = 'Путь ошибки: правильно ли бот ломается на неверном вводе';
 RU_S.COVER = ['Всего около 1 часа 15–30 минут: озвучка ~25 минут · три практики 50–65 минут · 5 проверок · самопроверка 8 вопросов. После экрана 14 можно сделать перерыв', 'Нужно: урок для менторов Jest-1 (вы написали в OrderBotNest texts.spec.ts, keyboards.spec.ts) · Node.js 20+ · VS Code · AI-помощник (Antigravity, Claude Code, Codex или Copilot). База и токен бота не нужны', 'Проект: github.com/Azizbekcrypto/OrderBotNest — начинаете с тега jest2-start'];
@@ -65,14 +65,14 @@ happy path — ожидаемый ввод · edge case — граница пр�
 ## Вынесите правило
 const PHONE спрятан внутри service → src/api/telegram/phone.ts: export const isPhone = (text) => PHONE.test(text.replace(/[\\s-]/g, '')) · его вызывают и бот, и тест
 ## it.each
-it.each(['+998901234567', '998901234567'])("%s — to'g'ri raqam", (s) => { expect(isPhone(s)).toBe(true); }) · пары [['12345678', '8 ta raqam'], …] — имя видно в терминале
+it.each(['+998901234567', '998901234567'])("%s — верный номер", (s) => { expect(isPhone(s)).toBe(true); }) · пары [['12345678', '8 цифр'], …] — имя видно в терминале
 ## Шаблон mock (без базы)
 const manager = { findOne: jest.fn(), query: jest.fn(), create: jest.fn((_c, d) => d), save: jest.fn(async (o) => ({ id: 1, ...o })), delete: jest.fn() }
 const dataSource = { transaction: jest.fn((cb) => cb(manager)) } · Test.createTestingModule({ providers: [OrderService, { provide: getRepositoryToken(Order), useValue: {} }, { provide: DataSource, useValue: dataSource }] })
 manager.findOne.mockResolvedValue({ id: 4, name: 'Kolonka', stock: 1, price: 50000 })
 ## Форма ошибки
-синхронный throw → expect(() => service.place(u, c)).toThrow("Telefon raqami yo'q")
-ошибка promise → await expect(service.place(u, c)).rejects.toThrow('Kolonka: omborda faqat 1 ta qoldi')
+синхронный throw → expect(() => service.place(u, c)).toThrow("Нет телефона")
+ошибка promise → await expect(service.place(u, c)).rejects.toThrow('Kolonka: на складе осталось только 1')
 РЕЗУЛЬТАТА НЕТ (нет PASS/FAIL, Node.js v24…): toThrow на ошибке promise · rejects без await — проверьте форму
 ## Error path — две части
 1) ошибка вышла (с сообщением) · 2) следующий шаг не случился: expect(manager.query).not.toHaveBeenCalled() · happy path: toHaveBeenCalledTimes(1)
@@ -84,7 +84,7 @@ npm i -D supertest @types/supertest · Test.createTestingModule({ controllers: [
 Задание на языке урока (выделить правило · it.each · mock · await + rejects · not.toHaveBeenCalled · граница) — структура выходит верной; ожидаемое значение (например, принимать ли номер с пробелами) пишите сами — иначе AI возьмёт его из текущего кода
 git diff --stat — только .spec.ts · await перед rejects · есть ли тест «не должно быть» · каждый тест: правило или «код просто сейчас так» (AI запечатал отказ номеру с пробелами) · проверка поломкой
 ## Где ошибаются
-Received function did not throw → нет guard · результата нет → нет () => или await · Expected substring / Received message → согласуйте сообщение · Nest can't resolve dependencies … (?, DataSource) → в providers нет repository token · Received message: "Mahsulot topilmadi" → не написан mockResolvedValue
+Received function did not throw → нет guard · результата нет → нет () => или await · Expected substring / Received message → согласуйте сообщение · Nest can't resolve dependencies … (?, DataSource) → в providers нет repository token · Received message: "Товар не найден" → не написан mockResolvedValue
 ## Подготовка к классу (m4b-03, 21 экран)
 KitobShop orderTotal · хитрец = edge case · guard = if → throw → return · обернуть = expect(() => …) · вы добавляете: тест из двух частей, без () => результата нет, обе стороны границы, один раз сломать
 ## Ваше домашнее задание (50–70 минут)

@@ -38,8 +38,8 @@ function Screen18(p) {
       <div style={{ '--c': C1.ai }}><h4>{t("5-bosqich · AI yozadi, siz qabul qilasiz", "Этап 5 · пишет AI, вы принимаете")}</h4><p>{t("Bitta vazifa, ikki topshiriq → to'rt workflow → lentada sinov", "Одна задача, два задания → четыре workflow → проверка на конвейере")}</p></div>
     </div>}
     {seg.v === 'prompt' && <div className="pg-two">
-      <AiReply who={t("1-topshiriq · oddiy", "1-е задание · простое")} prompt={KOD.PROMPT1} tag={t("haqiqiy yurgizish · 04.11", "настоящий запуск · 04.11")} />
-      <AiReply who={t("2-topshiriq · CI tilida", "2-е задание · на языке CI")} prompt={P2_CI} tag={t("haqiqiy yurgizish · 26.11", "настоящий запуск · 26.11")} hl />
+      <AiReply who={t("1-topshiriq · oddiy", "1-е задание · простое")} prompt={KOD.PROMPT1} tag={t("haqiqiy yurgizish · 04.11", "настоящий запуск · 04.11 · перевод с узбекского")} />
+      <AiReply who={t("2-topshiriq · CI tilida", "2-е задание · на языке CI")} prompt={P2_CI} tag={t("haqiqiy yurgizish · 26.11", "настоящий запуск · 26.11 · перевод с узбекского")} hl />
     </div>}
     {seg.v === 'cards' && <div className="mk-light" style={{ padding: 12 }}><table className="c1-res"><thead><tr><th />
       <th>{t("1-topshiriq · oddiy", "1-е задание · простое")}</th><th>{t("2-topshiriq · CI tilida", "2-е задание · на языке CI")}</th></tr></thead>
@@ -82,7 +82,7 @@ const LC20 = kod('YML_AI1', {}, 10, 24);
 const LC20_FIXED = KOD.YML_AI1.lines.filter((l) => l.n >= 10 && l.n <= 24).flatMap((l) => l.n === NV('YML_AI1') ? [{ h: yamlLine(l.t), n: '', gone: true }, { h: yamlLine(l.t.replace('22', '24')), n: l.n, neu: true }] : [{ h: yamlLine(l.t), n: l.n }]);
 const LC20_RUN = () => [
   { n: '', h: t('run 21 · 1-AI fayli, faqat 17-satr: 22 → 24 · <span class="ok">success</span>', 'run 21 · файл 1-го AI, только строка 17: 22 → 24 · <span class="ok">success</span>') },
-  { n: '', h: '<span class="ok">✓</span> Kodni yuklab olish · <span class="ok">✓</span> Node.js 22 o\'rnatish · <span class="ok">✓</span> Kutubxonalarni o\'rnatish · <span class="ok">✓</span> Testlar' },
+  { n: '', h: t('<span class="ok">✓</span> Kodni yuklab olish · <span class="ok">✓</span> Node.js 22 o\'rnatish · <span class="ok">✓</span> Kutubxonalarni o\'rnatish · <span class="ok">✓</span> Testlar', '<span class="ok">✓</span> Загрузка кода · <span class="ok">✓</span> Установка Node.js 22 · <span class="ok">✓</span> Установка библиотек · <span class="ok">✓</span> Тесты') }, // F-1127-30: qadam nomlari — workflow'dagidek o'girilgan
 ];
 function Screen20(p) {
   const m = MDT[20];
@@ -94,11 +94,12 @@ function Screen20(p) {
 // ============================================================
 //  21 · Amaliyot 3 — AI workflow, to'rt tekshiruv, buzib ko'rish (prompt — MD 21-ekrandan aynan)
 // ============================================================
-const PROMPT21 = KOD.PROMPT2.split('. ').map((s, i, a) => ({ h: escH(s + (i < a.length - 1 ? '.' : '')) }));
+// F-1127-30: chizish paytida (ruL) — RU'da prompt ruscha, «nusxalash» ham ruschasini oladi
+const PROMPT21 = () => ruL(KOD.PROMPT2).split('. ').map((s, i, a) => ({ h: escH(s + (i < a.length - 1 ? '.' : '')) }));
 const P21 = mkPractice(21, [[], [0, 1], [2, 3], []], {
-  code: [{ step: 0, file: 'prompt.txt', lines: PROMPT21 }, { step: 1, file: F.ci, lines: kod('CI_DONE'), copy: false }, { step: 3, file: F.usr, lines: kod('USER_20', { 16: 'x' }, 15, 22, EDIT16), copy: false }],
+  code: [{ step: 0, file: 'prompt.txt', lines: PROMPT21() }, { step: 1, file: F.ci, lines: kod('CI_DONE'), copy: false }, { step: 3, file: F.usr, lines: kod('USER_20', { 16: 'x' }, 15, 22, EDIT16), copy: false }],
 });
-function ScreenP21(p) { return <Practice p={p} S={P21.S} steps={P21.steps} trouble={P21.trouble} proof={P21.proof} code={P21.code} tree={['prompt.txt', F.ci, F.usr]} />; }
+function ScreenP21(p) { return <Practice p={p} S={P21.S} steps={P21.steps} trouble={P21.trouble} proof={P21.proof} code={[{ ...P21.code[0], lines: PROMPT21() }, ...P21.code.slice(1)]} tree={['prompt.txt', F.ci, F.usr]} />; }
 
 // ============================================================
 //  22 · CD: Delivery, Deployment va .env chegarasi (cicd1v2-out/05)
@@ -124,7 +125,7 @@ function Screen22(p) {
       <Card c={C1.cd} h={t("Chiqarish buyrug'i", "Команда выпуска")}><p>{t("Paketni serverga yetkazib, ishga tushirish — lentaning oxirgi qadami", "Доставить пакет на сервер и запустить — последний шаг конвейера")}</p></Card>
     </div>}
     {/* F-1120-02 (M51): xulosada matnli qoida o'rniga darsning rasmi — CI yashil, lekin toza mashinada node dist/main yiqildi (haqiqiy xato, outPick 05) */}
-    {seg.v === 'sum' && <div style={{ display: 'grid', gap: 10 }}><CdFlow today /><div className="mk-light" style={{ padding: 12 }}><BotMap loc={DB_ALL} on={CI_ON} jest={CI_OK} ro={['node dist/main', '<span class="n1-er">Error: DATABASE_URL topilmadi.</span> .env …']} max={1} tag={t("Bugun CI to'liq, CD chegarasi aniq; secrets va run'ni o'qish — keyingi mentor darsida", 'Сегодня CI полностью, граница CD ясна; secrets и чтение run — на следующем уроке')} /></div></div>}
+    {seg.v === 'sum' && <div style={{ display: 'grid', gap: 10 }}><CdFlow today /><div className="mk-light" style={{ padding: 12 }}><BotMap loc={DB_ALL} on={CI_ON} jest={CI_OK} ro={['node dist/main', t('<span class="n1-er">Error: DATABASE_URL topilmadi.</span> .env …', '<span class="n1-er">Error: DATABASE_URL не найден.</span> .env …')]} max={1} tag={t("Bugun CI to'liq, CD chegarasi aniq; secrets va run'ni o'qish — keyingi mentor darsida", 'Сегодня CI полностью, граница CD ясна; secrets и чтение run — на следующем уроке')} /></div></div>}
   </>} />;
 }
 
@@ -152,7 +153,7 @@ const S23 = mkS(23, [{ v: 'cards' }, { v: 'dict' }, { v: 'add' }, { v: 'err' }])
 function Screen23(p) {
   return <Lesson p={p} S={S23} scene={({ seg }) => <>
     {seg.v === 'cards' && <div className="pg-two">
-      <Card c={T.blue} h={t("O'quvchi · m4c-01 (20 ekran)", "Ученик · m4c-01 (20 экранов)")} hl><p><b>{t("Aeroport lentasi", "Лента в аэропорту")}</b>{t(" — chamadon (kod) → Yig'ish ", " — чемодан (код) → Сборка ")}<code>npm install</code> → Skaner <code>npm test</code>{t(" → O'lcham ramkasi ", " → Рамка размера ")}<code>eslint .</code>{t(" → O'rash ", " → Упаковка ")}<code>npm run build</code>{t(" → Uchirish (deploy) · ", " → Вылет (deploy) · ")}<code>on: push</code> = start signali · s13: <code>ci.yml</code>{t(" bo'shliqlari · amaliyot: o'z reposiga ", " пропуски · практика: в свой репозиторий ")}<code>ci.yml</code></p></Card>
+      <Card c={T.blue} h={t("O'quvchi · m4c-01 (20 ekran)", "Ученик · m4c-01 (20 экранов)")} hl><p><b>{t("Aeroport lentasi", "Лента в аэропорту")}</b>{t(" — chamadon (kod) → Yig'ish ", " — чемодан (код) → Сборка ")}<code>npm install</code>{t(' → Skaner ', ' → Сканер ')}<code>npm test</code>{t(" → O'lcham ramkasi ", " → Рамка размера ")}<code>eslint .</code>{t(" → O'rash ", " → Упаковка ")}<code>npm run build</code>{t(" → Uchirish (deploy) · ", " → Вылет (deploy) · ")}<code>on: push</code>{t(' = start signali · s13: ', ' = стартовый сигнал · s13: ')}<code>ci.yml</code>{t(" bo'shliqlari · amaliyot: o'z reposiga ", " пропуски · практика: в свой репозиторий ")}<code>ci.yml</code></p></Card>
       <Card c={T.accent} h={t("Siz · bugun", "Вы · сегодня")}><p>OrderBotNest · <code>npm ci</code> · <code>tsc</code> · <code>test</code> · <code>build</code>{t(" · haqiqiy run'lar · to'rt tuzoq · Node versiyasi · AI workflow'i", " · настоящие run · четыре ловушки · версия Node · workflow от AI")}</p></Card>
     </div>}
     {seg.v === 'dict' && <table className="pg-dict"><tbody>{DICT23.map(([a, b]) => <tr key={a}><td>{a}</td><td><code>{b}</code></td></tr>)}</tbody></table>}

@@ -37,8 +37,8 @@ function Screen17(p) {
       <div style={{ '--c': C1.ai }}><h4>{t("5-bosqich · AI yozadi, siz qabul qilasiz", "Этап 5 · пишет AI, вы принимаете")}</h4><p>{t("bitta vazifa, ikki topshiriq → to'rt panel → haqiqiy bazada va brauzerda sinov", "одна задача, два задания → четыре панели → проверка на настоящей базе и в браузере")}</p></div>
     </div>}
     {seg.v === 'prompt' && <div className="pg-two" style={{ marginTop: 10 }}>
-      <AiReply who={t("1-topshiriq · oddiy", "1-е задание · простое")} prompt={KOD.PROMPT1} tag={t("haqiqiy yurgizish · 04.11", "настоящий запуск · 04.11")} />
-      <AiReply who={t("2-topshiriq · socket.io tilida", "2-е задание · на языке socket.io")} prompt={P2_WS} tag={t("haqiqiy yurgizish · 26.11", "настоящий запуск · 26.11")} hl />
+      <AiReply who={t("1-topshiriq · oddiy", "1-е задание · простое")} prompt={KOD.PROMPT1} tag={t("haqiqiy yurgizish · 04.11", "настоящий запуск · 04.11 · перевод с узбекского")} />
+      <AiReply who={t("2-topshiriq · socket.io tilida", "2-е задание · на языке socket.io")} prompt={P2_WS} tag={t("haqiqiy yurgizish · 26.11", "настоящий запуск · 26.11 · перевод с узбекского")} hl />
     </div>}
     {seg.v === 'cards' && <Cmp17 />}
     {seg.v === 'quote' && <div className="mk-light" style={{ padding: 12 }}><table className="c1-res"><thead><tr><th />
@@ -85,8 +85,9 @@ function Screen19(p) {
 // ============================================================
 //  20 · Amaliyot 3 — AI'ga aniq prompt (MD 20-ekrandan aynan)
 // ============================================================
-const PROMPT20 = KOD.PROMPT2.split('. ').map((s, i, a) => ({ h: escH(s + (i < a.length - 1 ? '.' : '')) }));
-const P20 = mkPractice(20, [[], [0, 1], [2, 3], []], { code: [{ step: 0, file: 'prompt.txt', lines: PROMPT20 }] });
+const PROMPT20 = (src) => src.split('. ').map((s, i, a) => ({ h: escH(s + (i < a.length - 1 ? '.' : '')) }));
+// F-1127-30: prompt RU da ruscha (ko'rsatish va nusxa) — getter, render paytida ruL
+const P20 = mkPractice(20, [[], [0, 1], [2, 3], []], { code: [{ step: 0, file: 'prompt.txt', get lines() { return PROMPT20(ruL(KOD.PROMPT2)); } }] });
 function ScreenP20(p) { return <Practice p={p} S={P20.S} steps={P20.steps} trouble={P20.trouble} proof={P20.proof} code={P20.code} tree={['prompt.txt', F.html, F.gw, F.ctrl]} />; }
 
 // ============================================================
@@ -228,7 +229,7 @@ const SUM25 = [
   { k: 'ai', t: "AI real vaqt kodiga to'rt savol: kutubxona (socket.io'mi) · token qayerda · hodisada nima, kim oladi · mavjud fayllardan nima o'zgardi; haqiqiy baza bilan tekshiring (npm run smoke -- live)", st: ['ai'] },
 ];
 // F-1120-02 (M51): xulosa — darsning o'sha rasmi (BotMap + admin paneli); har band rasmning o'z qismini yoritadi.
-// Panel belgilari — admin.html dagi haqiqiy yozuvlar (Ulangan · Ulanmoqda… · Ulanmagan), shuning uchun tarjima qilinmaydi
+// Panel belgilari (Ulangan · Ulanmoqda… · Ulanmagan) — F-1127-30 (A): RU da ruscha (Подключено · Подключается… · Не подключено), ru/kod/ws1.json; BotMap ruL qiladi
 const PNL = (steps, res, badge) => ({ get name() { return t('Admin panel', 'Админ-панель'); }, steps, res, badge });
 const MAP25 = {
   q: { on: ['telegram'], jest: PNL([['GET /admin/orders', ''], ['socket.io', 'ok']], 'pass', 'Ulangan') },

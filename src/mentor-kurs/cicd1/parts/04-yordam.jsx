@@ -73,7 +73,9 @@ EN_PHRASES.unshift(/Continuous Integration/g, /Continuous Delivery/g, /Continuou
 // Kod rang beruvchilar: TypeScript (Jest-2 dan), YAML (CI/CD-2 dan), terminal (npm · jest · tsc · GitHub log)
 const escH = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const TS_KW = /^(import|from|export|class|private|readonly|public|async|await|function|return|const|let|new|if|throw|for|of|true|false|null|undefined|typeof|as|number|string|in|unknown)$/;
-function tsLine(src) {
+// F-1127-30: highlighter o'zbekcha HTML qaytaradi va ruschasini RU_HTML ga yozadi (html() render paytida almashtiradi)
+function tsLine(src) { return ruHl(tsH, src, tsH(src)); }
+function tsH(src) {
   const re = /(\/\/.*$|\/\*.*?\*\/)|(`(?:[^`\\]|\\.)*`?|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|(@\w+)|([A-Za-z_$][\w$]*)|(\d+(?:\.\d+)?)/g;
   let out = '', last = 0, m;
   while ((m = re.exec(src))) {
@@ -88,7 +90,8 @@ function tsLine(src) {
   }
   return out + escH(src.slice(last));
 }
-function yamlLine(src) {
+function yamlLine(src) { return ruHl(yamlH, src, yamlH(src)); }
+function yamlH(src) {
   const m = /^(\s*)(- )?([\w-]+)(:)(.*)$/.exec(src);
   if (!m) return /^\s*#/.test(src) ? `<span class="cm">${escH(src)}</span>` : escH(src);
   const [, ind, dash, key, colon, rest] = m;
@@ -96,18 +99,20 @@ function yamlLine(src) {
   const val = cm >= 0 ? rest.slice(0, cm) : rest, com = cm >= 0 ? rest.slice(cm) : '';
   return `${ind}${dash ? '<span class="p">- </span>' : ''}<span class="k">${escH(key)}</span>${colon}${val.trim() ? `<span class="s">${escH(val)}</span>` : escH(val)}${com ? `<span class="cm">${escH(com)}</span>` : ''}`;
 }
-function jestLine(l) {
-  const m = /^(\$ )(.*)$/.exec(l);
+function jestLine(l) { return ruHl((r) => jestH(l, r), l, jestH(l, l)); }
+// rang asl (o'zbekcha) satrdan aniqlanadi, ko'rsatiladigan matn — L
+function jestH(l, L) {
+  const m = /^(\$ )(.*)$/.exec(L);
   if (m) return `<span class="p">$ </span><span class="m">${escH(m[2])}</span>`;
-  if (/^PASS /.test(l)) return `<span class="jp">PASS</span>${escH(l.slice(4))}`;
-  if (/^FAIL /.test(l)) return `<span class="jf">FAIL</span>${escH(l.slice(4))}`;
-  if (/^\s*✓|^npm ci ✓|^tsc ✓|^added \d+ packages/.test(l)) return `<span class="ok">${escH(l)}</span>`;
-  if (/^\s*✕|^\s*●|^npm error|^##\[error\]|error TS\d+|^Error:|^X |^sh: |not found|^\s*throw new Error/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/^\s*>\s*\d+ \|/.test(l)) return `<span class="wn">${escH(l)}</span>`;
-  if (/^Tests:.*failed|\[chiqish kodi: [1-9]\d*/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/^Tests:|\[chiqish kodi: 0/.test(l)) return `<span class="ok">${escH(l)}</span>`;
-  if (/^\s*(#|at |\(|—|>|\d+ \||\|)|^npm warn|^Snapshots|^Time:|^Ran all|^Test Suites|^\s*Types of|^\s*Type '|^\s*Overload|^\s*Object literal|^  [a-z]|^---/.test(l)) return `<span class="cm">${escH(l)}</span>`;
-  return escH(l);
+  if (/^PASS /.test(l)) return `<span class="jp">PASS</span>${escH(L.slice(4))}`;
+  if (/^FAIL /.test(l)) return `<span class="jf">FAIL</span>${escH(L.slice(4))}`;
+  if (/^\s*✓|^npm ci ✓|^tsc ✓|^added \d+ packages/.test(l)) return `<span class="ok">${escH(L)}</span>`;
+  if (/^\s*✕|^\s*●|^npm error|^##\[error\]|error TS\d+|^Error:|^X |^sh: |not found|^\s*throw new Error/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/^\s*>\s*\d+ \|/.test(l)) return `<span class="wn">${escH(L)}</span>`;
+  if (/^Tests:.*failed|\[chiqish kodi: [1-9]\d*/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/^Tests:|\[chiqish kodi: 0/.test(l)) return `<span class="ok">${escH(L)}</span>`;
+  if (/^\s*(#|at |\(|—|>|\d+ \||\|)|^npm warn|^Snapshots|^Time:|^Ran all|^Test Suites|^\s*Types of|^\s*Type '|^\s*Overload|^\s*Object literal|^  [a-z]|^---/.test(l)) return `<span class="cm">${escH(L)}</span>`;
+  return escH(L);
 }
 // Terminal chiqishlari — cicd1v2-out/0N (aynan)
 const outLines = (k) => KOD.OUT[k].split('\n').filter((l) => l.trim() !== '');
@@ -126,6 +131,8 @@ const kod = (k, ids = {}, from, to, edit = {}) => { const hl = hlOf(KOD[k].file)
   if (edit[l.n] === false) return [{ ...base, gone: true }];
   return [{ ...base, gone: true }, { h: hl(edit[l.n]), n: l.n, neu: true, ...(ids[l.n] ? { id: ids[l.n] } : {}) }];
 }); };
+// F-1127-30: amaliyot kodida loyihadagi xato xabari (test shu matnni kutadi) — `asl`: RU ekranda va nusxada ham asl holida
+const ASL = (ls, ns) => ls.map((l) => (ns.includes(l.n) ? { ...l, asl: true } : l));
 const rngIds = (a, b, id) => Object.fromEntries(Array.from({ length: b - a + 1 }, (_, i) => [a + i, id]));
 const Code = ({ k, ids, from, to, edit, focus, beat, files, active, fresh, style, title }) => <Ide files={compact(files || FILES(F.ci), active || KOD[k].file)} active={active || KOD[k].file} fresh={fresh} style={style}>
   <CodePanel file={title || baseName(KOD[k].file)} lines={kod(k, ids, from, to, edit)} focus={focus} beat={beat} />
@@ -135,7 +142,7 @@ const Yml = ({ k = 'CI_DONE', ids, from, to, edit, focus, beat, title, style }) 
 function AiReply({ who, prompt, said, diff, hl, tag = t('namuna — sizning AI\'ingiz boshqacha yozadi', "образец — ваш AI напишет иначе") }) {
   return <div className={`ai-card${hl ? ' hl' : ''}`}>
     <div className="bar"><span className="lg">AI</span><span className="tt">{who}</span><span className="tg">{tag}</span></div>
-    {prompt && <pre className="pr">{prompt}</pre>}
+    {prompt && <pre className="pr">{ruL(prompt)}</pre>}
     {said && <div className="sd">{said}</div>}
     {diff && <pre className="df">{diff}</pre>}
   </div>;
@@ -189,15 +196,15 @@ function RunView({ k, open, lines, hlStep, ann, note, only }) {
   const a = ann === undefined ? (r.ann || []).find(([lv]) => lv === 'failure') : ann;
   return <div className="c2-gh">
     <div className="bar"><span className="lg">GitHub</span><span className="tt">OrderBotNest · Actions</span><span className="src">{t("haqiqiy run · #", "настоящий run · #")}{r.n}</span></div>
-    <div className="hd"><span className={`dot ${r.st}`}>{GH_ST[r.st]}</span><b>{r.title}</b><span>{r.br} · {r.sha}</span><span className="du">{r.dur !== '0 s' ? r.dur : ''}{r.at ? ` · ${hhmm(r.at)}` : ''}</span></div>
-    {a && <div className="ann"><b>Annotations · {j ? j.name : 'test'}</b><span>{a[1]}</span></div>}
+    <div className="hd"><span className={`dot ${r.st}`}>{GH_ST[r.st]}</span><b>{ruL(r.title)}</b><span>{r.br} · {r.sha}</span><span className="du">{r.dur !== '0 s' ? r.dur : ''}{r.at ? ` · ${hhmm(r.at)}` : ''}</span></div>
+    {a && <div className="ann"><b>Annotations · {j ? ruL(j.name) : 'test'}</b><span>{ruL(a[1])}</span></div>}
     {note && <div className="ann nt"><b>{note[0]}</b><span>{note[1]}</span></div>}
     {r.wfIssue ? <div className="empty"><b style={{ color: '#CF222E' }}>✗ This run likely failed because of a workflow file issue.</b><br />{t("job yo'q · qadam yo'q · log yo'q — GitHub faylni o'qiy olmadi", "job нет · шагов нет · лога нет — GitHub не смог прочитать файл")}</div> : <div className="rb">
-      <div className="jobs">{r.jobs.map((x, i) => <div key={i} className={`jb ${x.st}${i === 0 ? ' on' : ''}`}><span className="dot">{GH_ST[x.st]}</span>{x.name}<small>{x.dur}</small></div>)}</div>
+      <div className="jobs">{r.jobs.map((x, i) => <div key={i} className={`jb ${x.st}${i === 0 ? ' on' : ''}`}><span className="dot">{GH_ST[x.st]}</span>{ruL(x.name)}<small>{x.dur}</small></div>)}</div>
       <div className="steps">
         {steps.map(([n, st, du], i) => <div key={i} className={`st ${st}${hs.includes(n) || hs.includes(i) ? ' hl' : ''}`}>
-          <span className="dot">{GH_ST[st]}</span><span className="nm">{n}</span><small>{st === 'skip' ? 'skipped' : du}</small>
-          {oi === i && lines && lines.length > 0 && <pre className="log">{lines.map((l, q) => <span key={q} className={l.c || ''}>{l.t}{'\n'}</span>)}</pre>}
+          <span className="dot">{GH_ST[st]}</span><span className="nm">{ruL(n)}</span><small>{st === 'skip' ? 'skipped' : du}</small>
+          {oi === i && lines && lines.length > 0 && <pre className="log">{lines.map((l, q) => <span key={q} className={l.c || ''}>{ruL(l.t)}{'\n'}</span>)}</pre>}
         </div>)}
       </div>
     </div>}
@@ -206,7 +213,7 @@ function RunView({ k, open, lines, hlStep, ann, note, only }) {
 // Run ro'yxati (Actions bo'limi) — bir nechta haqiqiy run qatori
 function RunRows({ keys, hl = [] }) {
   return <div className="c2-gh"><div className="bar"><span className="lg">GitHub</span><span className="tt">OrderBotNest · Actions</span><span className="src">{t("haqiqiy run'lar", "настоящие run")}</span></div>
-    <div className="lst">{keys.map((k) => { const r = KOD.RUNS[k]; return <div key={k} className={`row ${r.st}${hl.includes(k) ? ' hl' : ''}`}><span className="dot">{GH_ST[r.st]}</span><span className="tl"><b>{r.title}</b><small>CI #{r.n} · {r.sha}</small></span><span className="brn">{r.br}</span><span className="tm"><small>{hhmm(r.at)}</small><small>{r.dur}</small></span></div>; })}</div>
+    <div className="lst">{keys.map((k) => { const r = KOD.RUNS[k]; return <div key={k} className={`row ${r.st}${hl.includes(k) ? ' hl' : ''}`}><span className="dot">{GH_ST[r.st]}</span><span className="tl"><b>{ruL(r.title)}</b><small>CI #{r.n} · {r.sha}</small></span><span className="brn">{r.br}</span><span className="tm"><small>{hhmm(r.at)}</small><small>{r.dur}</small></span></div>; })}</div>
   </div>;
 }
 

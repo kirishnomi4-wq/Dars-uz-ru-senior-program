@@ -14,7 +14,7 @@ import { useAudio, useSfx, useNextLessonAccess } from '@lesson/runtime';
 const UZ = "[O'zbekcha tallaffuz] ";
 const RU_MARK = '[Русское произношение] ';
 
-// UZ-RU (F-1030-38). Ikki yo'l:
+// UZ-RU (F-1030-38). Uch yo'l:
 // 1) t(uz, ru) — sahna va dvigateldagi yozuv uchun; faqat render ichida chaqiriladi (modul darajasida EMAS).
 // 2) Ekran ma'lumotlari (S, kod satrlari, qadamlar, uyga vazifa) o'zbekcha holicha qoladi; ruschasi parts/08-ru.jsx da
 //    ru(obj, {…}) bilan ro'yxatga olinadi. setLang('ru') ildizda bir marta ishlaydi: o'zbekcha nusxa saqlanadi va
@@ -26,6 +26,36 @@ const t = (uz, ru) => (LANG === 'ru' && ru != null ? ru : uz);
 const RU_OF = new Map();
 const UZ_OF = new Map();
 const ru = (obj, tr) => { RU_OF.set(obj, tr); return obj; };
+// 3) F-1127-30 (M24.3): kod oynasi, terminal va dastur yozuvlari (bot, panel, xato matni) — satr-lug'at. Dars o'z lug'atini
+//    09-ru.gen.jsx da ruKod({ line: {uz: ru}, frag: [[uz, ru]] }) bilan beradi (manba ru/kod/<dars>.json).
+//    ruT(s) — ruscha satr yoki null: butun satr aniq → vaqt belgisisiz (12:34:56[.789] …) → satr ichidagi bo'laklar (uzunidan qisqasiga).
+//    ruL(s) — render paytida (JSX matni). Highlighter o'z HTML'ini manbasi bilan ruHl(fn, src, h) orqali qayd qiladi; html()
+//    render paytida (LANG = ru) ruschasini hisoblaydi (hRu) — modul darajasida hisoblangan kod/terminal satrlari ham almashadi.
+//    Ma'lumot o'zbekcha qoladi: regex, kalit, satr raqami unga qarab ishlaydi.
+const RU_LINE = new Map();
+let RU_FRAG = [];
+const RU_SRC = new Map();
+const RU_HTML = new Map();
+function ruKod(dict) {
+  Object.keys(dict.line || {}).forEach((k) => { RU_LINE.set(k, dict.line[k]); });
+  RU_FRAG = RU_FRAG.concat(dict.frag || []).sort((a, b) => b[0].length - a[0].length);
+  RU_HTML.clear();
+}
+function ruT(s) {
+  if (typeof s !== 'string' || !s) return null;
+  if (RU_LINE.has(s)) return RU_LINE.get(s);
+  const m = /^(\d\d:\d\d:\d\d(?:\.\d+)? )(.*)$/.exec(s);
+  if (m && RU_LINE.has(m[2])) return m[1] + RU_LINE.get(m[2]);
+  const o = RU_FRAG.reduce((a, p) => (a.indexOf(p[0]) >= 0 ? a.split(p[0]).join(p[1]) : a), s);
+  return o !== s ? o : null;
+}
+function ruL(s) { if (LANG !== 'ru') return s; const r = ruT(s); return r == null ? s : r; }
+function ruHl(fn, src, h) { if (typeof h === 'string') RU_SRC.set(h, [fn, src]); return h; }
+function hRu(h) {
+  if (LANG !== 'ru' || typeof h !== 'string' || !RU_SRC.has(h)) return h;
+  if (!RU_HTML.has(h)) { const [fn, src] = RU_SRC.get(h); const r = ruT(src); RU_HTML.set(h, r != null && r !== src ? fn(r) : h); }
+  return RU_HTML.get(h);
+}
 const isPlain = (x) => x && typeof x === 'object' && !React.isValidElement(x);
 const snap = (x) => (Array.isArray(x) ? x.map(snap) : isPlain(x) ? Object.keys(x).reduce((o, k) => { o[k] = snap(x[k]); return o; }, {}) : x); // reduce — .oz.jsx Chrome 70 ga mos
 function ruMerge(b, r) {
@@ -383,7 +413,7 @@ function useCss() {
 // ============================================================
 //  DVIGATEL — segment-qadam, sahna qobig'i, umumiy komponentlar
 // ============================================================
-const html = (s) => ({ __html: s });
+const html = (s) => ({ __html: hRu(s) }); // F-1127-30: RU da highlighter HTML ruschasi (RU_HTML)
 // F-1102-22 (M40): chap panel gapining uzunligi — CSS `.mk-key[data-len]` shu bilan o'lchamni moslaydi (teglarsiz belgi soni)
 const lenTag = (s) => {
   if (typeof s !== 'string') return undefined;
@@ -418,7 +448,8 @@ const voice = (t) => {
   EN_PHRASES.forEach((re) => { out = out.replace(re, (m) => { keep.push(m); return `\u0000${keep.length - 1}\u0000`; }); });
   return (LANG === 'ru' ? RU_MARK : UZ) + out.replace(/\u0000(\d+)\u0000/g, (_, i) => `[English pronunciation] ${keep[i]} [end]`);
 };
-const HELP_ROW = ['Hech biri emas', "Skrinshot + xato matnini mentor-kurs Telegram guruhiga yuboring; darsni to'xtatmang, keyingi ekranga o'ting"];
+// F-1127-30: render paytida (t modul darajasida RU'da o'zbekcha qolardi)
+const HELP_ROW = () => [t('Hech biri emas', 'Ничего не подошло'), t("Skrinshot + xato matnini mentor-kurs Telegram guruhiga yuboring; darsni to'xtatmang, keyingi ekranga o'ting", 'Скриншот и текст ошибки отправьте в Telegram-группу курса для менторов; урок не останавливайте, переходите к следующему экрану')];
 const vis = (at, beat) => at == null || at <= beat;
 
 // useAudio(segments) → currentId. Qadam faqat oldinga o'sadi. `ask` segmenti: ovoz savol beradi va
@@ -581,7 +612,7 @@ function CodePanel({ file, lines, beat = 99, focus = [], numbers = true, style, 
           const hl = anyFocus && l.id && focus.includes(l.id);
           const mk = marks[i] || '';
           const cls = `mk-ln${v ? ' in' : ''}${hl ? ' hl' : (anyFocus && v && !l.keep ? ' dim' : '')}${l.gone ? ' gone' : ''}${l.neu ? ' new' : ''}${onLine ? ' clk' : ''}${mk ? ' ' + mk : ''}`;
-          return <div key={i} className={cls} data-at={l.at} onClick={onLine ? () => onLine(i, l) : undefined}>{numbers && <span className="n">{l.n != null ? l.n : i + 1}</span>}<span dangerouslySetInnerHTML={html(l.h)} /></div>;
+          return <div key={i} className={cls} data-at={l.at} onClick={onLine ? () => onLine(i, l) : undefined}>{numbers && <span className="n">{l.n != null ? l.n : i + 1}</span>}<span dangerouslySetInnerHTML={l.asl ? { __html: l.h } : html(l.h)} /></div>;
         })}
       </div>
     </div>
@@ -782,7 +813,9 @@ function CopyBtn({ text }) {
   const [ok, setOk] = useState(false);
   return <button className="mk-copy" onClick={() => { try { navigator.clipboard.writeText(text); setOk(true); setTimeout(() => setOk(false), 1200); } catch (e) {} }}>{ok ? t('nusxalandi', 'скопировано') : t('nusxalash', 'копировать')}</button>;
 }
-const plain = (lines) => lines.map((l) => l.h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\\`/g, '`').replace(/\\\$/g, '$')).join('\n');
+// F-1127-30: RU da ruscha nusxa — hRu bosilgan paytda LANG ga qarab (o'zbekchada o'zgarmaydi). `asl: true` qator —
+// mentor haqiqiy loyihaga yozadigan qiymat (test kutgan so'm, tugma matni): ekranda ham, nusxada ham asl holida (CodePanel bilan bir xil)
+const plain = (lines) => lines.map((l) => (l.asl ? l.h : hRu(l.h)).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\\`/g, '`').replace(/\\\$/g, '$')).join('\n');
 // «Boshqacha chiqdimi?» oynasi (F-1102-12): sahifa ustida, orqa fon xiralashadi; ✕ / tashqarini bosish / Esc — yopadi
 function TroubleModal({ rows, onClose }) {
   useEffect(() => {
@@ -810,15 +843,16 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
   const { seg, beat } = b;
   const [checked, setChecked] = useState(p.stored && p.stored.checked ? p.stored.checked : []);
   const [proofVal, setProofVal] = useState(p.stored && p.stored.proof ? p.stored.proof : '');
-  const [openFile, setOpenFile] = useState(null);
+  // F-1127-30 (3A): ochiq namuna — fayl va qadam; bitta faylga bir necha qadam namunasi tushsa, har tugma o'z qadamini ochadi
+  const [open, setOpen] = useState(null);
   const [tOpen, setTOpen] = useState(false); // F-1031-03: «Boshqacha chiqdimi?» jadvali yopiq, bosilganda ochiladi
   const proofOk = !proof || proof.check(proofVal.trim());
   const report = (n, pv) => p.onAnswer({ type: 'practice', checked: n, proof: pv, proofOk: !proof || proof.check(pv.trim()), done: n.length === steps.length && (!proof || proof.check(pv.trim())) });
   const toggle = (i) => { const n = checked.includes(i) ? checked.filter((x) => x !== i) : [...checked, i]; setChecked(n); report(n, proofVal); };
   const onProof = (v) => { setProofVal(v); report(checked, v); };
   const allDone = checked.length === steps.length && proofOk;
-  const rows = trouble ? [...trouble, HELP_ROW] : [HELP_ROW];
-  const cur = code && openFile ? code.find((c) => c.file === openFile) : null;
+  const rows = trouble ? [...trouble, HELP_ROW()] : [HELP_ROW()];
+  const cur = code && open ? ((open.step != null && code.find((c) => c.step === open.step)) || code.find((c) => c.file === open.file)) : null;
   return (
     <Stage kicker={S.kicker} idx={p.idx} total={p.total} audio={b.audio} onBack={p.onBack} onNext={p.onNext} onRestart={p.onRestart} nextReady={b.done && allDone} nextDisabled={!(b.done && allDone)} lockHint={!allDone ? (proof ? t("Katakchalar va isbotni to'ldiring", 'Отметьте пункты и заполните подтверждение') : t('Katakchalarni belgilang', 'Отметьте пункты')) : t("Ustoz gapirib bo'lgach ochiladi", 'Откроется, когда учитель договорит')}>
       <div className="mk-body">
@@ -839,11 +873,11 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
           {cur ? (<>
             {/* F-1031-05: qaytish tugmasi oynadan tashqarida, katta — kod ko'rilgach qadamlarga qaytish ko'rinib tursin */}
             <div className="mk-codebar">
-              <button className="mk-btn" onClick={() => setOpenFile(null)}>{t('← Qadamlarga qaytish', '← Назад к шагам')}</button>
+              <button className="mk-btn" onClick={() => setOpen(null)}>{t('← Qadamlarga qaytish', '← Назад к шагам')}</button>
               <span className="what">{cur.copy === false ? t('Kod namunasi', 'Образец кода') : t('Kod', 'Код')} · <b>{baseName(cur.file)}</b></span>
               <span className="end">{cur.copy === false ? <span className="mk-tag" style={{ margin: 0, color: T.accent }}>{t("namuna — o'zingiz yozing, nusxalash yo'q", 'образец — напишите сами, без копирования')}</span> : <CopyBtn text={plain(cur.lines)} />}</span>
             </div>
-            <Ide files={tree || code.map((c) => c.file)} clickable={code.map((c) => c.file)} active={cur.file} onOpen={setOpenFile}>
+            <Ide files={tree || code.map((c) => c.file)} clickable={code.map((c) => c.file)} active={cur.file} onOpen={(f) => setOpen({ file: f })}>
               <CodePanel file={cur.file} lines={cur.lines} style={{ fontSize: 12.5 }} />
             </Ide>
           </>) : (<>
@@ -857,7 +891,7 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
                     {s.cmds.map((cm) => <div key={cm} className="cmd"><code>{cm}</code><CopyBtn text={cm} /></div>)}
                     {/* 04.11: «Kodni ochish» va «Kutilgan» bitta qatorda (sig'masa o'tadi) — 1280×720 da qadamlar sig'sin */}
                     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 12px', margin: c ? '4px 0 2px' : 0 }}>
-                      {c && <button className="mk-btn soft sm" style={{ borderColor: T.ink, color: T.ink }} onClick={() => setOpenFile(c.file)}>{t('Kodni ochish', 'Открыть код')} · {baseName(c.file)}{c.copy === false ? t(' (namuna)', ' (образец)') : ''}</button>}
+                      {c && <button className="mk-btn soft sm" style={{ borderColor: T.ink, color: T.ink }} onClick={() => setOpen({ file: c.file, step: c.step })}>{t('Kodni ochish', 'Открыть код')} · {baseName(c.file)}{c.copy === false ? t(' (namuna)', ' (образец)') : ''}</button>}
                       <div className="exp">{t('Kutilgan:', 'Ожидается:')} {s.exp}</div>
                     </div>
                   </div>
@@ -1207,7 +1241,7 @@ function BotMap({ loc = {}, restart, on, chat, clients = 1, tx, note = {}, ops =
   const dbChip = (d, i) => box(d[0], 506, 152 + i * 35, 222, 32, BM.pg, <div style={{ display: 'flex', alignItems: 'center', gap: 6, height: 20, whiteSpace: 'nowrap' }}>
     <span style={{ font: `700 11.5px ${MONO}`, color: BM.pg }}>{d[3]}</span>
     {ops[d[0]] ? <span style={{ font: `700 9.5px/1.4 ${MONO}`, color: '#fff', background: ops[d[0]] === 'DELETE' ? T.yellow : ops[d[0]] === 'INSERT' ? T.green : T.accent, borderRadius: 4, padding: '0 4px' }}>{ops[d[0]]}</span> : null}
-    <span style={{ marginLeft: 'auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', font: `500 10px/15px ${MONO}`, color: T.ink2, paddingRight: badge[d[0]] != null ? 18 : 0 }}>{note[d[0]] || d[4]}</span>{badgeEl(d[0])}
+    <span style={{ marginLeft: 'auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', font: `500 10px/15px ${MONO}`, color: T.ink2, paddingRight: badge[d[0]] != null ? 18 : 0 }}>{ruL(note[d[0]]) || d[4]}</span>{badgeEl(d[0])}
   </div>, { padding: '4px 8px' });
   const memLit = memItems.some((d) => lit(d[0])) && memItems.length > 0;
   const dbLit = dbItems.some((d) => lit(d[0])) && dbItems.length > 0;
@@ -1219,8 +1253,8 @@ function BotMap({ loc = {}, restart, on, chat, clients = 1, tx, note = {}, ops =
     <div className="n1-abs n1-st" data-st={st('phone') === 'dim' ? 'dim' : undefined} style={{ left: 20, top: 40, width: 176, height: 196, borderRadius: 14, border: `2px solid ${st('phone') === 'hl' ? BM.tg : T.line}`, background: BM.tgBg, overflow: 'hidden' }}>
       <div style={{ height: 30, background: BM.tg, color: '#fff', font: `700 12px/30px ${SANS}`, padding: '0 10px', whiteSpace: 'nowrap' }}>Telegram · OrderBot</div>
       {chat && <div style={{ padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
-        {chat[0] && <div style={{ alignSelf: 'flex-end', maxWidth: 150, background: '#EFFDDE', borderRadius: '10px 10px 2px 10px', padding: '4px 8px', font: `500 10.5px/1.35 ${SANS}`, color: T.ink, overflowWrap: 'anywhere' }}>{chat[0]}</div>}
-        {chat[1] && <div style={{ alignSelf: 'flex-start', maxWidth: 160, background: T.paper, border: `1.5px solid ${chat[2] === 'bad' ? '#F2A9A9' : chat[2] === 'ok' ? '#BFE3D0' : 'transparent'}`, borderRadius: '10px 10px 10px 2px', padding: '4px 8px', font: `500 10.5px/1.35 ${SANS}`, color: chat[2] === 'bad' ? '#B91C1C' : T.ink, overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 6, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{chat[1]}</div>}
+        {chat[0] && <div style={{ alignSelf: 'flex-end', maxWidth: 150, background: '#EFFDDE', borderRadius: '10px 10px 2px 10px', padding: '4px 8px', font: `500 10.5px/1.35 ${SANS}`, color: T.ink, overflowWrap: 'anywhere' }}>{ruL(chat[0])}</div>}
+        {chat[1] && <div style={{ alignSelf: 'flex-start', maxWidth: 160, background: T.paper, border: `1.5px solid ${chat[2] === 'bad' ? '#F2A9A9' : chat[2] === 'ok' ? '#BFE3D0' : 'transparent'}`, borderRadius: '10px 10px 10px 2px', padding: '4px 8px', font: `500 10.5px/1.35 ${SANS}`, color: chat[2] === 'bad' ? '#B91C1C' : T.ink, overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 6, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{ruL(chat[1])}</div>}
       </div>}
     </div>
     {clients > 1 && <span className="n1-abs" style={{ left: 120, top: 18, background: T.accent, color: '#fff', font: `700 11px/1 ${SANS}`, borderRadius: 9, padding: '4px 8px', whiteSpace: 'nowrap' }}>×{clients} {t('mijoz', 'клиентов')}</span>}
@@ -1248,9 +1282,9 @@ function BotMap({ loc = {}, restart, on, chat, clients = 1, tx, note = {}, ops =
       <div className="n1-abs" style={{ left: 20, top: 250, width: 448, height: 46, borderRadius: 12, border: `2px solid ${BM.jest}`, background: T.paper, display: 'flex', alignItems: 'center', gap: 8, padding: '0 10px', whiteSpace: 'nowrap', overflow: 'hidden' }}>
         <b style={{ font: `700 13px ${SANS}`, color: BM.jest, flex: 'none' }}>{jest.name || 'Jest'}</b>
         {!jest.steps && (jest.files || []).length < 2 && <span style={{ font: `500 10.5px ${MONO}`, color: T.ink3, flex: 'none' }}>{jest.cmd || 'npm test'}</span>}
-        {(jest.steps || []).map(([n, st], i) => <span key={'s' + i} style={{ font: `600 10px/1 ${MONO}`, color: st === 'bad' ? '#B91C1C' : st === 'skip' ? T.ink3 : T.ink, background: st === 'bad' ? '#FEF2F2' : st === 'ok' ? '#E3F5EC' : T.paper, border: `1px ${st === 'skip' ? 'dashed' : 'solid'} ${st === 'bad' ? '#F2A9A9' : st === 'ok' ? '#BFE3D0' : T.line}`, borderRadius: 6, padding: '4px 5px', whiteSpace: 'nowrap', flex: 'none' }}>{st === 'ok' ? '✓ ' : st === 'bad' ? '✕ ' : ''}{n}</span>)}
+        {(jest.steps || []).map(([n0, st], i) => { const n = ruL(n0); return <span key={'s' + i} style={{ font: `600 10px/1 ${MONO}`, color: st === 'bad' ? '#B91C1C' : st === 'skip' ? T.ink3 : T.ink, background: st === 'bad' ? '#FEF2F2' : st === 'ok' ? '#E3F5EC' : T.paper, border: `1px ${st === 'skip' ? 'dashed' : 'solid'} ${st === 'bad' ? '#F2A9A9' : st === 'ok' ? '#BFE3D0' : T.line}`, borderRadius: 6, padding: '4px 5px', whiteSpace: 'nowrap', flex: 'none' }}>{st === 'ok' ? '✓ ' : st === 'bad' ? '✕ ' : ''}{n}</span>; })}
         {(jest.files || []).map((f) => <span key={f} style={{ font: `600 10px/1 ${MONO}`, color: T.ink, background: '#F6F7F9', border: `1px solid ${T.line}`, borderRadius: 6, padding: '4px 6px', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{f}</span>)}
-        <span style={{ marginLeft: 'auto', flex: 'none', font: `700 11px/1 ${MONO}`, color: '#fff', background: jest.res === 'pass' ? T.green : jest.res === 'fail' ? '#DC2626' : T.ink3, borderRadius: 6, padding: '5px 7px' }}>{jest.badge || ((jest.res === 'pass' ? 'PASS' : jest.res === 'fail' ? 'FAIL' : '?') + (jest.txt ? ' · ' + jest.txt : ''))}</span>
+        <span style={{ marginLeft: 'auto', flex: 'none', font: `700 11px/1 ${MONO}`, color: '#fff', background: jest.res === 'pass' ? T.green : jest.res === 'fail' ? '#DC2626' : T.ink3, borderRadius: 6, padding: '5px 7px' }}>{ruL(jest.badge) || ((jest.res === 'pass' ? 'PASS' : jest.res === 'fail' ? 'FAIL' : '?') + (jest.txt ? ' · ' + jest.txt : ''))}</span>
       </div>
       <svg className="n1-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`}><path d="M345 250 L 345 240" fill="none" stroke={BM.jest} strokeWidth="2" strokeDasharray="3 3" /></svg>
     </>}
@@ -4231,7 +4265,9 @@ EN_PHRASES.unshift(/Continuous Integration/g, /Continuous Delivery/g, /Continuou
 // Kod rang beruvchilar: TypeScript (Jest-2 dan), YAML (CI/CD-2 dan), terminal (npm · jest · tsc · GitHub log)
 const escH = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const TS_KW = /^(import|from|export|class|private|readonly|public|async|await|function|return|const|let|new|if|throw|for|of|true|false|null|undefined|typeof|as|number|string|in|unknown)$/;
-function tsLine(src) {
+// F-1127-30: highlighter o'zbekcha HTML qaytaradi va ruschasini RU_HTML ga yozadi (html() render paytida almashtiradi)
+function tsLine(src) { return ruHl(tsH, src, tsH(src)); }
+function tsH(src) {
   const re = /(\/\/.*$|\/\*.*?\*\/)|(`(?:[^`\\]|\\.)*`?|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|(@\w+)|([A-Za-z_$][\w$]*)|(\d+(?:\.\d+)?)/g;
   let out = '', last = 0, m;
   while ((m = re.exec(src))) {
@@ -4246,7 +4282,8 @@ function tsLine(src) {
   }
   return out + escH(src.slice(last));
 }
-function yamlLine(src) {
+function yamlLine(src) { return ruHl(yamlH, src, yamlH(src)); }
+function yamlH(src) {
   const m = /^(\s*)(- )?([\w-]+)(:)(.*)$/.exec(src);
   if (!m) return /^\s*#/.test(src) ? `<span class="cm">${escH(src)}</span>` : escH(src);
   const [, ind, dash, key, colon, rest] = m;
@@ -4254,18 +4291,20 @@ function yamlLine(src) {
   const val = cm >= 0 ? rest.slice(0, cm) : rest, com = cm >= 0 ? rest.slice(cm) : '';
   return `${ind}${dash ? '<span class="p">- </span>' : ''}<span class="k">${escH(key)}</span>${colon}${val.trim() ? `<span class="s">${escH(val)}</span>` : escH(val)}${com ? `<span class="cm">${escH(com)}</span>` : ''}`;
 }
-function jestLine(l) {
-  const m = /^(\$ )(.*)$/.exec(l);
+function jestLine(l) { return ruHl((r) => jestH(l, r), l, jestH(l, l)); }
+// rang asl (o'zbekcha) satrdan aniqlanadi, ko'rsatiladigan matn — L
+function jestH(l, L) {
+  const m = /^(\$ )(.*)$/.exec(L);
   if (m) return `<span class="p">$ </span><span class="m">${escH(m[2])}</span>`;
-  if (/^PASS /.test(l)) return `<span class="jp">PASS</span>${escH(l.slice(4))}`;
-  if (/^FAIL /.test(l)) return `<span class="jf">FAIL</span>${escH(l.slice(4))}`;
-  if (/^\s*✓|^npm ci ✓|^tsc ✓|^added \d+ packages/.test(l)) return `<span class="ok">${escH(l)}</span>`;
-  if (/^\s*✕|^\s*●|^npm error|^##\[error\]|error TS\d+|^Error:|^X |^sh: |not found|^\s*throw new Error/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/^\s*>\s*\d+ \|/.test(l)) return `<span class="wn">${escH(l)}</span>`;
-  if (/^Tests:.*failed|\[chiqish kodi: [1-9]\d*/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/^Tests:|\[chiqish kodi: 0/.test(l)) return `<span class="ok">${escH(l)}</span>`;
-  if (/^\s*(#|at |\(|—|>|\d+ \||\|)|^npm warn|^Snapshots|^Time:|^Ran all|^Test Suites|^\s*Types of|^\s*Type '|^\s*Overload|^\s*Object literal|^  [a-z]|^---/.test(l)) return `<span class="cm">${escH(l)}</span>`;
-  return escH(l);
+  if (/^PASS /.test(l)) return `<span class="jp">PASS</span>${escH(L.slice(4))}`;
+  if (/^FAIL /.test(l)) return `<span class="jf">FAIL</span>${escH(L.slice(4))}`;
+  if (/^\s*✓|^npm ci ✓|^tsc ✓|^added \d+ packages/.test(l)) return `<span class="ok">${escH(L)}</span>`;
+  if (/^\s*✕|^\s*●|^npm error|^##\[error\]|error TS\d+|^Error:|^X |^sh: |not found|^\s*throw new Error/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/^\s*>\s*\d+ \|/.test(l)) return `<span class="wn">${escH(L)}</span>`;
+  if (/^Tests:.*failed|\[chiqish kodi: [1-9]\d*/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/^Tests:|\[chiqish kodi: 0/.test(l)) return `<span class="ok">${escH(L)}</span>`;
+  if (/^\s*(#|at |\(|—|>|\d+ \||\|)|^npm warn|^Snapshots|^Time:|^Ran all|^Test Suites|^\s*Types of|^\s*Type '|^\s*Overload|^\s*Object literal|^  [a-z]|^---/.test(l)) return `<span class="cm">${escH(L)}</span>`;
+  return escH(L);
 }
 // Terminal chiqishlari — cicd1v2-out/0N (aynan)
 const outLines = (k) => KOD.OUT[k].split('\n').filter((l) => l.trim() !== '');
@@ -4284,6 +4323,8 @@ const kod = (k, ids = {}, from, to, edit = {}) => { const hl = hlOf(KOD[k].file)
   if (edit[l.n] === false) return [{ ...base, gone: true }];
   return [{ ...base, gone: true }, { h: hl(edit[l.n]), n: l.n, neu: true, ...(ids[l.n] ? { id: ids[l.n] } : {}) }];
 }); };
+// F-1127-30: amaliyot kodida loyihadagi xato xabari (test shu matnni kutadi) — `asl`: RU ekranda va nusxada ham asl holida
+const ASL = (ls, ns) => ls.map((l) => (ns.includes(l.n) ? { ...l, asl: true } : l));
 const rngIds = (a, b, id) => Object.fromEntries(Array.from({ length: b - a + 1 }, (_, i) => [a + i, id]));
 const Code = ({ k, ids, from, to, edit, focus, beat, files, active, fresh, style, title }) => <Ide files={compact(files || FILES(F.ci), active || KOD[k].file)} active={active || KOD[k].file} fresh={fresh} style={style}>
   <CodePanel file={title || baseName(KOD[k].file)} lines={kod(k, ids, from, to, edit)} focus={focus} beat={beat} />
@@ -4293,7 +4334,7 @@ const Yml = ({ k = 'CI_DONE', ids, from, to, edit, focus, beat, title, style }) 
 function AiReply({ who, prompt, said, diff, hl, tag = t('namuna — sizning AI\'ingiz boshqacha yozadi', "образец — ваш AI напишет иначе") }) {
   return <div className={`ai-card${hl ? ' hl' : ''}`}>
     <div className="bar"><span className="lg">AI</span><span className="tt">{who}</span><span className="tg">{tag}</span></div>
-    {prompt && <pre className="pr">{prompt}</pre>}
+    {prompt && <pre className="pr">{ruL(prompt)}</pre>}
     {said && <div className="sd">{said}</div>}
     {diff && <pre className="df">{diff}</pre>}
   </div>;
@@ -4347,15 +4388,15 @@ function RunView({ k, open, lines, hlStep, ann, note, only }) {
   const a = ann === undefined ? (r.ann || []).find(([lv]) => lv === 'failure') : ann;
   return <div className="c2-gh">
     <div className="bar"><span className="lg">GitHub</span><span className="tt">OrderBotNest · Actions</span><span className="src">{t("haqiqiy run · #", "настоящий run · #")}{r.n}</span></div>
-    <div className="hd"><span className={`dot ${r.st}`}>{GH_ST[r.st]}</span><b>{r.title}</b><span>{r.br} · {r.sha}</span><span className="du">{r.dur !== '0 s' ? r.dur : ''}{r.at ? ` · ${hhmm(r.at)}` : ''}</span></div>
-    {a && <div className="ann"><b>Annotations · {j ? j.name : 'test'}</b><span>{a[1]}</span></div>}
+    <div className="hd"><span className={`dot ${r.st}`}>{GH_ST[r.st]}</span><b>{ruL(r.title)}</b><span>{r.br} · {r.sha}</span><span className="du">{r.dur !== '0 s' ? r.dur : ''}{r.at ? ` · ${hhmm(r.at)}` : ''}</span></div>
+    {a && <div className="ann"><b>Annotations · {j ? ruL(j.name) : 'test'}</b><span>{ruL(a[1])}</span></div>}
     {note && <div className="ann nt"><b>{note[0]}</b><span>{note[1]}</span></div>}
     {r.wfIssue ? <div className="empty"><b style={{ color: '#CF222E' }}>✗ This run likely failed because of a workflow file issue.</b><br />{t("job yo'q · qadam yo'q · log yo'q — GitHub faylni o'qiy olmadi", "job нет · шагов нет · лога нет — GitHub не смог прочитать файл")}</div> : <div className="rb">
-      <div className="jobs">{r.jobs.map((x, i) => <div key={i} className={`jb ${x.st}${i === 0 ? ' on' : ''}`}><span className="dot">{GH_ST[x.st]}</span>{x.name}<small>{x.dur}</small></div>)}</div>
+      <div className="jobs">{r.jobs.map((x, i) => <div key={i} className={`jb ${x.st}${i === 0 ? ' on' : ''}`}><span className="dot">{GH_ST[x.st]}</span>{ruL(x.name)}<small>{x.dur}</small></div>)}</div>
       <div className="steps">
         {steps.map(([n, st, du], i) => <div key={i} className={`st ${st}${hs.includes(n) || hs.includes(i) ? ' hl' : ''}`}>
-          <span className="dot">{GH_ST[st]}</span><span className="nm">{n}</span><small>{st === 'skip' ? 'skipped' : du}</small>
-          {oi === i && lines && lines.length > 0 && <pre className="log">{lines.map((l, q) => <span key={q} className={l.c || ''}>{l.t}{'\n'}</span>)}</pre>}
+          <span className="dot">{GH_ST[st]}</span><span className="nm">{ruL(n)}</span><small>{st === 'skip' ? 'skipped' : du}</small>
+          {oi === i && lines && lines.length > 0 && <pre className="log">{lines.map((l, q) => <span key={q} className={l.c || ''}>{ruL(l.t)}{'\n'}</span>)}</pre>}
         </div>)}
       </div>
     </div>}
@@ -4364,7 +4405,7 @@ function RunView({ k, open, lines, hlStep, ann, note, only }) {
 // Run ro'yxati (Actions bo'limi) — bir nechta haqiqiy run qatori
 function RunRows({ keys, hl = [] }) {
   return <div className="c2-gh"><div className="bar"><span className="lg">GitHub</span><span className="tt">OrderBotNest · Actions</span><span className="src">{t("haqiqiy run'lar", "настоящие run")}</span></div>
-    <div className="lst">{keys.map((k) => { const r = KOD.RUNS[k]; return <div key={k} className={`row ${r.st}${hl.includes(k) ? ' hl' : ''}`}><span className="dot">{GH_ST[r.st]}</span><span className="tl"><b>{r.title}</b><small>CI #{r.n} · {r.sha}</small></span><span className="brn">{r.br}</span><span className="tm"><small>{hhmm(r.at)}</small><small>{r.dur}</small></span></div>; })}</div>
+    <div className="lst">{keys.map((k) => { const r = KOD.RUNS[k]; return <div key={k} className={`row ${r.st}${hl.includes(k) ? ' hl' : ''}`}><span className="dot">{GH_ST[r.st]}</span><span className="tl"><b>{ruL(r.title)}</b><small>CI #{r.n} · {r.sha}</small></span><span className="brn">{r.br}</span><span className="tm"><small>{hhmm(r.at)}</small><small>{r.dur}</small></span></div>; })}</div>
   </div>;
 }
 
@@ -4648,7 +4689,7 @@ function Screen5(p) {
   return MC(p, 5, {
     above: <div style={{ display: 'grid', gap: 8 }}>
       <Term title={t("VS Code terminali · toza clone, npm ci yurmagan", "терминал VS Code · чистый clone, npm ci не запускался")} lines={out('04')} er />
-      <div className="mk-pair"><code>ls</code> → 7 ta: <code>package.json</code> · <code>package-lock.json</code> · <code>src</code> … — <b>{t("node_modules yo'q", "нет node_modules")}</b></div>
+      <div className="mk-pair"><code>ls</code> → {t('7 ta', '7 элементов')}: <code>package.json</code> · <code>package-lock.json</code> · <code>src</code> … — <b>{t("node_modules yo'q", "нет node_modules")}</b></div>
     </div>,
     after: <Term title={t("VS Code terminali · npm ci", "терминал VS Code · npm ci")} lines={outRange('01', /^\$ npm ci/, /chiqish kodi: 0 · 5\.7/, (l) => !/^npm warn/.test(l))} />,
   });
@@ -4694,7 +4735,7 @@ function Scene6({ b }) {
 //  7 · Amaliyot 1 — lentani qo'lda yurgizish
 // ============================================================
 const P7 = mkPractice(7, [[], [0, 1], [2, 3], []], {
-  code: [{ step: 2, file: F.ord, lines: kod('ORDER_36', { 36: 'x' }, 33, 40, EDIT36), copy: false }],
+  code: [{ step: 2, file: F.ord, lines: ASL(kod('ORDER_36', { 36: 'x' }, 33, 40, EDIT36), [35, 37]), copy: false }],
 });
 function ScreenP7(p) { return <Practice p={p} S={P7.S} steps={P7.steps} trouble={P7.trouble} proof={P7.proof} code={P7.code} tree={FILES()} />; }
 
@@ -4783,7 +4824,7 @@ function Screen11(p) {
 //  12 · Amaliyot 2 — ci.yml o'z reposingizda, yashil run
 // ============================================================
 const P12 = mkPractice(12, [[], [0, 1], [2, 3], []], {
-  code: [{ step: 1, file: F.ci, lines: kod('CI_DONE') }, { step: 2, file: F.ord, lines: kod('ORDER_36', { 36: 'x' }, 33, 40, EDIT36), copy: false }],
+  code: [{ step: 1, file: F.ci, lines: kod('CI_DONE') }, { step: 2, file: F.ord, lines: ASL(kod('ORDER_36', { 36: 'x' }, 33, 40, EDIT36), [35, 37]), copy: false }],
 });
 function ScreenP12(p) { return <Practice p={p} S={P12.S} steps={P12.steps} trouble={P12.trouble} proof={P12.proof} code={P12.code} tree={FILES(F.ci)} />; }
 
@@ -4937,8 +4978,8 @@ function Screen18(p) {
       <div style={{ '--c': C1.ai }}><h4>{t("5-bosqich · AI yozadi, siz qabul qilasiz", "Этап 5 · пишет AI, вы принимаете")}</h4><p>{t("Bitta vazifa, ikki topshiriq → to'rt workflow → lentada sinov", "Одна задача, два задания → четыре workflow → проверка на конвейере")}</p></div>
     </div>}
     {seg.v === 'prompt' && <div className="pg-two">
-      <AiReply who={t("1-topshiriq · oddiy", "1-е задание · простое")} prompt={KOD.PROMPT1} tag={t("haqiqiy yurgizish · 04.11", "настоящий запуск · 04.11")} />
-      <AiReply who={t("2-topshiriq · CI tilida", "2-е задание · на языке CI")} prompt={P2_CI} tag={t("haqiqiy yurgizish · 26.11", "настоящий запуск · 26.11")} hl />
+      <AiReply who={t("1-topshiriq · oddiy", "1-е задание · простое")} prompt={KOD.PROMPT1} tag={t("haqiqiy yurgizish · 04.11", "настоящий запуск · 04.11 · перевод с узбекского")} />
+      <AiReply who={t("2-topshiriq · CI tilida", "2-е задание · на языке CI")} prompt={P2_CI} tag={t("haqiqiy yurgizish · 26.11", "настоящий запуск · 26.11 · перевод с узбекского")} hl />
     </div>}
     {seg.v === 'cards' && <div className="mk-light" style={{ padding: 12 }}><table className="c1-res"><thead><tr><th />
       <th>{t("1-topshiriq · oddiy", "1-е задание · простое")}</th><th>{t("2-topshiriq · CI tilida", "2-е задание · на языке CI")}</th></tr></thead>
@@ -4981,7 +5022,7 @@ const LC20 = kod('YML_AI1', {}, 10, 24);
 const LC20_FIXED = KOD.YML_AI1.lines.filter((l) => l.n >= 10 && l.n <= 24).flatMap((l) => l.n === NV('YML_AI1') ? [{ h: yamlLine(l.t), n: '', gone: true }, { h: yamlLine(l.t.replace('22', '24')), n: l.n, neu: true }] : [{ h: yamlLine(l.t), n: l.n }]);
 const LC20_RUN = () => [
   { n: '', h: t('run 21 · 1-AI fayli, faqat 17-satr: 22 → 24 · <span class="ok">success</span>', 'run 21 · файл 1-го AI, только строка 17: 22 → 24 · <span class="ok">success</span>') },
-  { n: '', h: '<span class="ok">✓</span> Kodni yuklab olish · <span class="ok">✓</span> Node.js 22 o\'rnatish · <span class="ok">✓</span> Kutubxonalarni o\'rnatish · <span class="ok">✓</span> Testlar' },
+  { n: '', h: t('<span class="ok">✓</span> Kodni yuklab olish · <span class="ok">✓</span> Node.js 22 o\'rnatish · <span class="ok">✓</span> Kutubxonalarni o\'rnatish · <span class="ok">✓</span> Testlar', '<span class="ok">✓</span> Загрузка кода · <span class="ok">✓</span> Установка Node.js 22 · <span class="ok">✓</span> Установка библиотек · <span class="ok">✓</span> Тесты') }, // F-1127-30: qadam nomlari — workflow'dagidek o'girilgan
 ];
 function Screen20(p) {
   const m = MDT[20];
@@ -4993,11 +5034,12 @@ function Screen20(p) {
 // ============================================================
 //  21 · Amaliyot 3 — AI workflow, to'rt tekshiruv, buzib ko'rish (prompt — MD 21-ekrandan aynan)
 // ============================================================
-const PROMPT21 = KOD.PROMPT2.split('. ').map((s, i, a) => ({ h: escH(s + (i < a.length - 1 ? '.' : '')) }));
+// F-1127-30: chizish paytida (ruL) — RU'da prompt ruscha, «nusxalash» ham ruschasini oladi
+const PROMPT21 = () => ruL(KOD.PROMPT2).split('. ').map((s, i, a) => ({ h: escH(s + (i < a.length - 1 ? '.' : '')) }));
 const P21 = mkPractice(21, [[], [0, 1], [2, 3], []], {
-  code: [{ step: 0, file: 'prompt.txt', lines: PROMPT21 }, { step: 1, file: F.ci, lines: kod('CI_DONE'), copy: false }, { step: 3, file: F.usr, lines: kod('USER_20', { 16: 'x' }, 15, 22, EDIT16), copy: false }],
+  code: [{ step: 0, file: 'prompt.txt', lines: PROMPT21() }, { step: 1, file: F.ci, lines: kod('CI_DONE'), copy: false }, { step: 3, file: F.usr, lines: kod('USER_20', { 16: 'x' }, 15, 22, EDIT16), copy: false }],
 });
-function ScreenP21(p) { return <Practice p={p} S={P21.S} steps={P21.steps} trouble={P21.trouble} proof={P21.proof} code={P21.code} tree={['prompt.txt', F.ci, F.usr]} />; }
+function ScreenP21(p) { return <Practice p={p} S={P21.S} steps={P21.steps} trouble={P21.trouble} proof={P21.proof} code={[{ ...P21.code[0], lines: PROMPT21() }, ...P21.code.slice(1)]} tree={['prompt.txt', F.ci, F.usr]} />; }
 
 // ============================================================
 //  22 · CD: Delivery, Deployment va .env chegarasi (cicd1v2-out/05)
@@ -5023,7 +5065,7 @@ function Screen22(p) {
       <Card c={C1.cd} h={t("Chiqarish buyrug'i", "Команда выпуска")}><p>{t("Paketni serverga yetkazib, ishga tushirish — lentaning oxirgi qadami", "Доставить пакет на сервер и запустить — последний шаг конвейера")}</p></Card>
     </div>}
     {/* F-1120-02 (M51): xulosada matnli qoida o'rniga darsning rasmi — CI yashil, lekin toza mashinada node dist/main yiqildi (haqiqiy xato, outPick 05) */}
-    {seg.v === 'sum' && <div style={{ display: 'grid', gap: 10 }}><CdFlow today /><div className="mk-light" style={{ padding: 12 }}><BotMap loc={DB_ALL} on={CI_ON} jest={CI_OK} ro={['node dist/main', '<span class="n1-er">Error: DATABASE_URL topilmadi.</span> .env …']} max={1} tag={t("Bugun CI to'liq, CD chegarasi aniq; secrets va run'ni o'qish — keyingi mentor darsida", 'Сегодня CI полностью, граница CD ясна; secrets и чтение run — на следующем уроке')} /></div></div>}
+    {seg.v === 'sum' && <div style={{ display: 'grid', gap: 10 }}><CdFlow today /><div className="mk-light" style={{ padding: 12 }}><BotMap loc={DB_ALL} on={CI_ON} jest={CI_OK} ro={['node dist/main', t('<span class="n1-er">Error: DATABASE_URL topilmadi.</span> .env …', '<span class="n1-er">Error: DATABASE_URL не найден.</span> .env …')]} max={1} tag={t("Bugun CI to'liq, CD chegarasi aniq; secrets va run'ni o'qish — keyingi mentor darsida", 'Сегодня CI полностью, граница CD ясна; secrets и чтение run — на следующем уроке')} /></div></div>}
   </>} />;
 }
 
@@ -5051,7 +5093,7 @@ const S23 = mkS(23, [{ v: 'cards' }, { v: 'dict' }, { v: 'add' }, { v: 'err' }])
 function Screen23(p) {
   return <Lesson p={p} S={S23} scene={({ seg }) => <>
     {seg.v === 'cards' && <div className="pg-two">
-      <Card c={T.blue} h={t("O'quvchi · m4c-01 (20 ekran)", "Ученик · m4c-01 (20 экранов)")} hl><p><b>{t("Aeroport lentasi", "Лента в аэропорту")}</b>{t(" — chamadon (kod) → Yig'ish ", " — чемодан (код) → Сборка ")}<code>npm install</code> → Skaner <code>npm test</code>{t(" → O'lcham ramkasi ", " → Рамка размера ")}<code>eslint .</code>{t(" → O'rash ", " → Упаковка ")}<code>npm run build</code>{t(" → Uchirish (deploy) · ", " → Вылет (deploy) · ")}<code>on: push</code> = start signali · s13: <code>ci.yml</code>{t(" bo'shliqlari · amaliyot: o'z reposiga ", " пропуски · практика: в свой репозиторий ")}<code>ci.yml</code></p></Card>
+      <Card c={T.blue} h={t("O'quvchi · m4c-01 (20 ekran)", "Ученик · m4c-01 (20 экранов)")} hl><p><b>{t("Aeroport lentasi", "Лента в аэропорту")}</b>{t(" — chamadon (kod) → Yig'ish ", " — чемодан (код) → Сборка ")}<code>npm install</code>{t(' → Skaner ', ' → Сканер ')}<code>npm test</code>{t(" → O'lcham ramkasi ", " → Рамка размера ")}<code>eslint .</code>{t(" → O'rash ", " → Упаковка ")}<code>npm run build</code>{t(" → Uchirish (deploy) · ", " → Вылет (deploy) · ")}<code>on: push</code>{t(' = start signali · s13: ', ' = стартовый сигнал · s13: ')}<code>ci.yml</code>{t(" bo'shliqlari · amaliyot: o'z reposiga ", " пропуски · практика: в свой репозиторий ")}<code>ci.yml</code></p></Card>
       <Card c={T.accent} h={t("Siz · bugun", "Вы · сегодня")}><p>OrderBotNest · <code>npm ci</code> · <code>tsc</code> · <code>test</code> · <code>build</code>{t(" · haqiqiy run'lar · to'rt tuzoq · Node versiyasi · AI workflow'i", " · настоящие run · четыре ловушки · версия Node · workflow от AI")}</p></Card>
     </div>}
     {seg.v === 'dict' && <table className="pg-dict"><tbody>{DICT23.map(([a, b]) => <tr key={a}><td>{a}</td><td><code>{b}</code></td></tr>)}</tbody></table>}
@@ -5317,7 +5359,7 @@ export default function CiCdIntroMentorLesson({ studentName, lang = 'uz', onFini
 
 // ============================================================
 //  RU — AVTO: feedback/F-1029-02-mentor-kurs/dev/ru-qur.py (manba: ru/cicd1-*.json, ru/cicd1-sahna.js). M24: UZ bo'laklarga tegilmaydi.
-//  Uslub: «Вы», dasturlash atamalari inglizcha; kod va haqiqiy chiqishlar — loyihadagidek. QO'LDA TAHRIRLANMAYDI.
+//  Uslub: «Вы», dasturlash atamalari inglizcha; kod izohi va dastur yozuvlari — ru/kod/<dars>.json (ruKod, F-1127-30). QO'LDA TAHRIRLANMAYDI.
 // ============================================================
 
 // --- sahna (ru/cicd1-sahna.js) ---
@@ -5362,9 +5404,9 @@ ru(SUM25, [
 ru(HOMEWORK25, [
   null,
   { t: 'job lint — jobs.lint: checkout · setup-node · npm ci · npx prettier --check "src/**/*.ts" (две job: test ✓ · lint ✓)' },
-  { t: 'Badge — значок конвейера в первую строку README' },
+  { t: 'Badge — значок конвейера в первую строку README', c: ['![CI](https://github.com/<ваш-логин>/OrderBotNest/actions/workflows/ci.yml/badge.svg)'] },
   { t: 'Поломка — в src/api/app.controller.ts соберите строку в одну (сломайте формат) и push: lint ✗, test ✓ · потом prettier --write и push: обе ✓' },
-  { t: 'Сдача — ссылка на репозиторий в домашнее задание на платформе' },
+  { t: 'Сдача — ссылка на репозиторий в домашнее задание на платформе', c: ['git add . && git commit -m "ci: lint job и badge"', null] },
 ]);
 RU_S.TITLE = 'Конвейер: тесты OrderBotNest запускаются сами при каждом push';
 RU_S.COVER = ['Всего около 1 часа 15–30 минут: озвучка ~25 минут · три практики 50–65 минут · 4 проверки · самопроверка 8 вопросов. После экрана 12 можно сделать перерыв', 'Нужно: урок для менторов Jest-2 (в OrderBotNest 25 тестов) · Node.js 20+ · VS Code · аккаунт GitHub и свой репозиторий (вы можете делать push) · AI-помощник (Antigravity, Claude Code, Codex или Copilot). База и токен бота не нужны', 'Проект: github.com/Azizbekcrypto/OrderBotNest — начинаете с тега cicd1-start (= jest2-done); каждый run — из настоящего GitHub Actions'];
@@ -5401,7 +5443,7 @@ Missing: webpack@5.112.2 from lock file → Node (npm) на runner другой,
 ## Приём workflow от AI — четыре вопроса
 есть ли checkout · node-version мой · npm ci (не install) · есть ли шаги tsc и build → push → зелёный ли run · оба AI написали node-version: 22, без tsc/build
 ## Граница CD
-node dist/main → DATABASE_URL topilmadi (нет .env) · нужно: Secrets (DATABASE_URL, BOT_TOKEN) · сервер · команда выпуска — следующие уроки
+node dist/main → DATABASE_URL не найден (нет .env) · нужно: Secrets (DATABASE_URL, BOT_TOKEN) · сервер · команда выпуска — следующие уроки
 ## Подготовка к классу (m4c-01, 20 экранов)
 лента аэропорта: Сборка = npm install · Сканер = npm test · Рамка размера = eslint · Упаковка = build · Вылет = deploy · стартовый сигнал = on: push · маршрут = ci.yml · вы добавляете: строку checkout (её нет в yml ученика), причину npm ci, один настоящий run
 ## Где ошибаются
@@ -5679,7 +5721,7 @@ const RU_MDT = {
     "Посмотрите на шаги: checkout, setup node, npm ci, tsc — всё зелёное. Npm test красный. Npm run build: skipped, не запускался. Вверху аннотация: process completed with exit code one. То же, что цепочка с амперсандами на шестом экране, только GitHub это показывает."
    ],
    "c": [
-    "В логе <b>тот же FAIL</b>: тест границы, <code>Kolonka: omborda faqat 2 ta qoldi</code>, 37-я строка",
+    "В логе <b>тот же FAIL</b>: тест границы, <code>Kolonka: на складе осталось только 2</code>, 37-я строка",
     "Нажмите на красный шаг: лог. Тот же FAIL: order service spec, тест границы, Колонка, на складе осталось только два, тридцать седьмая строка. Всё, что Jest говорит вам локально, есть здесь. Внизу: process completed with exit code one."
    ],
    "d": [
@@ -5751,16 +5793,24 @@ const RU_MDT = {
     "exp": "Actions: run ✓ (6 шагов зелёные)",
     "cmds": [
      ".github/workflows/ci.yml — 15 строк с 8-го экрана (node-version — ваш номер из node --version)",
-     null
+     "git add .github && git commit -m \"ci: конвейер\" && git push mine HEAD:main"
     ]
    },
    {
     "t": "Поломка и push",
-    "exp": "run ✗: npm test ✗ · npm run build skipped"
+    "exp": "run ✗: npm test ✗ · npm run build skipped",
+    "cmds": [
+     null,
+     "git commit -am \"проверка: граница\" && git push mine HEAD:main"
+    ]
    },
    {
     "t": "Восстановление и push",
-    "exp": "run ✓"
+    "exp": "run ✓",
+    "cmds": [
+     null,
+     "git commit -am \"восстановление\" && git push mine HEAD:main"
+    ]
    }
   ],
   "proof": {
@@ -5937,7 +5987,7 @@ const RU_MDT = {
   "ok": "Верно. Семнадцатая строка: node version двадцать два. На раннере Node двадцать два и npm десять, а lock записан npm одиннадцать, npm ci читает его по-другому. Мы поменяли только это число на двадцать четыре: run двадцать один зелёный. Но шагов tsc и build ещё нет, ошибка типа пройдёт зелёной. Значит, версия как на вашей машине, а дальше — остальные из четырёх вопросов.",
   "okShort": "Строка 17: <code>node-version: 22</code> — на раннере npm 10, lock записан npm 11 → <code>npm ci</code> ✗. С <code>24</code> run 21 зелёный. Шагов <code>tsc</code> и <code>build</code> пока нет (четыре вопроса с экрана 19).",
   "hint": "Ошибка на шаге <code>npm ci</code>, но причина раньше: какая строка выбирает Node на раннере, а значит и npm?",
-  "task": "Файл <code>test.yml</code> от 1-го AI запушили без изменений: run 19 красный, на шаге «Kutubxonalarni o'rnatish» — <code>npm error Missing: webpack@5.112.2 from lock file</code>. На вашей машине <code>node --version</code> → <code>v24.18.0</code>, lock записан npm этой версии Node (экран 17). <b>Какая строка — причина? Нажмите.</b>"
+  "task": "Файл <code>test.yml</code> от 1-го AI запушили без изменений: run 19 красный, на шаге «Установка библиотек» — <code>npm error Missing: webpack@5.112.2 from lock file</code>. На вашей машине <code>node --version</code> → <code>v24.18.0</code>, lock записан npm этой версии Node (экран 17). <b>Какая строка — причина? Нажмите.</b>"
  },
  "21": {
   "kicker": "Практика 3 / 3",
@@ -5966,7 +6016,7 @@ const RU_MDT = {
     "t": "Промпт",
     "exp": ".github/workflows/ci.yml",
     "cmds": [
-     "промпт выше — своему AI (вместо <node --version raqamingiz> — ваше число)"
+     "промпт выше — своему AI (в <ваше число из node --version> подставьте своё число)"
     ]
    },
    {
@@ -6022,7 +6072,7 @@ const RU_MDT = {
   "title": "Конвейер собрал dist — но node dist/main на чистой машине сразу падает: DATABASE_URL не найден. Отсюда начинается CD: secret, сервер, выпуск — следующие уроки",
   "seg": {
    "a": [
-    "Конвейер собрал <code>dist</code> — <b><code>node dist/main</code> на чистой машине падает</b>: <code>DATABASE_URL topilmadi</code>",
+    "Конвейер собрал <code>dist</code> — <b><code>node dist/main</code> на чистой машине падает</b>: <code>DATABASE_URL не найден</code>",
     "CI закончен: папка dist готова. Теперь попробуем её запустить, на чистой машине: node dist main. Сразу ошибка: DATABASE URL не найден, запишите адрес Postgres в env. Локально у вас есть env-файл, в конвейере его нет, и не должно быть: пароль не попадает в commit."
    ],
    "b": [
@@ -6041,7 +6091,7 @@ const RU_MDT = {
  },
  "23": {
   "kicker": "Этап 6 · подготовка к классу",
-  "eyebrow": "m4c-01 · «CI/CD nima va nega kerak»",
+  "eyebrow": "m4c-01 · «CI/CD: что это и зачем»",
   "title": "Урок ученика: багажная лента аэропорта — чемодан, Сборка, Сканер, Рамка размера, Упаковка, Вылет; рисованный вариант четырёх шагов, которые вы знаете",
   "seg": {
    "a": [
@@ -6198,3 +6248,5 @@ function yakRu(passed, segs) {
   ru(P21.proof, RU_MDT[21].proof);
   ru(FINAL, RU_MDT[24].final);
 })();
+// --- kod va dastur yozuvlari (ru/kod/cicd1.json) ---
+ruKod({"line": {"        if (!p) throw new Error(`Mahsulot topilmadi: ${c.product.name}`);": "        if (!p) throw new Error(`Товар не найден: ${c.product.name}`);", "          throw new Error(`${p.name}: omborda faqat ${p.stock} ta qoldi`);": "          throw new Error(`${p.name}: на складе осталось только ${p.stock}`);", "        // 2) Ayiramiz. Bazadagi CHECK (stock >= 0) — oxirgi qo'riqchi: kod xato qilsa ham manfiy bo'lmaydi.": "        // 2) Вычитаем. CHECK (stock >= 0) в базе — последний страж: даже если код ошибётся, минуса не будет.", "        //    Diqqat: tranzaksiya ichida xato chiqsa, keyingi so'rovlar ham rad etiladi": "        //    Внимание: если внутри транзакции ошибка, следующие запросы тоже отклоняются", "    const telegram_id = String(from.id); // BIGINT bazadan matn bo'lib keladi — biz ham matn saqlaymiz": "    const telegram_id = String(from.id); // BIGINT приходит из базы строкой — мы тоже храним строку", "    \"reflect-metadata\": \"^0.2.2\",": "    \"reflect-metadata\": \"^0.2.2\",", "    \"rxjs\": \"^7.8.1\",": "    \"rxjs\": \"^7.8.1\",", "      \"resolved\": \"https://registry.npmjs.org/telegraf/-/telegraf-4.16.3.tgz\",": "      \"resolved\": \"https://registry.npmjs.org/telegraf/-/telegraf-4.16.3.tgz\",", "      - name: Kodni yuklab olish": "      - name: Загрузка кода", "      - name: Node.js 22 o'rnatish": "      - name: Установка Node.js 22", "      - name: Kutubxonalarni o'rnatish": "      - name: Установка библиотек", "      - name: Testlar": "      - name: Тесты", "    name: Jest testlar": "    name: Jest-тесты", "      - name: Kodni olish": "      - name: Получение кода", "      - name: Node.js o'rnatish": "      - name: Установка Node.js", "      - name: Bog'liqliklarni o'rnatish": "      - name: Установка зависимостей", "      - name: Testlarni ishga tushirish": "      - name: Запуск тестов", "HEAD e15a44c jest2-done: xato yo'li va chegara testlari — isPhone al": "HEAD e15a44c jest2-done: error path и тесты границы — isPhone вы", "# Toza clone (node_modules yo'q) — CI mashinasidagi kabi": "# Чистый clone (нет node_modules) — как на машине CI", "npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me": "npm warn deprecated glob@10.5.0: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me", "[chiqish kodi: 0 · 5.7 s]": "[код выхода: 0 · 5.7 s]", "[chiqish kodi: 0 · 2.6 s]": "[код выхода: 0 · 2.6 s]", "[chiqish kodi: 0 · 2.2 s]": "[код выхода: 0 · 2.2 s]", "[chiqish kodi: 0 · 3.5 s]": "[код выхода: 0 · 3.5 s]", "tsconfig.tsbuildinfo": "tsconfig.tsbuildinfo", "# order.service.ts 36: < → <= (chegara buzildi)": "# order.service.ts 36: < → <= (граница сломана)", "  ● OrderService.place › chegara: omborda aynan 2 ta — 2 tasini olsa bo'ladi": "  ● OrderService.place › граница: на складе ровно 2 — можно взять 2", "    Kolonka: omborda faqat 2 ta qoldi": "    Kolonka: на складе осталось только 2", "      35 |         if (!p) throw new Error(`Mahsulot topilmadi: ${c.product.name}`);": "      35 |         if (!p) throw new Error(`Товар не найден: ${c.product.name}`);", "    > 37 |           throw new Error(`${p.name}: omborda faqat ${p.stock} ta qoldi`);": "    > 37 |           throw new Error(`${p.name}: на складе осталось только ${p.stock}`);", "      39 |         // 2) Ayiramiz. Bazadagi CHECK (stock >= 0) — oxirgi qo'riqchi: kod xato qilsa ham manfiy bo'lmaydi.": "      39 |         // 2) Вычитаем. CHECK (stock >= 0) в базе — последний страж: даже если код ошибётся, минуса не будет.", "      40 |         //    Diqqat: tranzaksiya ichida xato chiqsa, keyingi so'rovlar ham rad etiladi": "      40 |         //    Внимание: если внутри транзакции ошибка, следующие запросы тоже отклоняются", "[chiqish kodi: 1]": "[код выхода: 1]", "# package.json ga dayjs qo\\x27shildi, package-lock.json o\\x27zgarmadi": "# в package.json добавлен dayjs, package-lock.json не изменился", "[chiqish kodi: 0 · 5.2 s]": "[код выхода: 0 · 5.2 s]", "# package.json: telegraf ^4.16.3 → ^5.0.0, package-lock.json eski": "# package.json: telegraf ^4.16.3 → ^5.0.0, package-lock.json старый", "npm error code ETARGET": "npm error code ETARGET", "npm error notarget No matching version found for telegraf@^5.0.0.": "npm error notarget No matching version found for telegraf@^5.0.0.", "npm error notarget In most cases you or one of your dependencies are requesting a package version that doesn't exist.": "npm error notarget In most cases you or one of your dependencies are requesting a package version that doesn't exist.", "# package.json: telegraf ^4.16.3 → 4.16.0 (mavjud versiya), package-lock.json da 4.16.3": "# package.json: telegraf ^4.16.3 → 4.16.0 (существующая версия), в package-lock.json 4.16.3", "npm error code EUSAGE": "npm error code EUSAGE", "npm error `npm ci` can only install packages when your package.json and package-lock.json or npm-shrinkwrap.json are in sync. Please update your lock file with `npm install` before continuing.": "npm error `npm ci` can only install packages when your package.json and package-lock.json or npm-shrinkwrap.json are in sync. Please update your lock file with `npm install` before continuing.", "npm error [--strict-peer-deps] [--foreground-scripts] [--ignore-scripts]": "npm error [--strict-peer-deps] [--foreground-scripts] [--ignore-scripts]", "npm error [-w|--workspace <workspace-name> [-w|--workspace <workspace-name> ...]]": "npm error [-w|--workspace <workspace-name> [-w|--workspace <workspace-name> ...]]", "npm error [--workspaces] [--include-workspace-root] [--install-links]": "npm error [--workspaces] [--include-workspace-root] [--install-links]", "npm error   --strict-peer-deps": "npm error   --strict-peer-deps", "npm error     If set to `true`, and `--legacy-peer-deps` is not set, then _any_": "npm error     If set to `true`, and `--legacy-peer-deps` is not set, then _any_", "npm error     Run all build scripts (ie, `preinstall`, `install`, and": "npm error     Run all build scripts (ie, `preinstall`, `install`, and", "npm error     Comma-separated list of packages whose install-time lifecycle scripts": "npm error     Comma-separated list of packages whose install-time lifecycle scripts", "npm error     Tells npm to create symlinks (or `.cmd` shims on Windows) for package": "npm error     Tells npm to create symlinks (or `.cmd` shims on Windows) for package", "npm error   -w|--workspace": "npm error   -w|--workspace", "npm error     Enable running a command in the context of the configured workspaces of the": "npm error     Enable running a command in the context of the configured workspaces of the", "npm error   --workspaces": "npm error   --workspaces", "npm error   --include-workspace-root": "npm error   --include-workspace-root", "npm error     Include the workspace root when workspaces are enabled for a command.": "npm error     Include the workspace root when workspaces are enabled for a command.", "npm error aliases: clean-install, ic, install-clean, isntall-clean": "npm error aliases: clean-install, ic, install-clean, isntall-clean", "# Lokal: npm 11 (Node 24) bilan npm ci YASHIL edi (01). Runner: Node 22 → npm 10. Shu npm 10 bilan lokalda:": "# Локально: с npm 11 (Node 24) npm ci был ЗЕЛЁНЫМ (01). Runner: Node 22 → npm 10. С этим npm 10 локально:", "[chiqish kodi: 1]  # (zsh: PIPESTATUS bo'sh chiqdi; npm ci EUSAGE = 1 — run 10a/19 annotatsiyasi «exit code 1»)": "[код выхода: 1]  # (zsh: PIPESTATUS оказался пустым; npm ci EUSAGE = 1 — аннотация run 10a/19 «exit code 1»)", "# npm 10 lock faylni qanday o'zgartirardi (faqat ko'rish, saqlanmaydi):": "# как npm 10 изменил бы lock-файл (только просмотр, не сохраняется):", "# node_modules yo'q (lentada npm ci qadami tushib qolgan)": "# нет node_modules (в конвейере пропущен шаг npm ci)", "[chiqish kodi: 127 · 0.2 s]": "[код выхода: 127 · 0.2 s]", "[chiqish kodi: 0 · 3.3 s]": "[код выхода: 0 · 3.3 s]", "    throw new Error('DATABASE_URL topilmadi. .env ga PostgreSQL manzilini yozing: postgresql://postgres:parol@localhost:5432/shop');": "    throw new Error('DATABASE_URL не найден. Укажите в .env адрес PostgreSQL: postgresql://postgres:parol@localhost:5432/shop');", "Error: DATABASE_URL topilmadi. .env ga PostgreSQL manzilini yozing: postgresql://postgres:parol@localhost:5432/shop": "Error: DATABASE_URL не найден. Укажите в .env адрес PostgreSQL: postgresql://postgres:parol@localhost:5432/shop", "# user.service.ts: telegram_id = from.id (string ustuniga number)": "# user.service.ts: telegram_id = from.id (number в колонку string)", "[chiqish kodi: 2 · 2.1 s]": "[код выхода: 2 · 2.1 s]", "# test baribir yashilmi? (ts-jest diagnostics)": "# тест всё равно зелёный? (ts-jest diagnostics)", "[chiqish kodi: 0 · 1.9 s]": "[код выхода: 0 · 1.9 s]", "# @actions/workflow-parser 0.3.61 — GitHub'ning rasmiy YAML tahlilchisi (04.11, esbuild bundle)": "# @actions/workflow-parser 0.3.61 — официальный YAML-анализатор GitHub (04.11, esbuild bundle)", "--- 1-tavsiya.yml": "--- 1-tavsiya.yml", "  \u2713 xato yo'q (schema bo'yicha to'g'ri)": "  \u2713 ошибок нет (верно по schema)", "--- 2-checkout-yoq.yml": "--- 2-checkout-yoq.yml", "--- 3-runs-on-yoq.yml": "--- 3-runs-on-yoq.yml", "  XATO: 3-runs-on-yoq.yml (Line: 5, Col: 5): Required property is missing: runs-on": "  ОШИБКА: 3-runs-on-yoq.yml (Line: 5, Col: 5): Required property is missing: runs-on", "--- 4-surilish-xato.yml": "--- 4-surilish-xato.yml", "  XATO: 4-surilish-xato.yml: A block sequence may not be used as an implicit map key at line 8, column 1:": "  ОШИБКА: 4-surilish-xato.yml: A block sequence may not be used as an implicit map key at line 8, column 1:", "  XATO: 4-surilish-xato.yml: Implicit keys need to be on a single line at line 8, column 7:": "  ОШИБКА: 4-surilish-xato.yml: Implicit keys need to be on a single line at line 8, column 7:", "  XATO: 4-surilish-xato.yml: Implicit map keys need to be followed by map values at line 8, column 7:": "  ОШИБКА: 4-surilish-xato.yml: Implicit map keys need to be followed by map values at line 8, column 7:", "--- 6-tsc-yoq.yml": "--- 6-tsc-yoq.yml", "ci: lenta — npm ci · tsc · test · build": "ci: конвейер — npm ci · tsc · test · build", "ci-sinov": "ci-sinov", "ef9e667": "ef9e667", "npm error [--strict-peer-deps] [--foreground-scripts] [--ignore-scripts] [--no-audit]": "npm error [--strict-peer-deps] [--foreground-scripts] [--ignore-scripts] [--no-audit]", "npm error [-ws|--workspaces] [--include-workspace-root] [--install-links]": "npm error [-ws|--workspaces] [--include-workspace-root] [--install-links]", "sinov: chegara buzildi (< → <=)": "проверка: граница сломана (< → <=)", "sinov-test-qizil": "sinov-test-qizil", "fccde96": "fccde96", "sinov: checkout qadami yo'q": "проверка: нет шага checkout", "npm error npm-shrinkwrap.json with lockfileVersion >= 1. Run an install with npm@5 or": "npm error npm-shrinkwrap.json with lockfileVersion >= 1. Run an install with npm@5 or", "sinov: package.json lock bilan sinxron emas": "проверка: package.json не синхронен с lock", "sinov: tsc qadami yo'q + tur xatosi": "проверка: нет шага tsc + ошибка типа", "sinov: tsc qadami bor + tur xatosi": "проверка: шаг tsc есть + ошибка типа", "sinov: runs-on yo'q": "проверка: нет runs-on", "sinov: YAML surilish xatosi": "проверка: ошибка сдвига YAML", "cicd1-done: node-version 24 — runner'dagi npm 10 lock faylni o'qiy ol…": "cicd1-done: node-version 24 — npm 10 на runner не может прочит…", "sinov: AI yozgan workflow (ai1)": "проверка: workflow от AI (ai1)", "a18eb0e": "a18eb0e", "Kodni yuklab olish": "Загрузка кода", "Node.js 22 o'rnatish": "Установка Node.js 22", "Kutubxonalarni o'rnatish": "Установка библиотек", "Testlar": "Тесты", "Post Node.js 22 o'rnatish": "Post Установка Node.js 22", "Post Kodni yuklab olish": "Post Загрузка кода", "sinov: AI yozgan workflow (ai2)": "проверка: workflow от AI (ai2)", "Jest testlar": "Jest-тесты", "Kodni olish": "Получение кода", "Node.js o'rnatish": "Установка Node.js", "Bog'liqliklarni o'rnatish": "Установка зависимостей", "Testlarni ishga tushirish": "Запуск тестов", "Post Node.js o'rnatish": "Post Установка Node.js", "Post Kodni olish": "Post Получение кода", "sinov: AI (ai1) workflow, node-version 22 → 24": "проверка: workflow AI (ai1), node-version 22 → 24", "Bu NestJS loyihasi uchun GitHub Actions workflow yozib ber: har push'da testlar yursin.": "Напиши GitHub Actions workflow для этого NestJS-проекта: пусть тесты запускаются при каждом push.", "Loyiha: OrderBotNest (NestJS + Telegraf + TypeORM), package-lock.json bor, testlar Jest (npm test), turlar npx tsc --noEmit, build npm run build. Mashinamda Node <node --version raqamingiz>. Vazifa: .github/workflows/ci.yml yoz: har push va pull_requestda ubuntu-latestda: kodni olib kelish (actions/checkout@v4), Node o'rnatish (actions/setup-node@v4, node-version — mening raqamim, cache: npm), npm ci, npx tsc --noEmit, npm test, npm run build — aynan shu tartibda, har biri alohida run: qadam. Boshqa fayllarga tegma. Javobda: faylning to'liq matni.": "Проект: OrderBotNest (NestJS + Telegraf + TypeORM), package-lock.json есть, тесты Jest (npm test), типы npx tsc --noEmit, build npm run build. На моей машине Node <ваше число из node --version>. Задача: напиши .github/workflows/ci.yml: при каждом push и pull_request на ubuntu-latest: получить код (actions/checkout@v4), установить Node (actions/setup-node@v4, node-version — моё число, cache: npm), npm ci, npx tsc --noEmit, npm test, npm run build — именно в этом порядке, каждая команда — отдельный шаг (run:). Другие файлы не трогай. В ответе: полный текст файла.", "$ git commit -m \"ci: lenta\"": "$ git commit -m \"ci: конвейер\"", "$ git commit -am \"sinov: chegara buzildi (< → <=)\"": "$ git commit -am \"проверка: граница сломана (< → <=)\"", "OrderBotNest uchun GitHub Actions CI yoz (.github/workflows/ci.yml): har push'da va main'ga pull request'da ishlasin. Lenta toza mashinada to'rt bosqichni o'tsin: kutubxonalar lock fayl bo'yicha aynan o'rnatilsin, TypeScript tur tekshiruvi, testlar, build. Node versiyasi mening mashinamdagi bilan bir xil bo'lsin. Biror qadam qizil bo'lsa, keyingilari yurmasin. Boshqa fayllarga tegma. Qaysi fayl qo'shilganini va nimani qanday tekshirganingni yoz.": "Напиши GitHub Actions CI для OrderBotNest (.github/workflows/ci.yml): пусть запускается при каждом push и при pull request в main. Конвейер на чистой машине проходит четыре этапа: библиотеки ставятся строго по lock-файлу, проверка типов TypeScript, тесты, build. Версия Node — как на моей машине. Если какой-то шаг красный, следующие не запускаются. Другие файлы не трогай. Напиши, какой файл добавлен и что и как ты проверил.", "    const telegram_id = from.id; // BIGINT bazadan matn bo'lib keladi — biz ham matn saqlaymiz": "    const telegram_id = from.id; // BIGINT приходит из базы строкой — мы тоже храним строку"}, "frag": [["[chiqish kodi: ", "[код выхода: "], ["  XATO: ", "  ОШИБКА: "]]});

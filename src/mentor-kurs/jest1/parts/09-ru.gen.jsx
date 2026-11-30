@@ -1,7 +1,7 @@
 
 // ============================================================
 //  RU — AVTO: feedback/F-1029-02-mentor-kurs/dev/ru-qur.py (manba: ru/jest1-*.json, ru/jest1-sahna.js). M24: UZ bo'laklarga tegilmaydi.
-//  Uslub: «Вы», dasturlash atamalari inglizcha; kod va haqiqiy chiqishlar — loyihadagidek. QO'LDA TAHRIRLANMAYDI.
+//  Uslub: «Вы», dasturlash atamalari inglizcha; kod izohi va dastur yozuvlari — ru/kod/<dars>.json (ruKod, F-1127-30). QO'LDA TAHRIRLANMAYDI.
 // ============================================================
 
 // --- sahna (ru/jest1-sahna.js) ---
@@ -42,7 +42,7 @@ ru(HOMEWORK25, [
   { t: 'Тесты — в texts.spec.ts: texts.orderPlaced, texts.orderLine, texts.statusChanged, texts.customerStatus; правило цены: заказ, где price и product.price разные' },
   { t: 'Четыре поломки — формат som · i.price ?? i.product.price → i.product.price · текст STATUS_UZ · одно место на ваш выбор; после каждой npm test и git checkout' },
   { t: 'Раздел README «Тесты»: поломка → имя покрасневшего теста (4 строки); если писали с AI — какое условие AI не выполнил и как вы это поймали' },
-  { t: 'Сдача — git push → ссылка на репозиторий в домашнее задание на платформе' },
+  { t: 'Сдача — git push → ссылка на репозиторий в домашнее задание на платформе', c: ['git add . && git commit -m "тесты texts"', null] },
 ]);
 RU_S.SPOKEN = [['бэкслеш u ноль ноль а ноль', ESC], ['ноль ноль а ноль', '00a0'], ['ноль ноль два ноль', '0020'], ['texts spec ts', 'texts.spec.ts'], ['keyboards spec ts', 'keyboards.spec.ts'], ['texts ts', 'texts.ts'], ['spec ts', '.spec.ts'], ['test ts', '.test.ts'],
   ['to strict equal', 'toStrictEqual'], ['to be undefined', 'toBeUndefined'], ['to be truthy', 'toBeTruthy'], ['to equal', 'toEqual'], ['to be', 'toBe'], ['to locale string', 'toLocaleString'], ['Object is', 'Object.is'], ['console log', 'console.log'], ['no tests found', 'No tests found'],
@@ -73,14 +73,14 @@ git fetch --tags · git checkout jest1-start (тестов нет) → jest1-don
 ## Где Jest ищет (package.json → jest)
 rootDir: "src" · testRegex: ".*\\\\.spec\\\\.ts$" · transform: ts-jest → файл внутри src/, рядом с проверяемым файлом, имя .spec.ts · иначе: No tests found, exiting with code 1
 ## Шаблон теста
-describe('som', () => { it("120000 ni so'mda yozadi", () => { expect(som(120000)).toBe("120${ESC}000 so'm"); }); });
+describe('som', () => { it("пишет 120000 в сумах", () => { expect(som(120000)).toBe("120${ESC}000 сум"); }); });
 ## Чтение FAIL
 ● describe › it → Expected (эталон) / Received (что вернула функция) → строка > и ^ → at … (texts.spec.ts:5:25)
 ## Выглядит одинаково, но FAIL
 toLocaleString('ru-RU') разделяет тысячи символом U+00A0 (неразрывный пробел) → в эталоне ${ESC} пишется явно, а не сам символ
 массив и объект: toBe → «serializes to the same string» → toEqual · Telegraf добавляет кнопке hide: false → выделите нужную часть
 ## Ложные тесты
-нет expect (console.log) → всегда PASS · эталон из кода: \`Jami: \${som(100000)}\` → PASS, даже если som сломана · toBeTruthy → PASS, даже если текст изменился
+нет expect (console.log) → всегда PASS · эталон из кода: \`Итого: \${som(100000)}\` → PASS, даже если som сломана · toBeTruthy → PASS, даже если текст изменился
 ## Статусы и граница
 каждый статус — один it · на каждое условие граница: первая, последняя, единственная страница · разница < и <= только на границе
 ## Приём теста от AI
@@ -238,7 +238,7 @@ const RU_MDT = {
     "Вот разница, в четвёртом символе. В Expected обычный пробел, код ноль ноль два ноль. В Received ноль ноль а ноль: неразрывный пробел. На экране он выглядит как обычный пробел, но это другой символ. Его поставил to locale string по правилам русского языка. Все остальные символы одинаковые, они зелёные."
    ],
    "c": [
-    "Пишем эталон <b>явно, через <code> </code></b> — теперь тест зелёный и читается",
+    "Пишем эталон <b>явно, через <code>\\u00a0</code></b> — теперь тест зелёный и читается",
     "Код правильный: неразрывный пробел не даёт числу разорваться на две строки в сообщении Telegram. Поэтому исправляем эталон и пишем символ явно: бэкслеш u, ноль ноль а ноль. Второй тест мы добавили для маленького числа. Оба зелёные."
    ],
    "d": [
@@ -261,7 +261,7 @@ const RU_MDT = {
     "На первом шаге переходите на тег через git fetch и checkout, npm test пишет no tests found. На втором пишете файл texts spec ts, эталон — с обычным пробелом с клавиатуры. Npm test texts: красный, две строки одинаковые."
    ],
    "c": [
-    "Шаги 3–4: исправление через <b><code> </code></b> и второй тест; подтверждение — строка <code>Tests:</code>",
+    "Шаги 3–4: исправление через <b><code>\\u00a0</code></b> и второй тест; подтверждение — строка <code>Tests:</code>",
     "На третьем шаге пишете в эталоне бэкслеш u ноль ноль а ноль. На четвёртом добавляете второй тест для пятисот. В поле подтверждения скопируйте строку tests из последнего результата."
    ],
    "d": [
@@ -276,7 +276,7 @@ const RU_MDT = {
    },
    {
     "t": "Тест — с обычным пробелом",
-    "exp": "FAIL · Expected: \"120 000 so'm\" · Received: \"120 000 so'm\"",
+    "exp": "FAIL · Expected и Received на вид одинаковы (в терминале: \"120 000 so'm\" · \"120 000 so'm\")",
     "cmds": [
      "src/api/telegram/texts.spec.ts (код с 5-го экрана)",
      null
@@ -286,7 +286,7 @@ const RU_MDT = {
     "t": "Исправление",
     "exp": "PASS",
     "cmds": [
-     "эталон \"120 000 so'm\"",
+     "эталон \"120\\u00a0000 so'm\"",
      null
     ]
    },
@@ -372,7 +372,7 @@ const RU_MDT = {
   "title": "Этот тест остаётся зелёным, даже когда som сломана. Найдите строку-виновника",
   "q": "Вы видели ложный тест, теперь найдите его сами. Вторая проверка. Этот тест проверяет сообщение о принятом заказе. Он остаётся зелёным, даже когда som сломана. Одна строка делает эталон из самой функции som. Нажмите на эту строку.",
   "ok": "Верно. В этой строке эталон делается из самой som, поэтому если som сломается, эталон сломается вместе с ней. На экране исправленная строка: эталон вручную, с неразрывным пробелом. Теперь если som сломается, тест покраснеет. Значит, ищите строку, где в эталоне вызвана проверяемая функция.",
-  "okShort": "<code>${som(50000)}</code> — эталон из кода: если <code>som</code> сломается, обе стороны сломаются вместе. Написанный вручную <code>\"Jami: 50 000 so'm\"</code> ловит поломку.",
+  "okShort": "<code>${som(50000)}</code> — эталон из кода: если <code>som</code> сломается, обе стороны сломаются вместе. Написанный вручную <code>\"Итого: 50\\u00a0000 сум\"</code> ловит поломку.",
   "hint": "В какой строке эталон написан не вручную, а сделан из вызова функции?",
   "task": "Правило: эталон пишется вручную, проверяемая функция в эталоне не вызывается. В этом тесте одна строка делает эталон из самой <code>som</code>. <b>Нажмите на эту строку.</b>"
  },
@@ -526,7 +526,7 @@ const RU_MDT = {
    },
    {
     "t": "Поломка",
-    "exp": "✕ oxirgi sahifada ▶ yo'q или ✕ yetkazilgan va bekor qilingan — tugma yo'q",
+    "exp": "✕ «на последней странице нет ▶» или ✕ «доставлен и отменён — кнопок нет» (в jest1-done: oxirgi sahifada ▶ yo'q · yetkazilgan va bekor qilingan — tugma yo'q)",
     "cmds": [
      "удалите условие o.status === 'CANCELLED' в keyboards.ts с 39-й строки или в 21-й строке < → <=",
      null
@@ -539,8 +539,9 @@ const RU_MDT = {
   ],
   "proof": {
    "label": "Имя теста, покрасневшего (✕) на шаге 3 — не команда",
-   "placeholder": "например: oxirgi sahifada ▶ yo'q",
-   "wrong": "Напишите сюда не команду, а имя теста рядом со знаком ✕ в терминале, например: oxirgi sahifada ▶ yo'q."
+   "placeholder": "например: на последней странице нет ▶",
+   "wrong": "Напишите сюда не команду, а имя теста рядом со знаком ✕ в терминале, например: на последней странице нет ▶ (в jest1-done: oxirgi sahifada ▶ yo'q).",
+   "re": "(bekor|oxirgi|bitta|yagona|cancel|последн|одна страниц|единствен|отмен|доставл)"
   },
   "trouble": [
    [
@@ -608,12 +609,12 @@ const RU_MDT = {
  "20": {
   "kicker": "Проверка 4",
   "eyebrow": "Проверка · 4 / 4 — какая строка не замечает?",
-  "title": "CANCELLED стал «Yangi», 36 тестов 1-го AI остались зелёными. Какая строка не замечает?",
+  "title": "CANCELLED стал «Новый», 36 тестов 1-го AI остались зелёными. Какая строка не замечает?",
   "q": "Вы видели проверку поломкой, теперь проверим себя. Четвёртая проверка. Это тест, который написал первый AI: файл texts spec ts в папке telegram. Кто-то поменял текст статуса «отменён» на «новый», но тридцать шесть тестов от AI остались зелёными. Какая строка не замечает это изменение? Нажмите на неё.",
   "ok": "Верно. Сорок пятая строка через to be truthy проверяет только то, что текст не пустой. Текст «новый» тоже не пустой, поэтому тест зелёный. Мы написали эталон вручную, через to equal: при той же поломке покраснел один тест, с разницей expected и received. Значит, to be truthy проверяет, что значение есть, а не что оно верное.",
-  "okShort": "Строка 45: <code>toBeTruthy</code> — «Yangi» тоже не пустой, 36/36 зелёные. Эталон вручную — <code>toEqual({ … })</code> с текстом каждого статуса → <code>1 failed</code> (проверено).",
+  "okShort": "Строка 45: <code>toBeTruthy</code> — «Новый» тоже не пустой, 36/36 зелёные. Эталон вручную — <code>toEqual({ … })</code> с текстом каждого статуса → <code>1 failed</code> (проверено).",
   "hint": "Как проверяется текст каждого статуса: точным значением или только тем, что он не пустой? Ищите строку, которая это показывает.",
-  "task": "Кто-то в <code>texts.ts</code> в строке 10 поменял текст <code>CANCELLED</code> с «Bekor qilingan» на «Yangi»: клиент видит отменённый заказ как новый. Набор 1-го AI в <code>npm test</code> остался зелёным — 36 из 36 (проверено). <b>Какая строка не замечает это изменение? Нажмите.</b>"
+  "task": "Кто-то в <code>texts.ts</code> в строке 10 поменял текст <code>CANCELLED</code> с «Отменён» на «Новый»: клиент видит отменённый заказ как новый. Набор 1-го AI в <code>npm test</code> остался зелёным — 36 из 36 (проверено). <b>Какая строка не замечает это изменение? Нажмите.</b>"
  },
  "21": {
   "kicker": "Практика 3 / 3",
@@ -662,7 +663,7 @@ const RU_MDT = {
     "cmds": [
      "texts.ts: 'ru-RU' → 'en-US'",
      null,
-     "'❌ Bekor qilingan' → '🆕 Yangi' — после каждой npm test и git checkout -- src/api/telegram/texts.ts"
+     "'❌ Bekor qilingan' → '🆕 Yangi' («Отменён» → «Новый») — после каждой npm test и git checkout -- src/api/telegram/texts.ts"
     ]
    },
    {
@@ -677,7 +678,8 @@ const RU_MDT = {
   "proof": {
    "label": "Результат трёх поломок",
    "placeholder": "например: покраснели все три · или: цена в корзине — сначала не покраснела, добавил тест",
-   "wrong": "После каждой поломки напишите результат npm test."
+   "wrong": "После каждой поломки напишите результат npm test.",
+   "re": "(qizar|fail|✕|uchala|hammasi|test qo'sh|покрас|красн|все три|добавил)"
   },
   "trouble": [
    [
@@ -689,8 +691,8 @@ const RU_MDT = {
     "AI не выполнил условие — напишите эти строки вручную (экран 10)"
    ],
    [
-    "AI сказал «написал явно через  », grep -c 'u00a0' → 0",
-    "в файле сам невидимый символ — так вышло у обоих AI (p2/XULOSA); напишите строки вручную через  , потом npm test"
+    "AI сказал «написал явно через \\u00a0», grep -c 'u00a0' → 0",
+    "в файле сам невидимый символ — так вышло у обоих AI (p2/XULOSA); напишите строки вручную через \\u00a0, потом npm test"
    ],
    [
     "При поломке цены в корзине всё ✓",
@@ -762,7 +764,7 @@ const RU_MDT = {
     ]
    },
    {
-    "q": "Expected: \"120 000 so'm\" · Received: \"120 000 so'm\" — тест FAIL. Первый шаг?",
+    "q": "Expected: \"120 000 сум\" · Received: \"120 000 сум\" — тест FAIL. Первый шаг?",
     "e": "toBe сравнивает посимвольно: U+00A0.",
     "o": [
      "Переустановить Jest и запустить снова",
@@ -782,7 +784,7 @@ const RU_MDT = {
     ]
    },
    {
-    "q": "Эталон: ` Jami: ${som(100000)} . som` сломалась. Тест?",
+    "q": "Эталон: ` Итого: ${som(100000)} . som` сломалась. Тест?",
     "e": "Эталон пишется вручную.",
     "o": [
      "FAIL — поломка som сразу замечена",
@@ -822,7 +824,7 @@ const RU_MDT = {
     ]
    },
    {
-    "q": "expect(STATUS_UZ.CANCELLED).toBeTruthy(), текст изменился на «Yangi». Тест?",
+    "q": "expect(STATUS_UZ.CANCELLED).toBeTruthy(), текст изменился на «Новый». Тест?",
     "e": "toBeTruthy — есть ли, а не верно ли.",
     "o": [
      "FAIL — текст стал не «отменён», а «новый»",
@@ -883,3 +885,5 @@ function yakRu(passed, segs) {
   ru(P21.proof, RU_MDT[21].proof);
   ru(FINAL, RU_MDT[24].final);
 })();
+// --- kod va dastur yozuvlari (ru/kod/jest1.json) ---
+ruKod({"line": {"// 120000 → \"120 000 so'm\"": "// 120000 → \"120 000 сум\"", "export const som = (n: number) => `${n.toLocaleString('ru-RU')} so'm`;": "export const som = (n: number) => `${n.toLocaleString('ru-RU')} сум`;", "  NEW: '\ud83c\udd95 Yangi',": "  NEW: '\ud83c\udd95 Новый',", "  CONFIRMED: '\u2705 Tasdiqlangan',": "  CONFIRMED: '\u2705 Подтверждён',", "  DELIVERED: '\ud83d\ude9a Yetkazilgan',": "  DELIVERED: '\ud83d\ude9a Доставлен',", "  CANCELLED: '\u274c Bekor qilingan',": "  CANCELLED: '\u274c Отменён',", "  rows.push([Markup.button.callback('\ud83d\uded2 Savat', 'cart')]);": "  rows.push([Markup.button.callback('\ud83d\uded2 Корзина', 'cart')]);", "// Admin: har buyurtma ostida status tugmalari (\"status:<id>:<STATUS>\")": "// Админ: под каждым заказом кнопки статуса (\"status:<id>:<STATUS>\")", "          Markup.button.callback('\u2705 Tasdiqlash', `status:${o.id}:CONFIRMED`),": "          Markup.button.callback('\u2705 Подтвердить', `status:${o.id}:CONFIRMED`),", "          Markup.button.callback('\u274c Bekor', `status:${o.id}:CANCELLED`),": "          Markup.button.callback('\u274c Отменить', `status:${o.id}:CANCELLED`),", "          Markup.button.callback('\ud83d\ude9a Yetkazildi', `status:${o.id}:DELIVERED`),": "          Markup.button.callback('\ud83d\ude9a Доставлено', `status:${o.id}:DELIVERED`),", "  it(\"120000 ni so'mda yozadi\", () => {": "  it(\"пишет 120000 в сумах\", () => {", "    expect(som(120000)).toBe(\"120 000 so'm\");": "    expect(som(120000)).toBe(\"120 000 сум\");", "    // toLocaleString('ru-RU') minglarni bo'linmas probel (U+00A0) bilan ajratadi": "    // toLocaleString('ru-RU') разделяет тысячи неразрывным пробелом (U+00A0)", "    expect(som(120000)).toBe(\"120\\u00a0000 so'm\");": "    expect(som(120000)).toBe(\"120\\u00a0000 сум\");", "  it(\"kichik sonda probel yo'q\", () => {": "  it(\"в маленьком числе нет пробела\", () => {", "    expect(som(500)).toBe(\"500 so'm\");": "    expect(som(500)).toBe(\"500 сум\");", "  { product: { name: 'Kolonka', price: 50000 }, qty: 2 },": "  { product: { name: 'Kolonka', price: 50000 }, qty: 2 },", "  it('etalon koddan', () => {": "  it('эталон из кода', () => {", "    expect(t).toContain(`Jami: ${som(100000)}`);": "    expect(t).toContain(`Итого: ${som(100000)}`);", "  it(\"etalon qo'lda\", () => {": "  it(\"эталон вручную\", () => {", "    expect(t).toContain(\"Jami: 100\\u00a0000 so'm\");": "    expect(t).toContain(\"Итого: 100\\u00a0000 сум\");", "describe('toBe va toEqual', () => {": "describe('toBe и toEqual', () => {", "// Faqat tugmalar matni va callback'i — qolgani bizga kerak emas": "// Только текст и callback кнопок — остальное нам не нужно", "const buttons = (kb: ReturnType<typeof orderKeyboard>) =>": "const buttons = (kb: ReturnType<typeof orderKeyboard>) =>", "  kb?.reply_markup.inline_keyboard.map((row) =>": "  kb?.reply_markup.inline_keyboard.map((row) =>", "  it('yangi buyurtma — Tasdiqlash va Bekor', () => {": "  it('новый заказ — Подтвердить и Отменить', () => {", "        ['\u2705 Tasdiqlash', 'status:7:CONFIRMED'],": "        ['\u2705 Подтвердить', 'status:7:CONFIRMED'],", "        ['\u274c Bekor', 'status:7:CANCELLED'],": "        ['\u274c Отменить', 'status:7:CANCELLED'],", "  it('tasdiqlangan — Yetkazildi va Bekor', () => {": "  it('подтверждён — Доставлено и Отменить', () => {", "        ['\ud83d\ude9a Yetkazildi', 'status:7:DELIVERED'],": "        ['\ud83d\ude9a Доставлено', 'status:7:DELIVERED'],", "  it(\"yetkazilgan va bekor qilingan — tugma yo'q\", () => {": "  it(\"доставлен и отменён — кнопок нет\", () => {", "// Oxirgidan oldingi qator — sahifalash: ◀ · 2/3 · ▶": "// Предпоследний ряд — пагинация: ◀ · 2/3 · ▶", "const nav = (kb: ReturnType<typeof catalogKeyboard>) => {": "const nav = (kb: ReturnType<typeof catalogKeyboard>) => {", "  const rows = kb.reply_markup.inline_keyboard;": "  const rows = kb.reply_markup.inline_keyboard;", "  it(\"birinchi sahifada ◀ yo'q\", () => {": "  it(\"на первой странице нет ◀\", () => {", "  it(\"o'rtada ikkalasi bor\", () => {": "  it(\"в середине есть обе\", () => {", "  it(\"oxirgi sahifada ▶ yo'q\", () => {": "  it(\"на последней странице нет ▶\", () => {", "  it('bitta sahifa — faqat 1/1', () => {": "  it('одна страница — только 1/1', () => {", "  it('tugagan mahsulot bosilmaydi', () => {": "  it('закончившийся товар не нажимается', () => {", "      text: 'M9 · tugagan',": "      text: 'M9 · закончился',", "  items: [{ product: { name: 'Kolonka', price: 50000 }, qty: 1, price: 50000 }],": "  items: [{ product: { name: 'Kolonka', price: 50000 }, qty: 1, price: 50000 }],", "  it('buyurtma qatori va jami', () => {": "  it('строка заказа и итог', () => {", "    expect(t).toContain('Buyurtma #42 qabul qilindi!');": "    expect(t).toContain('Заказ #42 принят!');", "    expect(t).toContain(\"Jami: 50\\u00a0000 so'm\");": "    expect(t).toContain(\"Итого: 50\\u00a0000 сум\");", "    expect(t).toContain('Telefon: +998901234567');": "    expect(t).toContain('Телефон: +998901234567');", "  it('har bir status uchun matn bor', () => {": "  it('для каждого статуса есть текст', () => {", "// toLocaleString('ru-RU') guruhlarni oddiy probel bilan emas, NBSP (U+00A0)": "// toLocaleString('ru-RU') разделяет группы не обычным пробелом, а NBSP (U+00A0)", "// yoki ICU versiyasiga qarab U+202F bilan ajratadi — solishtirishdan oldin": "// или, в зависимости от версии ICU, U+202F — перед сравнением", "// shu ikki belgini oddiy probelga keltiramiz (\\n tegilmaydi).": "// приводим эти два символа к обычному пробелу (\\n не трогаем).", "HEAD f2eca2f tgpg-done: bekor qilishda buyurtma qatori qulfl": "HEAD f2eca2f tgpg-done: при отмене строка заказа блокир", "[chiqish kodi: 1]": "[код выхода: 1]", "    \u2715 120000 ni so'mda yozadi (18 ms)": "    \u2715 пишет 120000 в сумах (18 ms)", "  ● som › 120000 ni so'mda yozadi": "  ● som › пишет 120000 в сумах", "    Expected: \"120 000 so'm\"": "    Expected: \"120 000 сум\"", "    Received: \"120 000 so'm\"": "    Received: \"120 000 сум\"", "      4 |   it(\"120000 ni so'mda yozadi\", () => {": "      4 |   it(\"пишет 120000 в сумах\", () => {", "    > 5 |     expect(som(120000)).toBe(\"120 000 so'm\");": "    > 5 |     expect(som(120000)).toBe(\"120 000 сум\");", "$ node -e \"…JSON.stringify(som) + belgilar kodi\"": "$ node -e \"…JSON.stringify(som) + коды символов\"", "\"120 000 so'm\"": "\"120 000 сум\"", "0031 0032 0030 00a0 0030 0030 0030 0020 0073 006f 0027 006d": "0031 0032 0030 00a0 0030 0030 0030 0020 0441 0443 043c", "[chiqish kodi: 0]": "[код выхода: 0]", "    \u2713 120000 ni so'mda yozadi (16 ms)": "    \u2713 пишет 120000 в сумах (16 ms)", "    \u2713 kichik sonda probel yo'q (1 ms)": "    \u2713 в маленьком числе нет пробела (1 ms)", "$ npx jest yolgon": "$ npx jest yolgon", "    120 000 so'm": "    120 000 сум", "      at Object.<anonymous> (api/telegram/yolgon.spec.ts:5:13)": "      at Object.<anonymous> (api/telegram/yolgon.spec.ts:5:13)", "PASS src/api/telegram/yolgon.spec.ts": "PASS src/api/telegram/yolgon.spec.ts", "    \u2713 120000 ni so'mda yozadi (31 ms)": "    \u2713 пишет 120000 в сумах (31 ms)", "Ran all test suites matching yolgon.": "Ran all test suites matching yolgon.", "# som() buzildi: ru-RU → en-US": "# som() сломана: ru-RU → en-US", "4:export const som = (n: number) => `${n.toLocaleString('en-US')} so'm`;": "4:export const som = (n: number) => `${n.toLocaleString('en-US')} сум`;", "$ npx jest savat --verbose": "$ npx jest savat --verbose", "FAIL src/api/telegram/savat.spec.ts": "FAIL src/api/telegram/savat.spec.ts", "    \u2713 etalon koddan (17 ms)": "    \u2713 эталон из кода (17 ms)", "    \u2715 etalon qo'lda (1 ms)": "    \u2715 эталон вручную (1 ms)", "  ● texts.cart › etalon qo'lda": "  ● texts.cart › эталон вручную", "    Expected substring: \"Jami: 100 000 so'm\"": "    Expected substring: \"Итого: 100 000 сум\"", "    Received string:    \"Savat:": "    Received string:    \"Корзина:", "    • Kolonka × 2 = 100,000 so'm·": "    • Kolonka × 2 = 100,000 сум·", "    Jami: 100,000 so'm\"": "    Итого: 100,000 сум\"", "      14 |   it(\"etalon qo'lda\", () => {": "      14 |   it(\"эталон вручную\", () => {", "    > 16 |     expect(t).toContain(\"Jami: 100\\u00a0000 so'm\");": "    > 16 |     expect(t).toContain(\"Итого: 100\\u00a0000 сум\");", "      at Object.<anonymous> (api/telegram/savat.spec.ts:16:15)": "      at Object.<anonymous> (api/telegram/savat.spec.ts:16:15)", "Ran all test suites matching savat.": "Ran all test suites matching savat.", "PASS src/api/telegram/savat.spec.ts": "PASS src/api/telegram/savat.spec.ts", "    \u2713 etalon koddan (15 ms)": "    \u2713 эталон из кода (15 ms)", "    \u2713 etalon qo'lda (1 ms)": "    \u2713 эталон вручную (1 ms)", "$ npx jest tobe --verbose": "$ npx jest tobe --verbose", "FAIL src/api/telegram/tobe.spec.ts": "FAIL src/api/telegram/tobe.spec.ts", "  toBe va toEqual": "  toBe и toEqual", "  ● toBe va toEqual › toBe": "  ● toBe и toEqual › toBe", "      1 | describe('toBe va toEqual', () => {": "      1 | describe('toBe и toEqual', () => {", "      at Object.<anonymous> (api/telegram/tobe.spec.ts:3:33)": "      at Object.<anonymous> (api/telegram/tobe.spec.ts:3:33)", "Ran all test suites matching tobe.": "Ran all test suites matching tobe.", "    \u2713 yangi buyurtma — Tasdiqlash va Bekor (3 ms)": "    \u2713 новый заказ — Подтвердить и Отменить (3 ms)", "    \u2713 tasdiqlangan — Yetkazildi va Bekor": "    \u2713 подтверждён — Доставлено и Отменить", "    \u2713 yetkazilgan va bekor qilingan — tugma yo'q (1 ms)": "    \u2713 доставлен и отменён — кнопок нет (1 ms)", "    \u2713 yangi buyurtma — Tasdiqlash va Bekor (4 ms)": "    \u2713 новый заказ — Подтвердить и Отменить (4 ms)", "    \u2713 tasdiqlangan — Yetkazildi va Bekor (1 ms)": "    \u2713 подтверждён — Доставлено и Отменить (1 ms)", "    \u2715 yetkazilgan va bekor qilingan — tugma yo'q (2 ms)": "    \u2715 доставлен и отменён — кнопок нет (2 ms)", "  ● orderKeyboard › yetkazilgan va bekor qilingan — tugma yo'q": "  ● orderKeyboard › доставлен и отменён — кнопок нет", "    Received: {\"reply_markup\": {\"inline_keyboard\": [[{\"callback_data\": \"status:7:DELIVERED\", \"hide\": false, \"text\": \"\ud83d\ude9a Yetkazildi\"}, {\"callback_data\": \"status:7:CANCELLED\", \"hide\": false, \"text\": \"\u274c Bekor\"}]]}}": "    Received: {\"reply_markup\": {\"inline_keyboard\": [[{\"callback_data\": \"status:7:DELIVERED\", \"hide\": false, \"text\": \"\ud83d\ude9a Доставлено\"}, {\"callback_data\": \"status:7:CANCELLED\", \"hide\": false, \"text\": \"\u274c Отменить\"}]]}}", "      31 |   it(\"yetkazilgan va bekor qilingan — tugma yo'q\", () => {": "      31 |   it(\"доставлен и отменён — кнопок нет\", () => {", "    \u2713 birinchi sahifada ◀ yo'q (14 ms)": "    \u2713 на первой странице нет ◀ (14 ms)", "    \u2713 o'rtada ikkalasi bor (1 ms)": "    \u2713 в середине есть обе (1 ms)", "    \u2713 oxirgi sahifada ▶ yo'q": "    \u2713 на последней странице нет ▶", "    \u2713 bitta sahifa — faqat 1/1": "    \u2713 одна страница — только 1/1", "    \u2713 tugagan mahsulot bosilmaydi (1 ms)": "    \u2713 закончившийся товар не нажимается (1 ms)", "    \u2713 birinchi sahifada ◀ yo'q (15 ms)": "    \u2713 на первой странице нет ◀ (15 ms)", "    \u2713 o'rtada ikkalasi bor": "    \u2713 в середине есть обе", "    \u2715 oxirgi sahifada ▶ yo'q (3 ms)": "    \u2715 на последней странице нет ▶ (3 ms)", "    \u2715 bitta sahifa — faqat 1/1 (1 ms)": "    \u2715 одна страница — только 1/1 (1 ms)", "  ● catalogKeyboard › oxirgi sahifada ▶ yo'q": "  ● catalogKeyboard › на последней странице нет ▶", "      55 |   it(\"oxirgi sahifada ▶ yo'q\", () => {": "      55 |   it(\"на последней странице нет ▶\", () => {", "      59 |   it('bitta sahifa — faqat 1/1', () => {": "      59 |   it('одна страница — только 1/1', () => {", "  ● catalogKeyboard › bitta sahifa — faqat 1/1": "  ● catalogKeyboard › одна страница — только 1/1", "      63 |   it('tugagan mahsulot bosilmaydi', () => {": "      63 |   it('закончившийся товар не нажимается', () => {", "    \u2713 tugagan mahsulot bosilmaydi": "    \u2713 закончившийся товар не нажимается", "    \u2713 120000 ni so'mda yozadi (1 ms)": "    \u2713 пишет 120000 в сумах (1 ms)", "    \u2713 kichik sonda probel yo'q": "    \u2713 в маленьком числе нет пробела", "error: pathspec 'jest1-start' did not match any file(s) known to git": "error: pathspec 'jest1-start' did not match any file(s) known to git", "# texts.spec.ts boshqa papkada: src/api/ (texts.ts esa src/api/telegram/ da)": "# texts.spec.ts в другой папке: src/api/ (а texts.ts — в src/api/telegram/)", "    See https://jestjs.io/docs/configuration#modulefileextensions-arraystring": "    See https://jestjs.io/docs/configuration#modulefileextensions-arraystring", "# yordamchisiz: b.callback_data to'g'ridan-to'g'ri": "# без помощника: b.callback_data напрямую", "$ npx jest kb": "$ npx jest kb", "PASS src/api/telegram/kb.spec.ts": "PASS src/api/telegram/kb.spec.ts", "    \u2713 yangi buyurtma (6 ms)": "    \u2713 новый заказ (6 ms)", "Ran all test suites matching kb.": "Ran all test suites matching kb.", "# LineCheck fayli (satr raqamlari):": "# файл LineCheck (номера строк):", "     9\t  items: [{ product: { name: 'Kolonka', price: 50000 }, qty: 1, price: 50000 }],": "     9\t  items: [{ product: { name: 'Kolonka', price: 50000 }, qty: 1, price: 50000 }],", "    13\t  it('buyurtma qatori va jami', () => {": "    13\t  it('строка заказа и итог', () => {", "    15\t    expect(t).toContain('Buyurtma #42 qabul qilindi!');": "    15\t    expect(t).toContain('Заказ #42 принят!');", "    16\t    expect(t).toContain(`Jami: ${som(50000)}`);": "    16\t    expect(t).toContain(`Итого: ${som(50000)}`);", "    17\t    expect(t).toContain('Telefon: +998901234567');": "    17\t    expect(t).toContain('Телефон: +998901234567');", "    \u2713 buyurtma qatori va jami (25 ms)": "    \u2713 строка заказа и итог (25 ms)", "    \u2713 buyurtma qatori va jami (29 ms)": "    \u2713 строка заказа и итог (29 ms)", "# Tuzatilgan (satr raqamlari):": "# Исправленный (номера строк):", "    16\t    expect(t).toContain(\"Jami: 50\\u00a0000 so'm\");": "    16\t    expect(t).toContain(\"Итого: 50\\u00a0000 сум\");", "    \u2713 buyurtma qatori va jami (30 ms)": "    \u2713 строка заказа и итог (30 ms)", "    \u2715 buyurtma qatori va jami (26 ms)": "    \u2715 строка заказа и итог (26 ms)", "  ● texts.orderPlaced › buyurtma qatori va jami": "  ● texts.orderPlaced › строка заказа и итог", "    Expected substring: \"Jami: 50 000 so'm\"": "    Expected substring: \"Итого: 50 000 сум\"", "    Received string:    \"Buyurtma #42 qabul qilindi!": "    Received string:    \"Заказ #42 принят!", "    • Kolonka × 1 = 50,000 so'm·": "    • Kolonka × 1 = 50,000 сум·", "    Jami: 50,000 so'm": "    Итого: 50,000 сум", "    Telefon: +998901234567": "    Телефон: +998901234567", "    Holati: \ud83c\udd95 Yangi\"": "    Статус: \ud83c\udd95 Новый\"", "      15 |     expect(t).toContain('Buyurtma #42 qabul qilindi!');": "      15 |     expect(t).toContain('Заказ #42 принят!');", "    > 16 |     expect(t).toContain(\"Jami: 50\\u00a0000 so'm\");": "    > 16 |     expect(t).toContain(\"Итого: 50\\u00a0000 сум\");", "      17 |     expect(t).toContain('Telefon: +998901234567');": "      17 |     expect(t).toContain('Телефон: +998901234567');", "## ai1 buzilmagan: Tests:       36 passed, 36 total": "## ai1 без поломки: Tests:       36 passed, 36 total", "10:  CANCELLED: '\ud83c\udd95 Yangi',": "10:  CANCELLED: '\ud83c\udd95 Новый',", "## ai1 CANCELLED → «\ud83c\udd95 Yangi»: Tests:       36 passed, 36 total": "## ai1 CANCELLED → «\ud83c\udd95 Новый»: Tests:       36 passed, 36 total", "## ai2 buzilmagan: Tests:       33 passed, 33 total": "## ai2 без поломки: Tests:       33 passed, 33 total", "## ai2 CANCELLED → «\ud83c\udd95 Yangi»: Tests:       1 failed, 32 passed, 33 total": "## ai2 CANCELLED → «\ud83c\udd95 Новый»: Tests:       1 failed, 32 passed, 33 total", "    expect(t).toContain(`Jami: ${som(50000)}`);": "    expect(t).toContain(`Итого: ${som(50000)}`);", "    expect(som(120000)).toBe(`120 000 so'm`);": "    expect(som(120000)).toBe(`120 000 сум`);", "src/api/telegram/texts.ts va keyboards.ts uchun jest testlar yozib ber. npm test yashil bo'lsin.": "Напиши jest-тесты для src/api/telegram/texts.ts и keyboards.ts. npm test должен быть зелёным.", "Loyiha: OrderBotNest (NestJS + Telegraf), Jest sozlangan, testlar `src/` ichida `*.spec.ts`. Vazifa: `src/api/telegram/texts.ts` dagi `texts.cart`, `texts.orderPlaced`, `texts.orderLine` va `STATUS_UZ` uchun unit-testlar yoz. Shartlar: etalonni qo'lda yoz — `som()`, `STATUS_UZ` yoki boshqa sinalayotgan kodni etalonda ishlatma; bo'linmas probelni `\\u00a0` bilan ochiq yoz; `toBeTruthy` bilan matn tekshirma — aniq qiymat yoz; har `it` da kamida bitta `expect`. Tegma: `src/` dagi `.spec.ts` dan boshqa fayllarga. Javobda: qo'shilgan fayllar ro'yxati va `npm test` natijasi.": "Проект: OrderBotNest (NestJS + Telegraf), Jest настроен, тесты внутри `src/` в файлах `*.spec.ts`. Задача: напиши unit-тесты для `texts.cart`, `texts.orderPlaced`, `texts.orderLine` и `STATUS_UZ` из `src/api/telegram/texts.ts`. Условия: эталон пиши вручную — не используй в эталоне `som()`, `STATUS_UZ` или другой проверяемый код; неразрывный пробел пиши явно через `\\u00a0`; не проверяй текст через `toBeTruthy` — пиши точное значение; в каждом `it` хотя бы один `expect`. Не трогай: файлы в `src/`, кроме `.spec.ts`. В ответе: список добавленных файлов и результат `npm test`.", "[\u2705 Buyurtma berish]": "[\u2705 Оформить заказ]", "Buyurtma #1 qabul qilindi! Jami: 220 000 so'm": "Заказ #1 принят! Итого: 220 000 сум", "export const som = (n: number) => `${n.toLocaleString('en-US')} so'm`;": "export const som = (n: number) => `${n.toLocaleString('en-US')} сум`;", "\u2705 Tasdiqlash": "\u2705 Подтвердить", "\u274c Bekor": "\u274c Отменить", "\ud83d\ude9a Yetkazildi": "\ud83d\ude9a Доставлено", "\u2715 oxirgi sahifada ▶ yo'q": "\u2715 на последней странице нет ▶", "\u2715 bitta sahifa — faqat 1/1": "\u2715 одна страница — только 1/1", "\u2713 birinchi sahifada ◀ yo'q   \u2713 o'rtada ikkalasi bor": "\u2713 на первой странице нет ◀   \u2713 в середине есть обе", "    [0, \"0 so'm\"],": "    [0, \"0 сум\"],", "    [999, \"999 so'm\"],": "    [999, \"999 сум\"],", "    [120000, \"120 000 so'm\"],": "    [120000, \"120 000 сум\"],", "    [1234567, \"1 234 567 so'm\"],": "    [1234567, \"1 234 567 сум\"],", "      NEW: '\ud83c\udd95 Yangi',": "      NEW: '\ud83c\udd95 Новый',", "      CONFIRMED: '\u2705 Tasdiqlangan',": "      CONFIRMED: '\u2705 Подтверждён',", "      DELIVERED: '\ud83d\ude9a Yetkazilgan',": "      DELIVERED: '\ud83d\ude9a Доставлен',", "      CANCELLED: '\u274c Bekor qilingan',": "      CANCELLED: '\u274c Отменён',", "● STATUS_UZ › har bir status uchun matn bor": "● STATUS_UZ › для каждого статуса есть текст", "-   \"CANCELLED\": \"\u274c Bekor qilingan\",": "-   \"CANCELLED\": \"\u274c Отменён\",", "+   \"CANCELLED\": \"\ud83c\udd95 Yangi\",": "+   \"CANCELLED\": \"\ud83c\udd95 Новый\",", "Loyiha: OrderBotNest (NestJS + Telegraf), Jest sozlangan, testlar `src/` ichida `*.spec.ts`.": "Проект: OrderBotNest (NestJS + Telegraf), Jest настроен, тесты внутри `src/` в файлах `*.spec.ts`.", "Vazifa: `src/api/telegram/texts.ts` dagi `texts.cart`, `texts.orderPlaced`, `texts.orderLine` va `STATUS_UZ` uchun unit-testlar yoz.": "Задача: напиши unit-тесты для `texts.cart`, `texts.orderPlaced`, `texts.orderLine` и `STATUS_UZ` из `src/api/telegram/texts.ts`.", "Shartlar: etalonni qo'lda yoz — `som()`, `STATUS_UZ` yoki boshqa sinalayotgan kodni etalonda ishlatma; bo'linmas probelni `\\u00a0` bilan ochiq yoz; `toBeTruthy` bilan matn tekshirma — aniq qiymat yoz; har `it` da kamida bitta `expect`.": "Условия: эталон пиши вручную — не используй в эталоне `som()`, `STATUS_UZ` или другой проверяемый код; неразрывный пробел пиши явно через `\\u00a0`; не проверяй текст через `toBeTruthy` — пиши точное значение; в каждом `it` хотя бы один `expect`.", "Tegma: `src/` dagi `.spec.ts` dan boshqa fayllarga.": "Не трогай: файлы в `src/`, кроме `.spec.ts`.", "Javobda: qo'shilgan fayllar ro'yxati va `npm test` natijasi.": "В ответе: список добавленных файлов и результат `npm test`."}, "frag": []});

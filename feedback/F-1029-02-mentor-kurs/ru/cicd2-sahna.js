@@ -3,7 +3,7 @@ var RU_S = {
   S1: { plan: ['Общее понятие', 'Чтение красного и cache', 'matrix', 'Smoke и secret', 'PR и AI', 'Подготовка к классу'] },
 };
 ru(FOUR18, ['есть `services: postgres` + healthcheck?', 'доходит ли `DATABASE_URL` до шага smoke (где `env`)?', 'Порядок: smoke после `build` (или `needs: test`)?', 'Нужен ли secret: контейнер — нет; внешняя база — да']);
-ru(DICT21, [['маршрут · машина ленты · стартовый сигнал', null], ['точка · действие', 'job · step (uses — готовое действие, run — команда)'], ['журнал · найти причину в журнале', 'лог шага · аннотация → красный шаг → лог (экран 4)'], ['параллельные ленты', 'strategy.matrix — каждое значение отдельная job; fail-fast'], ['ближняя полка', null], ['сейф', 'GitHub Secrets — ${{ secrets.NOM }}, в логе ***; контейнер — env'], ['табло', null]]);
+ru(DICT21, [['маршрут · машина ленты · стартовый сигнал', null], ['точка · действие', 'job · step (uses — готовое действие, run — команда)'], ['журнал · найти причину в журнале', 'лог шага · аннотация → красный шаг → лог (экран 4)'], ['параллельные ленты', 'strategy.matrix — каждое значение отдельная job; fail-fast'], ['ближняя полка', null], ['сейф', 'GitHub Secrets — ${{ secrets.NAME }}, в логе ***; контейнер — env'], ['табло', null]]);
 ru(SIM21, [['matrix: 3 ленты, все ✓', '22 ✗ (lock), 24 ✓; fail-fast отменил 24 (30, 31)'], ['сейф: ${{ secrets.API_KEY }} → скрыт', 'в логе ***; имя неверное — пусто, ошибки нет (33)'], ['журнал: причина в одной строке', 'аннотация короткая; причина в логе шага (15, 11)'], ['табло: passing', 'badge.svg — последний run в main (37)']]);
 ru(ADD23, [['настоящий run на проекторе: job → шаг → лог; аннотация vs лог (экран 4)', '«Найти причину в журнале»'], ['настоящий результат matrix: одна версия может быть красной, fail-fast останавливает остальные (8–9)', 'параллельные ленты'], ['неверное имя secret — ошибки нет, приходит пусто (14); для контейнера secret не нужен', 'сейф'], ['ловушки npm ci и echo ok в образце (22)', '«Нет репозитория?» + домашнее задание']]);
 ru(CARDS23, [
@@ -21,8 +21,8 @@ ru(SUM25, [
   { t: 'run → job → step; GitHub добавляет: Set up job (runner, право токена, action), Post Run (cache), Complete job. Внутри uses открыто: checkout — git init + fetch --depth=1; setup-node — «Found in cache», версия Node/npm' },
   { t: 'Красный run: знак → job → шаг → лог. Аннотация — адрес (строки ##[error]), причина — в логе шага. Cache: «saved» → «hit» (npm ci 11 с → 5 с); привязан к ветке («not found» — не ошибка)' },
   { t: 'matrix — одна job, несколько значений, параллельно; fail-fast (по умолчанию): если одна упала, остальные «cancelled»; полный ответ — fail-fast: false. Боту/сайту хватит одного Node' },
-  { t: 'Проверка с базой в конвейере: job smoke needs: test, services: postgres:18 (пароль, POSTGRES_DB, порт, healthcheck pg_isready), npm run smoke env: DATABASE_URL → Initialize containers → NATIJA: 5/5 ✓ → Stop containers' },
-  { t: 'env — контейнер (не секрет); Secrets — внешний ресурс (Settings → Secrets, ${{ secrets.NOM }}, в логе ***). Неверное имя — ошибки нет, значение пустое, программа падает («topilmadi»)' },
+  { t: 'Проверка с базой в конвейере: job smoke needs: test, services: postgres:18 (пароль, POSTGRES_DB, порт, healthcheck pg_isready), npm run smoke env: DATABASE_URL → Initialize containers → ИТОГ: 5/5 ✓ → Stop containers' },
+  { t: 'env — контейнер (не секрет); Secrets — внешний ресурс (Settings → Secrets, ${{ secrets.NAME }}, в логе ***). Неверное имя — ошибки нет, значение пустое, программа падает («не найден»)' },
   { t: 'Pull request: ветка → PR → run pull_request → checks → merge → run в main; badge в README. Workflow smoke от AI: если опора (ci.yml) верна, AI тоже верен; четыре вопроса: services + healthcheck · доходит ли env · порядок · нужен ли secret' },
 ]);
 RU_S.TITLE = 'Внутри GitHub Actions: от красного run до PR';
@@ -57,17 +57,17 @@ Set up job: Image: ubuntu-26.04 · GITHUB_TOKEN Permissions: Contents: read · D
 ## matrix
 strategy: matrix: node-version: [22, 24] · node-version: \${{ matrix.node-version }} → test (22), test (24) параллельно · fail-fast (по умолчанию true): одна упала — остальные cancelled («The strategy configuration was canceled because "test._22" failed») · fail-fast: false — полный ответ · боту/сайту хватит одного Node
 ## job smoke (services)
-smoke: needs: test · services: postgres: image: postgres:18 · env: POSTGRES_PASSWORD: postgres, POSTGRES_DB: shop · ports: - 5432:5432 · options: --health-cmd "pg_isready -U postgres" … · steps: checkout · setup-node · npm ci · npm run smoke (env: DATABASE_URL: postgresql://postgres:postgres@localhost:5432/shop) → Initialize containers → NATIJA: 5/5 ✓ → Stop containers
+smoke: needs: test · services: postgres: image: postgres:18 · env: POSTGRES_PASSWORD: postgres, POSTGRES_DB: shop · ports: - 5432:5432 · options: --health-cmd "pg_isready -U postgres" … · steps: checkout · setup-node · npm ci · npm run smoke (env: DATABASE_URL: postgresql://postgres:postgres@localhost:5432/shop) → Initialize containers → ИТОГ: 5/5 ✓ → Stop containers
 ## env ↔ secrets
-контейнер — env: (открыто, умирает с job) · внешний ресурс (боевая база, токен бота) — Settings → Secrets and variables → Actions; в yml: \${{ secrets.NOM }}; в логе *** · неверное имя (DATABSE_URL) — ошибки нет, значение пустое → «DATABASE_URL topilmadi» (код 2)
+контейнер — env: (открыто, умирает с job) · внешний ресурс (боевая база, токен бота) — Settings → Secrets and variables → Actions; в yml: \${{ secrets.NAME }}; в логе *** · неверное имя (DATABSE_URL) — ошибки нет, значение пустое → «DATABASE_URL не найден» (код 2)
 ## Pull request · badge
-git checkout -b lenta-smoke → push → PR (lenta-smoke → main) → run on: pull_request → checks: test ✓ smoke ✓ → Merge → run в main · README: [![CI](https://github.com/<вы>/OrderBotNest/actions/workflows/ci.yml/badge.svg)](…)
+git checkout -b lenta-smoke → push → PR (lenta-smoke → main) → run on: pull_request → checks: test ✓ smoke ✓ → Merge → run в main · README: [![CI](https://github.com/<ваш-логин>/OrderBotNest/actions/workflows/ci.yml/badge.svg)](…)
 ## Четыре вопроса к workflow smoke от AI
 есть ли services + healthcheck · доходит ли DATABASE_URL до шага smoke (где env) · порядок (после build / needs: test) · нужен ли secret (контейнер — нет) · если опорный ci.yml верен, AI тоже верен
 ## Подготовка к классу (m4c-03, 23 экрана)
 маршрут = ci.yml · точка = job · действие = step · журнал = лог · параллельные ленты = matrix · ближняя полка = cache · сейф = secrets · табло = badge · образец: npm ci без lock → красный; echo ok не ломается
 ## Где ошибаются
-can only install with an existing package-lock.json → npm install / lock в commit · cancelled → упала другая job, fail-fast · «сломал, а зелёный» → echo ok · DATABASE_URL topilmadi → env/имя secret · ECONNREFUSED 5432 → services/ports/healthcheck
+can only install with an existing package-lock.json → npm install / lock в commit · cancelled → упала другая job, fail-fast · «сломал, а зелёный» → echo ok · DATABASE_URL не найден → env/имя secret · ECONNREFUSED 5432 → services/ports/healthcheck
 ## Ваше домашнее задание (40–60 минут)
 job lint · правило ветки (required checks) · красный PR → зелёный PR · ссылка на репозиторий + адрес PR на платформу`;
 ru(HOMEWORK25, [

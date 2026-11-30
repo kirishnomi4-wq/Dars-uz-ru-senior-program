@@ -67,7 +67,7 @@ sahna = RU / f'{d}-sahna.js'
 js = [
   "\n// ============================================================",
   f"//  RU — AVTO: feedback/F-1029-02-mentor-kurs/dev/ru-qur.py (manba: ru/{d}-*.json, ru/{d}-sahna.js). M24: UZ bo'laklarga tegilmaydi.",
-  "//  Uslub: «Вы», dasturlash atamalari inglizcha; kod va haqiqiy chiqishlar — loyihadagidek. QO'LDA TAHRIRLANMAYDI.",
+  "//  Uslub: «Вы», dasturlash atamalari inglizcha; kod izohi va dastur yozuvlari — ru/kod/<dars>.json (ruKod, F-1127-30). QO'LDA TAHRIRLANMAYDI.",
   "// ============================================================",
   f"const RU_MDT = {json.dumps(OUT, ensure_ascii=False, indent=1)};",
   "// RS(k) — darsga xos ruscha (RU_S.k, ru/<dars>-sahna.js); yo'q bo'lsa null → t() o'zbekchani qoldiradi. wrRu — ovoz → «Matn» (RU_S.SPOKEN, keyin wr).",
@@ -97,6 +97,12 @@ for name, n in P_OBJ:
 if FIN and 'final' in OUT.get(FIN.group(2), {}): js.append(f"  ru({FIN.group(1)}, RU_MDT[{FIN.group(2)}].final);")
 js.append("})();")
 # sahna qismi IIFE dan OLDIN: unda `var RU_S = { S1: { plan: […] }, … }` (bitta obyektga ru() bir marta — RU_S shu yerda birlashadi)
+# F-1127-30 (M24.3): kod oynasi / terminal / dastur yozuvlari satr-lug'ati (dev/ru-kod-skan.py → ru/kod/<dars>.json)
+kodf = RU / 'kod' / f'{d}.json'
+# emoji \\uXXXX ko'rinishida: lug'at dars matni emas (dastur chiqishi, UZ kalit + RU qiymat) — lint-emoji blokini ikki marta sanamasin; ekranda o'zi
+def _esc(ch): c = ord(ch); return '\\u%04x' % c if c < 0x10000 else '\\u%04x\\u%04x' % (0xD800 + ((c - 0x10000) >> 10), 0xDC00 + ((c - 0x10000) & 0x3FF))
+def _emoji_esc(t): return re.sub(r'[\u2300-\u23FF\u2600-\u27BF\u2B00-\u2BFF\U0001F000-\U0001FAFF]\ufe0f?', lambda m: ''.join(_esc(ch) for ch in m.group(0)), t)
+if kodf.exists(): js.append('// --- kod va dastur yozuvlari (ru/kod/' + kodf.name + ') ---\nruKod(' + _emoji_esc(json.dumps(json.loads(kodf.read_text()), ensure_ascii=False)) + ');')
 if sahna.exists(): js.insert(4, '\n// --- sahna (ru/' + sahna.name + ') ---\n' + sahna.read_text().rstrip() + '\n')
 (P / '09-ru.gen.jsx').write_text('\n'.join(js) + '\n')
 print(f"{d}: RU kalit {len(tr)}/{len(uz)} · ekran {len(OUT)} · S {len(S_OBJ)} · P {len(P_OBJ)} · FINAL {FIN.group(1) if FIN else '-'} · sahna {'bor' if sahna.exists() else 'yoq'} → {d}/parts/09-ru.gen.jsx")

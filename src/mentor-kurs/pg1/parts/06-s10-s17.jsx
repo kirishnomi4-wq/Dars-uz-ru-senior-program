@@ -230,7 +230,7 @@ const LC16_FIXED = [
   { h: sqlLine('SELECT users.username, posts.izoh'), n: 1 },
   { h: sqlLine('FROM posts'), n: 2 },
   { h: sqlLine('JOIN users ON users.id = posts.id;'), n: 3, gone: true },
-  { h: sqlLine('JOIN users ON users.id = posts.user_id;') + '  <span class="cm">-- tashqi kalit</span>', n: 3, neu: true },
+  { h: sqlLine('JOIN users ON users.id = posts.user_id;  -- tashqi kalit'), n: 3, neu: true }, // F-1127-30: izoh satr ichida — ruschasi lug'atda (HTML avvalgidek)
 ];
 // Noto'g'ri natija — topshiriq matni ichida (bosiladigan kod satrlari orasida emas: jadval qatori «xato satr» deb bosilmasin)
 const WRONG16_TXT = String.raw`

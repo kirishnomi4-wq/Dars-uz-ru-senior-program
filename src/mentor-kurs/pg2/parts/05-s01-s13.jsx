@@ -333,7 +333,7 @@ const STATES10 = [['shop=#', 'oddiy — har buyruq darhol saqlanadi (autocommit)
 function States10() {
   return <div className="z">
     <div className="p2-vs-card">
-      <svg viewBox="0 0 780 300" role="img" aria-label="psql prompt: BEGIN, xato, COMMIT, ROLLBACK">
+      <svg viewBox="0 0 780 300" role="img" aria-label={t("psql prompt: BEGIN, xato, COMMIT, ROLLBACK", "psql prompt: BEGIN, ошибка, COMMIT, ROLLBACK")}>
         <defs>
           <marker id="p2vsA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#374151" /></marker>
           <marker id="p2vsR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#E2451F" /></marker>
@@ -419,7 +419,7 @@ function Screen11(p) {
       <MiniTable name="products" cols={['id', 'name', 'stock']} rows={PROD11[seg.v === 'a' ? 'a' : 'b']} hlRow={seg.v === 'b' ? [1] : seg.v === 'c' ? [2] : []} hlCol={[2]} />
       <MiniTable name="orders" cols={['id', 'product_id', 'qty', 'created_at']} rows={seg.v === 'a' ? [] : ORD11} hlRow={seg.v === 'b' ? [0] : []} color={T.green} />
     </div>
-    {seg.v === 'c' && <div className="n2-warn">{t("2-buyurtma ", "2-й заказ ")}<b>{t("yozilmadi", "не записан")}</b>{t(", Kolonka qoldig'i ", ", остаток Kolonka ")}<b>10</b>{t(" da qoldi — tranzaksiya butunlay bekor bo'ldi. Yolg'on buyurtma qolmadi.", " осталось — транзакция полностью отменена. Ложного заказа не осталось.")}</div>}
+    {seg.v === 'c' && <div className="n2-warn">{t("2-buyurtma ", "2-й заказ ")}<b>{t("yozilmadi", "не записан")}</b>{t(", Kolonka qoldig'i ", ", остаток Kolonka ")}<b>10</b>{t(" da qoldi — tranzaksiya butunlay bekor bo'ldi. Yolg'on buyurtma qolmadi.", ", как и был, — транзакция полностью отменена. Ложного заказа не осталось.")}</div>}
     {/* F-1120-02 (M51): xulosada matnli qoida o'rniga darsning rasmi — psql'da tranzaksiya: CHECK xatosi → ROLLBACK, yarim ish yo'q (T11.c) */}
     {seg.v === 'sum' && <div className="mk-light" style={{ padding: 12 }}><CrudMachine path="psql" on={['psql', 'shop']} prods={[['2', 'Sichqoncha', '75000'], ['4', 'Kolonka', '50000']]} psqlLine={['shop=!#', 'ROLLBACK;', 'ROLLBACK']} ro={['psql · shop', '<span class="n1-er">ERROR:  … violates check constraint "stock_nonneg"</span> → ROLLBACK — orders: 1 row']} max={1} tag={t("Bir ishga tegishli buyruqlar — bitta tranzaksiyada: yo hammasi, yo hech biri", 'Команды одного дела — в одной транзакции: либо все, либо ни одной')} /></div>}
   </>} />;

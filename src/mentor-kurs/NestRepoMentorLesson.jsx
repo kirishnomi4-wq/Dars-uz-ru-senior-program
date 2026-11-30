@@ -14,7 +14,7 @@ import { useAudio, useSfx, useNextLessonAccess } from '@lesson/runtime';
 const UZ = "[O'zbekcha tallaffuz] ";
 const RU_MARK = '[Русское произношение] ';
 
-// UZ-RU (F-1030-38). Ikki yo'l:
+// UZ-RU (F-1030-38). Uch yo'l:
 // 1) t(uz, ru) — sahna va dvigateldagi yozuv uchun; faqat render ichida chaqiriladi (modul darajasida EMAS).
 // 2) Ekran ma'lumotlari (S, kod satrlari, qadamlar, uyga vazifa) o'zbekcha holicha qoladi; ruschasi parts/08-ru.jsx da
 //    ru(obj, {…}) bilan ro'yxatga olinadi. setLang('ru') ildizda bir marta ishlaydi: o'zbekcha nusxa saqlanadi va
@@ -26,6 +26,36 @@ const t = (uz, ru) => (LANG === 'ru' && ru != null ? ru : uz);
 const RU_OF = new Map();
 const UZ_OF = new Map();
 const ru = (obj, tr) => { RU_OF.set(obj, tr); return obj; };
+// 3) F-1127-30 (M24.3): kod oynasi, terminal va dastur yozuvlari (bot, panel, xato matni) — satr-lug'at. Dars o'z lug'atini
+//    09-ru.gen.jsx da ruKod({ line: {uz: ru}, frag: [[uz, ru]] }) bilan beradi (manba ru/kod/<dars>.json).
+//    ruT(s) — ruscha satr yoki null: butun satr aniq → vaqt belgisisiz (12:34:56[.789] …) → satr ichidagi bo'laklar (uzunidan qisqasiga).
+//    ruL(s) — render paytida (JSX matni). Highlighter o'z HTML'ini manbasi bilan ruHl(fn, src, h) orqali qayd qiladi; html()
+//    render paytida (LANG = ru) ruschasini hisoblaydi (hRu) — modul darajasida hisoblangan kod/terminal satrlari ham almashadi.
+//    Ma'lumot o'zbekcha qoladi: regex, kalit, satr raqami unga qarab ishlaydi.
+const RU_LINE = new Map();
+let RU_FRAG = [];
+const RU_SRC = new Map();
+const RU_HTML = new Map();
+function ruKod(dict) {
+  Object.keys(dict.line || {}).forEach((k) => { RU_LINE.set(k, dict.line[k]); });
+  RU_FRAG = RU_FRAG.concat(dict.frag || []).sort((a, b) => b[0].length - a[0].length);
+  RU_HTML.clear();
+}
+function ruT(s) {
+  if (typeof s !== 'string' || !s) return null;
+  if (RU_LINE.has(s)) return RU_LINE.get(s);
+  const m = /^(\d\d:\d\d:\d\d(?:\.\d+)? )(.*)$/.exec(s);
+  if (m && RU_LINE.has(m[2])) return m[1] + RU_LINE.get(m[2]);
+  const o = RU_FRAG.reduce((a, p) => (a.indexOf(p[0]) >= 0 ? a.split(p[0]).join(p[1]) : a), s);
+  return o !== s ? o : null;
+}
+function ruL(s) { if (LANG !== 'ru') return s; const r = ruT(s); return r == null ? s : r; }
+function ruHl(fn, src, h) { if (typeof h === 'string') RU_SRC.set(h, [fn, src]); return h; }
+function hRu(h) {
+  if (LANG !== 'ru' || typeof h !== 'string' || !RU_SRC.has(h)) return h;
+  if (!RU_HTML.has(h)) { const [fn, src] = RU_SRC.get(h); const r = ruT(src); RU_HTML.set(h, r != null && r !== src ? fn(r) : h); }
+  return RU_HTML.get(h);
+}
 const isPlain = (x) => x && typeof x === 'object' && !React.isValidElement(x);
 const snap = (x) => (Array.isArray(x) ? x.map(snap) : isPlain(x) ? Object.keys(x).reduce((o, k) => { o[k] = snap(x[k]); return o; }, {}) : x); // reduce — .oz.jsx Chrome 70 ga mos
 function ruMerge(b, r) {
@@ -383,7 +413,7 @@ function useCss() {
 // ============================================================
 //  DVIGATEL — segment-qadam, sahna qobig'i, umumiy komponentlar
 // ============================================================
-const html = (s) => ({ __html: s });
+const html = (s) => ({ __html: hRu(s) }); // F-1127-30: RU da highlighter HTML ruschasi (RU_HTML)
 // F-1102-22 (M40): chap panel gapining uzunligi — CSS `.mk-key[data-len]` shu bilan o'lchamni moslaydi (teglarsiz belgi soni)
 const lenTag = (s) => {
   if (typeof s !== 'string') return undefined;
@@ -418,7 +448,8 @@ const voice = (t) => {
   EN_PHRASES.forEach((re) => { out = out.replace(re, (m) => { keep.push(m); return `\u0000${keep.length - 1}\u0000`; }); });
   return (LANG === 'ru' ? RU_MARK : UZ) + out.replace(/\u0000(\d+)\u0000/g, (_, i) => `[English pronunciation] ${keep[i]} [end]`);
 };
-const HELP_ROW = ['Hech biri emas', "Skrinshot + xato matnini mentor-kurs Telegram guruhiga yuboring; darsni to'xtatmang, keyingi ekranga o'ting"];
+// F-1127-30: render paytida (t modul darajasida RU'da o'zbekcha qolardi)
+const HELP_ROW = () => [t('Hech biri emas', 'Ничего не подошло'), t("Skrinshot + xato matnini mentor-kurs Telegram guruhiga yuboring; darsni to'xtatmang, keyingi ekranga o'ting", 'Скриншот и текст ошибки отправьте в Telegram-группу курса для менторов; урок не останавливайте, переходите к следующему экрану')];
 const vis = (at, beat) => at == null || at <= beat;
 
 // useAudio(segments) → currentId. Qadam faqat oldinga o'sadi. `ask` segmenti: ovoz savol beradi va
@@ -581,7 +612,7 @@ function CodePanel({ file, lines, beat = 99, focus = [], numbers = true, style, 
           const hl = anyFocus && l.id && focus.includes(l.id);
           const mk = marks[i] || '';
           const cls = `mk-ln${v ? ' in' : ''}${hl ? ' hl' : (anyFocus && v && !l.keep ? ' dim' : '')}${l.gone ? ' gone' : ''}${l.neu ? ' new' : ''}${onLine ? ' clk' : ''}${mk ? ' ' + mk : ''}`;
-          return <div key={i} className={cls} data-at={l.at} onClick={onLine ? () => onLine(i, l) : undefined}>{numbers && <span className="n">{l.n != null ? l.n : i + 1}</span>}<span dangerouslySetInnerHTML={html(l.h)} /></div>;
+          return <div key={i} className={cls} data-at={l.at} onClick={onLine ? () => onLine(i, l) : undefined}>{numbers && <span className="n">{l.n != null ? l.n : i + 1}</span>}<span dangerouslySetInnerHTML={l.asl ? { __html: l.h } : html(l.h)} /></div>;
         })}
       </div>
     </div>
@@ -782,7 +813,9 @@ function CopyBtn({ text }) {
   const [ok, setOk] = useState(false);
   return <button className="mk-copy" onClick={() => { try { navigator.clipboard.writeText(text); setOk(true); setTimeout(() => setOk(false), 1200); } catch (e) {} }}>{ok ? t('nusxalandi', 'скопировано') : t('nusxalash', 'копировать')}</button>;
 }
-const plain = (lines) => lines.map((l) => l.h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\\`/g, '`').replace(/\\\$/g, '$')).join('\n');
+// F-1127-30: RU da ruscha nusxa — hRu bosilgan paytda LANG ga qarab (o'zbekchada o'zgarmaydi). `asl: true` qator —
+// mentor haqiqiy loyihaga yozadigan qiymat (test kutgan so'm, tugma matni): ekranda ham, nusxada ham asl holida (CodePanel bilan bir xil)
+const plain = (lines) => lines.map((l) => (l.asl ? l.h : hRu(l.h)).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\\`/g, '`').replace(/\\\$/g, '$')).join('\n');
 // «Boshqacha chiqdimi?» oynasi (F-1102-12): sahifa ustida, orqa fon xiralashadi; ✕ / tashqarini bosish / Esc — yopadi
 function TroubleModal({ rows, onClose }) {
   useEffect(() => {
@@ -810,15 +843,16 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
   const { seg, beat } = b;
   const [checked, setChecked] = useState(p.stored && p.stored.checked ? p.stored.checked : []);
   const [proofVal, setProofVal] = useState(p.stored && p.stored.proof ? p.stored.proof : '');
-  const [openFile, setOpenFile] = useState(null);
+  // F-1127-30 (3A): ochiq namuna — fayl va qadam; bitta faylga bir necha qadam namunasi tushsa, har tugma o'z qadamini ochadi
+  const [open, setOpen] = useState(null);
   const [tOpen, setTOpen] = useState(false); // F-1031-03: «Boshqacha chiqdimi?» jadvali yopiq, bosilganda ochiladi
   const proofOk = !proof || proof.check(proofVal.trim());
   const report = (n, pv) => p.onAnswer({ type: 'practice', checked: n, proof: pv, proofOk: !proof || proof.check(pv.trim()), done: n.length === steps.length && (!proof || proof.check(pv.trim())) });
   const toggle = (i) => { const n = checked.includes(i) ? checked.filter((x) => x !== i) : [...checked, i]; setChecked(n); report(n, proofVal); };
   const onProof = (v) => { setProofVal(v); report(checked, v); };
   const allDone = checked.length === steps.length && proofOk;
-  const rows = trouble ? [...trouble, HELP_ROW] : [HELP_ROW];
-  const cur = code && openFile ? code.find((c) => c.file === openFile) : null;
+  const rows = trouble ? [...trouble, HELP_ROW()] : [HELP_ROW()];
+  const cur = code && open ? ((open.step != null && code.find((c) => c.step === open.step)) || code.find((c) => c.file === open.file)) : null;
   return (
     <Stage kicker={S.kicker} idx={p.idx} total={p.total} audio={b.audio} onBack={p.onBack} onNext={p.onNext} onRestart={p.onRestart} nextReady={b.done && allDone} nextDisabled={!(b.done && allDone)} lockHint={!allDone ? (proof ? t("Katakchalar va isbotni to'ldiring", 'Отметьте пункты и заполните подтверждение') : t('Katakchalarni belgilang', 'Отметьте пункты')) : t("Ustoz gapirib bo'lgach ochiladi", 'Откроется, когда учитель договорит')}>
       <div className="mk-body">
@@ -839,11 +873,11 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
           {cur ? (<>
             {/* F-1031-05: qaytish tugmasi oynadan tashqarida, katta — kod ko'rilgach qadamlarga qaytish ko'rinib tursin */}
             <div className="mk-codebar">
-              <button className="mk-btn" onClick={() => setOpenFile(null)}>{t('← Qadamlarga qaytish', '← Назад к шагам')}</button>
+              <button className="mk-btn" onClick={() => setOpen(null)}>{t('← Qadamlarga qaytish', '← Назад к шагам')}</button>
               <span className="what">{cur.copy === false ? t('Kod namunasi', 'Образец кода') : t('Kod', 'Код')} · <b>{baseName(cur.file)}</b></span>
               <span className="end">{cur.copy === false ? <span className="mk-tag" style={{ margin: 0, color: T.accent }}>{t("namuna — o'zingiz yozing, nusxalash yo'q", 'образец — напишите сами, без копирования')}</span> : <CopyBtn text={plain(cur.lines)} />}</span>
             </div>
-            <Ide files={tree || code.map((c) => c.file)} clickable={code.map((c) => c.file)} active={cur.file} onOpen={setOpenFile}>
+            <Ide files={tree || code.map((c) => c.file)} clickable={code.map((c) => c.file)} active={cur.file} onOpen={(f) => setOpen({ file: f })}>
               <CodePanel file={cur.file} lines={cur.lines} style={{ fontSize: 12.5 }} />
             </Ide>
           </>) : (<>
@@ -857,7 +891,7 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
                     {s.cmds.map((cm) => <div key={cm} className="cmd"><code>{cm}</code><CopyBtn text={cm} /></div>)}
                     {/* 04.11: «Kodni ochish» va «Kutilgan» bitta qatorda (sig'masa o'tadi) — 1280×720 da qadamlar sig'sin */}
                     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 12px', margin: c ? '4px 0 2px' : 0 }}>
-                      {c && <button className="mk-btn soft sm" style={{ borderColor: T.ink, color: T.ink }} onClick={() => setOpenFile(c.file)}>{t('Kodni ochish', 'Открыть код')} · {baseName(c.file)}{c.copy === false ? t(' (namuna)', ' (образец)') : ''}</button>}
+                      {c && <button className="mk-btn soft sm" style={{ borderColor: T.ink, color: T.ink }} onClick={() => setOpen({ file: c.file, step: c.step })}>{t('Kodni ochish', 'Открыть код')} · {baseName(c.file)}{c.copy === false ? t(' (namuna)', ' (образец)') : ''}</button>}
                       <div className="exp">{t('Kutilgan:', 'Ожидается:')} {s.exp}</div>
                     </div>
                   </div>
@@ -2484,9 +2518,11 @@ function ScreenP2(p) { return <Practice p={p} S={P2} steps={P2_STEPS} trouble={P
 //  Manba: feedback/F-1125-01-nest1-kuchaytirish/ai-nest2/ — 00-promptlar.md · A-oddiy/ · B-nest/ · B-nest-tuzatilgan/ · XULOSA.md (M10)
 // ============================================================
 const CUS_ALL = ['src/core/entity/customer.entity.ts', 'src/api/customer/dto/create-customer.dto.ts', 'src/api/customer/dto/update-customer.dto.ts', 'src/api/customer/customer.service.ts', 'src/api/customer/customer.controller.ts', 'src/api/customer/customer.module.ts'];
-// Topshiriq AI'ga o'zbekcha berilgan — ruscha darsda ham aynan shu matn (tarjima qilinmaydi)
+// Topshiriq AI'ga o'zbekcha berilgan; RU darsda tarjimasi «(перевод с узбекского)» yorlig'i bilan (F-1127-30, M24-8)
 const AI2_PROMPT_A = "Loyihamga mijozlar bo'limini qo'shib ber. Mijozlar ro'yxatini ko'rish, bittasini olish, yangi mijoz qo'shish, o'zgartirish va o'chirish kerak. Mijozda ism, telefon va yosh bo'lsin, yoshi 18 dan kichik bo'lsa qo'shmasin. Ro'yxatni hamma ko'ra olsin, qo'shish, o'zgartirish va o'chirishni faqat admin qila olsin.";
 const AI2_PROMPT_B = ["customer resursini car resursi bilan bir xil tuzilishda qo'sh.", "Entity: name, phone (unique), age; core/index.ts'dan export", 'DTO: class-validator, age butun son, kamida 18; UpdateCustomerDto — PartialType', "Service — BaseService'dan meros", "Controller: POST, GET, GET :id, PATCH, DELETE; AuthGuard + RolesGuard; yozish — superAdmin va admin, GET — hammaga", 'Module — forFeature, AppModule imports; npm run build xatosiz'];
+const AI2_PROMPT_A_RU = 'Добавь в мой проект раздел клиентов. Нужно смотреть список клиентов, получать одного, добавлять, изменять и удалять. У клиента должны быть имя, телефон и возраст; если возраст меньше 18, не добавлять. Список могут смотреть все, добавлять, изменять и удалять — только admin.';
+const AI2_PROMPT_B_RU = ['Добавь ресурс customer той же структуры, что и ресурс car.', 'Entity: name, phone (unique), age; export из core/index.ts', 'DTO: class-validator, age — целое число, не меньше 18; UpdateCustomerDto — PartialType', 'Service — наследует BaseService', 'Controller: POST, GET, GET :id, PATCH, DELETE; AuthGuard + RolesGuard; запись — superAdmin и admin, GET — всем', 'Module — forFeature, imports у AppModule; npm run build без ошибок'];
 const AI2_LOG = term(String.raw`
 [Nest] LOG [InstanceLoader] CustomerModule dependencies initialized
 [Nest] LOG [RoutesResolver] CustomerController {/api/v1/customer}:
@@ -2534,12 +2570,12 @@ function ScreenAI(p) {
   return <Lesson p={p} S={S_AI2} scene={({ beat }) => (<>
     {beat === 0 && <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
       <div className="mk-light" style={{ padding: 14 }}>
-        <div className="mk-tag">{t('A · oddiy topshiriq', 'A · простое задание (дано на узбекском)')}</div>
-        <div style={{ fontSize: 14.5, lineHeight: 1.5 }}>«{AI2_PROMPT_A}»</div>
+        <div className="mk-tag">{t('A · oddiy topshiriq', 'A · простое задание (перевод с узбекского)')}</div>
+        <div style={{ fontSize: 14.5, lineHeight: 1.5 }}>«{t(AI2_PROMPT_A, AI2_PROMPT_A_RU)}»</div>
       </div>
       <div className="mk-light" style={{ padding: 14 }}>
-        <div className="mk-tag">{t('B · repo uslubidagi topshiriq', 'B · задание в стиле репозитория (дано на узбекском)')}</div>
-        <div style={{ display: 'grid', gap: 4, fontSize: 14, lineHeight: 1.45 }}>{AI2_PROMPT_B.map((x, i) => <div key={i}>{i ? '· ' : ''}{x}</div>)}</div>
+        <div className="mk-tag">{t('B · repo uslubidagi topshiriq', 'B · задание в стиле репозитория (перевод с узбекского)')}</div>
+        <div style={{ display: 'grid', gap: 4, fontSize: 14, lineHeight: 1.45 }}>{t(AI2_PROMPT_B, AI2_PROMPT_B_RU).map((x, i) => <div key={i}>{i ? '· ' : ''}{x}</div>)}</div>
       </div>
     </div>}
     {beat === 1 && <>

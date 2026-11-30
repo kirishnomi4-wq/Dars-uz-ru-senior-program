@@ -131,7 +131,7 @@ function Screen5(p) {
   return MC(p, 5, {
     above: <div style={{ display: 'grid', gap: 8 }}>
       <Term title={t("VS Code terminali · toza clone, npm ci yurmagan", "терминал VS Code · чистый clone, npm ci не запускался")} lines={out('04')} er />
-      <div className="mk-pair"><code>ls</code> → 7 ta: <code>package.json</code> · <code>package-lock.json</code> · <code>src</code> … — <b>{t("node_modules yo'q", "нет node_modules")}</b></div>
+      <div className="mk-pair"><code>ls</code> → {t('7 ta', '7 элементов')}: <code>package.json</code> · <code>package-lock.json</code> · <code>src</code> … — <b>{t("node_modules yo'q", "нет node_modules")}</b></div>
     </div>,
     after: <Term title={t("VS Code terminali · npm ci", "терминал VS Code · npm ci")} lines={outRange('01', /^\$ npm ci/, /chiqish kodi: 0 · 5\.7/, (l) => !/^npm warn/.test(l))} />,
   });
@@ -177,6 +177,6 @@ function Scene6({ b }) {
 //  7 · Amaliyot 1 — lentani qo'lda yurgizish
 // ============================================================
 const P7 = mkPractice(7, [[], [0, 1], [2, 3], []], {
-  code: [{ step: 2, file: F.ord, lines: kod('ORDER_36', { 36: 'x' }, 33, 40, EDIT36), copy: false }],
+  code: [{ step: 2, file: F.ord, lines: ASL(kod('ORDER_36', { 36: 'x' }, 33, 40, EDIT36), [35, 37]), copy: false }],
 });
 function ScreenP7(p) { return <Practice p={p} S={P7.S} steps={P7.steps} trouble={P7.trouble} proof={P7.proof} code={P7.code} tree={FILES()} />; }

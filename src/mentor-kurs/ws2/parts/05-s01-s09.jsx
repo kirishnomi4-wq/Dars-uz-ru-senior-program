@@ -5,7 +5,7 @@
 const PLAN1 = ['Umumiy tushuncha', "Yo'qolgan buyurtma", 'Takror tinglovchi', 'Tarmoq va tiklash', 'AI', 'Sinfga tayyorgarlik'];
 const S1 = mkS(1, [{ hl: [] }, { hl: [0, 1] }, { hl: [2, 3, 4, 5] }, { hl: [5] }], { plan: PLAN1 });
 // F-1120-02 (M51): darsning rasmi — «Buyurtma boti» xaritasi + admin paneli; bugungi savol — server qayta yonganda yoki tarmoq uzilganda
-// o'chiq paytdagi buyurtma panelga yetadimi. Panel belgisi — admin.html dagi haqiqiy yozuv (tarjima qilinmaydi)
+// o'chiq paytdagi buyurtma panelga yetadimi. Panel belgisi — F-1127-30 (A): RU da ruscha (ru/kod/ws2.json, BotMap ruL qiladi)
 const DB_ALL = { products: 'db', users: 'db', carts: 'db', orders: 'db' };
 const LIVE_ON = ['phone', 'telegram', 'order', 'db', 'orders'];
 const PNL = (steps, res, badge) => ({ get name() { return t('Admin panel', 'Админ-панель'); }, get steps() { return typeof steps === 'function' ? steps() : steps; }, res, badge }); // steps — funksiya bo'lsa render paytida (tarjima)
@@ -77,6 +77,7 @@ function Screen2(p) {
 // ============================================================
 const RD3 = lineN('README_START', /o'zi yangilanadi/);
 const BZ_HEAD = KOD.BUZISH.lines.find((l) => /^\| № \|/.test(l.t)).t.split('|').map((x) => x.trim()).filter(Boolean).slice(0, 6);
+const BZ_HEAD_RU = ['№', 'Способ', 'Что сделал', 'Что ожидал', 'Что произошло', 'Отметка']; // F-1127-30: BUZISH.md ustunlari ruschasi (ru/kod/ws2.json bilan bir xil)
 const METHODS3 = [['Server qayta yondi', 'deploy yoki xato — Ctrl+C va qayta', T.green], ['Brauzer Offline', 'DevTools → Network → Offline', '#B7791F'], ['Tarmoq uzildi', "panel boshqa kompyuterda, server Render'da", C1.ws]];
 // F-1109-06: xulosa — ikki ta'rif kartasi o'rniga BUZISH yozuvi jadval bo'lib (1-qator haqiqiy, BUZISH.md), belgi ma'nosi va «da'vo» qoidasi
 function Buz3() {
@@ -85,7 +86,7 @@ function Buz3() {
       <p className="z-h">{t("BUZISH yozuvi — har urinish bir qator (o'quvchi darsidagi BUZISH.md ustunlari)", "Запись BUZISH — каждая попытка одна строка (колонки BUZISH.md из урока ученика)")}</p>
       <table className="z-tbl w2-b3"><tbody>
         <tr><th>{t("usul", "способ")}</th><th>{t("nima qildim", "что сделал")}</th><th>{t("nima kutdim", "что ожидал")}</th><th>{t("nima bo'ldi — ekranda", "что произошло — на экране")}</th><th>{t("belgi", "отметка")}</th></tr>
-        <tr><td>{t("server qayta yondi", "сервер перезапущен")}</td><td>{t("Ctrl+C, 5 s, qayta yoqdim; o'chiq paytda Bobur buyurtma berdi", "Ctrl+C, 5 s, снова включил; пока был выключен, Бобур сделал заказ")}</td><td>{t("ro'yxatda #2", "в списке #2")}</td><td>{t("«Ulangan» · ro'yxat: #1 · bazada 2 ta", "«Ulangan» · список: #1 · в базе 2")}</td><td><span className="bz">{t("buzildi", "сломалось")}</span></td></tr>
+        <tr><td>{t("server qayta yondi", "сервер перезапущен")}</td><td>{t("Ctrl+C, 5 s, qayta yoqdim; o'chiq paytda Bobur buyurtma berdi", "Ctrl+C, 5 s, снова включил; пока был выключен, Бобур сделал заказ")}</td><td>{t("ro'yxatda #2", "в списке #2")}</td><td>{t("«Ulangan» · ro'yxat: #1 · bazada 2 ta", "«Подключено» · список: #1 · в базе 2")}</td><td><span className="bz">{t("buzildi", "сломалось")}</span></td></tr>
         <tr className="w"><td>{t("brauzer Offline", "браузер Offline")}</td><td>DevTools → Network → Offline</td><td>…</td><td>…</td><td>…</td></tr>
         <tr className="w"><td>{t("tarmoq uzildi", "обрыв сети")}</td><td>{t("panel va server orasidagi proksi kesildi", "прокси между панелью и сервером оборван")}</td><td>…</td><td>…</td><td>…</td></tr>
       </tbody></table>
@@ -103,7 +104,7 @@ function Screen3(p) {
   return <Lesson p={p} S={S3} scene={({ seg }) => <>
     {seg.v === 'rd' && <CodePanel file="OrderBotNest · README.md · ws2-start" lines={kod('README_START', { [RD3]: 'd' }, RD3 - 2, RD3 + 3)} focus={['d']} />}
     {seg.v === 'cols' && <div style={{ display: 'grid', gap: 10 }}><div className="mk-tag" style={{ margin: 0 }}>{t("Buzish yozuvi — BUZISH.md (o'quvchi darsidagi bilan bir xil ustunlar)", "Запись поломки — BUZISH.md (те же колонки, что в уроке ученика)")}</div>
-      <div className="pg-three" style={{ gridTemplateColumns: 'repeat(6,minmax(0,1fr))' }}>{BZ_HEAD.map((h, i) => <div key={h} className="mk-box hl" style={{ '--c': i === 4 ? T.accent : T.blue, padding: '10px 8px', textAlign: 'center', animation: `mk-up .35s ${i * 0.08}s ease both` }}><h4 style={{ margin: 0, fontSize: 13 }}>{h}</h4></div>)}</div>
+      <div className="pg-three" style={{ gridTemplateColumns: 'repeat(6,minmax(0,1fr))' }}>{BZ_HEAD.map((h, i) => <div key={h} className="mk-box hl" style={{ '--c': i === 4 ? T.accent : T.blue, padding: '10px 8px', textAlign: 'center', animation: `mk-up .35s ${i * 0.08}s ease both` }}><h4 style={{ margin: 0, fontSize: 13 }}>{t(h, BZ_HEAD_RU[i])}</h4></div>)}</div>
       <div className="mk-rule">{t("«Nima bo'ldi» — ", "«Что было» — ")}<b>{t("ekranda ko'rgan narsa", "то, что видели на экране")}</b>{t(", taxmin emas.", ", не догадка.")}</div></div>}
     {seg.v === 'met' && <div className="pg-three">{METHODS3.map(([h, tx, c], i) => <Card key={h} c={c} h={`${i + 1} · ${h}`}><p>{tx}</p><p style={{ marginTop: 4 }}>{t("shu paytda — buyurtma", "в этот момент — заказ")}</p></Card>)}</div>}
     {seg.v === 'belgi' && <Buz3 />}
@@ -121,10 +122,10 @@ function Screen4(p) {
   return <Lesson p={p} S={S4} scene={({ seg }) => <div style={{ display: 'grid', gap: 8 }}>
     <PanelView k={seg.v === 'p' ? '01-1' : seg.v === 'srv' ? '01-2' : '01-3'} small label="ws2-start" />
     <div style={{ display: 'grid', gap: 8 }}>
-      {seg.v === 'p' && <><PanelView k="01-2" small label={t("ws2-start · Ctrl+C dan keyin", "ws2-start · после Ctrl+C")} /><div className="mk-rule">{t("Server terminalida ", "В терминале сервера ")}<b>Ctrl+C</b>{t(" — belgi «Ulanmoqda…», ro'yxat ekranda qoladi. Shu payt Bobur botga yozdi.", " — знак «Ulanmoqda…», список остаётся на экране. В этот момент Бобур написал боту.")}</div></>}
+      {seg.v === 'p' && <><PanelView k="01-2" small label={t("ws2-start · Ctrl+C dan keyin", "ws2-start · после Ctrl+C")} /><div className="mk-rule">{t("Server terminalida ", "В терминале сервера ")}<b>Ctrl+C</b>{t(" — belgi «Ulanmoqda…», ro'yxat ekranda qoladi. Shu payt Bobur botga yozdi.", " — знак «Подключается…», список остаётся на экране. В этот момент Бобур написал боту.")}</div></>}
       {seg.v === 'srv' && <Term title={t("server logi · qayta ishga tushgandan keyin", "лог сервера · после перезапуска")} lines={SRV4B} />}
       {seg.v === 'p3' && <Term title={t("VS Code terminali · npm run live", "терминал VS Code · npm run live")} lines={T2} />}
-      {seg.v === 'db' && <><Card c={T.accent} h={t("Baza (psql)", "База (psql)")} hl><p><code>{BAZA4}</code></p></Card><Card c={T.ink3} h={t("Hodisa #2", "Событие #2")}><p>{KELDI4}</p></Card></>}
+      {seg.v === 'db' && <><Card c={T.accent} h={t("Baza (psql)", "База (psql)")} hl><p><code>{ruL(BAZA4)}</code></p></Card><Card c={T.ink3} h={t("Hodisa #2", "Событие #2")}><p>{ruL(KELDI4)}</p></Card></>}
     </div>
   </div>} />;
 }
@@ -142,7 +143,7 @@ function Time5({ res }) {
   const tk = [[90, ':30'], [224, ':33'], [358, ':36'], [492, ':39'], [626, ':42'], [760, ':45']];
   return <div className="z">
     <div className="w2-vw-card">
-      <svg viewBox="0 0 780 270" role="img" aria-label="server qayta yonishi vaqt o'qi">
+      <svg viewBox="0 0 780 270" role="img" aria-label={t("server qayta yonishi vaqt o'qi", 'ось времени перезапуска сервера')}>
         <rect x="397" y="28" width="98" height="206" fill="#FEE2E2" />
         <text x="446" y="22" textAnchor="middle" className="ss" fill="#B91C1C" fontWeight="700">{t("2,2 s — hodisa yo'qoldi", "2,2 s — событие потеряно")}</text>
         <line x1="90" y1="234" x2="760" y2="234" stroke="#9CA3AF" />
@@ -157,8 +158,8 @@ function Time5({ res }) {
         <text x="418" y="152" className="ss" fill="#9A3412">{t("order-changed yuborildi", "order-changed отправлено")}</text>
         <text x="8" y="206" className="ll">{t("Panel", "Панель")}</text>
         <line x1="112" y1="200" x2="497" y2="200" stroke="#9CA3AF" strokeWidth="4" strokeDasharray="8 6" />
-        <text x="230" y="190" textAnchor="middle" className="ss" fill="#4B5563">«Ulanmoqda…»</text>
-        <rect x="497" y="189" width="263" height="22" rx="5" fill="#BFDBFE" /><text x="628" y="205" textAnchor="middle" className="ss" fill="#1E3A8A">{t("«Ulangan» · ro'yxat: #1", "«Ulangan» · список: #1")}</text>
+        <text x="230" y="190" textAnchor="middle" className="ss" fill="#4B5563">{t('«Ulanmoqda…»', '«Подключается…»')}</text>
+        <rect x="497" y="189" width="263" height="22" rx="5" fill="#BFDBFE" /><text x="628" y="205" textAnchor="middle" className="ss" fill="#1E3A8A">{t("«Ulangan» · ro'yxat: #1", "«Подключено» · список: #1")}</text>
         <line x1="403" y1="141" x2="403" y2="186" stroke="#EA580C" strokeWidth="2" strokeDasharray="4 4" />
         <text x="410" y="178" className="ss" fill="#B91C1C" fontWeight="700">✕</text>
       </svg>
@@ -248,6 +249,6 @@ function Screen8(p) {
 //  9 · Amaliyot 1 — Offline bilan buzish va tuzatish
 // ============================================================
 const P9 = mkPractice(9, [[], [0, 1], [2, 3], []], {
-  code: [{ step: 3, file: F.html, lines: kod('HTML', rngIds(H.c0 - 1, H.c0 + 3, 'n'), H.c0 - 1, H.lo) }],
+  code: [{ step: 3, file: F.html, get lines() { return ruLines(kod('HTML', rngIds(H.c0 - 1, H.c0 + 3, 'n'), H.c0 - 1, H.lo)); } }], // F-1127-30: nusxa RU da ruscha izoh bilan
 });
 function ScreenP9(p) { return <Practice p={p} S={P9.S} steps={P9.steps} trouble={P9.trouble} proof={P9.proof} code={P9.code} tree={FILES()} />; }

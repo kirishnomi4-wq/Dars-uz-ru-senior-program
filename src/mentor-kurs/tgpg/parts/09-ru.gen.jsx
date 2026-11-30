@@ -1,18 +1,20 @@
 
 // ============================================================
 //  RU — AVTO: feedback/F-1029-02-mentor-kurs/dev/ru-qur.py (manba: ru/tgpg-*.json, ru/tgpg-sahna.js). M24: UZ bo'laklarga tegilmaydi.
-//  Uslub: «Вы», dasturlash atamalari inglizcha; kod va haqiqiy chiqishlar — loyihadagidek. QO'LDA TAHRIRLANMAYDI.
+//  Uslub: «Вы», dasturlash atamalari inglizcha; kod izohi va dastur yozuvlari — ru/kod/<dars>.json (ruKod, F-1127-30). QO'LDA TAHRIRLANMAYDI.
 // ============================================================
 
 // --- sahna (ru/tgpg-sahna.js) ---
 // TgPg · sahna ruschasi (M24): modul darajasidagi ro'yxatlar va ekran obyektlariga qo'shimcha. ru() bitta obyektga bir marta.
-// Bot xabarlari (b) va tugmalar — OrderBotNest ning haqiqiy matni, o'zgarmaydi; faqat izoh qatorlari (sep) tarjima qilinadi.
+// F-1127-30 (A): bot xabarlari (b), tugmalar (kb) va mijoz bosgan tugma (u) — RU da ruscha: ru/kod/tgpg.json, TgFlow ruL qiladi (_LUGAT.md).
+// Bu yerda — faqat izoh qatorlari (sep) va sahna ro'yxatlari.
 var RU_S = {
   S1: { plan: ['Проект и проблема', 'План и промпт', 'Подключение и каталог', 'Пользователь, state, корзина', 'Заказ и транзакция', 'Подготовка к классу'] },
 };
 ru(SVC2, [[null, 'товары и склад', null], [null, 'пользователь, роль, state', null], [null, 'корзина', null], [null, 'заказ, статус админа', null]]);
 ru(FLOW2, [null, null, null, null, null, null, null, null, null, [null, 'админ Жасур'], null, null, null]);
 ru(FLOW3B, [[null, 'сервер перезапустился'], null, null, null, null, [null, 'перезапуск в момент запроса телефона'], null, null]);
+ru(PART7, ['контекст', 'цель', 'условия', 'граница', 'ответ']); // F-1127-30: 7-ekran prompt qismlari yorlig'i (SUM28 bilan bir xil)
 ru(PROMPT1, [
   [null, 'Это проект NestJS + Telegraf (Telegram-бот заказов). Сейчас каталог, корзина, пользователи и заказы в памяти (Map и array) — при перезапуске сервера всё пропадает. Переносим их в PostgreSQL поэтапно.\n\n'],
   [null, 'Этап 1 — только подключение к базе и каталог:\n'],
@@ -23,12 +25,12 @@ ru(PROMPT1, [
 ru(FLOW11B, [[null, 'сервер перезапустился'], null, null]);
 ru(FLOW15, [null, null, [null, 'сервер перезапустился'], null, null]);
 ru(CHK24, [[null, null, 'объём = запрошенный этап (1145 строк — нет)'], null, [null, 'перезапуск', 'посреди разговора · smoke restart'], null, [null, 'много клиентов', 'smoke race · отмена дважды']]);
-ru(FOUND24, ['сделал работу, о которой не просили (22 файла)', 'не заметил промежуточного состояния', 'в проверке ушёл один запрос в Telegram (401)', 'в нашем коде: дважды «Bekor» → склад 2']);
+ru(FOUND24, ['сделал работу, о которой не просили (22 файла)', 'не заметил промежуточного состояния', 'в проверке ушёл один запрос в Telegram (401)', 'в нашем коде: дважды «Отменить» → склад 2']);
 ru(ADD25, [[null, 'практика, после того как AI написал'], ['/start дважды — SELECT count(*)', 'практика, проверка в Telegram'], ['перезапуск, когда спрошено имя', 'конец практики'], ['sslmode=require не удалять', 'шаг Neon'], ['файлы AI — git diff --stat', 'шаг Antigravity']]);
 ru(CARDS26, [
-  ['Бот не отвечает', 'Telegram ulanmadi: 401: Unauthorized (сервер «работает»)', 'токен — BotFather'],
-  ['Сервер не запускается', null, '.env'],
-  ['После перезапуска имя забыто', 'ошибки нет, «Salom! Ismingiz nima?»', 'state не пишется в базу — SELECT … FROM users'],
+  ['Бот не отвечает', 'Telegram не подключился: 401: Unauthorized, сервер «работает» (в терминале: Telegram ulanmadi)', 'токен — BotFather'],
+  ['Сервер не запускается', 'DATABASE_URL не найден. Впишите в .env URL от Neon (в терминале: DATABASE_URL topilmadi)', '.env'],
+  ['После перезапуска имя забыто', 'ошибки нет, «Здравствуйте! Как вас зовут?» (в Telegram: Salom! Ismingiz nima?)', 'state не пишется в базу — SELECT … FROM users'],
   ['Большой id', 'value "5123456789" is out of range for type integer · или duplicate key', 'bigint; сначала поиск или ON CONFLICT'],
 ]);
 ru(QA26, [
@@ -47,11 +49,11 @@ ru(SUM28, [
   { t: 'Пять проверок на каждом этапе: diff · build · перезапуск · psql · много клиентов (npm run smoke). Класс: m5-04 — \\d users, дважды /start, перезапуск, когда спрошено имя' },
 ]);
 ru(HOMEWORK28, [
-  { t: 'Своя копия — новый репозиторий на GitHub, выложите в него OrderBotNest (tgpg-done или ваш 4-й этап)' },
+  { t: 'Своя копия — новый репозиторий на GitHub, выложите в него OrderBotNest (tgpg-done или ваш 4-й этап)', c: ['git remote set-url origin <ваш репозиторий>', null] },
   { t: '/report — только для админа: число и сумма заказов за сегодня (CANCELLED не считается), топ-3 по order_items (JOIN, GROUP BY, SUM). Тот же SQL напишите сами в psql и сравните с ответом бота' },
   { t: 'Предупреждение — после COMMIT сообщение админу о товаре с остатком меньше 2; внутри транзакции запрос в Telegram не отправлять' },
   { t: 'Пять проверок — diff · build · перезапуск · psql · много клиентов' },
-  { t: 'README «Работа с AI»: промпт каждого этапа, где AI вышел за рамки, какие ошибки нашла проверка → git push → ссылка на репозиторий в домашнее задание на платформе' },
+  { t: 'README «Работа с AI»: промпт каждого этапа, где AI вышел за рамки, какие ошибки нашла проверка → git push → ссылка на репозиторий в домашнее задание на платформе', c: ['git add -A && git commit -m "report + предупреждение"', null] },
 ]);
 RU_S.SPOKEN = [['бэкслеша ', 'backslash '], ['Бэкслеш ', 'Backslash '], ['бэкслеш ', 'backslash ']];  // F-1109-01: ruscha ovoz → «Matn»da `\d products` kabi kod
 RU_S.TITLE = 'Бот заказов: переносим в базу вместе с AI';
@@ -86,20 +88,20 @@ entity описывает · миграция создаёт · таблица m
 ## Ловушки (все из настоящих запусков)
 промежуточное состояние: заказ в памяти, склад в базе → после перезапуска заказа нет, а склад уменьшен
 Telegram id > 2 147 483 647 → BIGINT; node-pg и TypeORM возвращают BIGINT строкой: "5123456789" === 5123456789 → false (в Mongoose number)
-колонка INTEGER → value "5123456789" is out of range for type integer, бот «Tushunmadim»
+колонка INTEGER → value "5123456789" is out of range for type integer, бот «Не понял» (Tushunmadim)
 сначала SELECT, потом INSERT — без UNIQUE в 19/20 попыток 2 строки → UNIQUE + INSERT … ON CONFLICT DO UPDATE (upsert Mongoose без unique index тоже 2 документа)
 findOneBy без блокировки → save: 1 планшет продан пятерым, CHECK молчит (0 не отрицательное) → lock: pessimistic_write или UPDATE … WHERE stock >= qty
 запрос после ошибки CHECK в транзакции → current transaction is aborted → проверка до UPDATE; CHECK — последний сторож
-дважды одновременно «Bekor» → склад вернулся дважды → строка заказа FOR UPDATE
+дважды одновременно «Отменить» (Bekor) → склад вернулся дважды → строка заказа FOR UPDATE
 ## Пять проверок
 diff · build (tsc, nest build) · перезапуск посреди разговора · psql (\\d, CHECK, bigint, SELECT) · много клиентов (npm run smoke -- race)
 ## Ошибки
-BOT_TOKEN topilmadi → .env · DATABASE_URL topilmadi → .env · Unable to connect … database "shop" does not exist → CREATE DATABASE shop · password authentication failed → пароль · Telegram ulanmadi: 401 → токен (сервер продолжает работать) · 409 Conflict → вторая копия (не проверено)
+BOT_TOKEN / DATABASE_URL не найден (topilmadi) → .env · Unable to connect … database "shop" does not exist → CREATE DATABASE shop · password authentication failed → пароль · Telegram не подключился: 401 (ulanmadi) → токен (сервер работает) · 409 Conflict → вторая копия (не проверено)
 ## Подготовка к классу (m5-04, 20 экранов)
 TelegramBotNest dars-03-done → dars-04-done · Neon (sslmode=require) · промпт Antigravity из 3 строк · synchronize: true · вы добавляете: \\d users (bigint), дважды /start, перезапуск, когда спрошено имя, git diff --stat
 ## Ваше домашнее задание (60–90 минут)
 /report (JOIN + GROUP BY + SUM, без CANCELLED) + предупреждение о малом остатке (после COMMIT) + пять проверок + README «Работа с AI» → GitHub → ссылка на репозиторий на платформу`;
-// 2-tur (05.11): skaner tuzatilgandan keyin topilgan modul ro'yxatlari. Bot xabarlari — haqiqiy chiqish, o'zgarmaydi; faqat 'sep' izohlari
+// 2-tur (05.11): skaner tuzatilgandan keyin topilgan modul ro'yxatlari — faqat 'sep' izohlari (bot xabarlari — ru/kod/tgpg.json, F-1127-30)
 ru(FLOW3A, [[null, '1-й процесс']]);
 ru(FLOW11A, [[null, 'после 1-го этапа']]);
 ru(FLOW15B, [[null, 'после 2-го этапа (корзина ещё в памяти)']]);
@@ -223,15 +225,15 @@ const RU_MDT = {
    },
    {
     "t": ".env — впишите BOT_TOKEN (BotFather) и ADMIN_TELEGRAM_IDS (@userinfobot), потом запустите",
-    "exp": "Server 3000-portda ishlayapti · Telegram bot ulandi"
+    "exp": "Сервер работает на порту 3000 · Telegram-бот подключён (в терминале: Server 3000-portda ishlayapti · Telegram bot ulandi)"
    },
    {
-    "t": "Поток бота — в Telegram: /start → /catalog → ▶ → товар → /cart → «✅ Buyurtma berish» → телефон → /orders",
-    "exp": "«Buyurtma #1 qabul qilindi!» · кнопки админа"
+    "t": "Поток бота — в Telegram: /start → /catalog → ▶ → товар → /cart → «✅ Оформить заказ» (в Telegram: Buyurtma berish) → телефон → /orders",
+    "exp": "«Заказ #1 принят!» (в Telegram: Buyurtma #1 qabul qilindi!) · кнопки админа"
    },
    {
     "t": "Перезапуск — положите товар в корзину, остановите сервер и включите снова, в Telegram /cart и /orders",
-    "exp": "«Savat bo'sh…» · «Hozircha buyurtma yo'q.» · NATIJA: 0/3"
+    "exp": "«Корзина пуста…» (в Telegram: Savat bo'sh…) · «Заказов пока нет.» (Hozircha buyurtma yo'q.) · ИТОГ: 0/3 (в терминале: NATIJA: 0/3)"
    }
   ],
   "proof": {
@@ -241,11 +243,11 @@ const RU_MDT = {
   },
   "trouble": [
    [
-    "BOT_TOKEN topilmadi",
+    "BOT_TOKEN не найден (в терминале: BOT_TOKEN topilmadi)",
     "нет .env или он пустой — cp .env.example .env, впишите токен"
    ],
    [
-    "Server … ishlayapti и Telegram ulanmadi: 401: Unauthorized",
+    "Сервер … работает и Telegram не подключился: 401: Unauthorized (в терминале: Server … ishlayapti · Telegram ulanmadi)",
     "неверный токен; сервер работает, бот не отвечает — получите заново в BotFather"
    ],
    [
@@ -253,7 +255,7 @@ const RU_MDT = {
     "с этим токеном работает вторая копия — остановите старый терминал (⚠ из документации Telegram, не проверено — нужен настоящий токен)"
    ],
    [
-    "/orders → «faqat admin uchun»",
+    "/orders → «только для админа» (в Telegram: faqat admin uchun)",
     "в ADMIN_TELEGRAM_IDS другой id — впишите число из @userinfobot"
    ],
    [
@@ -435,7 +437,12 @@ const RU_MDT = {
    },
    {
     "t": "Правило и commit",
-    "exp": "violates check constraint · 6"
+    "exp": "violates check constraint · 6",
+    "cmds": [
+     null,
+     null,
+     "git add -A && git commit -m \"этап 1: каталог\""
+    ]
    }
   ],
   "proof": {
@@ -523,7 +530,7 @@ const RU_MDT = {
     "Посмотрим на state. State — то, что бот запомнил о пользователе: на каком шаге он стоит. У нашего бота их два: IDLE, то есть обычный, и WAITING PHONE, то есть ждём телефон. Когда клиент нажимает «оформить заказ», state становится WAITING PHONE."
    ],
    "b": [
-    "После перезапуска пришёл номер — <b>бот узнал в нём телефон</b>, не сказал «Tushunmadim»",
+    "После перезапуска пришёл номер — <b>бот узнал в нём телефон</b>, не сказал «Не понял»",
     "Бобур нажал «оформить заказ», бот спросил телефон. В этот момент сервер перезапустился. Бобур написал номер. Так как state в базе, бот узнал в номере телефон и создал заказ. Если бы state был в памяти, бот сказал бы «не понял»."
    ],
    "c": [
@@ -549,7 +556,7 @@ const RU_MDT = {
    "Жасур видит заказы — id 111 верный",
    "Сервер не запустится — tsc отклонит тип",
    "База выдаст ошибку — id запрошен строкой",
-   "Выйдет «faqat admin uchun» — \"111\" !== 111"
+   "Выйдет «только для админа» — \"111\" !== 111"
   ],
   "wrong": {
    "0": "Из базы приходит строка: \"111\" — не число.",
@@ -593,8 +600,8 @@ const RU_MDT = {
     "exp": "UNIQUE · одна строка, qty 3"
    },
    {
-    "t": "Перезапуск — нажмите «✅ Buyurtma berish»; когда спросят телефон, посмотрите state; перезапустите сервер и отправьте номер",
-    "exp": "WAITING_PHONE · «Buyurtma #… qabul qilindi!»"
+    "t": "Перезапуск — нажмите «✅ Оформить заказ» (в Telegram: Buyurtma berish); когда спросят телефон, посмотрите state; перезапустите сервер и отправьте номер",
+    "exp": "WAITING_PHONE · «Заказ #… принят!» (в Telegram: Buyurtma #… qabul qilindi!)"
    }
   ],
   "proof": {
@@ -605,7 +612,7 @@ const RU_MDT = {
   "trouble": [
    [
     "telegram_id — integer",
-    "AI выбрал неверный тип — новая миграция: ALTER COLUMN … TYPE BIGINT; при большом id в терминале value \"5123456789\" is out of range for type integer, бот говорит «Tushunmadim»"
+    "AI выбрал неверный тип — новая миграция: ALTER COLUMN … TYPE BIGINT; при большом id в терминале value \"5123456789\" is out of range for type integer, бот говорит «Не понял» (в Telegram: Tushunmadim)"
    ],
    [
     "/start дважды — две строки",
@@ -616,15 +623,15 @@ const RU_MDT = {
     "добавляется, не поискав — ON CONFLICT (экран 14)"
    ],
    [
-    "После перезапуска «Tushunmadim»",
+    "После перезапуска «Не понял» (в Telegram: Tushunmadim)",
     "state не записан в базу или не читается — SELECT state …"
    ],
    [
-    "После перезапуска «Savat bo'sh»",
+    "После перезапуска «Корзина пуста» (в Telegram: Savat bo'sh)",
     "корзина ещё в памяти — выполнен ли 3-й промпт"
    ],
    [
-    "Админ /orders — «faqat admin uchun»",
+    "Админ /orders — «только для админа» (в Telegram: faqat admin uchun)",
     "\"111\" === 111 (экран 16) — тип"
    ]
   ]
@@ -653,7 +660,7 @@ const RU_MDT = {
  },
  "19": {
   "kicker": "Этап 5 · внутри",
-  "title": "На складе один планшет, два клиента одновременно нажали «Buyurtma berish»: одному продаётся, второй получает понятное сообщение",
+  "title": "На складе один планшет, два клиента одновременно нажали «Оформить заказ»: одному продаётся, второй получает понятное сообщение",
   "seg": {
    "a": [
     "Проверка: на складе <b>остался один планшет, две транзакции начинаются одновременно</b>",
@@ -765,24 +772,24 @@ const RU_MDT = {
    },
    {
     "t": "Пять клиентов",
-    "exp": "✓ ortiqcha sotilmadi (sotildi/ombor): 1/0  1/0  1/0",
+    "exp": "✓ нет лишних продаж (продано/склад): 1/0  1/0  1/0 (в терминале: ✓ ortiqcha sotilmadi (sotildi/ombor))",
     "cmds": [
      "npm run smoke -- race (во временной базе, ваша база не меняется)"
     ]
    },
    {
-    "t": "Отмена — как админ в /orders дважды нажмите «❌ Bekor», посмотрите остаток, commit",
-    "exp": "1-й «Bekor qilingan», 2-й «allaqachon bekor qilingan» · 1"
+    "t": "Отмена — как админ в /orders дважды нажмите «❌ Отменить» (в Telegram: Bekor), посмотрите остаток, commit",
+    "exp": "1-й «Отменён», 2-й «уже отменён» · 1 (в Telegram: Bekor qilingan · allaqachon bekor qilingan)"
    }
   ],
   "proof": {
    "label": "Сообщение, пришедшее второму клиенту",
    "placeholder": "скопируйте из результата smoke",
-   "wrong": "Обоим пришло \"qabul qilindi\"? Тогда блокировки нет — экран 20: посмотрите, как читается остаток внутри place."
+   "wrong": "Обоим пришло «принят» (в терминале: qabul qilindi)? Тогда блокировки нет — экран 20: посмотрите, как читается остаток внутри place."
   },
   "trouble": [
    [
-    "✗ ortiqcha sotilmadi (например 5/0)",
+    "✗ нет лишних продаж (например 5/0) (в терминале: ✗ ortiqcha sotilmadi)",
     "чтение без блокировки (экраны 20, 22) — AI: «заблокируй строку через FOR UPDATE или UPDATE … WHERE stock >= qty»"
    ],
    [
@@ -827,7 +834,7 @@ const RU_MDT = {
  },
  "25": {
   "kicker": "Этап 6 · подготовка к классу",
-  "eyebrow": "m5-04 · «Bot eslab qoladi»",
+  "eyebrow": "m5-04 · «Бот запоминает»",
   "title": "Урок ученика: одна таблица users, Neon и промпт из трёх строк — маленький вариант пути, который вы знаете",
   "seg": {
    "a": [
@@ -857,7 +864,7 @@ const RU_MDT = {
     "Теперь посмотрим четыре ситуации, которые обязательно возникнут на уроке ученика. Две приходят с сообщением, две без. Все вы сегодня видели сами, поэтому скажу коротко."
    ],
    "b": [
-    "401 и <code>DATABASE_URL topilmadi</code> — <b>узнаются по сообщению сразу</b>",
+    "401 и <code>DATABASE_URL не найден</code> — <b>узнаются по сообщению сразу</b>",
     "Первая: сервер говорит, что работает, но бот не отвечает, в терминале четыреста один. Неверный токен. Вторая: сервер вообще не запускается, database url не найден. Нет env-файла или адрес не записан."
    ],
    "c": [
@@ -1012,3 +1019,5 @@ function yakRu(passed, segs) {
   ru(P23.proof, RU_MDT[23].proof);
   ru(FINAL, RU_MDT[27].final);
 })();
+// --- kod va dastur yozuvlari (ru/kod/tgpg.json) ---
+ruKod({"line": {"  // telegramId → foydalanuvchi. Xotirada: server qayta ishga tushsa bo'shaydi.": "  // telegramId → пользователь. В памяти: при перезапуске сервера очищается.", "    const bor = this.users.get(from.id);": "    const bor = this.users.get(from.id);", "    if (bor) return bor;": "    if (bor) return bor;", "  // Buyurtmalar ro'yxati xotirada; id oddiy hisoblagich": "  // Список заказов в памяти; id — простой счётчик", "// Katalog hozircha koddagi ro'yxat. Narx so'mda, stock — omborda nechta.": "// Каталог пока — список в коде. Цена в сумах, stock — сколько на складе.", "  { id: 1, name: 'Klaviatura', price: 120000, stock: 8 },": "  { id: 1, name: 'Klaviatura', price: 120000, stock: 8 },", "  { id: 2, name: 'Sichqoncha', price: 75000, stock: 15 },": "  { id: 2, name: 'Sichqoncha', price: 75000, stock: 15 },", "  { id: 3, name: 'Quloqchin', price: 95000, stock: 5 },": "  { id: 3, name: 'Quloqchin', price: 95000, stock: 5 },", "  { id: 4, name: 'Kolonka', price: 50000, stock: 10 },": "  { id: 4, name: 'Kolonka', price: 50000, stock: 10 },", "  { id: 5, name: 'Planshet', price: 300000, stock: 3 },": "  { id: 5, name: 'Planshet', price: 300000, stock: 3 },", "  { id: 6, name: \"O'yinchoq\", price: 30000, stock: 4 },": "  { id: 6, name: \"O'yinchoq\", price: 30000, stock: 4 },", "      CONSTRAINT \"stock_nonneg\" CHECK (\"stock\" >= 0)": "      CONSTRAINT \"stock_nonneg\" CHECK (\"stock\" >= 0)", "// products — PG-2 darsidagi jadvalning o'zi: id, name, price, stock": "// products — та же таблица, что в уроке PG-2: id, name, price, stock", "  price: number; // so'm": "  price: number; // сум", "  stock: number; // omborda nechta; bazada CHECK (stock >= 0)": "  stock: number; // сколько на складе; в базе CHECK (stock >= 0)", "  // Telegram id 32 bitga sig'maydi (5 123 456 789) — BIGINT.": "  // Telegram id не помещается в 32 бита (5 123 456 789) — BIGINT.", "  // node-pg BIGINT'ni MATN qilib qaytaradi, shuning uchun tipi string.": "  // node-pg возвращает BIGINT СТРОКОЙ, поэтому тип string.", "  // Suhbat qaysi bosqichda — bazada, server qayta ishga tushsa ham qoladi": "  // На каком шаге диалог — в базе, сохраняется и после перезапуска сервера", "  // Bitta so'rov: yo'q bo'lsa INSERT, bor bo'lsa qty + 1 (ON CONFLICT — UNIQUE (user_id, product_id) ustiga)": "  // Один запрос: нет — INSERT, есть — qty + 1 (ON CONFLICT — по UNIQUE (user_id, product_id))", "    if (!user.phone) throw new Error(\"Telefon raqami yo'q\");": "    if (!user.phone) throw new Error(\"Нет телефона\");", "    if (cart.length === 0) throw new Error(\"Savat bo'sh\");": "    if (cart.length === 0) throw new Error(\"Корзина пуста\");", "        // 1) Qatorni qulflab o'qiymiz (SELECT ... FOR UPDATE): ikkinchi mijoz shu qatorni biz tugatguncha kutadi": "        // 1) Читаем строку с блокировкой (SELECT ... FOR UPDATE): второй клиент ждёт эту строку, пока мы не закончим", "        if (!p) throw new Error(`Mahsulot topilmadi: ${c.product.name}`);": "        if (!p) throw new Error(`Товар не найден: ${c.product.name}`);", "          throw new Error(`${p.name}: omborda faqat ${p.stock} ta qoldi`);": "          throw new Error(`${p.name}: на складе осталось только ${p.stock}`);", "        // 2) Ayiramiz. Bazadagi CHECK (stock >= 0) — oxirgi qo'riqchi: kod xato qilsa ham manfiy bo'lmaydi.": "        // 2) Вычитаем. CHECK (stock >= 0) в базе — последний сторож: даже если код ошибётся, минуса не будет.", "        //    Diqqat: tranzaksiya ichida xato chiqsa, keyingi so'rovlar ham rad etiladi": "        //    Внимание: если в транзакции ошибка, следующие запросы тоже отклоняются", "        //    («current transaction is aborted») — faqat ROLLBACK qoladi.": "        //    («current transaction is aborted») — остаётся только ROLLBACK.", "// Bitta ulanish sozlamasi — ham Nest (DatabaseModule), ham typeorm CLI (migration:run) shuni ishlatadi": "// Одна настройка подключения — её используют и Nest (DatabaseModule), и typeorm CLI (migration:run)", "  synchronize: false, // jadvallar faqat migratsiya bilan o'zgaradi": "  synchronize: false, // таблицы меняются только миграциями", "        // 1) Mahsulotni o'qiymiz va omborda yetarlimi — tekshiramiz": "        // 1) Читаем товар и проверяем, хватает ли на складе", "Buyurtma #1 qabul qilindi! Jami: 220 000 so'm": "Заказ #1 принят! Итого: 220 000 сум", "Katalog (1/3-sahifa). Qo'shish uchun mahsulotni bosing:": "Каталог (страница 1/3). Нажмите на товар, чтобы добавить:", "Klaviatura · 120 000 so'm": "Klaviatura · 120 000 сум", "Sichqoncha · 75 000 so'm": "Sichqoncha · 75 000 сум", "[Kolonka · 50 000 so'm] ×2": "[Kolonka · 50 000 сум] ×2", "Kolonka savatga qo'shildi (2 ta).": "Kolonka — добавлено в корзину (2 шт.).", "Sichqoncha savatga qo'shildi (1 ta).": "Sichqoncha — добавлено в корзину (1 шт.).", "[\u2705 Buyurtma berish]": "[\u2705 Оформить заказ]", "Buyurtma uchun telefon raqamingizni yozing (masalan, +998901234567):": "Для заказа напишите номер телефона (например, +998901234567):", "Buyurtma #1 qabul qilindi! … Jami: 220 000 so'm": "Заказ #1 принят! … Итого: 220 000 сум", "\ud83c\udd95 Yangi buyurtma #1 — Aziza, 220 000 so'm. /orders": "\ud83c\udd95 Новый заказ #1 — Aziza, 220 000 сум. /orders", "[\u2705 Tasdiqlash]": "[\u2705 Подтвердить]", "Buyurtmangiz #1: \u2705 Tasdiqlangan": "Ваш заказ #1: \u2705 Подтверждён", "[Klaviatura] → [Kolonka] ×2 → telefon": "[Klaviatura] → [Kolonka] ×2 → телефон", "/orders (admin) → [\u2705 Tasdiqlash]": "/orders (админ) → [\u2705 Подтвердить]", "Savat bo'sh. /catalog dan mahsulot tanlang.": "Корзина пуста. Выберите товар в /catalog.", "/orders (admin)": "/orders (админ)", "Hozircha buyurtma yo'q.": "Заказов пока нет.", "Tushunmadim. /help ni bosing.": "Не понял. Нажмите /help.", "/start → [Sichqoncha] → [\u2705 Buyurtma berish]": "/start → [Sichqoncha] → [\u2705 Оформить заказ]", "Buyurtma #1 qabul qilindi!\n• Sichqoncha × 1 = 75 000 so'm": "Заказ #1 принят!\n• Sichqoncha × 1 = 75 000 сум", "Buyurtma berilmadi: Savat bo'sh": "Заказ не оформлен: Корзина пуста", "Buyurtma #1 qabul qilindi!": "Заказ #1 принят!", "Buyurtma berilmadi: SINOV: order_items yozilmadi": "Заказ не оформлен: ТЕСТ: order_items не записан", "Aziza: [\u2705 Buyurtma berish]   ·   Bobur: [\u2705 Buyurtma berish]": "Aziza: [\u2705 Оформить заказ]   ·   Bobur: [\u2705 Оформить заказ]", "Aziza ← Buyurtma #4 qabul qilindi!": "Aziza ← Заказ #4 принят!", "Bobur ← Buyurtma berilmadi: Planshet: omborda faqat 0 ta qoldi": "Bobur ← Заказ не оформлен: Planshet: на складе осталось только 0", "Bobur ← omborda faqat 0 ta qoldi": "Bobur ← на складе осталось только 0", "6 ta · UNIQUE · CHECK": "6 шт. · UNIQUE · CHECK", "BIGINT · state bazada": "BIGINT · state в базе", "Planshet · sotildi 1 / 0": "Planshet · продано 1 / 0", "Katalogni postgresqlga ko'chirib ber, TypeORM ishlat. .env da DATABASE_URL bor.": "Перенеси каталог в postgresql, используй TypeORM. В .env есть DATABASE_URL.", "jarayon 276989: Buyurtma #1 qabul qilindi! · Kolonka stock = 8": "процесс 276989: Заказ #1 принят! · Kolonka stock = 8", "jarayon 277003 (qayta ishga tushdi): Kolonka stock = 10": "процесс 277003 (перезапущен): Kolonka stock = 10", " (15 fayl, shundan package-lock.json 536 qator)": " (15 файлов, из них package-lock.json — 536 строк)", "Seed: 6 ta mahsulot qo'shildi, 0 tasi bazada bor edi.": "Seed: добавлено 6 товаров, 0 уже были в базе.", "Seed: 0 ta mahsulot qo'shildi, 6 tasi bazada bor edi.": "Seed: добавлено 0 товаров, 6 уже были в базе.", "$ node sinov-typeorm.js   # TypeORM": "$ node sinov-typeorm.js   # TypeORM", "# avval SELECT, keyin INSERT — UNIQUE yo'q, 20 urinish × 2 parallel bosish:": "# сначала SELECT, потом INSERT — UNIQUE нет, 20 попыток × 2 параллельных нажатия:", "2 qator chiqqan urinishlar: 19/20": "попыток, где вышло 2 строки: 19/20", "# UNIQUE (user_id, product_id) bor:": "# UNIQUE (user_id, product_id) есть:", "# INSERT … ON CONFLICT … DO UPDATE SET qty = qty + 1 (2 parallel):": "# INSERT … ON CONFLICT … DO UPDATE SET qty = qty + 1 (2 параллельно):", "  // raw = this.ds.query — natija turi any": "  // raw = this.ds.query — тип результата any", "(tsc: xato yo'q)": "(tsc: ошибок нет)", "Jasur (id 111, ADMIN_TELEGRAM_IDS=111): /orders → bot: Bu buyruq faqat admin uchun.": "Jasur (id 111, ADMIN_TELEGRAM_IDS=111): /orders → бот: Эта команда только для админа.", "oldin  · products Klaviatura 8, Kolonka 10 · orders 0 · cart_items 2": "до     · products Klaviatura 8, Kolonka 10 · orders 0 · cart_items 2", "error: error: SINOV: order_items yozilmadi": "error: error: ТЕСТ: order_items не записан", "bot: Buyurtma berilmadi: SINOV: order_items yozilmadi": "бот: Заказ не оформлен: ТЕСТ: order_items не записан", "keyin  · products Klaviatura 8, Kolonka 10 · orders 0 · cart_items 2": "после  · products Klaviatura 8, Kolonka 10 · orders 0 · cart_items 2", "  \u2713 ortiqcha sotilmadi (sotildi/ombor): 1/0  1/0  1/0": "  \u2713 нет лишних продаж (продано/склад): 1/0  1/0  1/0", "\u2713 ortiqcha sotilmadi (sotildi/ombor): 1/0  1/0  1/0": "\u2713 нет лишних продаж (продано/склад): 1/0  1/0  1/0", "  \u2713 ikki marta bir vaqtda bekor — ombor bir marta qaytdi: 0 → 1": "  \u2713 две одновременные отмены — склад вернулся один раз: 0 → 1", "# 5 xaridor, 1 ta Planshet, bir vaqtda checkout — 5 raund": "# 5 покупателей, 1 Planshet, одновременный checkout — 5 раундов", "buzuq (findOneBy → if → save):  sotildi/ombor  1/0  5/0  5/0  5/0  5/0": "сломанный (findOneBy → if → save):  продано/склад  1/0  5/0  5/0  5/0  5/0", "  \u2717 ortiqcha sotilmadi (sotildi/ombor): 4/0  5/0  5/0": "  \u2717 нет лишних продаж (продано/склад): 4/0  5/0  5/0", "tgpg-done (lock: pessimistic_write):  sotildi/ombor  1/0  1/0  1/0  1/0  1/0": "tgpg-done (lock: pessimistic_write):  продано/склад  1/0  1/0  1/0  1/0  1/0", "Aziza: [\u2705 Buyurtma berish]     # 4 ta Planshet, omborda 3 ta": "Aziza: [\u2705 Оформить заказ]     # 4 Planshet, на складе 3", "  bot → Aziza: Buyurtma berilmadi: current transaction is aborted, commands ignored until end of transaction block": "  бот → Aziza: Заказ не оформлен: current transaction is aborted, commands ignored until end of transaction block", "$ npm run smoke        # tgpg-done, birinchi yurish": "$ npm run smoke        # tgpg-done, первый запуск", "  \u2717 ikki marta bekor — ombor bir marta qaytdi: 2": "  \u2717 две отмены — склад вернулся один раз: 2", "$ npm run smoke        # FOR UPDATE qo'shilgach": "$ npm run smoke        # после добавления FOR UPDATE", "NATIJA: 5/5 \u2713": "ИТОГ: 5/5 \u2713"}, "frag": [[" so'm", " сум"]]});

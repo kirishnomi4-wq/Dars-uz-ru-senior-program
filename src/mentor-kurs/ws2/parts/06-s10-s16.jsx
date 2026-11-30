@@ -139,6 +139,6 @@ const CL = { r0: lineN('CLIENT', /async function royxat\(\)/), c0: lineN('CLIENT
 CL.end = lineN('CLIENT', /^\}\);$/, CL.c0);
 const BZ = { a: lineN('BUZISH', /^\| № \|/), b: lineN('BUZISH', /^\| 3 \|/) };
 const P16 = mkPractice(16, [[], [0, 1], [2, 3], []], {
-  code: [{ step: 0, file: F.cli, lines: kod('CLIENT', {}, CL.r0 - 1, CL.end) }, { step: 3, file: F.buz, lines: kod('BUZISH', {}, BZ.a, BZ.b), copy: false }],
+  code: [{ step: 0, file: F.cli, get lines() { return ruLines(kod('CLIENT', {}, CL.r0 - 1, CL.end)); } }, { step: 3, file: F.buz, lines: kod('BUZISH', {}, BZ.a, BZ.b), copy: false }], // F-1127-30: nusxa RU da ruscha
 });
 function ScreenP16(p) { return <Practice p={p} S={P16.S} steps={P16.steps} trouble={P16.trouble} proof={P16.proof} code={P16.code} tree={FILES()} />; }

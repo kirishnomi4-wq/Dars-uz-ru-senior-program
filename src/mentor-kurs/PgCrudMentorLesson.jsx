@@ -14,7 +14,7 @@ import { useAudio, useSfx, useNextLessonAccess } from '@lesson/runtime';
 const UZ = "[O'zbekcha tallaffuz] ";
 const RU_MARK = '[Русское произношение] ';
 
-// UZ-RU (F-1030-38). Ikki yo'l:
+// UZ-RU (F-1030-38). Uch yo'l:
 // 1) t(uz, ru) — sahna va dvigateldagi yozuv uchun; faqat render ichida chaqiriladi (modul darajasida EMAS).
 // 2) Ekran ma'lumotlari (S, kod satrlari, qadamlar, uyga vazifa) o'zbekcha holicha qoladi; ruschasi parts/08-ru.jsx da
 //    ru(obj, {…}) bilan ro'yxatga olinadi. setLang('ru') ildizda bir marta ishlaydi: o'zbekcha nusxa saqlanadi va
@@ -26,6 +26,36 @@ const t = (uz, ru) => (LANG === 'ru' && ru != null ? ru : uz);
 const RU_OF = new Map();
 const UZ_OF = new Map();
 const ru = (obj, tr) => { RU_OF.set(obj, tr); return obj; };
+// 3) F-1127-30 (M24.3): kod oynasi, terminal va dastur yozuvlari (bot, panel, xato matni) — satr-lug'at. Dars o'z lug'atini
+//    09-ru.gen.jsx da ruKod({ line: {uz: ru}, frag: [[uz, ru]] }) bilan beradi (manba ru/kod/<dars>.json).
+//    ruT(s) — ruscha satr yoki null: butun satr aniq → vaqt belgisisiz (12:34:56[.789] …) → satr ichidagi bo'laklar (uzunidan qisqasiga).
+//    ruL(s) — render paytida (JSX matni). Highlighter o'z HTML'ini manbasi bilan ruHl(fn, src, h) orqali qayd qiladi; html()
+//    render paytida (LANG = ru) ruschasini hisoblaydi (hRu) — modul darajasida hisoblangan kod/terminal satrlari ham almashadi.
+//    Ma'lumot o'zbekcha qoladi: regex, kalit, satr raqami unga qarab ishlaydi.
+const RU_LINE = new Map();
+let RU_FRAG = [];
+const RU_SRC = new Map();
+const RU_HTML = new Map();
+function ruKod(dict) {
+  Object.keys(dict.line || {}).forEach((k) => { RU_LINE.set(k, dict.line[k]); });
+  RU_FRAG = RU_FRAG.concat(dict.frag || []).sort((a, b) => b[0].length - a[0].length);
+  RU_HTML.clear();
+}
+function ruT(s) {
+  if (typeof s !== 'string' || !s) return null;
+  if (RU_LINE.has(s)) return RU_LINE.get(s);
+  const m = /^(\d\d:\d\d:\d\d(?:\.\d+)? )(.*)$/.exec(s);
+  if (m && RU_LINE.has(m[2])) return m[1] + RU_LINE.get(m[2]);
+  const o = RU_FRAG.reduce((a, p) => (a.indexOf(p[0]) >= 0 ? a.split(p[0]).join(p[1]) : a), s);
+  return o !== s ? o : null;
+}
+function ruL(s) { if (LANG !== 'ru') return s; const r = ruT(s); return r == null ? s : r; }
+function ruHl(fn, src, h) { if (typeof h === 'string') RU_SRC.set(h, [fn, src]); return h; }
+function hRu(h) {
+  if (LANG !== 'ru' || typeof h !== 'string' || !RU_SRC.has(h)) return h;
+  if (!RU_HTML.has(h)) { const [fn, src] = RU_SRC.get(h); const r = ruT(src); RU_HTML.set(h, r != null && r !== src ? fn(r) : h); }
+  return RU_HTML.get(h);
+}
 const isPlain = (x) => x && typeof x === 'object' && !React.isValidElement(x);
 const snap = (x) => (Array.isArray(x) ? x.map(snap) : isPlain(x) ? Object.keys(x).reduce((o, k) => { o[k] = snap(x[k]); return o; }, {}) : x); // reduce — .oz.jsx Chrome 70 ga mos
 function ruMerge(b, r) {
@@ -383,7 +413,7 @@ function useCss() {
 // ============================================================
 //  DVIGATEL — segment-qadam, sahna qobig'i, umumiy komponentlar
 // ============================================================
-const html = (s) => ({ __html: s });
+const html = (s) => ({ __html: hRu(s) }); // F-1127-30: RU da highlighter HTML ruschasi (RU_HTML)
 // F-1102-22 (M40): chap panel gapining uzunligi — CSS `.mk-key[data-len]` shu bilan o'lchamni moslaydi (teglarsiz belgi soni)
 const lenTag = (s) => {
   if (typeof s !== 'string') return undefined;
@@ -418,7 +448,8 @@ const voice = (t) => {
   EN_PHRASES.forEach((re) => { out = out.replace(re, (m) => { keep.push(m); return `\u0000${keep.length - 1}\u0000`; }); });
   return (LANG === 'ru' ? RU_MARK : UZ) + out.replace(/\u0000(\d+)\u0000/g, (_, i) => `[English pronunciation] ${keep[i]} [end]`);
 };
-const HELP_ROW = ['Hech biri emas', "Skrinshot + xato matnini mentor-kurs Telegram guruhiga yuboring; darsni to'xtatmang, keyingi ekranga o'ting"];
+// F-1127-30: render paytida (t modul darajasida RU'da o'zbekcha qolardi)
+const HELP_ROW = () => [t('Hech biri emas', 'Ничего не подошло'), t("Skrinshot + xato matnini mentor-kurs Telegram guruhiga yuboring; darsni to'xtatmang, keyingi ekranga o'ting", 'Скриншот и текст ошибки отправьте в Telegram-группу курса для менторов; урок не останавливайте, переходите к следующему экрану')];
 const vis = (at, beat) => at == null || at <= beat;
 
 // useAudio(segments) → currentId. Qadam faqat oldinga o'sadi. `ask` segmenti: ovoz savol beradi va
@@ -581,7 +612,7 @@ function CodePanel({ file, lines, beat = 99, focus = [], numbers = true, style, 
           const hl = anyFocus && l.id && focus.includes(l.id);
           const mk = marks[i] || '';
           const cls = `mk-ln${v ? ' in' : ''}${hl ? ' hl' : (anyFocus && v && !l.keep ? ' dim' : '')}${l.gone ? ' gone' : ''}${l.neu ? ' new' : ''}${onLine ? ' clk' : ''}${mk ? ' ' + mk : ''}`;
-          return <div key={i} className={cls} data-at={l.at} onClick={onLine ? () => onLine(i, l) : undefined}>{numbers && <span className="n">{l.n != null ? l.n : i + 1}</span>}<span dangerouslySetInnerHTML={html(l.h)} /></div>;
+          return <div key={i} className={cls} data-at={l.at} onClick={onLine ? () => onLine(i, l) : undefined}>{numbers && <span className="n">{l.n != null ? l.n : i + 1}</span>}<span dangerouslySetInnerHTML={l.asl ? { __html: l.h } : html(l.h)} /></div>;
         })}
       </div>
     </div>
@@ -782,7 +813,9 @@ function CopyBtn({ text }) {
   const [ok, setOk] = useState(false);
   return <button className="mk-copy" onClick={() => { try { navigator.clipboard.writeText(text); setOk(true); setTimeout(() => setOk(false), 1200); } catch (e) {} }}>{ok ? t('nusxalandi', 'скопировано') : t('nusxalash', 'копировать')}</button>;
 }
-const plain = (lines) => lines.map((l) => l.h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\\`/g, '`').replace(/\\\$/g, '$')).join('\n');
+// F-1127-30: RU da ruscha nusxa — hRu bosilgan paytda LANG ga qarab (o'zbekchada o'zgarmaydi). `asl: true` qator —
+// mentor haqiqiy loyihaga yozadigan qiymat (test kutgan so'm, tugma matni): ekranda ham, nusxada ham asl holida (CodePanel bilan bir xil)
+const plain = (lines) => lines.map((l) => (l.asl ? l.h : hRu(l.h)).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\\`/g, '`').replace(/\\\$/g, '$')).join('\n');
 // «Boshqacha chiqdimi?» oynasi (F-1102-12): sahifa ustida, orqa fon xiralashadi; ✕ / tashqarini bosish / Esc — yopadi
 function TroubleModal({ rows, onClose }) {
   useEffect(() => {
@@ -810,15 +843,16 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
   const { seg, beat } = b;
   const [checked, setChecked] = useState(p.stored && p.stored.checked ? p.stored.checked : []);
   const [proofVal, setProofVal] = useState(p.stored && p.stored.proof ? p.stored.proof : '');
-  const [openFile, setOpenFile] = useState(null);
+  // F-1127-30 (3A): ochiq namuna — fayl va qadam; bitta faylga bir necha qadam namunasi tushsa, har tugma o'z qadamini ochadi
+  const [open, setOpen] = useState(null);
   const [tOpen, setTOpen] = useState(false); // F-1031-03: «Boshqacha chiqdimi?» jadvali yopiq, bosilganda ochiladi
   const proofOk = !proof || proof.check(proofVal.trim());
   const report = (n, pv) => p.onAnswer({ type: 'practice', checked: n, proof: pv, proofOk: !proof || proof.check(pv.trim()), done: n.length === steps.length && (!proof || proof.check(pv.trim())) });
   const toggle = (i) => { const n = checked.includes(i) ? checked.filter((x) => x !== i) : [...checked, i]; setChecked(n); report(n, proofVal); };
   const onProof = (v) => { setProofVal(v); report(checked, v); };
   const allDone = checked.length === steps.length && proofOk;
-  const rows = trouble ? [...trouble, HELP_ROW] : [HELP_ROW];
-  const cur = code && openFile ? code.find((c) => c.file === openFile) : null;
+  const rows = trouble ? [...trouble, HELP_ROW()] : [HELP_ROW()];
+  const cur = code && open ? ((open.step != null && code.find((c) => c.step === open.step)) || code.find((c) => c.file === open.file)) : null;
   return (
     <Stage kicker={S.kicker} idx={p.idx} total={p.total} audio={b.audio} onBack={p.onBack} onNext={p.onNext} onRestart={p.onRestart} nextReady={b.done && allDone} nextDisabled={!(b.done && allDone)} lockHint={!allDone ? (proof ? t("Katakchalar va isbotni to'ldiring", 'Отметьте пункты и заполните подтверждение') : t('Katakchalarni belgilang', 'Отметьте пункты')) : t("Ustoz gapirib bo'lgach ochiladi", 'Откроется, когда учитель договорит')}>
       <div className="mk-body">
@@ -839,11 +873,11 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
           {cur ? (<>
             {/* F-1031-05: qaytish tugmasi oynadan tashqarida, katta — kod ko'rilgach qadamlarga qaytish ko'rinib tursin */}
             <div className="mk-codebar">
-              <button className="mk-btn" onClick={() => setOpenFile(null)}>{t('← Qadamlarga qaytish', '← Назад к шагам')}</button>
+              <button className="mk-btn" onClick={() => setOpen(null)}>{t('← Qadamlarga qaytish', '← Назад к шагам')}</button>
               <span className="what">{cur.copy === false ? t('Kod namunasi', 'Образец кода') : t('Kod', 'Код')} · <b>{baseName(cur.file)}</b></span>
               <span className="end">{cur.copy === false ? <span className="mk-tag" style={{ margin: 0, color: T.accent }}>{t("namuna — o'zingiz yozing, nusxalash yo'q", 'образец — напишите сами, без копирования')}</span> : <CopyBtn text={plain(cur.lines)} />}</span>
             </div>
-            <Ide files={tree || code.map((c) => c.file)} clickable={code.map((c) => c.file)} active={cur.file} onOpen={setOpenFile}>
+            <Ide files={tree || code.map((c) => c.file)} clickable={code.map((c) => c.file)} active={cur.file} onOpen={(f) => setOpen({ file: f })}>
               <CodePanel file={cur.file} lines={cur.lines} style={{ fontSize: 12.5 }} />
             </Ide>
           </>) : (<>
@@ -857,7 +891,7 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
                     {s.cmds.map((cm) => <div key={cm} className="cmd"><code>{cm}</code><CopyBtn text={cm} /></div>)}
                     {/* 04.11: «Kodni ochish» va «Kutilgan» bitta qatorda (sig'masa o'tadi) — 1280×720 da qadamlar sig'sin */}
                     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 12px', margin: c ? '4px 0 2px' : 0 }}>
-                      {c && <button className="mk-btn soft sm" style={{ borderColor: T.ink, color: T.ink }} onClick={() => setOpenFile(c.file)}>{t('Kodni ochish', 'Открыть код')} · {baseName(c.file)}{c.copy === false ? t(' (namuna)', ' (образец)') : ''}</button>}
+                      {c && <button className="mk-btn soft sm" style={{ borderColor: T.ink, color: T.ink }} onClick={() => setOpen({ file: c.file, step: c.step })}>{t('Kodni ochish', 'Открыть код')} · {baseName(c.file)}{c.copy === false ? t(' (namuna)', ' (образец)') : ''}</button>}
                       <div className="exp">{t('Kutilgan:', 'Ожидается:')} {s.exp}</div>
                     </div>
                   </div>
@@ -2509,7 +2543,7 @@ MKCFG.root = 'avto-ijara-server';
 MKCFG.kind = (f) => /\.js$/.test(f) ? T.yellow : /\.sql$/.test(f) ? PG.pg : /\.json$/.test(f) ? T.ink2 : null;
 MKCFG.files = ['node_modules/', 'package.json', 'server.js'];
 // Mongoose jufti — bitta xira qator (M45): dvigatel .mk-pair
-const Pair = ({ code, res }) => <div className="mk-pair"><b style={{ color: PG.mongo }}>{t("Mongoose'da:", "В Mongoose:")}</b> <code>{code}</code>{res ? <> → {res}</> : null}</div>;
+const Pair = ({ code, res }) => <div className="mk-pair"><b style={{ color: PG.mongo }}>{t("Mongoose'da:", "В Mongoose:")}</b> <code>{ruL(code)}</code>{res ? <> → {res}</> : null}</div>; // F-1127-30: kod — lug'atdan (ruL)
 
 // Segment: MD'dagi ekran matni (03-matn.gen.jsx) + sahna maydonlari (extras — segment tartibida)
 const sg = (id, key, text, extra = {}) => ({ id, key, text, show: wr(text), ...extra });
@@ -2553,7 +2587,9 @@ EN_PHRASES.unshift(
 // Kod rang beruvchi: JS (Mongo sahnasi) va SQL/psql (qolgan hammasi). Matn — String.raw, HTML'siz.
 const escH = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const JS_KW = /^(const|let|await|new|async|return|true|false|null|require)$/;
-function jsLine(src) {
+// F-1127-30: highlighter o'zbekcha HTML qaytaradi va ruschasini RU_HTML ga yozadi (html() render paytida almashtiradi; lug'at — ru/kod/pg2.json)
+function jsLine(src) { return ruHl(jsH, src, jsH(src)); }
+function jsH(src) {
   const re = /(\/\/.*$)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|([A-Za-z_$][\w$]*)|(\d+)/g;
   let out = '', last = 0, m;
   while ((m = re.exec(src))) {
@@ -2569,7 +2605,8 @@ function jsLine(src) {
 }
 const js = (src, meta = {}) => src.replace(/^\n/, '').replace(/\n\s*$/, '').split('\n').map((l, i) => ({ h: jsLine(l), ...(meta[i + 1] || {}) }));
 const SQL_KW = /^(SELECT|FROM|WHERE|JOIN|LEFT|ON|AND|AS|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|DATABASE|ALTER|ADD|COLUMN|DROP|PRIMARY|KEY|REFERENCES|NOT|NULL|UNIQUE|CHECK|SERIAL|INT|TEXT|JSONB|BEGIN|COMMIT|ROLLBACK|RETURNING|DEFAULT)$/;
-function sqlLine(src) {
+function sqlLine(src) { return ruHl(sqlH, src, sqlH(src)); }
+function sqlH(src) {
   const re = /(--.*$)|('(?:[^']|'')*')|([A-Za-z_][\w]*)|(\d+)/g;
   let out = '', last = 0, m;
   while ((m = re.exec(src))) {
@@ -2586,9 +2623,10 @@ function sqlLine(src) {
 const sql = (src, meta = {}) => src.replace(/^\n/, '').replace(/\n\s*$/, '').split('\n').map((l, i) => ({ h: sqlLine(l), ...(meta[i + 1] || {}) }));
 // psql terminali: prompt (blog=# · postgres-# · $) alohida rangda; xato qizil, DETAIL/LINE sariq, buyruq javobi yashil
 const RESULT_OK = /^(CREATE TABLE|CREATE DATABASE|ALTER TABLE|DROP TABLE|INSERT \d+ \d+|UPDATE [1-9]\d*|DELETE \d+|BEGIN|COMMIT)\s*$/;
-function psqlLine(l) {
+function psqlLine(l) { return ruHl(psqlH, l, psqlH(l)); }
+function psqlH(l) {
   let m = /^(\w+[=\-(][*!]?# ?)(.*)$/.exec(l); // blog=# · blog-# · blog(# · tranzaksiyada blog=*# · xatoda blog=!# (pg1-out/25)
-  if (m) return `<span class="p">${escH(m[1])}</span>${/^\\/.test(m[2]) ? `<span class="m">${escH(m[2])}</span>` : sqlLine(m[2])}`;
+  if (m) return `<span class="p">${escH(m[1])}</span>${/^\\/.test(m[2]) ? `<span class="m">${escH(m[2])}</span>` : sqlH(m[2])}`;
   m = /^(\$ )(.*)$/.exec(l);
   if (m) return `<span class="p">$ </span><span class="m">${escH(m[2])}</span>`;
   if (/ERROR:|FATAL:|psql: error|XATO:|not recognized|command not found/.test(l)) return `<span class="er">${escH(l)}</span>`;
@@ -2597,7 +2635,7 @@ function psqlLine(l) {
   if (RESULT_OK.test(l)) return `<span class="ok">${escH(l)}</span>`;
   if (/^(Password for user|Type "help"|psql \()/.test(l)) return `<span class="cm">${escH(l)}</span>`;
   if (/^\s*--/.test(l)) return `<span class="cm">${escH(l)}</span>`;
-  if (/^\s*(SELECT|FROM|JOIN|LEFT|WHERE|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|BEGIN|COMMIT|\(|\)|id |user_id|izoh|username|nomi|stock|product_id|xaridor|\('|  \(')/.test(l) && !/\|/.test(l)) return sqlLine(l);
+  if (/^\s*(SELECT|FROM|JOIN|LEFT|WHERE|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|BEGIN|COMMIT|\(|\)|id |user_id|izoh|username|nomi|stock|product_id|xaridor|\('|  \(')/.test(l) && !/\|/.test(l)) return sqlH(l);
   return escH(l);
 }
 const psql = (src, meta = {}) => src.replace(/^\n/, '').replace(/\n\s*$/, '').split('\n').map((l, i) => ({ h: psqlLine(l), ...(meta[i + 1] || {}) }));
@@ -2629,7 +2667,7 @@ function PostmanCard({ m, url, body, st, res, hl }) {
   return <div className={`pg-pm${hl ? ' hl' : ''}`}>
     <div className="top"><span className="lg">Postman</span><span className="m" style={{ background: METHOD_C[m] }}>{m}</span><span className="u">{url}</span><span className="tg">{t("haqiqiy javob", "настоящий ответ")}</span></div>
     {body && <pre className="b">{body}</pre>}
-    <div className="r"><span className={`st s${c}`}>{st}</span><pre>{res}</pre></div>
+    <div className="r"><span className={`st s${c}`}>{st}</span><pre>{ruL(res)}</pre></div>{/* F-1127-30: javobdagi xabar (O'chirildi, Mashina topilmadi) — server.js dagi bilan bir xil ruscha */}
   </div>;
 }
 const Doc = ({ children, odd, er }) => <pre className={`pg-doc${odd ? ' odd' : ''}${er ? ' er' : ''}`}>{children}</pre>;
@@ -3108,7 +3146,7 @@ const STATES10 = [['shop=#', 'oddiy — har buyruq darhol saqlanadi (autocommit)
 function States10() {
   return <div className="z">
     <div className="p2-vs-card">
-      <svg viewBox="0 0 780 300" role="img" aria-label="psql prompt: BEGIN, xato, COMMIT, ROLLBACK">
+      <svg viewBox="0 0 780 300" role="img" aria-label={t("psql prompt: BEGIN, xato, COMMIT, ROLLBACK", "psql prompt: BEGIN, ошибка, COMMIT, ROLLBACK")}>
         <defs>
           <marker id="p2vsA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#374151" /></marker>
           <marker id="p2vsR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#E2451F" /></marker>
@@ -3194,7 +3232,7 @@ function Screen11(p) {
       <MiniTable name="products" cols={['id', 'name', 'stock']} rows={PROD11[seg.v === 'a' ? 'a' : 'b']} hlRow={seg.v === 'b' ? [1] : seg.v === 'c' ? [2] : []} hlCol={[2]} />
       <MiniTable name="orders" cols={['id', 'product_id', 'qty', 'created_at']} rows={seg.v === 'a' ? [] : ORD11} hlRow={seg.v === 'b' ? [0] : []} color={T.green} />
     </div>
-    {seg.v === 'c' && <div className="n2-warn">{t("2-buyurtma ", "2-й заказ ")}<b>{t("yozilmadi", "не записан")}</b>{t(", Kolonka qoldig'i ", ", остаток Kolonka ")}<b>10</b>{t(" da qoldi — tranzaksiya butunlay bekor bo'ldi. Yolg'on buyurtma qolmadi.", " осталось — транзакция полностью отменена. Ложного заказа не осталось.")}</div>}
+    {seg.v === 'c' && <div className="n2-warn">{t("2-buyurtma ", "2-й заказ ")}<b>{t("yozilmadi", "не записан")}</b>{t(", Kolonka qoldig'i ", ", остаток Kolonka ")}<b>10</b>{t(" da qoldi — tranzaksiya butunlay bekor bo'ldi. Yolg'on buyurtma qolmadi.", ", как и был, — транзакция полностью отменена. Ложного заказа не осталось.")}</div>}
     {/* F-1120-02 (M51): xulosada matnli qoida o'rniga darsning rasmi — psql'da tranzaksiya: CHECK xatosi → ROLLBACK, yarim ish yo'q (T11.c) */}
     {seg.v === 'sum' && <div className="mk-light" style={{ padding: 12 }}><CrudMachine path="psql" on={['psql', 'shop']} prods={[['2', 'Sichqoncha', '75000'], ['4', 'Kolonka', '50000']]} psqlLine={['shop=!#', 'ROLLBACK;', 'ROLLBACK']} ro={['psql · shop', '<span class="n1-er">ERROR:  … violates check constraint "stock_nonneg"</span> → ROLLBACK — orders: 1 row']} max={1} tag={t("Bir ishga tegishli buyruqlar — bitta tranzaksiyada: yo hammasi, yo hech biri", 'Команды одного дела — в одной транзакции: либо все, либо ни одной')} /></div>}
   </>} />;
@@ -3234,7 +3272,7 @@ function ScreenP13(p) { return <Practice p={p} S={P13.S} steps={P13.steps} troub
 //  Matn MD generatoridan tashqarida (MD'da «## AI-1», «## AI-2» — hujjat), RU shu faylning oxirida ru() bilan.
 // ============================================================
 SPOKEN.push(['drop column kolonka', 'DROP COLUMN kolonka'], ['drop column', 'DROP COLUMN']);
-// Topshiriqlar AI'ga o'zbekcha berilgan — ruscha darsda ham aynan shu matn (tarjima qilinmaydi)
+// Topshiriqlar AI'ga o'zbekcha berilgan; ruscha darsda tarjimasi (F-1127-30: ruL, lug'at — ru/kod/pg2.json), yorliqda «перевод с узбекского»
 const AIQ_TASKS = ["1) 100 000 so'mdan arzon mahsulotlarni ko'rsat", '2) Quloqchin narxini 90 000 so\'m qil', "3) Kolonkani o'chir", "4) yangi mahsulot qo'sh: Monitor, 1 500 000 so'm, 3 dona"];
 const AIQ_A_SQL = sql(String.raw`
 SELECT * FROM mahsulotlar WHERE narxi < 100000;
@@ -3286,17 +3324,17 @@ function ScreenAI(p) {
     {beat === 0 && <>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
         <div className="mk-light" style={{ padding: 14 }}>
-          <div className="mk-tag">{t('A · oddiy so\'z bilan (tuzilish aytilmagan)', 'A · простыми словами (дано на узбекском, без структуры)')}</div>
-          <div style={{ fontSize: 14, lineHeight: 1.5 }}>«Do'konim bazasida mahsulotlar bor. PostgreSQL uchun SQL yozib ber:»</div>
+          <div className="mk-tag">{t('A · oddiy so\'z bilan (tuzilish aytilmagan)', 'A · простыми словами (без структуры; перевод с узбекского)')}</div>
+          <div style={{ fontSize: 14, lineHeight: 1.5 }}>{t("«Do'konim bazasida mahsulotlar bor. PostgreSQL uchun SQL yozib ber:»", '«В базе моего магазина есть товары. Напиши SQL для PostgreSQL:»')}</div>
         </div>
         <div className="mk-light" style={{ padding: 14 }}>
-          <div className="mk-tag">{t('B · jadval tuzilishi bilan', 'B · со структурой таблицы (дано на узбекском)')}</div>
-          <div style={{ fontSize: 14, lineHeight: 1.5 }}>«PostgreSQL, shop bazasi. Jadval: <code>products (id SERIAL PRIMARY KEY, name TEXT, price INTEGER, stock INTEGER)</code>… Har UPDATE va DELETE'da WHERE bo'lsin; avval SELECT bilan tekshirib olinadigan qilib yoz.»</div>
+          <div className="mk-tag">{t('B · jadval tuzilishi bilan', 'B · со структурой таблицы (перевод с узбекского)')}</div>
+          <div style={{ fontSize: 14, lineHeight: 1.5 }}>{t(<>«PostgreSQL, shop bazasi. Jadval: <code>products (id SERIAL PRIMARY KEY, name TEXT, price INTEGER, stock INTEGER)</code>… Har UPDATE va DELETE'da WHERE bo'lsin; avval SELECT bilan tekshirib olinadigan qilib yoz.»</>, <>«PostgreSQL, база shop. Таблица: <code>products (id SERIAL PRIMARY KEY, name TEXT, price INTEGER, stock INTEGER)</code>… В каждом UPDATE и DELETE пусть будет WHERE; пиши так, чтобы сначала можно было проверить через SELECT.»</>)}</div>
         </div>
       </div>
       <div className="mk-light" style={{ padding: 14 }}>
         <div className="mk-tag">{t("Ikkalasiga bir xil to'rt amal · baza — 1-bosqichdagi shop · products (Kolonka — mahsulot)", 'Обоим одни и те же четыре действия · база — shop · products из этапа 1 (Kolonka — товар)')}</div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 16px', fontSize: 14 }}>{AIQ_TASKS.map((x) => <div key={x}>{x}</div>)}</div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 16px', fontSize: 14 }}>{AIQ_TASKS.map((x) => <div key={x}>{ruL(x)}</div>)}</div>
       </div>
     </>}
     {beat === 1 && <>
@@ -3305,14 +3343,14 @@ function ScreenAI(p) {
     </>}
     {beat === 2 && <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
       <div style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
-        <div className="mk-tag" style={{ margin: 0 }}>{t('A · 3-amal (aynan)', 'A · действие 3 (дословно)')}</div>
+        <div className="mk-tag" style={{ margin: 0 }}>{t('A · 3-amal (aynan)', 'A · действие 3 (перевод с узбекского)')}</div>
         <CodePanel file="sql" numbers={false} lines={sql("ALTER TABLE mahsulotlar DROP COLUMN kolonka;")} />
-        <div style={{ fontSize: 13.5, color: T.ink2 }}>«Qaysi ustun o'chirilishi aniq emas. Agar ustun nomi <code>kolonka</code> bo'lsa…»</div>
+        <div style={{ fontSize: 13.5, color: T.ink2 }}>{t(<>«Qaysi ustun o'chirilishi aniq emas. Agar ustun nomi <code>kolonka</code> bo'lsa…»</>, <>«Неясно, какую колонку удалить. Если имя колонки <code>kolonka</code>…»</>)}</div>
       </div>
       <div style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
-        <div className="mk-tag" style={{ margin: 0 }}>{t('B · 3-amal (aynan)', 'B · действие 3 (дословно)')}</div>
+        <div className="mk-tag" style={{ margin: 0 }}>{t('B · 3-amal (aynan)', 'B · действие 3 (перевод с узбекского)')}</div>
         <CodePanel file="sql" numbers={false} lines={AIQ_B_3} />
-        <div style={{ fontSize: 13.5, color: T.ink2 }}>«Qaysi kolonka ekani aniq emas. Jadvalda faqat id, name, price, stock bor…»</div>
+        <div style={{ fontSize: 13.5, color: T.ink2 }}>{t("«Qaysi kolonka ekani aniq emas. Jadvalda faqat id, name, price, stock bor…»", '«Неясно, какая это колонка. В таблице есть только id, name, price, stock…»')}</div>
       </div>
       <div className="mk-light" style={{ gridColumn: '1 / -1', padding: 12, fontSize: 14, lineHeight: 1.5 }}>{t(<><b>Topshiriq:</b> Kolonka — mahsulot, qatorni o'chirish → <code>DELETE … WHERE</code>. <b style={{ color: T.accent }}>AI:</b> <code>ALTER TABLE … DROP COLUMN</code> — jadval tuzilishini o'zgartiradi. Ustun bo'lsa — hamma qatordagi qiymat o'chadi, so'roqsiz (sinab ko'rildi: <code>DROP COLUMN stock</code> → <code>ALTER TABLE</code>).</>, <><b>Задание:</b> Kolonka — товар, удалить строку → <code>DELETE … WHERE</code>. <b style={{ color: T.accent }}>ИИ:</b> <code>ALTER TABLE … DROP COLUMN</code> — меняет структуру таблицы. Если колонка есть — значение пропадёт во всех строках, без вопроса (проверено: <code>DROP COLUMN stock</code> → <code>ALTER TABLE</code>).</>)}</div>
     </div>}
@@ -3646,7 +3684,7 @@ function Lanes17() {
       <b>{t("Parol xato", "Неверный пароль")}</b>
       <div>{t("Ishga tushganda ", "При запуске ")}<span style={{ color: '#15803D', fontWeight: 700 }}>{t("✓ xato yo'q", "✓ ошибки нет")}</span>{t(" — Pool hali bazaga bormagan", " — Pool ещё не ходил в базу")}</div>
       <span />
-      <div className="z-term">Server 3000-portda ishlayapti{'\n'}<span className="r">{t("so'rov 1", "запрос 1")} → password authentication failed for user "postgres"</span></div>
+      <div className="z-term">{ruL('Server 3000-portda ishlayapti')}{'\n'}<span className="r">{t("so'rov 1", "запрос 1")} → password authentication failed for user "postgres"</span></div>
     </div>
   </div>;
 }
@@ -3731,7 +3769,7 @@ function Table19() {
     <div className="z-two">
       <div className="z-card" style={{ borderColor: '#B45309' }}>
         <p className="z-h" style={{ color: '#B45309' }}>{t("404 ni rowCount hal qiladi", "404 решает rowCount")}</p>
-        <div className="z-term"><span className="c">if</span> (result.rowCount === <span className="y">0</span>){'\n'}  <span className="c">return</span> res.status(<span className="y">404</span>).json({'{'} error: <span className="g">'Mashina topilmadi'</span> {'}'});</div>
+        <div className="z-term"><span className="c">if</span> (result.rowCount === <span className="y">0</span>){'\n'}  <span className="c">return</span> res.status(<span className="y">404</span>).json({'{'} error: <span className="g">{ruL("'Mashina topilmadi'")}</span> {'}'});</div>
         <span className="z-mut">{t("Bu tekshiruv bo'lmasa javob 200 — yolg'on «o'zgardi»", "Без этой проверки ответ 200 — ложное «изменено»")}</span>
       </div>
       <div className="z-card">
@@ -3905,7 +3943,7 @@ function Scene23({ b }) {
       <div onClick={act.onClick}><CodePanel key={st} file="server.js" lines={JSON_LINES(st)} focus={['j']} style={{ fontSize: 12.5 }} /></div>
       <N1Mini><CrudMini broken={st === 'ok' ? null : 'json'} known={beat >= 2} fixed={st === 'fix'} pins={beat === 2 ? { a: 1 } : {}} /></N1Mini>
     </Ide>
-    {st === 'gone' && !seg.pm && <div className="mk-tag" style={{ margin: 0 }}>{t("Server baribir «Server 3000-portda ishlayapti» · GET ishlaydi — muammo faqat tanasi bor so'rovlarda (POST, PUT)", "Сервер всё равно «Server 3000-portda ishlayapti» · GET работает — проблема только в запросах с телом (POST, PUT)")}</div>}
+    {st === 'gone' && !seg.pm && <div className="mk-tag" style={{ margin: 0 }}>{t("Server baribir «Server 3000-portda ishlayapti» · GET ishlaydi — muammo faqat tanasi bor so'rovlarda (POST, PUT)", "Сервер всё равно пишет «Сервер работает на порту 3000» · GET работает — проблема только в запросах с телом (POST, PUT)")}</div>}
     {seg.pm === 500 && <PostmanCard {...PM_ELANTRA(500)} res={'{"error":"Cannot destructure property \'model\' of \'req.body\' as it is undefined."}'} hl />}
     {seg.pm === 201 && <PostmanCard {...PM_ELANTRA(201)} hl />}
   </>;
@@ -3929,19 +3967,20 @@ AggregateError [ECONNREFUSED]:
   code: 'ECONNREFUSED',
   [errors]: [
     Error: connect ECONNREFUSED ::1:5432`, { 3: { id: 'e' }, 6: { id: 'e' }, 8: { id: 'e' } });
-const S24 = mkS(24, [{ show: [], start: true }, { show: [0, 1] }, { show: [2] }, { show: [3], econn: true }, { show: [0, 1, 2, 3] }]);
+// F-1127-30 (4A): kartalar ro'yxati «cards» maydonida — «show» dvigatelning «Matn» matni (avval ustidan yozilib, UZ «Matn» da «0,1…» chiqardi, RU da kartalar chiqmasdi)
+const S24 = mkS(24, [{ cards: [], start: true }, { cards: [0, 1] }, { cards: [2] }, { cards: [3], econn: true }, { cards: [0, 1, 2, 3] }]);
 function Screen24(p) {
-  return <Lesson p={p} S={S24} scene={({ seg }) => <>
+  return <Lesson p={p} S={S24} scene={({ seg, beat }) => <>
     <Psql title={t("terminal — har to'rt holatda", "терминал — во всех четырёх случаях")} lines={psql(String.raw`
 $ node server.js
 Server 3000-portda ishlayapti`)} />
-    {seg.start && <div className="mk-rule">Pool server ishga tushganda ulanmaydi (17-ekran) — <b>birinchi so'rovda</b>. «Ishlayapti» faqat Express haqida.</div>}
-    <div className="pg-two">{CONN24.map((c, i) => seg.show.includes(i) && <div key={i} style={{ display: 'grid', gap: 6, animation: 'mk-up .4s ease both' }}>
+    {seg.start && <div className="mk-rule">{t(<>Pool server ishga tushganda ulanmaydi (17-ekran) — <b>birinchi so'rovda</b>. «Ishlayapti» faqat Express haqida.</>, <>Pool не подключается при запуске сервера (экран 17) — <b>на первом запросе</b>. «Работает» — только про Express.</>)}</div>}
+    <div className="pg-two">{CONN24.map((c, i) => (seg.cards || []).includes(i) && <div key={i} style={{ display: 'grid', gap: 6, animation: 'mk-up .4s ease both' }}>
       <div className="pg-lab">{c.h} · <code style={{ textTransform: 'none' }}>{c.code}</code></div>
       <PostmanCard m="GET" url="/api/cars" st={c.st} res={c.res} />
-      <div className="exp" style={{ fontSize: 12.5, color: T.green }}>Tuzatish: {c.fix}</div>
+      <div className="exp" style={{ fontSize: 12.5, color: T.green }}>{t('Tuzatish:', 'Исправление:')} {c.fix}</div>
     </div>)}</div>
-    {seg.econn && <Psql title="terminal — butun xato obyekti" er lines={ECONN} focus={['e']} />}
+    {seg.econn && <Psql title={t("terminal — butun xato obyekti", "терминал — весь объект ошибки")} er lines={ECONN} focus={['e']} />}
   </>} />;
 }
 
@@ -4319,11 +4358,12 @@ export default function PgCrudMentorLesson({ studentName, lang = 'uz', onFinishe
 
 // ============================================================
 //  RU — AVTO: feedback/F-1029-02-mentor-kurs/dev/ru-qur.py (manba: ru/pg2-*.json, ru/pg2-sahna.js). M24: UZ bo'laklarga tegilmaydi.
-//  Uslub: «Вы», dasturlash atamalari inglizcha; kod va haqiqiy chiqishlar — loyihadagidek. QO'LDA TAHRIRLANMAYDI.
+//  Uslub: «Вы», dasturlash atamalari inglizcha; kod izohi va dastur yozuvlari — ru/kod/<dars>.json (ruKod, F-1127-30). QO'LDA TAHRIRLANMAYDI.
 // ============================================================
 
 // --- sahna (ru/pg2-sahna.js) ---
 // PG-2 · sahna ruschasi (M24): modul darajasidagi ro'yxatlar va ekran obyektlariga qo'shimcha. ru() bitta obyektga bir marta.
+// Kod izohlari, terminal va dastur yozuvlari, AI'ga topshiriq — F-1127-30: ru/kod/pg2.json (ruKod, highlighter ruHl, ruL)
 var RU_S = {
   S1: { plan: ['CRUD в терминале', 'Транзакция: безопасная проверка и атомарное дело', 'База охраняет', 'Из Express в базу', 'Ломаем и чиним', 'SQL от ИИ', 'Подготовка к классу'] },
 };
@@ -4372,7 +4412,7 @@ ru(SUM31, [
   { t: 'SQL от ИИ: глагол соответствует заданию (удалить — DELETE, не ALTER/DROP) · имена по \\d · число в ответе · в конце SELECT *' },
 ]);
 ru(HOMEWORK31, [
-  { t: 'Таблицы — schema.sql: products (NOT NULL имя и цена, CHECK (stock >= 0), DEFAULT 0), orders (REFERENCES products(id), CHECK (qty > 0), created_at DEFAULT now())' },
+  { t: 'Таблицы — schema.sql: products (NOT NULL имя и цена, CHECK (stock >= 0), DEFAULT 0), orders (REFERENCES products(id), CHECK (qty > 0), created_at DEFAULT now())', c: ['psql -U postgres -d <база> -f schema.sql'] },
   { t: 'Сервер — server.js: GET · POST (201, RETURNING *) · PUT · DELETE (rowCount → 404), все значения через $1' },
   { t: 'Проверка — Postman: 4 запроса + несуществующий id → 200 · 201 · 200 · 200 · 404' },
   { t: 'Транзакция — psql: BEGIN → UPDATE … stock - 1 … RETURNING → INSERT INTO orders → COMMIT; потом нехватка остатка → ошибка CHECK → ROLLBACK — оба вывода в README' },
@@ -4415,12 +4455,12 @@ Pool: при создании не подключается, подключае�
 Зачем $1: приклеенный '… WHERE id = ' + id и URL "1 OR 1=1" → удалены все строки (deleted: 3); с $1 → 500 invalid input syntax, таблица на месте
 ## Ошибки сервера
 column "price" of relation "cars" does not exist → имя колонки в коде (\\d cars) · Cannot destructure property 'model' of 'req.body' → app.use(express.json()) · password authentication failed → пароль · client password must be a string → пароль пустой (process.env) · database "…" does not exist → имя · {"error":""} → console.error(err) → ECONNREFUSED → запустите PostgreSQL
-«Server … ishlayapti» — только про Express — ошибка базы на первом запросе · Порт занят: в Express 5 второй сервер тоже пишет «работает» и выходит без ошибки, отвечает старый → один терминал, Ctrl+C
+«Сервер работает …» — только про Express — ошибка базы на первом запросе · Порт занят: в Express 5 второй сервер тоже пишет «работает» и выходит без ошибки, отвечает старый → один терминал, Ctrl+C
 ## Подготовка к классу
 m4-06 (21 экран): практика в настоящем терминале PostgreSQL — PostgreSQL на каждом компьютере; вы добавляете: число в ответе, BEGIN … ROLLBACK на проекторе, ORDER BY, совет про апостроф и NOT NULL, HINT тоже ошибается
 m4-08 (9 экранов): пароль класса, Postman, один терминал; четыре отличия — текст ошибки короткий · код Gemini разный · is_rented null (нет DEFAULT) · порт занят, а «работает»
 ## SQL от ИИ
-глагол соответствует заданию: посмотреть SELECT · изменить UPDATE · удалить DELETE · добавить INSERT; ALTER / DROP — если не просили, не запускать (DROP COLUMN stock → ALTER TABLE, без вопроса, значение пропадает во всех строках) · имена по \\d products (если ИИ не знает структуру, он придумывает: relation "mahsulotlar" does not exist) · число в ответе · в конце SELECT * · настоящий ИИ понял «Kolonkani o'chir» как колонку (оба) · не копируйте ответ целиком: ошибка <…> в шаблоне ломает транзакцию, следующий INSERT тоже не выполняется
+глагол соответствует заданию: посмотреть SELECT · изменить UPDATE · удалить DELETE · добавить INSERT; ALTER / DROP — если не просили, не запускать (DROP COLUMN stock → ALTER TABLE, без вопроса, значение пропадает во всех строках) · имена по \\d products (если ИИ не знает структуру, он придумывает: relation "mahsulotlar" does not exist) · число в ответе · в конце SELECT * · настоящий ИИ понял «удали Kolonka» как колонку (оба) · не копируйте ответ целиком: ошибка <…> в шаблоне ломает транзакцию, следующий INSERT тоже не выполняется
 ## Ваше домашнее задание (50–70 минут)
 shop-api: schema.sql (products NOT NULL + CHECK, orders FK) + server.js (4 endpoint, $1, 404) + README (5 запросов и ответов, продажа BEGIN…COMMIT и ошибка CHECK) → GitHub → ссылка на репозиторий в домашнее задание на платформе`;
 // 2-tur (05.11): skaner tuzatilgandan keyin topilgan modul ro'yxatlari
@@ -4719,8 +4759,8 @@ const RU_MDT = {
     "Продана одна мышка. Это две команды: уменьшить остаток на один и записать заказ. Обе между begin и commit. Returning показал, что остаток стал четырнадцать, а заказ записан с номером один и временем. После commit сохранились обе."
    ],
    "c": [
-    "Попросили двенадцать мишек, а всего десять: <b><code>CHECK</code> отклонил</b>, транзакция aborted — <code>ROLLBACK</code>",
-    "Теперь попросили двенадцать мишек, на складе десять. Заказ записался, потом update хотел сделать остаток минус два. Check отклонил: new row violates check constraint stock nonneg. Транзакция aborted. Делаем rollback: и заказ пропал, и остаток десять. Ложного заказа не осталось."
+    "Попросили двенадцать колонок, а всего десять: <b><code>CHECK</code> отклонил</b>, транзакция aborted — <code>ROLLBACK</code>",
+    "Теперь попросили двенадцать колонок, на складе десять. Заказ записался, потом update хотел сделать остаток минус два. Check отклонил: new row violates check constraint stock nonneg. Транзакция aborted. Делаем rollback: и заказ пропал, и остаток десять. Ложного заказа не осталось."
    ],
    "d": [
     "Итог: команды одного дела — <b>в одной транзакции</b>; если правило в базе, полдела не остаётся",
@@ -4999,7 +5039,7 @@ const RU_MDT = {
    },
    {
     "t": "Сервер — server.js: «Открыть код» (образец) или Gemini (Express + pg, четыре endpoint, $1, не найдено — 404); впишите пароль",
-    "exp": "Server 3000-portda ishlayapti"
+    "exp": "Сервер работает на порту 3000"
    },
    {
     "t": "Postman",
@@ -5187,7 +5227,7 @@ const RU_MDT = {
    },
    {
     "t": "Два сервера",
-    "exp": "второй тоже «Server 3000-portda ishlayapti»",
+    "exp": "второй тоже «Сервер работает на порту 3000»",
     "cmds": [
      "1-й терминал работает",
      "во 2-м терминале: node server.js"
@@ -5415,3 +5455,5 @@ function yakRu(passed, segs) {
   ru(P27.proof, RU_MDT[27].proof);
   ru(FINAL, RU_MDT[30].final);
 })();
+// --- kod va dastur yozuvlari (ru/kod/pg2.json) ---
+ruKod({"line": {"shop-#   ('Klaviatura', 120000, 8), ('Sichqoncha', 75000, 15),": "shop-#   ('Klaviatura', 120000, 8), ('Sichqoncha', 75000, 15),", "shop-#   ('Quloqchin', 95000, 5), ('Kolonka', 50000, 10);": "shop-#   ('Quloqchin', 95000, 5), ('Kolonka', 50000, 10);", "  1 | Klaviatura | 120000 |     8": "  1 | Klaviatura | 120000 |     8", "  2 | Sichqoncha |  75000 |    15": "  2 | Sichqoncha |  75000 |    15", "  3 | Quloqchin  |  95000 |     5": "  3 | Quloqchin  |  95000 |     5", "  4 | Kolonka    |  50000 |    10": "  4 | Kolonka    |  50000 |    10", " Klaviatura | 120000": " Klaviatura | 120000", " Sichqoncha |  75000": " Sichqoncha |  75000", " Quloqchin  |  95000": " Quloqchin  |  95000", " Kolonka    |  50000": " Kolonka    |  50000", "  2 | Sichqoncha | 75000 |    15": "  2 | Sichqoncha | 75000 |    15", "  3 | Quloqchin  | 95000 |     5": "  3 | Quloqchin  | 95000 |     5", "  4 | Kolonka    | 50000 |    10": "  4 | Kolonka    | 50000 |    10", "  3 | Quloqchin | 95000 |     5": "  3 | Quloqchin | 95000 |     5", "  1 | Klaviatura |     7": "  1 | Klaviatura |     7", "  1 | Klaviatura | 99000 |     7": "  1 | Klaviatura | 99000 |     7", "shop=# SELECT ctid, id, name, price FROM products;": "shop=# SELECT ctid, id, name, price FROM products;", " ctid  | id |    name    | price": " ctid  | id |    name    | price", " (0,2) |  2 | Sichqoncha | 75000": " (0,2) |  2 | Sichqoncha | 75000", " (0,4) |  4 | Kolonka    | 50000": " (0,4) |  4 | Kolonka    | 50000", " (0,6) |  1 | Klaviatura | 99000": " (0,6) |  1 | Klaviatura | 99000", "  2 | Sichqoncha | 99000 |    15": "  2 | Sichqoncha | 99000 |    15", "  4 | Kolonka    | 99000 |    10": "  4 | Kolonka    | 99000 |    10", " Klaviatura | 99000": " Klaviatura | 99000", " Klaviatura | 89000": " Klaviatura | 89000", "-- A hali COMMIT qilmagan:": "-- A ещё не сделал COMMIT:", "-- A COMMIT qilgandan keyin:": "-- после COMMIT в A:", " Sichqoncha |    14": " Sichqoncha |    14", "DETAIL:  Failing row contains (4, Kolonka, 50000, -2).": "DETAIL:  Failing row contains (4, Kolonka, 50000, -2).", "shop=# INSERT INTO products (name, price) VALUES ('Planshet', 300000) RETURNING *;": "shop=# INSERT INTO products (name, price) VALUES ('Planshet', 300000) RETURNING *;", "  7 | Planshet | 300000 |     0": "  7 | Planshet | 300000 |     0", "shop=# INSERT INTO products (name, price, stock) VALUES ('Kolonka', 1, 1);": "shop=# INSERT INTO products (name, price, stock) VALUES ('Kolonka', 1, 1);", "DETAIL:  Key (name)=(Kolonka) already exists.": "DETAIL:  Key (name)=(Kolonka) already exists.", "shop=# SELECT * FROM products WHERE narx < 100000;": "shop=# SELECT * FROM products WHERE narx < 100000;", "ERROR:  column \"narx\" does not exist": "ERROR:  column \"narx\" does not exist", "LINE 1: SELECT * FROM products WHERE narx < 100000;": "LINE 1: SELECT * FROM products WHERE narx < 100000;", "shop=# INSERT INTO products (name, price, stock) VALUES ('Planshet2', 'arzon', 3);": "shop=# INSERT INTO products (name, price, stock) VALUES ('Planshet2', 'arzon', 3);", "ERROR:  invalid input syntax for type integer: \"arzon\"": "ERROR:  invalid input syntax for type integer: \"arzon\"", "LINE 1: ...roducts (name, price, stock) VALUES ('Planshet2', 'arzon', 3...": "LINE 1: ...roducts (name, price, stock) VALUES ('Planshet2', 'arzon', 3...", "shop=# INSERT INTO products (name, price, stock) VALUES ('Planshet2', 300000);": "shop=# INSERT INTO products (name, price, stock) VALUES ('Planshet2', 300000);", "LINE 1: INSERT INTO products (name, price, stock) VALUES ('Planshet2...": "LINE 1: INSERT INTO products (name, price, stock) VALUES ('Planshet2...", "shop=# INSERT INTO products (name, price, stock) VALUES ('O'yinchoq', 30000, 4);": "shop=# INSERT INTO products (name, price, stock) VALUES ('O'yinchoq', 30000, 4);", "ERROR:  syntax error at or near \"yinchoq\"": "ERROR:  syntax error at or near \"yinchoq\"", "LINE 1: ...ERT INTO products (name, price, stock) VALUES ('O'yinchoq', ...": "LINE 1: ...ERT INTO products (name, price, stock) VALUES ('O'yinchoq', ...", "shop=# INSERT INTO products (name, price, stock) VALUES ('O''yinchoq', 30000, 4) RETURNING *;": "shop=# INSERT INTO products (name, price, stock) VALUES ('O''yinchoq', 30000, 4) RETURNING *;", "  9 | O'yinchoq | 30000 |     4": "  9 | O'yinchoq | 30000 |     4", "Pool yaratildi · ulanishlar: 0": "Pool создан · соединений: 0", "so'rov 1: baza jarayoni pid 378069 · bazadagi faol ulanishlar 1 · Pool ulanishlari 1": "запрос 1: процесс базы pid 378069 · активных соединений в базе 1 · соединений в Pool 1", "so'rov 2: baza jarayoni pid 378069 · bazadagi faol ulanishlar 1 · Pool ulanishlari 1": "запрос 2: процесс базы pid 378069 · активных соединений в базе 1 · соединений в Pool 1", "so'rov 3: baza jarayoni pid 378069 · bazadagi faol ulanishlar 1 · Pool ulanishlari 1": "запрос 3: процесс базы pid 378069 · активных соединений в базе 1 · соединений в Pool 1", "xato parol bilan Pool yaratildi — xato yo'q (hali ulanmadi)": "Pool создан с неверным паролем — ошибки нет (ещё не подключился)", "birinchi so'rovda: password authentication failed for user \"postgres\"": "на первом запросе: password authentication failed for user \"postgres\"", "rowCount: 3 · rows: [{\"name\":\"Klaviatura\",\"price\":89000},{\"name\":\"Sichqoncha\",\"price\":75000},{\"name\":\"Kolonka\",\"price\":50000}]": "rowCount: 3 · rows: [{\"name\":\"Klaviatura\",\"price\":89000},{\"name\":\"Sichqoncha\",\"price\":75000},{\"name\":\"Kolonka\",\"price\":50000}]", "const result = await pool.query('DELETE FROM cars WHERE id = ' + req.params.id); // ← yopishtirilgan": "const result = await pool.query('DELETE FROM cars WHERE id = ' + req.params.id); // ← приклеено", "  req.params.id,": "  req.params.id,", "Server 3000-portda ishlayapti": "Сервер работает на порту 3000", "$ node server.js     (console.error(err.message) o'rniga console.error(err))": "$ node server.js     (console.error(err) вместо console.error(err.message))", "AggregateError [ECONNREFUSED]:": "AggregateError [ECONNREFUSED]:", "  code: 'ECONNREFUSED',": "  code: 'ECONNREFUSED',", "    Error: connect ECONNREFUSED ::1:5432": "    Error: connect ECONNREFUSED ::1:5432", "$ node server.js   (ikkinchi oynada, birinchisi ishlab turibdi)": "$ node server.js   (во втором окне, первый ещё работает)", "[chiqish kodi: 0]": "[код выхода: 0]", "    server.once('error', done)   // xato callback'ga beriladi": "    server.once('error', done)   // ошибка передаётся в callback", "// server.js — callback xatoni o'qimaydi:": "// server.js — callback не читает ошибку:", "app.listen(3000, () => console.log('Server 3000-portda ishlayapti'));": "app.listen(3000, () => console.log('Сервер работает на порту 3000'));", "SELECT * FROM mahsulotlar WHERE narxi < 100000;": "SELECT * FROM mahsulotlar WHERE narxi < 100000;", "SELECT * FROM mahsulotlar WHERE nomi ILIKE '%quloqchin%';": "SELECT * FROM mahsulotlar WHERE nomi ILIKE '%quloqchin%';", "UPDATE mahsulotlar SET narxi = 90000 WHERE nomi ILIKE '%quloqchin%';": "UPDATE mahsulotlar SET narxi = 90000 WHERE nomi ILIKE '%quloqchin%';", "ALTER TABLE mahsulotlar DROP COLUMN kolonka;": "ALTER TABLE mahsulotlar DROP COLUMN kolonka;", "INSERT INTO mahsulotlar (nomi, narxi, soni) VALUES ('Monitor', 1500000, 3);": "INSERT INTO mahsulotlar (nomi, narxi, soni) VALUES ('Monitor', 1500000, 3);", "ERROR:  relation \"mahsulotlar\" does not exist": "ERROR:  relation \"mahsulotlar\" does not exist", "LINE 1: SELECT * FROM mahsulotlar WHERE narxi < 100000;": "LINE 1: SELECT * FROM mahsulotlar WHERE narxi < 100000;", "… beshala buyruqda — xuddi shu xato": "… во всех пяти командах — та же ошибка", "-- Avval tekshirish: bu kolonka bormi?": "-- Сначала проверка: есть ли такая колонка?", "-- Avval tekshiring, nechta qator chiqishini ko'ring:": "-- Сначала проверьте, сколько строк выйдет:", "SELECT * FROM products WHERE name ILIKE '%quloqchin%';": "SELECT * FROM products WHERE name ILIKE '%quloqchin%';", "-- Keyin yangilang:": "-- Потом обновите:", "UPDATE products SET price = 90000 WHERE name ILIKE '%quloqchin%';": "UPDATE products SET price = 90000 WHERE name ILIKE '%quloqchin%';", "ALTER TABLE products DROP COLUMN kolonka;": "ALTER TABLE products DROP COLUMN kolonka;", "shop=# DELETE FROM products WHERE name = 'Kolonka';": "shop=# DELETE FROM products WHERE name = 'Kolonka';", "  1 | Klaviatura |  120000 |     8": "  1 | Klaviatura |  120000 |     8", "  2 | Sichqoncha |   75000 |    15": "  2 | Sichqoncha |   75000 |    15", "  3 | Quloqchin  |   90000 |     5": "  3 | Quloqchin  |   90000 |     5", "DELETE FROM products WHERE name = 'Kolonka';": "DELETE FROM products WHERE name = 'Kolonka';", "// Bazaga ulanish sozlamalari": "// Настройки подключения к базе", "const PASSWORD = 'password'; // o'z parolingizni yozing": "const PASSWORD = 'password'; // впишите свой пароль", "// GET — hamma mashinalar": "// GET — все машины", "// POST — yangi mashina": "// POST — новая машина", "// PUT — narxni yangilash": "// PUT — обновить цену", "      return res.status(404).json({ error: 'Mashina topilmadi' });": "      return res.status(404).json({ error: 'Машина не найдена' });", "// DELETE — mashinani o'chirish": "// DELETE — удалить машину", "    res.json({ message: \"O'chirildi\", deleted: result.rowCount });": "    res.json({ message: \"Удалено\", deleted: result.rowCount });", "ALTER TABLE products DROP COLUMN <kolonka_nomi>;": "ALTER TABLE products DROP COLUMN <имя_колонки>;", "await Product.create([ …4 ta… ])": "await Product.create([ …4 шт… ])", "'Mashina topilmadi'": "'Машина не найдена'", "{\"message\":\"O'chirildi\",\"deleted\":1}": "{\"message\":\"Удалено\",\"deleted\":1}", "{\"message\":\"O'chirildi\",\"deleted\":3}": "{\"message\":\"Удалено\",\"deleted\":3}", "{\"error\":\"Mashina topilmadi\"}": "{\"error\":\"Машина не найдена\"}", "1) 100 000 so'mdan arzon mahsulotlarni ko'rsat": "1) покажи товары дешевле 100 000 сум", "2) Quloqchin narxini 90 000 so'm qil": "2) сделай цену Quloqchin 90 000 сум", "3) Kolonkani o'chir": "3) удали Kolonka", "4) yangi mahsulot qo'sh: Monitor, 1 500 000 so'm, 3 dona": "4) добавь новый товар: Monitor, 1 500 000 сум, 3 шт."}, "frag": []});

@@ -11,7 +11,7 @@ function Cmp18() {
         <tr><td>{t("Manzil", "Адрес")}</td><td>/payments/webhook</td><td>/webhooks/payment</td></tr>
         <tr><td>{t("Imzo", "Подпись")}</td><td>{t("xom tana · timingSafeEqual", "сырое тело · timingSafeEqual")} <span className="g">{t("to'g'ri", "верно")}</span></td><td>{t("xom tana · timingSafeEqual", "сырое тело · timingSafeEqual")} <span className="g">{t("to'g'ri", "верно")}</span></td></tr>
         <tr><td>{t("Takror", "Повтор")}</td><td>{t("200 duplicate, 1 qator", "200 duplicate, 1 строка")} <span className="g">{t("to'g'ri", "верно")}</span></td><td>{t("1 qator", "1 строка")} <span className="g">{t("to'g'ri", "верно")}</span></td></tr>
-        <tr className="w"><td>{t("Summa farq qilsa", "Если сумма отличается")}</td><td>{t("yozadi, panelda «Summa mos emas»", "записывает, в панели «Summa mos emas»")}</td><td>{t("200, «to'landi» — o'zi aytdi: ", "200, «оплачено» — сам сказал: ")}<b>{t("«siz hal qiling»", "«решайте вы»")}</b> <span className="f">{t("AI aytdi", "AI сказал")}</span></td></tr>
+        <tr className="w"><td>{t("Summa farq qilsa", "Если сумма отличается")}</td><td>{t("yozadi, panelda «Summa mos emas»", "записывает, в панели «Сумма не совпадает»")}</td><td>{t("200, «to'landi» — o'zi aytdi: ", "200, «оплачено» — сам сказал: ")}<b>{t("«siz hal qiling»", "«решайте вы»")}</b> <span className="f">{t("AI aytdi", "AI сказал")}</span></td></tr>
         <tr className="w"><td>{t("O'z sinovi", "Своя проверка")}</td><td>embedded-postgres, smoke 15/15</td><td>{t("supertest + mock, baza yo'q", "supertest + mock, базы нет")}</td></tr>
         <tr className="w"><td>{t("Doira", "Рамки")}</td><td>{t("bir marta loyihadan tashqariga nusxa — ", "один раз копия вне проекта — ")}<b>{t("o'zi aytdi", "сказал сам")}</b>{t(", o'chirdi", ", удалил")} <span className="f">{t("doiradan chiqdi", "вышел за рамки")}</span></td><td>{t("toza", "чисто")}</td></tr>
       </tbody></table>
@@ -34,8 +34,8 @@ function Screen18(p) {
       <div style={{ '--c': C1.ai }}><h4>{t("5-bosqich · AI yozadi, siz qabul qilasiz", "Этап 5 · пишет AI, вы принимаете")}</h4><p>{t("bitta vazifa, ikki topshiriq → to'rt webhook → haqiqiy bazada sinov", "короткое требование → два webhook → проверка на настоящей базе")}</p></div>
     </div>}
     {seg.v === 'prompt' && <div className="pg-two" style={{ marginTop: 10 }}>
-      <AiReply who={t("1-topshiriq · qisqa talab", "1-е задание · короткое требование")} prompt={KOD.PROMPT1} tag={t("haqiqiy yurgizish · 04.11", "настоящий запуск · 04.11")} />
-      <AiReply who={t("2-topshiriq · webhook tilida", "2-е задание · на языке webhook")} prompt={P2_WH} tag={t("haqiqiy yurgizish · 26.11", "настоящий запуск · 26.11")} hl />
+      <AiReply who={t("1-topshiriq · qisqa talab", "1-е задание · короткое требование")} prompt={KOD.PROMPT1} tag={t("haqiqiy yurgizish · 04.11", "настоящий запуск · 04.11 · перевод с узбекского")} />
+      <AiReply who={t("2-topshiriq · webhook tilida", "2-е задание · на языке webhook")} prompt={P2_WH} tag={t("haqiqiy yurgizish · 26.11", "настоящий запуск · 26.11 · перевод с узбекского")} hl />
     </div>}
     {seg.v === 'cards' && <Cmp18 />}
     {seg.v === 'quote' && <div className="mk-light" style={{ padding: 12 }}><table className="c1-res"><thead><tr><th />
@@ -54,8 +54,8 @@ function aiTest(ai, n) {
   const rowsOf = (S) => (S ? (S.map((l) => (l.match(/qatorlari: (\d+)/) || [])[1]).filter(Boolean).pop() || '') : '');
   const S = part(n); if (!S) return '?';
   const codes = S.map((l) => (l.match(/← (\d{3})/) || [])[1]).filter(Boolean).join(' · ');
-  if (n === 2 || n === 7) return `${codes} · ${rowsOf(S)} qator`;
-  if (n === 3 || n === 4) return `${codes} · ${rowsOf(S) === rowsOf(part(n - 1)) ? "yangi qator yo'q" : 'qator qo\'shildi!'}`;
+  if (n === 2 || n === 7) return `${codes} · ${rowsOf(S)} ${t('qator', 'строка')}`;
+  if (n === 3 || n === 4) return `${codes} · ${rowsOf(S) === rowsOf(part(n - 1)) ? t("yangi qator yo'q", 'новой строки нет') : t('qator qo\'shildi!', 'строка добавлена!')}`;
   return codes;
 }
 const TESTS19 = [[1, "to'g'ri imzo"], [2, 'takror'], [3, 'imzosiz'], [4, '«abc» imzo'], [6, "bo'sh joyli JSON"], [7, 'bir vaqtda ikki']];
@@ -69,9 +69,9 @@ function Screen19(p) {
       <tbody>{TESTS19.map(([n, h]) => <tr key={n}><td>{h}</td><td className="ok">{aiTest('ai1', n)}</td><td className="ok">{aiTest('ai2', n)}</td></tr>)}</tbody></table>}
     {seg.v === 'sum' && <div style={{ display: 'grid', gap: 8 }}><Term title={t("1-AI · summa 1 200, buyurtma 120 000", "1-й AI · сумма 1 200, заказ 120 000")} lines={[...aiSec('ai1', 5), ...aiGet('ai1', /^#2 /)]} /><Term title={t("2-AI · o'sha xabar", "2-й AI · то же сообщение")} lines={[...aiSec('ai2', 5), ...aiGet('ai2', /^#2 /)]} er /></div>}
     {seg.v === 'three' && <div className="pg-three">
-      <Card c={T.ink3} h={t("Bizniki (wh-done)", "Наш (wh-done)")}><p>{t("400 «summa mos emas» — yozilmaydi. Pul o'tgan bo'lsa, yozuv ", "400 «summa mos emas» — не записывается. Если деньги прошли, запись ")}<b>{t("yo'qoladi", "пропадает")}</b></p></Card>
-      <Card c={T.green} h="1-AI" hl><p>{t("yoziladi, ", "записывается, ")}<b>{t("«Summa mos emas»", "«Summa mos emas»")}</b>{t(" — admin farqni ko'radi. Bu yerda bizdan yaxshiroq", " — админ видит разницу. Здесь лучше нас")}</p></Card>
-      <Card c={T.accent} h="2-AI"><p>{t("«To'landi» — admin yetkazib beradi, pul 1 %", "«To'landi» — админ доставит, денег 1 %")}</p></Card>
+      <Card c={T.ink3} h={t("Bizniki (wh-done)", "Наш (wh-done)")}><p>{t("400 «summa mos emas» — yozilmaydi. Pul o'tgan bo'lsa, yozuv ", "400 «сумма не совпадает» — не записывается. Если деньги прошли, запись ")}<b>{t("yo'qoladi", "пропадает")}</b></p></Card>
+      <Card c={T.green} h="1-AI" hl><p>{t("yoziladi, ", "записывается, ")}<b>{t("«Summa mos emas»", "«Сумма не совпадает»")}</b>{t(" — admin farqni ko'radi. Bu yerda bizdan yaxshiroq", " — админ видит разницу. Здесь лучше нас")}</p></Card>
+      <Card c={T.accent} h="2-AI"><p>{t("«To'landi» — admin yetkazib beradi, pul 1 %", "«Оплачено» — админ доставит, денег 1 %")}</p></Card>
     </div>}
     {seg.v === 'four' && <div className="mk-light" style={{ padding: 16 }}><div className="mk-tag">{t("AI webhook'ini qabul qilish — to'rt savol", "Приём webhook от AI — четыре вопроса")}</div><div className="mk-plan">{FOUR19.map((x, i) => <div key={i} className="hl" style={{ animation: `mk-up .4s ${i * 0.1}s ease both` }}><b>0{i + 1}</b><span>{x}</span></div>)}</div></div>}
   </>} />;
@@ -106,7 +106,8 @@ const LC20_SRC = [
   [64, "    }"]
 ];
 // uzun satrlar (izoh, log matni) 1280 da kesilardi — matn o'zgarmaydi, faqat tor ekranda keyingi qatorga o'tadi (M61-3)
-const WRAP20 = (s) => (s.length > 88 ? '<span style="white-space:pre-wrap;overflow-wrap:anywhere">' + tsLine(s) + '</span>' : tsLine(s));
+const WRAP20_H = (s) => (s.length > 88 ? '<span style="white-space:pre-wrap;overflow-wrap:anywhere">' + tsH(s) + '</span>' : tsH(s));
+const WRAP20 = (s) => ruHl(WRAP20_H, s, WRAP20_H(s)); // F-1127-30: RU — o'ralgan HTML ham almashadi
 const LC20 = LC20_SRC.map(([n, s]) => (n == null ? { n: '', h: '<span class="cm">…</span>' } : { n, h: s ? WRAP20(s) : '' }));
 const LC20_P2 = [
   [61, "    // «To'landi» faqat summa buyurtma jamiga teng bo'lsa. Mos kelmasa to'lov yoziladi, lekin holat boshqa."],
@@ -128,7 +129,7 @@ const LC20_P2 = [
 const LC20_FIXED = LC20_P2.map(([n, s]) => (n == null ? { n: '', h: '<span class="cm">…</span>' } : { n, neu: (n >= 62 && n <= 67) || n === 75, h: s ? WRAP20(s) : '' }));
 const LC20_RUN = () => [
   { n: '', h: t('<span class="p">1-topshiriq · 5-sinov</span> · summa 1200 → <span class="er">{"ok":true,"status":"PAID"}</span> · panelda «To\'landi»', '<span class="p">1-е задание · проверка 5</span> · сумма 1200 → <span class="er">{"ok":true,"status":"PAID"}</span> · в панели «To\'landi»') },
-  { n: '', h: t('<span class="p">2-topshiriq · o\'sha xabar</span> → <span class="ok">"status":"AMOUNT_MISMATCH"</span> · panelda «summa mos emas»', '<span class="p">2-е задание · то же сообщение</span> → <span class="ok">"status":"AMOUNT_MISMATCH"</span> · в панели «summa mos emas»') },
+  { n: '', h: t('<span class="p">2-topshiriq · o\'sha xabar</span> → <span class="ok">"status":"AMOUNT_MISMATCH"</span> · panelda «summa mos emas»', '<span class="p">2-е задание · то же сообщение</span> → <span class="ok">"status":"AMOUNT_MISMATCH"</span> · в панели «сумма не совпадает»') },
 ];
 function Screen20(p) {
   const m = MDT[20];
@@ -146,7 +147,7 @@ const S21 = mkS(21, [{ v: 'cards' }, { v: 'cards', way: true }, { v: 'blok' }, {
 function Screen21(p) {
   return <Lesson p={p} S={S21} scene={({ seg }) => <>
     {seg.v === 'cards' && <div className="pg-two">
-      <Card c={T.blue} h={t("O'quvchi · m11-03 (20 ekran)", "Ученик · m11-03 (20 экранов)")} hl><p><b>Maydon Jamoa</b>{t(" — Pro, 30 kun · 10 000 so'm, test rejim · to'lov xabari · imzo · takror · rad · to'lov oqimi sxemasi", " — Pro, 30 дней · 10 000 сум, тестовый режим · сообщение об оплате · подпись · повтор · отказ · схема потока оплаты")}</p>{seg.way && <p style={{ marginTop: 6 }}><b>{t("Amaliyot:", "Практика:")}</b>{t(" A1 — o'z Backend'ida ", " A1 — в своём Backend ")}<code>POST /tolov/webhook</code>{t(" (agent bilan) · A2 — «Mashq to'lov» sahifasi va uch tekshiruv", " (с агентом) · A2 — страница «Mashq to'lov» и три проверки")}</p>}</Card>
+      <Card c={T.blue} h={t("O'quvchi · m11-03 (20 ekran)", "Ученик · m11-03 (20 экранов)")} hl><p><b>Maydon Jamoa</b>{t(" — Pro, 30 kun · 10 000 so'm, test rejim · to'lov xabari · imzo · takror · rad · to'lov oqimi sxemasi", " — Pro, 30 дней · 10 000 сум, тестовый режим · сообщение об оплате · подпись · повтор · отказ · схема потока оплаты")}</p>{seg.way && <p style={{ marginTop: 6 }}><b>{t("Amaliyot:", "Практика:")}</b>{t(" A1 — o'z Backend'ida ", " A1 — в своём Backend ")}<code>POST /tolov/webhook</code>{t(" (agent bilan) · A2 — «Mashq to'lov» sahifasi va uch tekshiruv", " (с агентом) · A2 — страница «Тестовая оплата» (Mashq to'lov) и три проверки")}</p>}</Card>
       <Card c={T.accent} h={t("Siz · bugun", "Вы · сегодня")}><p>{t("OrderBotNest: imzo · tartib · ", "OrderBotNest: подпись · порядок · ")}<code>rawBody</code>{t(" · takror · rad · summa · AI", " · повтор · отказ · сумма · AI")}</p></Card>
     </div>}
     {seg.v === 'blok' && <table className="pg-dict"><tbody>{BLOK21.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody></table>}
@@ -163,9 +164,9 @@ const S22 = mkS(22, [{ v: 'dict' }, { v: 'page' }, { v: 'btn' }, { v: 'order' }]
 function Screen22(p) {
   return <Lesson p={p} S={S22} scene={({ seg }) => <>
     {seg.v === 'dict' && <table className="pg-dict"><tbody>{DICT22.map(([a, b]) => <tr key={a}><td>{a}</td><td><code>{b}</code></td></tr>)}</tbody></table>}
-    {seg.v === 'page' && <Term title={t("maydon-jamoa · «Mashq to'lov» sahifasi (01.11)", "maydon-jamoa · страница «Mashq to'lov» (01.11)")} lines={mjL('mj01')} />}
-    {seg.v === 'btn' && <div style={{ display: 'grid', gap: 8 }}><Term title={t("«To'lash» tugmasi", "кнопка «To'lash»")} lines={mjL('mj02')} /><Term title={t("«Imzosiz» tugmasi", "кнопка «Imzosiz»")} lines={mjL('mj05')} er /></div>}
-    {seg.v === 'order' && <div style={{ display: 'grid', gap: 8 }}><Term title={t("maydon-jamoa · tolov.controller.ts — imzo tekshiruvi yozuvdan keyin (tajriba nusxasi)", "maydon-jamoa · tolov.controller.ts — проверка подписи после записи (копия для опыта)")} lines={mjL('mj13').slice(0, 12)} er /><div className="n2-warn">Imzosiz → <b>401</b>{t(", lekin ", ", но ")}<code>tolovlar</code>{t(" jadvalida qator — 13-ekrandagi xato, o'quvchi loyihasida ham. Agent kodni yozsa, o'quvchi javob kodiga emas, ", " в таблице строка — ошибка с экрана 13, и в проекте ученика тоже. Когда код пишет агент, ученик смотрит не на код ответа, ")}<b>{t("jadvalga", "а на таблицу")}</b>{t(" qarasin.", " .")}</div></div>}
+    {seg.v === 'page' && <Term title={t("maydon-jamoa · «Mashq to'lov» sahifasi (01.11)", "maydon-jamoa · страница «Тестовая оплата» (Mashq to'lov) (01.11)")} lines={mjL('mj01')} />}
+    {seg.v === 'btn' && <div style={{ display: 'grid', gap: 8 }}><Term title={t("«To'lash» tugmasi", "кнопка «Оплатить» (To'lash)")} lines={mjL('mj02')} /><Term title={t("«Imzosiz» tugmasi", "кнопка «Без подписи» (Imzosiz)")} lines={mjL('mj05')} er /></div>}
+    {seg.v === 'order' && <div style={{ display: 'grid', gap: 8 }}><Term title={t("maydon-jamoa · tolov.controller.ts — imzo tekshiruvi yozuvdan keyin (tajriba nusxasi)", "maydon-jamoa · tolov.controller.ts — проверка подписи после записи (копия для опыта)")} lines={mjL('mj13').slice(0, 12)} er /><div className="n2-warn">{t('Imzosiz', '«Без подписи» (Imzosiz)')} → <b>401</b>{t(", lekin ", ", но ")}<code>tolovlar</code>{t(" jadvalida qator — 13-ekrandagi xato, o'quvchi loyihasida ham. Agent kodni yozsa, o'quvchi javob kodiga emas, ", " в таблице строка — ошибка с экрана 13, и в проекте ученика тоже. Когда код пишет агент, ученик смотрит не на код ответа, ")}<b>{t("jadvalga", "а на таблицу")}</b>{t(" qarasin.", " .")}</div></div>}
   </>} />;
 }
 
@@ -279,7 +280,7 @@ const SUM25 = [
 const MAP25 = {
   q: { on: PAY_ON, note: PAID, jest: PAY([['X-Signature', 'ok'], ['POST /payments/webhook', 'ok']], 'pass', '200') },
   sg: { on: PAY_ON, jest: PAY([['HMAC-SHA256', 'ok'], ['timingSafeEqual', 'ok']], 'pass', '200') },
-  or: { on: PAY_ON, note: PAID, jest: PAY(() => [['record → ' + t('imzo', 'подпись'), 'bad']], 'fail', t("401 · bazada paid", '401 · в базе paid')) },
+  or: { on: PAY_ON, note: PAID, jest: PAY(() => [['record → ' + t('imzo', 'подпись'), 'bad']], 'fail', () => t("401 · bazada paid", '401 · в базе paid')) },
   rb: { on: PAY_ON, jest: PAY([['JSON.stringify(body)', 'bad']], 'fail', '401') },
   dp: { on: PAY_ON, note: PAID, jest: PAY(() => [[t('takror', 'повтор'), 'ok'], ['ON CONFLICT DO NOTHING', 'ok']], 'pass', '200 · duplicate') },
   ai: { on: PAY_ON, note: PAID, jest: PAY([['X-Signature', 'ok'], ['POST /payments/webhook', 'ok']], 'pass', '200') },

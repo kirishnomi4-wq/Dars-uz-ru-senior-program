@@ -1,4 +1,5 @@
 // PG-2 · sahna ruschasi (M24): modul darajasidagi ro'yxatlar va ekran obyektlariga qo'shimcha. ru() bitta obyektga bir marta.
+// Kod izohlari, terminal va dastur yozuvlari, AI'ga topshiriq — F-1127-30: ru/kod/pg2.json (ruKod, highlighter ruHl, ruL)
 var RU_S = {
   S1: { plan: ['CRUD в терминале', 'Транзакция: безопасная проверка и атомарное дело', 'База охраняет', 'Из Express в базу', 'Ломаем и чиним', 'SQL от ИИ', 'Подготовка к классу'] },
 };
@@ -47,7 +48,7 @@ ru(SUM31, [
   { t: 'SQL от ИИ: глагол соответствует заданию (удалить — DELETE, не ALTER/DROP) · имена по \\d · число в ответе · в конце SELECT *' },
 ]);
 ru(HOMEWORK31, [
-  { t: 'Таблицы — schema.sql: products (NOT NULL имя и цена, CHECK (stock >= 0), DEFAULT 0), orders (REFERENCES products(id), CHECK (qty > 0), created_at DEFAULT now())' },
+  { t: 'Таблицы — schema.sql: products (NOT NULL имя и цена, CHECK (stock >= 0), DEFAULT 0), orders (REFERENCES products(id), CHECK (qty > 0), created_at DEFAULT now())', c: ['psql -U postgres -d <база> -f schema.sql'] },
   { t: 'Сервер — server.js: GET · POST (201, RETURNING *) · PUT · DELETE (rowCount → 404), все значения через $1' },
   { t: 'Проверка — Postman: 4 запроса + несуществующий id → 200 · 201 · 200 · 200 · 404' },
   { t: 'Транзакция — psql: BEGIN → UPDATE … stock - 1 … RETURNING → INSERT INTO orders → COMMIT; потом нехватка остатка → ошибка CHECK → ROLLBACK — оба вывода в README' },
@@ -90,12 +91,12 @@ Pool: при создании не подключается, подключае�
 Зачем $1: приклеенный '… WHERE id = ' + id и URL "1 OR 1=1" → удалены все строки (deleted: 3); с $1 → 500 invalid input syntax, таблица на месте
 ## Ошибки сервера
 column "price" of relation "cars" does not exist → имя колонки в коде (\\d cars) · Cannot destructure property 'model' of 'req.body' → app.use(express.json()) · password authentication failed → пароль · client password must be a string → пароль пустой (process.env) · database "…" does not exist → имя · {"error":""} → console.error(err) → ECONNREFUSED → запустите PostgreSQL
-«Server … ishlayapti» — только про Express — ошибка базы на первом запросе · Порт занят: в Express 5 второй сервер тоже пишет «работает» и выходит без ошибки, отвечает старый → один терминал, Ctrl+C
+«Сервер работает …» — только про Express — ошибка базы на первом запросе · Порт занят: в Express 5 второй сервер тоже пишет «работает» и выходит без ошибки, отвечает старый → один терминал, Ctrl+C
 ## Подготовка к классу
 m4-06 (21 экран): практика в настоящем терминале PostgreSQL — PostgreSQL на каждом компьютере; вы добавляете: число в ответе, BEGIN … ROLLBACK на проекторе, ORDER BY, совет про апостроф и NOT NULL, HINT тоже ошибается
 m4-08 (9 экранов): пароль класса, Postman, один терминал; четыре отличия — текст ошибки короткий · код Gemini разный · is_rented null (нет DEFAULT) · порт занят, а «работает»
 ## SQL от ИИ
-глагол соответствует заданию: посмотреть SELECT · изменить UPDATE · удалить DELETE · добавить INSERT; ALTER / DROP — если не просили, не запускать (DROP COLUMN stock → ALTER TABLE, без вопроса, значение пропадает во всех строках) · имена по \\d products (если ИИ не знает структуру, он придумывает: relation "mahsulotlar" does not exist) · число в ответе · в конце SELECT * · настоящий ИИ понял «Kolonkani o'chir» как колонку (оба) · не копируйте ответ целиком: ошибка <…> в шаблоне ломает транзакцию, следующий INSERT тоже не выполняется
+глагол соответствует заданию: посмотреть SELECT · изменить UPDATE · удалить DELETE · добавить INSERT; ALTER / DROP — если не просили, не запускать (DROP COLUMN stock → ALTER TABLE, без вопроса, значение пропадает во всех строках) · имена по \\d products (если ИИ не знает структуру, он придумывает: relation "mahsulotlar" does not exist) · число в ответе · в конце SELECT * · настоящий ИИ понял «удали Kolonka» как колонку (оба) · не копируйте ответ целиком: ошибка <…> в шаблоне ломает транзакцию, следующий INSERT тоже не выполняется
 ## Ваше домашнее задание (50–70 минут)
 shop-api: schema.sql (products NOT NULL + CHECK, orders FK) + server.js (4 endpoint, $1, 404) + README (5 запросов и ответов, продажа BEGIN…COMMIT и ошибка CHECK) → GitHub → ссылка на репозиторий в домашнее задание на платформе`;
 // 2-tur (05.11): skaner tuzatilgandan keyin topilgan modul ro'yxatlari

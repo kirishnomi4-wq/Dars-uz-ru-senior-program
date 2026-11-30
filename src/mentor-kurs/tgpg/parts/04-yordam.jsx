@@ -82,7 +82,9 @@ EN_PHRASES.unshift(
 // Kod rang beruvchilar. Matn — String.raw yoki KOD (03b-kod.gen.jsx), HTML'siz.
 const escH = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const TS_KW = /^(import|from|export|class|private|readonly|public|async|await|function|return|const|let|new|if|throw|for|of|true|false|null|undefined|typeof|as|number|string)$/;
-function tsLine(src) {
+// F-1127-30: highlighter o'zbekcha HTML qaytaradi va ruschasini RU_HTML ga yozadi (html() render paytida almashtiradi)
+function tsLine(src) { return ruHl(tsH, src, tsH(src)); }
+function tsH(src) {
   const re = /(\/\/.*$|\/\*.*?\*\/)|(`(?:[^`\\]|\\.)*`?|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|(@\w+)|([A-Za-z_$][\w$]*)|(\d+(?:\.\d+)?)/g;
   let out = '', last = 0, m;
   while ((m = re.exec(src))) {
@@ -99,7 +101,8 @@ function tsLine(src) {
 }
 const ts = (src, meta = {}) => src.replace(/^\n/, '').replace(/\n\s*$/, '').split('\n').map((l, i) => ({ h: tsLine(l), ...(meta[i + 1] || {}) }));
 const SQL_KW = /^(SELECT|FROM|WHERE|JOIN|ON|AND|AS|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|DATABASE|ALTER|ADD|COLUMN|DROP|PRIMARY|KEY|REFERENCES|NOT|NULL|UNIQUE|CHECK|SERIAL|INTEGER|BIGINT|VARCHAR|BEGIN|COMMIT|ROLLBACK|RETURNING|DEFAULT|CONFLICT|DO|FOR|ORDER|BY|LIMIT|CONSTRAINT|START|TRANSACTION)$/;
-function sqlLine(src) {
+function sqlLine(src) { return ruHl(sqlH, src, sqlH(src)); }
+function sqlH(src) {
   const re = /(--.*$)|('(?:[^']|'')*')|([A-Za-z_][\w]*)|(\d+)/g;
   let out = '', last = 0, m;
   while ((m = re.exec(src))) {
@@ -114,25 +117,29 @@ function sqlLine(src) {
   return out + escH(src.slice(last));
 }
 // psql: prompt (shop=#) alohida rangda; xato qizil; buyruq javobi yashil
-function psqlLine(l) {
-  let m = /^(\w+[=\-(][*!]?# ?)(.*)$/.exec(l);
-  if (m) return `<span class="p">${escH(m[1])}</span>${/^\\/.test(m[2]) ? `<span class="m">${escH(m[2])}</span>` : sqlLine(m[2])}`;
-  m = /^(\$ )(.*)$/.exec(l);
+function psqlLine(l) { return ruHl((r) => psqlH(l, r), l, psqlH(l, l)); }
+// F-1127-30: rang asl (o'zbekcha) satrdan aniqlanadi, ko'rsatiladigan matn — L
+function psqlH(l, L) {
+  let m = /^(\w+[=\-(][*!]?# ?)(.*)$/.exec(L);
+  if (m) return `<span class="p">${escH(m[1])}</span>${/^\\/.test(m[2]) ? `<span class="m">${escH(m[2])}</span>` : sqlH(m[2])}`;
+  m = /^(\$ )(.*)$/.exec(L);
   if (m) return `<span class="p">$ </span><span class="m">${escH(m[2])}</span>`;
-  if (/ERROR:|FATAL:/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/^(DETAIL|HINT)/.test(l)) return `<span class="wn">${escH(l)}</span>`;
-  return escH(l);
+  if (/ERROR:|FATAL:/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/^(DETAIL|HINT)/.test(l)) return `<span class="wn">${escH(L)}</span>`;
+  return escH(L);
 }
 const psql = (src, meta = {}) => src.replace(/^\n/, '').replace(/\n\s*$/, '').split('\n').map((l, i) => ({ h: psqlLine(l), ...(meta[i + 1] || {}) }));
 // Oddiy terminal (npm, node, smoke, TypeORM logi)
-function termLine(l) {
-  const m = /^(\$ )(.*)$/.exec(l);
+function termLine(l) { return ruHl((r) => termH(l, r), l, termH(l, l)); }
+// F-1127-30: rang asl (o'zbekcha) satrdan aniqlanadi, ko'rsatiladigan matn — L (RU da lug'atdan)
+function termH(l, L) {
+  const m = /^(\$ )(.*)$/.exec(L);
   if (m) return `<span class="p">$ </span><span class="m">${escH(m[2])}</span>`;
-  if (/^\s*✗|error|Error|ERROR|query failed|Unauthorized|aborted|out of range|XATO|berilmadi/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/^\s*✓|NATIJA: 5\/5|qabul qilindi|ulandi|ishlayapti|tsc: xato yo'q|COMMIT/.test(l)) return `<span class="ok">${escH(l)}</span>`;
-  if (/^query: /.test(l)) return `<span class="cm">query: </span>${sqlLine(l.slice(7))}`;
-  if (/^\s*(#|—|\(|Eslatma)/.test(l)) return `<span class="cm">${escH(l)}</span>`;
-  return escH(l);
+  if (/^\s*✗|error|Error|ERROR|query failed|Unauthorized|aborted|out of range|XATO|berilmadi/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/^\s*✓|NATIJA: 5\/5|qabul qilindi|ulandi|ishlayapti|tsc: xato yo'q|COMMIT/.test(l)) return `<span class="ok">${escH(L)}</span>`;
+  if (/^query: /.test(l)) return `<span class="cm">query: </span>${sqlH(L.slice(7))}`;
+  if (/^\s*(#|—|\(|Eslatma)/.test(l)) return `<span class="cm">${escH(L)}</span>`;
+  return escH(L);
 }
 const term = (src, meta = {}) => src.replace(/^\n/, '').replace(/\n\s*$/, '').split('\n').map((l, i) => ({ h: termLine(l), ...(meta[i + 1] || {}) }));
 const rng = (a, b, v) => { const o = {}; for (let i = a; i <= b; i++) o[i] = { ...v }; return o; };
@@ -151,13 +158,14 @@ const Pair = ({ code, res }) => <div className="mk-pair"><b style={{ color: PG.m
 
 // Bot oqimi kartasi — haqiqiy Nest + Telegraf kodi, Telegram serverisiz (handleUpdate + javob ushlanadi). Telegram ilovasi ko'rinishi EMAS (GATE M 04.11).
 // items: [kim, matn, belgi] — kim: 'u' mijoz · 'b' bot · 'sep' ajratgich · 'kb' tugmalar qatori
+// F-1127-30 (A): bot xabari, tugma va mijoz bosgan tugma RU da ruscha (ruL — ru/kod/tgpg.json, _LUGAT.md); 'sep' izohi — ru() bilan
 function TgFlow({ title = t('Bot oqimi', "Поток бота"), items = [], note, src }) {
   return <div className="tg-flow">
     <div className="bar"><span className="av">🤖</span><span className="tt">{title}</span><span className="src">{src || t("haqiqiy bot javoblari · Telegram'siz sinov", "настоящие ответы бота · проверка без Telegram")}</span></div>
     <div className="bd">{items.map(([who, tx, extra], i) => who === 'sep'
       ? <div key={i} className="sep">{tx}</div>
-      : who === 'kb' ? <div key={i} className="kb">{tx.split(' | ').map((b) => <span key={b}>{b}</span>)}</div>
-        : <div key={i} className={`m ${who}${extra ? ' ' + extra : ''}`}>{tx}</div>)}</div>
+      : who === 'kb' ? <div key={i} className="kb">{tx.split(' | ').map((b) => <span key={b}>{ruL(b)}</span>)}</div>
+        : <div key={i} className={`m ${who}${extra ? ' ' + extra : ''}`}>{ruL(tx)}</div>)}</div>
     {note && <div className="nt">{note}</div>}
   </div>;
 }
@@ -165,7 +173,7 @@ function TgFlow({ title = t('Bot oqimi', "Поток бота"), items = [], not
 function AiReply({ who, prompt, said, diff, hl, tag = t('namuna — sizning AI\'ingiz boshqacha yozadi', "образец — ваш AI напишет иначе") }) {
   return <div className={`ai-card${hl ? ' hl' : ''}`}>
     <div className="bar"><span className="lg">AI</span><span className="tt">{who}</span><span className="tg">{tag}</span></div>
-    {prompt && <pre className="pr">{prompt}</pre>}
+    {prompt && <pre className="pr">{ruL(prompt)}</pre>}
     {said && <div className="sd">{said}</div>}
     {diff && <pre className="df">{diff}</pre>}
   </div>;

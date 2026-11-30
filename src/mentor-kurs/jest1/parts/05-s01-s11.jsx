@@ -110,29 +110,31 @@ function Screen6(p) {
 // ============================================================
 const L7 = outLines('03');
 const CODES7 = (L7[2] || '').trim().split(/\s+/);
-const CH7 = Array.from("120" + String.fromCharCode(160) + "000 so'm");
+// F-1127-30: RU da som() «сум» qaytaradi (kod lug'ati bilan bir xil) — belgilar render paytida (t), UZ o'zgarmaydi
+const CH7 = () => Array.from("120" + String.fromCharCode(160) + t("000 so'm", '000 сум'));
 const T7_EQ = out('02', i6(/expect\(received\)/), i6(/Received:/), { [i6(/expect\(received\)/)]: { id: 'o' } });
 const FIX7 = [...kod('SPEC04', {}, 1, 5), { h: tsLine(KOD.SPEC02.lines[4].t), n: 6, gone: true }, ...kod('SPEC04', { 6: 'f' }, 6, 6).map((l) => ({ ...l, neu: true })), ...kod('SPEC04', {}, 7, 8), ...kod('SPEC04', {}, 9, 11).map((l) => ({ ...l, neu: true })), ...kod('SPEC04', {}, 12, 12)];
 const T7_PASS = out('04', outFind('04', /^PASS/));
 // F-1104-07: katta solishtirish — Expected (siz yozgan) va Received (som qaytargan) belgilari yonma-yon, bittalab
-const EXP7 = Array.from("120 000 so'm");
+const EXP7 = () => Array.from(t("120 000 so'm", '120 000 сум'));
 const REC7 = CH7;
 const code4 = (c) => c.charCodeAt(0).toString(16).padStart(4, '0');
 function Compare7({ mode }) {
-  const [n, setN] = useState(mode === 'diff' ? EXP7.length : 0);
+  const E7 = EXP7(), R7 = REC7();
+  const [n, setN] = useState(mode === 'diff' ? E7.length : 0);
   useEffect(() => {
-    if (mode === 'diff') { setN(EXP7.length); return undefined; }
+    if (mode === 'diff') { setN(E7.length); return undefined; }
     setN(0); let k = 0;
-    const id = setInterval(() => { k += 1; setN(k); if (k >= EXP7.length) clearInterval(id); }, 380);
+    const id = setInterval(() => { k += 1; setN(k); if (k >= E7.length) clearInterval(id); }, 380);
     return () => clearInterval(id);
   }, [mode]);
   const row = (arr, other, who, lab) => <div className="cmp-row"><div className="cmp-lab"><b>{who}</b><small>{lab}</small></div>
     {arr.map((c, i) => { const shown = i < n; const same = code4(c) === code4(other[i]); return <div key={i} className={`cmp-c${shown ? ' on' : ''}${shown ? (same ? ' ok' : ' bad') : ''}${mode === 'diff' && !same ? ' big' : ''}`}><i>{c === ' ' || c.charCodeAt(0) === 160 ? '·' : c}</i><small>{code4(c)}</small></div>; })}</div>;
   return <div className="mk-light cmp" style={{ padding: 16 }}>
     <div className="mk-tag">{t("Jest ikki matnni belgima-belgi solishtiradi", "Jest сравнивает два текста посимвольно")}</div>
-    {row(EXP7, REC7, 'Expected', t('siz yozgan', "написали вы"))}
-    {row(REC7, EXP7, 'Received', t('som qaytargan', "вернул som"))}
-    {n >= 4 && <div className="cmp-note">{mode === 'diff' ? <>{t("Farq faqat ", "Разница только ")}<b>{t("4-belgida", "в 4-м символе")}</b>: <code>0020</code>{t(" — oddiy probel (siz yozgan) · ", " — обычный пробел (написали вы) · ")}<code>00a0</code>{t(" — bo'linmas probel (", " — неразрывный пробел (")}<code>toLocaleString('ru-RU')</code>{t(" qo'ygan). Qolgan 11 belgi bir xil.", " ставит). Остальные 11 символов одинаковы.")}</> : <>{t("4-belgida birinchi farq — ", "В 4-м символе первое различие — ")}<b>{t("teng emas", "не равно")}</b>{t(", shuning uchun test qizil.", ", поэтому тест красный.")}</>}</div>}
+    {row(E7, R7, 'Expected', t('siz yozgan', "написали вы"))}
+    {row(R7, E7, 'Received', t('som qaytargan', "вернул som"))}
+    {n >= 4 && <div className="cmp-note">{mode === 'diff' ? <>{t("Farq faqat ", "Разница только ")}<b>{t("4-belgida", "в 4-м символе")}</b>: <code>0020</code>{t(" — oddiy probel (siz yozgan) · ", " — обычный пробел (написали вы) · ")}<code>00a0</code>{t(" — bo'linmas probel (", " — неразрывный пробел (")}<code>toLocaleString('ru-RU')</code>{t(" qo'ygan). Qolgan 11 belgi bir xil.", " ставит). Остальные 10 символов одинаковы.")}</> : <>{t("4-belgida birinchi farq — ", "В 4-м символе первое различие — ")}<b>{t("teng emas", "не равно")}</b>{t(", shuning uchun test qizil.", ", поэтому тест красный.")}</>}</div>}
   </div>;
 }
 const S7 = mkS(7, [{ v: 'eq' }, { v: 'chars' }, { v: 'fix' }, { v: 'fix', sum: true }]);
@@ -149,8 +151,8 @@ function Screen7(p) {
 // ============================================================
 const P8 = mkPractice(8, [[], [0, 1], [2, 3], []], {
   code: [
-    { step: 1, file: F.txs, lines: kod('SPEC02') },
-    { step: 3, file: F.txs, lines: kod('SPEC04') },
+    { step: 1, file: F.txs, lines: aslN(kod('SPEC02'), [5]) },
+    { step: 3, file: F.txs, lines: aslN(kod('SPEC04'), [6, 10]) },
   ],
 });
 function ScreenP8(p) { return <Practice p={p} S={P8.S} steps={P8.steps} trouble={P8.trouble} proof={P8.proof} code={P8.code} tree={FILES(F.txs)} />; }
@@ -175,7 +177,7 @@ const T10A = out('06a', 2);
 const T10B = out('06', outFind('06', /^FAIL/), outFind('06', /^\s*Jami: 100,000/));
 // F-1104-09: oqim chizmasi — som() natijasi va ikki etalon qayerdan keladi
 function Flow10({ broken }) {
-  const res = broken ? "100,000 so'm" : "100 000 so'm";
+  const res = broken ? t("100,000 so'm", '100,000 сум') : t("100 000 so'm", '100 000 сум');
   const Box = ({ h, v, c, hl }) => <div className={`fl-box${hl ? ' hl' : ''}`} style={{ '--c': c }}><small>{h}</small><b>{v}</b></div>;
   const verdict = (ok, lie) => <div className={`fl-v ${ok ? (lie ? 'lie' : 'ok') : 'bad'}`}>{ok ? (lie ? t("✓ yashil — lekin yolg'on", "✓ зелёный — но ложный") : t('✓ yashil', "✓ зелёный")) : t('✕ qizil', "✕ красный")}</div>;
   return <div className="mk-light fl" style={{ padding: 14 }}>
@@ -183,8 +185,8 @@ function Flow10({ broken }) {
     <div className="fl-grid">
       <Box h={t("som(100000) qaytaradi", "som(100000) возвращает")} v={res} c={broken ? T.accent : T.green} hl={broken} />
       <div className="fl-tests">
-        <div className="fl-row"><span className="fl-ar">→</span><Box h={t("1-test etaloni: `Jami: ${som(100000)}`", "эталон 1-го теста: `Jami: ${som(100000)}`")} v={'Jami: ' + res} c={broken ? T.accent : T.blue} hl={broken} /><span className="fl-eq">{t('teng', 'равно')}</span>{verdict(true, broken)}</div>
-        <div className="fl-row"><span className="fl-ar">→</span><Box h={t("2-test etaloni: qo'lda yozilgan", "эталон 2-го теста: написан вручную")} v="Jami: 100 000 so'm" c={T.blue} /><span className="fl-eq">{broken ? t('teng emas', 'не равно') : t('teng', 'равно')}</span>{verdict(!broken)}</div>
+        <div className="fl-row"><span className="fl-ar">→</span><Box h={t("1-test etaloni: `Jami: ${som(100000)}`", "эталон 1-го теста: `Итого: ${som(100000)}`")} v={t('Jami: ', 'Итого: ') + res} c={broken ? T.accent : T.blue} hl={broken} /><span className="fl-eq">{t('teng', 'равно')}</span>{verdict(true, broken)}</div>
+        <div className="fl-row"><span className="fl-ar">→</span><Box h={t("2-test etaloni: qo'lda yozilgan", "эталон 2-го теста: написан вручную")} v={t("Jami: 100 000 so'm", 'Итого: 100 000 сум')} c={T.blue} /><span className="fl-eq">{broken ? t('teng emas', 'не равно') : t('teng', 'равно')}</span>{verdict(!broken)}</div>
       </div>
     </div>
     {broken && <div className="fl-note">{t("1-test etaloni ham ", "Эталон 1-го теста тоже ")}<b>{t("som'dan", "из som")}</b>{t(" yasaladi — som buzilsa, etalon ham u bilan birga buziladi.", " делается — если som сломается, эталон сломается вместе с ней.")}</div>}

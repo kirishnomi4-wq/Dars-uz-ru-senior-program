@@ -39,9 +39,9 @@ ru(SUM25, [
 ru(HOMEWORK25, [
   null,
   { t: 'job lint — jobs.lint: checkout · setup-node · npm ci · npx prettier --check "src/**/*.ts" (две job: test ✓ · lint ✓)' },
-  { t: 'Badge — значок конвейера в первую строку README' },
+  { t: 'Badge — значок конвейера в первую строку README', c: ['![CI](https://github.com/<ваш-логин>/OrderBotNest/actions/workflows/ci.yml/badge.svg)'] },
   { t: 'Поломка — в src/api/app.controller.ts соберите строку в одну (сломайте формат) и push: lint ✗, test ✓ · потом prettier --write и push: обе ✓' },
-  { t: 'Сдача — ссылка на репозиторий в домашнее задание на платформе' },
+  { t: 'Сдача — ссылка на репозиторий в домашнее задание на платформе', c: ['git add . && git commit -m "ci: lint job и badge"', null] },
 ]);
 RU_S.TITLE = 'Конвейер: тесты OrderBotNest запускаются сами при каждом push';
 RU_S.COVER = ['Всего около 1 часа 15–30 минут: озвучка ~25 минут · три практики 50–65 минут · 4 проверки · самопроверка 8 вопросов. После экрана 12 можно сделать перерыв', 'Нужно: урок для менторов Jest-2 (в OrderBotNest 25 тестов) · Node.js 20+ · VS Code · аккаунт GitHub и свой репозиторий (вы можете делать push) · AI-помощник (Antigravity, Claude Code, Codex или Copilot). База и токен бота не нужны', 'Проект: github.com/Azizbekcrypto/OrderBotNest — начинаете с тега cicd1-start (= jest2-done); каждый run — из настоящего GitHub Actions'];
@@ -78,7 +78,7 @@ Missing: webpack@5.112.2 from lock file → Node (npm) на runner другой,
 ## Приём workflow от AI — четыре вопроса
 есть ли checkout · node-version мой · npm ci (не install) · есть ли шаги tsc и build → push → зелёный ли run · оба AI написали node-version: 22, без tsc/build
 ## Граница CD
-node dist/main → DATABASE_URL topilmadi (нет .env) · нужно: Secrets (DATABASE_URL, BOT_TOKEN) · сервер · команда выпуска — следующие уроки
+node dist/main → DATABASE_URL не найден (нет .env) · нужно: Secrets (DATABASE_URL, BOT_TOKEN) · сервер · команда выпуска — следующие уроки
 ## Подготовка к классу (m4c-01, 20 экранов)
 лента аэропорта: Сборка = npm install · Сканер = npm test · Рамка размера = eslint · Упаковка = build · Вылет = deploy · стартовый сигнал = on: push · маршрут = ci.yml · вы добавляете: строку checkout (её нет в yml ученика), причину npm ci, один настоящий run
 ## Где ошибаются

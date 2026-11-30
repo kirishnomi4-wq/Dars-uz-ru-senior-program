@@ -84,7 +84,7 @@ function Screen11(p) {
 //  12 · Amaliyot 2 — ci.yml o'z reposingizda, yashil run
 // ============================================================
 const P12 = mkPractice(12, [[], [0, 1], [2, 3], []], {
-  code: [{ step: 1, file: F.ci, lines: kod('CI_DONE') }, { step: 2, file: F.ord, lines: kod('ORDER_36', { 36: 'x' }, 33, 40, EDIT36), copy: false }],
+  code: [{ step: 1, file: F.ci, lines: kod('CI_DONE') }, { step: 2, file: F.ord, lines: ASL(kod('ORDER_36', { 36: 'x' }, 33, 40, EDIT36), [35, 37]), copy: false }],
 });
 function ScreenP12(p) { return <Practice p={p} S={P12.S} steps={P12.steps} trouble={P12.trouble} proof={P12.proof} code={P12.code} tree={FILES(F.ci)} />; }
 

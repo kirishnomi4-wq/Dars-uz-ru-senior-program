@@ -1,5 +1,5 @@
 // Webhook · sahna ruschasi (M24): modul darajasidagi ro'yxatlar va ekran obyektlariga qo'shimcha. ru() bitta obyektga bir marta.
-// Panel yorliqlari (To'landi / Rad etildi) — OrderBotNest admin.html ning haqiqiy matni, o'zgarmaydi.
+// Panel va dastur yozuvlari — F-1127-30 (A): ruscha (Оплачено / Отклонено, ru/kod/wh.json); amaliyotda asl yozuv qavsda.
 var RU_S = {
   S1: { plan: ['Общее понятие', 'Подпись', 'Повтор и отказ', 'Ломаем', 'AI', 'Подготовка к классу'] },
 };
@@ -8,7 +8,7 @@ ru(CAUSE13, ['parsePayment и record — до подписи', 'транзакц
 ru(TESTS19, [[null, 'верная подпись'], [null, 'повтор'], [null, 'без подписи'], [null, 'подпись «abc»'], [null, 'JSON с пробелами'], [null, 'два одновременно']]);
 ru(FOUR19, ['Подпись по сырым байтам (rawBody)?', 'Подпись до любой записи?', 'Повтор и одновременное сообщение — одна строка?', 'Сравнивается ли сумма с итогом заказа?']);
 ru(BLOK21, [['1 Вступление', 's0 · s1 план', 'слова клиента — не доказательство (2)'], ['2 Сообщение и подпись', 's2 сообщение об оплате · s3 тест · s4 подпись · s5 тест', 'поддельное 401, сырое тело (9, 12)'], ['3 Повтор', 's6 ответ потерялся · s7 окно кода · s8 тест', 'два сообщения одновременно (10)'], ['4 Отказ и тестовый режим', 's9 отказ · s10 тест · s11 тестовый режим', 'оплаченный не падает в «отказ» (10)'], ['5 Схема и практика', 's12–s14 схема · A1 свой Backend · A2 тренировочная страница', 'порядок (13), ключ (15), Render ⚠']]);
-ru(CARDS23, [['Все сообщения 401', null, 'ключ пустой или на Render другой'], ['И настоящее «To\'lash» 401', null, 'не включён rawBody'], ['401, но в таблице строка', null, 'подпись после записи'], ['«Ikki marta» — две строки', 'повтор не сработал', 'номер платежа не уникален'], ['400', 'в тексте ответа имя поля', 'неверное поле или сумма'], ['.env в Git', 'имя файла в git ls-files', 'ключи меняются сразу']]);
+ru(CARDS23, [['Все сообщения 401', 'Подпись не совпадает', 'ключ пустой или на Render другой'], ['И настоящая «Оплатить» (To\'lash) 401', 'Подпись не совпадает', 'не включён rawBody'], ['401, но в таблице строка', null, 'подпись после записи'], ['«Дважды» (Ikki marta) — две строки', 'повтор не сработал', 'номер платежа не уникален'], ['400', 'в тексте ответа имя поля', 'неверное поле или сумма'], ['.env в Git', 'имя файла в git ls-files', 'ключи меняются сразу']]);
 ru(QA23, [
   ['«Можно подключить Payme?»', 'Не в курсе AI Startup: настоящий запуск — с письменного согласия родителей и с юрлицом или ИП (заметка s1 в уроке ученика).'],
   ['«Почему и на повтор 200?»', 'Если вернуть код ошибки, сервис будет присылать снова и снова.'],
@@ -25,10 +25,10 @@ ru(SUM25, [
 ]);
 ru(HOMEWORK25, [
   { t: 'Сервис — payment.service.ts: если сумма отличается, не 400, а запись и payment_status = \'amount_mismatch\'' },
-  { t: 'Панель — в TOLOV admin.html amount_mismatch: \'⚠️ Summa mos emas\'' },
-  { t: 'Тест — обновите тест «summa mos emas» в payment.service.spec.ts; один пункт в smoke' },
-  { t: 'Проверка — curl с суммой 1200: 200 и в панели «⚠️ Summa mos emas»' },
-  { t: 'Сдача — таблица README «To\'lov webhook\'i» → git push → ссылка на репозиторий на платформу' },
+  { t: 'Панель — в TOLOV admin.html amount_mismatch: \'⚠️ Сумма не совпадает\'' },
+  { t: 'Тест — обновите тест «сумма не совпадает» (в файле: summa mos emas) в payment.service.spec.ts; один пункт в smoke' },
+  { t: 'Проверка — curl с суммой 1200: 200 и в панели «⚠️ Сумма не совпадает»' },
+  { t: 'Сдача — таблица README «Webhook оплаты» (в файле: To\'lov webhook\'i) → git push → ссылка на репозиторий на платформу', c: ['git add . && git commit -m "оплата: статус «сумма не совпадает»"', 'git push'] },
 ]);
 RU_S.TITLE = 'Сообщение об оплате: подпись, повтор и отказ';
 RU_S.COVER = ['Всего около 1 часа 15 минут: озвучка ~25 минут · три практики ~45 минут · 4 проверки · самопроверка 8 вопросов. После экрана 11 можно сделать перерыв', 'Нужно: урок для менторов WebSocket-2 (ваша копия OrderBotNest, живая панель) · токен бота и PostgreSQL с урока Telegraf · телефон · AI-помощник. К настоящему платёжному сервису не подключаемся, карту не вводим', 'Проект: github.com/Azizbekcrypto/OrderBotNest — wh-start (= ws2-done) → wh-done; каждый вывод — с настоящих сервера, базы и браузера'];
@@ -50,7 +50,7 @@ RU_S.YAK = {
 };
 RU_S.CHEAT = `# Webhook: сообщение об оплате — памятка ментора (OrderBotNest)
 ## Проект
-git fetch --tags · git checkout wh-start (= ws2-done) → wh-done (src/api/payment/, таблица payments, rawBody в main.ts, «To'lov» в панели, npm run pay) · .env: PAYMENT_WEBHOOK_SECRET=<длинная случайная строка>
+git fetch --tags · git checkout wh-start (= ws2-done) → wh-done (src/api/payment/, таблица payments, rawBody в main.ts, «Оплата» в панели, npm run pay) · .env: PAYMENT_WEBHOOK_SECRET=<длинная случайная строка>
 ## Общее понятие
 платёжный сервис САМ шлёт результат на сервер: POST /payments/webhook · «я оплатил» от клиента/приложения — не доказательство — доказательство только подписанное сообщение · адрес открыт в интернете
 ## Подпись (signature.ts)
@@ -62,17 +62,17 @@ NestFactory.create(AppModule, { rawBody: true }) · req.rawBody · не из JSO
 ## Повтор и отказ (payment.service.ts)
 INSERT … ON CONFLICT (payment_id) DO NOTHING RETURNING id — пусто → { duplicate: true }, ответ 200 · даже одновременно — одна строка · failed тоже записывается · оплаченный не опускается в «отказ» (payment_status IS DISTINCT FROM 'paid')
 ## Проверка
-npm run pay -- <номер> [ok | rad | ikki | imzosiz | soxta] · npm test (48) · npm run smoke -- payment (5) · psql: SELECT * FROM payments
+npm run pay -- <номер> [ok | rad | ikki | imzosiz | soxta] (оплачено · отказ · дважды · без подписи · чужой ключ) · npm test (48) · npm run smoke -- payment (5) · psql: SELECT * FROM payments
 ## Четыре поломки и их признак
 JSON.stringify — оплата с пробелами 401 · нет rawBody — и настоящая оплата 401 · порядок — 401, но в базе paid (тесты: 3 красных) · ключ пустой — WARN при запуске, все 401
 ## Четыре вопроса к webhook от AI
-подпись по сырым байтам · подпись до записи · повтор и одновременное сообщение — одна строка · сравнивается ли сумма с заказом (2-й AI: 1 200 сум → «To'landi»)
+подпись по сырым байтам · подпись до записи · повтор и одновременное сообщение — одна строка · сравнивается ли сумма с заказом (2-й AI: 1 200 сум → «Оплачено»)
 ## Подготовка к классу (m11-03, 20 экранов)
-Maydon Jamoa — Pro, 30 дней · 10 000 сум, тестовый режим · POST /tolov/webhook · X-Imzo · TOLOV_KALITI · { takror: true } · статус tolandi/rad · страница «Mashq to'lov»: To'lash · Rad etish · Ikki marta · Imzosiz · Payme — не в курсе
+Maydon Jamoa — Pro, 30 дней · 10 000 сум, тестовый режим · POST /tolov/webhook · X-Imzo · TOLOV_KALITI · { takror: true } · статус tolandi/rad · страница «Тестовая оплата» (Mashq to'lov): Оплатить · Отклонить · Дважды · Без подписи · Payme — не в курсе
 ## Случаи в классе
 все 401 → ключ · и настоящая 401 → rawBody · 401, но строка есть → порядок · две строки → номер не уникален · 400 → текст ответа · .env в Git → ключ меняется
 ## Ваше домашнее задание (40–60 минут)
-сумма не совпадает → запись и 'amount_mismatch' · в панели «⚠️ Summa mos emas» · тест и smoke · README · ссылка на репозиторий на платформу`;
+сумма не совпадает → запись и 'amount_mismatch' · в панели «⚠️ Сумма не совпадает» · тест и smoke · README · ссылка на репозиторий на платформу`;
 // 2-tur (05.11): skaner tuzatilgandan keyin topilgan modul ro'yxatlari
 ru(FLOW2, [[null, 'Клиент', 'отдаёт карту сервису'], [null, 'Платёжный сервис', 'например Payme, Click'], [null, null, 'тело + X-Signature'], [null, 'Сервер', 'подпись → запись'], [null, 'Панель']]);
 ru(DICT22, [['сообщение об оплате · POST /tolov/webhook'], ['подпись · X-Imzo · TOLOV_KALITI'], ['повторное сообщение · { takror: true }'], ['статус: tolandi / rad'], ['тестовая страница оплаты']]);

@@ -93,6 +93,7 @@
  "8.steps.1.cmd.0": ".env ga PAYMENT_WEBHOOK_SECRET=<uzun tasodifiy satr>",
  "8.steps.2.t": "Buyurtma",
  "8.steps.2.exp": "panelda yangi qator, «To'lov» — «—»",
+ "8.steps.2.cmd.0": "brauzer: http://localhost:3000/admin",
  "8.steps.2.cmd.1": "telefon: botga buyurtma",
  "8.steps.3.t": "To'lov",
  "8.steps.3.exp": "← 200 {\"ok\":true,\"duplicate\":false} · panelda «To'landi»",

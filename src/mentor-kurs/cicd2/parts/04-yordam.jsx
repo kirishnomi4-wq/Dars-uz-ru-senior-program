@@ -73,7 +73,9 @@ EN_PHRASES.unshift(/Set up job/gi, /Post Run/gi, /Complete job/gi, /Initialize c
 
 const escH = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const TS_KW = /^(import|from|export|class|private|readonly|public|async|await|function|return|const|let|new|if|throw|for|of|true|false|null|undefined|typeof|as|number|string|in|unknown|require|process)$/;
-function tsLine(src) {
+// F-1127-30: highlighter o'zbekcha HTML qaytaradi va ruschasini RU_HTML ga yozadi (html() render paytida almashtiradi)
+function tsLine(src) { return ruHl(tsH, src, tsH(src)); }
+function tsH(src) {
   const re = /(\/\/.*$|\/\*.*?\*\/)|(`(?:[^`\\]|\\.)*`?|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|(@\w+)|([A-Za-z_$][\w$]*)|(\d+(?:\.\d+)?)/g;
   let out = '', last = 0, m;
   while ((m = re.exec(src))) {
@@ -88,7 +90,8 @@ function tsLine(src) {
   }
   return out + escH(src.slice(last));
 }
-function yamlLine(src) {
+function yamlLine(src) { return ruHl(yamlH, src, yamlH(src)); }
+function yamlH(src) {
   const m = /^(\s*)(- )?([\w-]+)(:)(.*)$/.exec(src);
   if (!m) return /^\s*#/.test(src) ? `<span class="cm">${escH(src)}</span>` : /^\s*- /.test(src) ? `<span class="p">${escH(src)}</span>` : escH(src);
   const [, ind, dash, key, colon, rest] = m;
@@ -96,19 +99,22 @@ function yamlLine(src) {
   const val = cm >= 0 ? rest.slice(0, cm) : rest, com = cm >= 0 ? rest.slice(cm) : '';
   return `${ind}${dash ? '<span class="p">- </span>' : ''}<span class="k">${escH(key)}</span>${colon}${val.trim() ? `<span class="s">${escH(val)}</span>` : escH(val)}${com ? `<span class="cm">${escH(com)}</span>` : ''}`;
 }
-const mdLine = (src) => /^\[!\[/.test(src) ? `<span class="s">${escH(src)}</span>` : /^#/.test(src) ? `<span class="k">${escH(src)}</span>` : escH(src);
-function jestLine(l) {
-  const m = /^(\$ )(.*)$/.exec(l);
+const mdLine = (src) => ruHl(mdH, src, mdH(src));
+const mdH = (src) => /^\[!\[/.test(src) ? `<span class="s">${escH(src)}</span>` : /^#/.test(src) ? `<span class="k">${escH(src)}</span>` : escH(src);
+function jestLine(l) { return ruHl((r) => jestH(l, r), l, jestH(l, l)); }
+// rang asl (o'zbekcha) satrdan aniqlanadi, ko'rsatiladigan matn — L
+function jestH(l, L) {
+  const m = /^(\$ )(.*)$/.exec(L);
   if (m) return `<span class="p">$ </span><span class="m">${escH(m[2])}</span>`;
-  if (/^PASS /.test(l)) return `<span class="jp">PASS</span>${escH(l.slice(4))}`;
-  if (/^FAIL /.test(l)) return `<span class="jf">FAIL</span>${escH(l.slice(4))}`;
-  if (/^\s*✓|^NATIJA: \d+\/\d+ ✓|^ok$|^added \d+ packages|Cache hit|Cache saved|^Found in cache/.test(l)) return `<span class="ok">${escH(l)}</span>`;
-  if (/^\s*✕|^\s*●|^npm error|^##\[error\]|error TS\d+|^Error:|^X |^sh: |not found|SMOKE XATO|canceled|^xato/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/^\s*>\s*\d+ \|/.test(l)) return `<span class="wn">${escH(l)}</span>`;
-  if (/^Tests:.*failed|\[chiqish kodi: [1-9]\d*|^\[1\]|^\[2\]/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/^Tests:|\[chiqish kodi: 0|^\[0\]/.test(l)) return `<span class="ok">${escH(l)}</span>`;
-  if (/^\s*(#|at |\(|—|>|\d+ \||\|)|^npm warn|^Snapshots|^Time:|^Ran all|^Test Suites|^\s*Types of|^\s*Type '|^\s*Overload|^\s*Object literal|^  [a-z]|^---|^==|^\[command\]|^\s+\w[\w-]*: /.test(l)) return `<span class="cm">${escH(l)}</span>`;
-  return escH(l);
+  if (/^PASS /.test(l)) return `<span class="jp">PASS</span>${escH(L.slice(4))}`;
+  if (/^FAIL /.test(l)) return `<span class="jf">FAIL</span>${escH(L.slice(4))}`;
+  if (/^\s*✓|^NATIJA: \d+\/\d+ ✓|^ok$|^added \d+ packages|Cache hit|Cache saved|^Found in cache/.test(l)) return `<span class="ok">${escH(L)}</span>`;
+  if (/^\s*✕|^\s*●|^npm error|^##\[error\]|error TS\d+|^Error:|^X |^sh: |not found|SMOKE XATO|canceled|^xato/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/^\s*>\s*\d+ \|/.test(l)) return `<span class="wn">${escH(L)}</span>`;
+  if (/^Tests:.*failed|\[chiqish kodi: [1-9]\d*|^\[1\]|^\[2\]/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/^Tests:|\[chiqish kodi: 0|^\[0\]/.test(l)) return `<span class="ok">${escH(L)}</span>`;
+  if (/^\s*(#|at |\(|—|>|\d+ \||\|)|^npm warn|^Snapshots|^Time:|^Ran all|^Test Suites|^\s*Types of|^\s*Type '|^\s*Overload|^\s*Object literal|^  [a-z]|^---|^==|^\[command\]|^\s+\w[\w-]*: /.test(l)) return `<span class="cm">${escH(L)}</span>`;
+  return escH(L);
 }
 const outLines = (k) => KOD.OUT[k].split('\n').filter((l) => l.trim() !== '');
 const out = (k, a = 1, b, meta = {}) => outLines(k).slice(a - 1, b == null ? undefined : b).map((l, i) => ({ h: jestLine(l), ...(meta[a + i] || {}) }));
@@ -132,7 +138,7 @@ const Yml = ({ k = 'CI_DONE', ids, from, to, edit, focus, beat, title, style }) 
 function AiReply({ who, prompt, said, diff, hl, tag = t('namuna — sizning AI\'ingiz boshqacha yozadi', "образец — ваш AI напишет иначе") }) {
   return <div className={`ai-card${hl ? ' hl' : ''}`}>
     <div className="bar"><span className="lg">AI</span><span className="tt">{who}</span><span className="tg">{tag}</span></div>
-    {prompt && <pre className="pr">{prompt}</pre>}
+    {prompt && <pre className="pr">{ruL(prompt)}</pre>}
     {said && <div className="sd">{said}</div>}
     {diff && <pre className="df">{diff}</pre>}
   </div>;
@@ -171,15 +177,15 @@ function RunView({ k, job, open, lines, hlStep, ann, annAll, note, only, post, s
   const anns = annAll ? (r.ann || []).filter(([lv]) => lv === 'failure') : ann === undefined ? (r.ann || []).filter(([lv]) => lv === 'failure').slice(0, 1) : ann ? [ann] : [];
   return <div className="c2-gh">
     <div className="bar"><span className="lg">GitHub</span><span className="tt">OrderBotNest · Actions</span><span className="src">{src || t(`haqiqiy run · #${r.n}${r.ev === 'pull_request' ? ' · pull_request' : ''}`, `настоящий run · #${r.n}${r.ev === 'pull_request' ? ' · pull_request' : ''}`)}</span></div>
-    <div className="hd"><span className={`dot ${r.st}`}>{GH_ST[r.st]}</span><b>{r.title}</b><span>{r.br} · {r.sha}</span><span className="du">{r.dur !== '0 s' && r.dur !== '-' ? r.dur : ''}{r.at ? ` · ${hhmm(r.at)}` : ''}</span></div>
-    {anns.map((a, i) => <div key={i} className="ann"><b>Annotations · {j ? j.name : 'test'}</b><span>{a[1]}</span></div>)}
+    <div className="hd"><span className={`dot ${r.st}`}>{GH_ST[r.st]}</span><b>{ruL(r.title)}</b><span>{r.br} · {r.sha}</span><span className="du">{r.dur !== '0 s' && r.dur !== '-' ? ruL(r.dur) : ''}{r.at ? ` · ${hhmm(r.at)}` : ''}</span></div>
+    {anns.map((a, i) => <div key={i} className="ann"><b>Annotations · {j ? ruL(j.name) : 'test'}</b><span>{ruL(a[1])}</span></div>)}
     {note && <div className="ann nt"><b>{note[0]}</b><span>{note[1]}</span></div>}
     {r.wfIssue ? <div className="empty"><b style={{ color: '#CF222E' }}>✗ This run likely failed because of a workflow file issue.</b><br />{t("job yo'q · qadam yo'q · log yo'q", "job нет · шагов нет · лога нет")}</div> : <div className="rb">
-      <div className="jobs">{r.jobs.map((x, i) => <div key={i} className={`jb ${x.st}${i === ji ? ' on' : ''}`}><span className="dot">{GH_ST[x.st]}</span>{x.name}<small>{x.dur}</small></div>)}</div>
+      <div className="jobs">{r.jobs.map((x, i) => <div key={i} className={`jb ${x.st}${i === ji ? ' on' : ''}`}><span className="dot">{GH_ST[x.st]}</span>{ruL(x.name)}<small>{ruL(x.dur)}</small></div>)}</div>
       <div className="steps">
         {steps.map(([n, st, du], i) => <div key={i} className={`st ${st}${hs.includes(n) || hs.includes(i) ? ' hl' : ''}`}>
-          <span className="dot">{GH_ST[st]}</span><span className="nm">{n}</span><small>{st === 'skip' ? 'skipped' : st === 'off' ? 'cancelled' : du}</small>
-          {oi === i && lines && lines.length > 0 && <pre className="log">{lines.map((l, q) => <span key={q} className={l.c || ''}>{l.t}{'\n'}</span>)}</pre>}
+          <span className="dot">{GH_ST[st]}</span><span className="nm">{ruL(n)}</span><small>{st === 'skip' ? 'skipped' : st === 'off' ? 'cancelled' : du}</small>
+          {oi === i && lines && lines.length > 0 && <pre className="log">{lines.map((l, q) => <span key={q} className={l.c || ''}>{ruL(l.t)}{'\n'}</span>)}</pre>}
         </div>)}
       </div>
     </div>}
@@ -187,7 +193,7 @@ function RunView({ k, job, open, lines, hlStep, ann, annAll, note, only, post, s
 }
 function RunRows({ keys, hl = [] }) {
   return <div className="c2-gh"><div className="bar"><span className="lg">GitHub</span><span className="tt">OrderBotNest · Actions</span><span className="src">{t("haqiqiy run'lar", "настоящие run")}</span></div>
-    <div className="lst">{keys.map((k) => { const r = KOD.RUNS[k]; return <div key={k} className={`row ${r.st}${hl.includes(k) ? ' hl' : ''}`}><span className="dot">{GH_ST[r.st]}</span><span className="tl"><b>{r.title}</b><small>#{r.n} · {r.sha} · {r.ev}</small></span><span className="brn">{r.br}</span><span className="tm"><small>{hhmm(r.at)}</small><small>{r.dur}</small></span></div>; })}</div>
+    <div className="lst">{keys.map((k) => { const r = KOD.RUNS[k]; return <div key={k} className={`row ${r.st}${hl.includes(k) ? ' hl' : ''}`}><span className="dot">{GH_ST[r.st]}</span><span className="tl"><b>{ruL(r.title)}</b><small>#{r.n} · {r.sha} · {r.ev}</small></span><span className="brn">{r.br}</span><span className="tm"><small>{hhmm(r.at)}</small><small>{ruL(r.dur)}</small></span></div>; })}</div>
   </div>;
 }
 // Cache zanjiri — uch run (haqiqiy log satrlari va npm ci soniyasi)
@@ -211,7 +217,7 @@ function PrCard({ checks, merged }) {
   const tl = (KOD.TXT_36B || '').split('\n'); const g = (key) => (tl.find((l) => l.startsWith(key + ':')) || '').split(':').slice(1).join(':').trim();
   const r36 = KOD.RUNS['36'];
   return <div className="c2-gh"><div className="bar"><span className="lg">GitHub</span><span className="tt">OrderBotNest · Pull request #{g('number') || '1'}</span><span className="src">{t("gh pr view · haqiqiy", "gh pr view · настоящий")}</span></div>
-    <div className="hd"><span className={`dot ${merged ? 'ok' : 'wait'}`}>{merged ? '✓' : '●'}</span><b>{g('title')}</b><span>lenta-smoke → main</span><span className="du">{merged ? 'Merged' : g('state')}</span></div>
+    <div className="hd"><span className={`dot ${merged ? 'ok' : 'wait'}`}>{merged ? '✓' : '●'}</span><b>{ruL(g('title'))}</b><span>lenta-smoke → main</span><span className="du">{merged ? 'Merged' : g('state')}</span></div>
     {checks && r36 && <div className="c1-checks"><div className="t">Checks · pull_request run #{r36.n}</div>{r36.jobs.map((j) => <div key={j.name} className={j.st}><span className="dot">{GH_ST[j.st]}</span><b>{j.name}</b><small>{j.st === 'ok' ? 'Successful' : 'Failing'} in {j.dur}</small></div>)}
       <div className="mg">{merged ? 'Pull request successfully merged and closed' : 'All checks have passed · Merge pull request'}</div></div>}
   </div>;

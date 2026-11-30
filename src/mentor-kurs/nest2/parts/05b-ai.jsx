@@ -4,9 +4,11 @@
 //  Manba: feedback/F-1125-01-nest1-kuchaytirish/ai-nest2/ — 00-promptlar.md · A-oddiy/ · B-nest/ · B-nest-tuzatilgan/ · XULOSA.md (M10)
 // ============================================================
 const CUS_ALL = ['src/core/entity/customer.entity.ts', 'src/api/customer/dto/create-customer.dto.ts', 'src/api/customer/dto/update-customer.dto.ts', 'src/api/customer/customer.service.ts', 'src/api/customer/customer.controller.ts', 'src/api/customer/customer.module.ts'];
-// Topshiriq AI'ga o'zbekcha berilgan — ruscha darsda ham aynan shu matn (tarjima qilinmaydi)
+// Topshiriq AI'ga o'zbekcha berilgan; RU darsda tarjimasi «(перевод с узбекского)» yorlig'i bilan (F-1127-30, M24-8)
 const AI2_PROMPT_A = "Loyihamga mijozlar bo'limini qo'shib ber. Mijozlar ro'yxatini ko'rish, bittasini olish, yangi mijoz qo'shish, o'zgartirish va o'chirish kerak. Mijozda ism, telefon va yosh bo'lsin, yoshi 18 dan kichik bo'lsa qo'shmasin. Ro'yxatni hamma ko'ra olsin, qo'shish, o'zgartirish va o'chirishni faqat admin qila olsin.";
 const AI2_PROMPT_B = ["customer resursini car resursi bilan bir xil tuzilishda qo'sh.", "Entity: name, phone (unique), age; core/index.ts'dan export", 'DTO: class-validator, age butun son, kamida 18; UpdateCustomerDto — PartialType', "Service — BaseService'dan meros", "Controller: POST, GET, GET :id, PATCH, DELETE; AuthGuard + RolesGuard; yozish — superAdmin va admin, GET — hammaga", 'Module — forFeature, AppModule imports; npm run build xatosiz'];
+const AI2_PROMPT_A_RU = 'Добавь в мой проект раздел клиентов. Нужно смотреть список клиентов, получать одного, добавлять, изменять и удалять. У клиента должны быть имя, телефон и возраст; если возраст меньше 18, не добавлять. Список могут смотреть все, добавлять, изменять и удалять — только admin.';
+const AI2_PROMPT_B_RU = ['Добавь ресурс customer той же структуры, что и ресурс car.', 'Entity: name, phone (unique), age; export из core/index.ts', 'DTO: class-validator, age — целое число, не меньше 18; UpdateCustomerDto — PartialType', 'Service — наследует BaseService', 'Controller: POST, GET, GET :id, PATCH, DELETE; AuthGuard + RolesGuard; запись — superAdmin и admin, GET — всем', 'Module — forFeature, imports у AppModule; npm run build без ошибок'];
 const AI2_LOG = term(String.raw`
 [Nest] LOG [InstanceLoader] CustomerModule dependencies initialized
 [Nest] LOG [RoutesResolver] CustomerController {/api/v1/customer}:
@@ -54,12 +56,12 @@ function ScreenAI(p) {
   return <Lesson p={p} S={S_AI2} scene={({ beat }) => (<>
     {beat === 0 && <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
       <div className="mk-light" style={{ padding: 14 }}>
-        <div className="mk-tag">{t('A · oddiy topshiriq', 'A · простое задание (дано на узбекском)')}</div>
-        <div style={{ fontSize: 14.5, lineHeight: 1.5 }}>«{AI2_PROMPT_A}»</div>
+        <div className="mk-tag">{t('A · oddiy topshiriq', 'A · простое задание (перевод с узбекского)')}</div>
+        <div style={{ fontSize: 14.5, lineHeight: 1.5 }}>«{t(AI2_PROMPT_A, AI2_PROMPT_A_RU)}»</div>
       </div>
       <div className="mk-light" style={{ padding: 14 }}>
-        <div className="mk-tag">{t('B · repo uslubidagi topshiriq', 'B · задание в стиле репозитория (дано на узбекском)')}</div>
-        <div style={{ display: 'grid', gap: 4, fontSize: 14, lineHeight: 1.45 }}>{AI2_PROMPT_B.map((x, i) => <div key={i}>{i ? '· ' : ''}{x}</div>)}</div>
+        <div className="mk-tag">{t('B · repo uslubidagi topshiriq', 'B · задание в стиле репозитория (перевод с узбекского)')}</div>
+        <div style={{ display: 'grid', gap: 4, fontSize: 14, lineHeight: 1.45 }}>{t(AI2_PROMPT_B, AI2_PROMPT_B_RU).map((x, i) => <div key={i}>{i ? '· ' : ''}{x}</div>)}</div>
       </div>
     </div>}
     {beat === 1 && <>

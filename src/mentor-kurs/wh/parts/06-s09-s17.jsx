@@ -13,8 +13,8 @@ function Sig9() {
       <table className="z-tbl wh-a9"><tbody>
         <tr><th>{t("xabar", "сообщение")}</th><th>{t("javob", "ответ")}</th><th>payments</th><th>{t("server logi", "лог сервера")}</th></tr>
         <tr className="ok"><td>{t("to'g'ri kalit bilan imzolangan", "подписано верным ключом")}</td><td>200 {'{'}"ok":true,"duplicate":false{'}'}</td><td>{t("+1 qator", "+1 строка")}</td><td>LOG pay_0005d844 · #1 · paid</td></tr>
-        <tr className="bad"><td>{t("imzosiz", "без подписи")}</td><td>401 imzo noto'g'ri</td><td>{t("yangi qator yo'q", "новой строки нет")}</td><td>WARN imzo noto'g'ri — xabar rad etildi</td></tr>
-        <tr className="bad"><td>{t("boshqa kalit bilan (soxta)", "другим ключом (поддельный)")}</td><td>401 imzo noto'g'ri</td><td>{t("yangi qator yo'q", "новой строки нет")}</td><td>WARN imzo noto'g'ri — xabar rad etildi</td></tr>
+        <tr className="bad"><td>{t("imzosiz", "без подписи")}</td><td>{ruL("401 imzo noto'g'ri")}</td><td>{t("yangi qator yo'q", "новой строки нет")}</td><td>{ruL("WARN imzo noto'g'ri — xabar rad etildi")}</td></tr>
+        <tr className="bad"><td>{t("boshqa kalit bilan (soxta)", "другим ключом (поддельный)")}</td><td>{ruL("401 imzo noto'g'ri")}</td><td>{t("yangi qator yo'q", "новой строки нет")}</td><td>{ruL("WARN imzo noto'g'ri — xabar rad etildi")}</td></tr>
       </tbody></table>
     </div>
     <div className="z-two">
@@ -108,7 +108,7 @@ const RC = lineN('CTRL', /this\.payments\.record/);
 const ACT13 = () => kod('CTRL', { [RC]: 'x' }, RB - 1, RC + 1).map((l) => (l.n === RC ? { ...l, h: '<span class="n1-act" data-act="1">' + l.h + '</span>' } : l));
 const OrderMini = ({ moved, ans, db, pins }) => <N1Mini><FlowMini tag={t('imzosiz xabar → controller → javob va baza', 'сообщение без подписи → controller → ответ и база')}
   boxes={[[t('imzosiz xabar', 'сообщение без подписи'), 'npm run pay -- 1 imzosiz', ''], ['controller', moved ? t('record → imzo', 'record → подпись') : t('imzo → record', 'подпись → record'), moved ? 'bad' : ''], [t('javob · baza', 'ответ · база'), (ans ? '401' : '?') + ' · ' + (db ? 'paid' : '?'), db ? 'bad' : '']]}
-  res={moved ? [db ? t("401, lekin buyurtma «To'landi» — pul yo'q", "401, но заказ «To'landi» — денег нет") : '?', 'bad'] : null} pins={pins} /></N1Mini>;
+  res={moved ? [db ? t("401, lekin buyurtma «To'landi» — pul yo'q", "401, но заказ «Оплачено» — денег нет") : '?', 'bad'] : null} pins={pins} /></N1Mini>;
 const S13 = mkS(13, [{ v: 'act' }, { v: 'code' }, { v: 'run' }, { v: 'db' }, { v: 'cause' }]);
 function Screen13(p) {
   return <Lesson p={p} S={S13} scene={(b) => <Scene13 b={b} />} />;
@@ -153,7 +153,7 @@ function Key15() {
   return <div className="z">
     <div className="z-card" style={{ borderColor: 'var(--bad)' }}>
       <p className="z-h">{t(".env da PAYMENT_WEBHOOK_SECRET bo'sh — server ishga tushadi, lekin", "PAYMENT_WEBHOOK_SECRET в .env пустой — сервер запускается, но")}</p>
-      <div className="z-term"><span className="y">WARN [Payment] PAYMENT_WEBHOOK_SECRET bo'sh — har to'lov xabari 401 bilan rad etiladi (.env)</span>{'\n'}<span className="m">$ npm run pay -- 1</span>{'\n'}<span className="r">← 401 {'{'}"message":"imzo noto'g'ri","error":"Unauthorized","statusCode":401{'}'}</span>{'\n'}<span className="m">payments_qatorlari:</span> 0</div>
+      <div className="z-term"><span className="y">{ruL("WARN [Payment] PAYMENT_WEBHOOK_SECRET bo'sh — har to'lov xabari 401 bilan rad etiladi (.env)")}</span>{'\n'}<span className="m">$ npm run pay -- 1</span>{'\n'}<span className="r">{ruL('← 401 {"message":"imzo noto\'g\'ri","error":"Unauthorized","statusCode":401}')}</span>{'\n'}<span className="m">payments_qatorlari:</span> 0</div>
       <span className="z-mut">{t("imzo to'g'ri bo'lsa ham — summa va qator to'g'ri bo'lsa ham — har xabar 401", "даже при верной подписи, сумме и строке — каждое сообщение 401")}</span>
     </div>
     <div className="z-two">

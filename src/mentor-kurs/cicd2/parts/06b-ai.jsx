@@ -30,7 +30,7 @@ const LC5_LINES = (() => { const a = LC5_SRC.map(([n, s]) => ({ n, h: !s ? '' : 
 const LC5_TARGET = LC5_LINES.findIndex((l) => l.n === 29);
 const LC5_FIXED = LC5_LINES.flatMap((l) => (l.n === 29 ? [{ ...l, n: '', gone: true }, { n: 29, neu: true, h: WRAP(yamlLine(LC5_SRC.find(([n]) => n === 29)[1].replace('postgres:16', 'postgres:18'))) }] : [l]));
 const LC5_RUN = () => [
-  { n: '', h: t('<span class="p">lokal · PostgreSQL 18.4</span> · npm run smoke → <span class="ok">NATIJA: 5/5 ✓</span>', '<span class="p">локально · PostgreSQL 18.4</span> · npm run smoke → <span class="ok">NATIJA: 5/5 ✓</span>') },
+  { n: '', h: t('<span class="p">lokal · PostgreSQL 18.4</span> · npm run smoke → <span class="ok">NATIJA: 5/5 ✓</span>', '<span class="p">локально · PostgreSQL 18.4</span> · npm run smoke → <span class="ok">ИТОГ: 5/5 ✓</span>') },
   { n: '', h: t('<span class="p">GitHub · run 42</span> (1-AI, services: postgres:18) · <span class="ok">success</span>, smoke 5/5', '<span class="p">GitHub · run 42</span> (1-й AI, services: postgres:18) · <span class="ok">success</span>, smoke 5/5') },
 ];
 function ScreenAI5(p) {

@@ -7,7 +7,7 @@ const S1 = mkS(1, [{ hl: [] }, { hl: [0, 1] }, { hl: [2, 3, 4, 5] }, { hl: [5] }
 // F-1120-02 (M51): darsning rasmi — «Buyurtma boti» xaritasi; pastki qatorda to'lov xizmati: natijani serverga o'zi yuboradi (webhook, X-Signature)
 const DB_ALL = { products: 'db', users: 'db', carts: 'db', orders: 'db' };
 const PAY_ON = ['order', 'db', 'orders'];
-const PAY = (steps, res, badge) => ({ get name() { return t("To'lov xizmati", 'Платёжный сервис'); }, get steps() { return typeof steps === 'function' ? steps() : steps; }, res, badge });
+const PAY = (steps, res, badge) => ({ get name() { return t("To'lov xizmati", 'Платёжный сервис'); }, get steps() { return typeof steps === 'function' ? steps() : steps; }, res, get badge() { return typeof badge === 'function' ? badge() : badge; } }); // F-1127-30: badge ham render paytida (t)
 const PAID = { orders: 'payment_status: paid' };
 const S1M = [
   { on: PAY_ON, note: PAID, jest: PAY([['X-Signature', 'ok'], ['POST /payments/webhook', 'ok']], 'pass', '200') },
@@ -143,8 +143,8 @@ function Chain5() {
         <div /><div />
         <div className="down">↓</div><div /><div className="down">↓</div><div /><div />
         <div /><div />
-        <div className="z-st bad"><span className="z-tag r">401</span><span className="zm" style={{ fontSize: 12 }}>imzo noto'g'ri</span><span className="z-mut">{t("hech narsa yozilmadi", "ничего не записано")}</span></div><div />
-        <div className="z-st bad"><span className="z-tag o">400</span><span className="zm" style={{ fontSize: 12 }}>{MSG5}</span></div><div /><div />
+        <div className="z-st bad"><span className="z-tag r">401</span><span className="zm" style={{ fontSize: 12 }}>{ruL("imzo noto'g'ri")}</span><span className="z-mut">{t("hech narsa yozilmadi", "ничего не записано")}</span></div><div />
+        <div className="z-st bad"><span className="z-tag o">400</span><span className="zm" style={{ fontSize: 12 }}>{ruL(MSG5)}</span></div><div /><div />
       </div>
     </div>
     <div className="z-card">

@@ -1,7 +1,7 @@
 
 // ============================================================
 //  RU — AVTO: feedback/F-1029-02-mentor-kurs/dev/ru-qur.py (manba: ru/pg1-*.json, ru/pg1-sahna.js). M24: UZ bo'laklarga tegilmaydi.
-//  Uslub: «Вы», dasturlash atamalari inglizcha; kod va haqiqiy chiqishlar — loyihadagidek. QO'LDA TAHRIRLANMAYDI.
+//  Uslub: «Вы», dasturlash atamalari inglizcha; kod izohi va dastur yozuvlari — ru/kod/<dars>.json (ruKod, F-1127-30). QO'LDA TAHRIRLANMAYDI.
 // ============================================================
 
 // --- sahna (ru/pg1-sahna.js) ---
@@ -10,13 +10,11 @@ var RU_S = {
   S1: { plan: ['Сравнение с Mongo', 'Установка и подключение', 'Таблица и связь', 'JOIN', 'Надёжность: последний телефон', 'Совет ИИ', 'Как вести урок ученика'] },
 };
 ru(DICT4, [
-  [null, 'база (database) — \\l'], [null, 'таблица (table) posts'], [null, 'строка (row)'], ['поле (field)', 'колонка (column) — с типом: INT, TEXT'],
+  ['база', 'база (database) — \\l'], [null, 'таблица (table) posts'], [null, 'строка (row)'], ['поле (field)', 'колонка (column) — с типом: INT, TEXT'],
   [null, null], [null, 'REFERENCES users(id) — внешний ключ'], [null, null],
   ['Schema — в коде', 'CREATE TABLE — в базе'], [null, null], [null, null],
 ]);
-// Kod izohlari: bitta ru() — ikkinchi ru() birinchisini bosib ketadi (RU_OF Map)
-const ruCm = (L, pairs) => { const r = {}; pairs.forEach(([re, txt]) => { const i = L.findIndex((l) => re.test(l.h)); if (i >= 0) r[i] = { h: `<span class="cm">${txt}</span>` }; }); ru(L, r); };
-ruCm(BLOG3_JS, [[/1-tajriba/, '// опыт 1: пост с id пользователя, которого нет в базе'], [/2-tajriba/, '// опыт 2: в обход схемы Mongoose, прямо в коллекцию']]);
+// Kod izohlari, terminal yozuvlari, AI'ga topshiriq — F-1127-30: ru/kod/pg1.json (ruKod, highlighter ruHl)
 ru(P1_STEPS, [
   { t: 'Установка — Windows: postgresql.org → EDB installer 18 (Server · pgAdmin 4 · Command Line Tools; пароль; порт 5432) · Mac: postgresapp.com → Applications → Initialize', exp: 'установщик завершился / в Postgres.app «Running»' },
   { t: 'PATH — Windows: C:\\Program Files\\PostgreSQL\\18\\bin → Path, новый терминал · Mac: официальная команда, новый терминал' },
@@ -34,7 +32,6 @@ ru(P1_TROUBLE, [
 ]);
 ru(P1_PROOF, { label: 'Подтверждение: результат SELECT version(); — начиная со слова PostgreSQL', placeholder: 'вставьте сюда строку результата', wrong: 'Результат начинается со слова «PostgreSQL» и номера версии — скопируйте всю строку из терминала' });
 // --- 06: ekran 15–18 ---
-ru(LC16_FIXED, { 3: { h: sqlLine('JOIN users ON users.id = posts.user_id;') + '  <span class="cm">-- внешний ключ</span>' } });
 ru(P2_STEPS, [
   { t: 'База', exp: 'CREATE DATABASE · приглашение blog=#' }, null,
   { exp: 'CREATE TABLE · 2 таблицы' }, { t: 'Данные' },
@@ -61,7 +58,6 @@ ru(P3_TROUBLE, [
 ]);
 ru(P3_PROOF, { label: 'Подтверждение: число строк в результате LEFT JOIN', placeholder: 'напишите число под результатом', wrong: 'Под результатом LEFT JOIN в скобках написано число строк — sardor тоже считается' });
 // --- 07: ekran 22–23 ---
-(() => { const i = TX21.findIndex((l) => /Variantni/.test(l.h)); if (i >= 0) ru(TX21, { [i]: { h: TX21[i].h.replace(/← .*$/, "← что база ответила на COMMIT? Выберите вариант") } }); })();
 ru(P4_STEPS, [
   { t: 'Таблица' }, { t: 'Окно 1 — без COMMIT', exp: 'stock 0 · UPDATE 1 · транзакция пусть останется открытой' },
   { t: 'Окно 2', exp: 'ответа нет — ждёт' }, { t: 'Окно 1 — COMMIT', exp: 'окно 1: COMMIT · окно 2: (0 rows) и последняя строка' },
@@ -87,7 +83,7 @@ ru(MAP03, [
 ru(TIME03, [[null, 'вступление, два типа и форма'], [null, 'сильные стороны: JOIN, последний телефон, чат'], [null, 'указатель решения, почему PostgreSQL, AI'], [null, 'сопоставление, миф, финал, практика'], [null, 'итог']]);
 ru(DICT25, [
   ['таблица — «Похоже на таблицу Excel», в каждой строке одни и те же колонки'],
-  ['документ — «Как разные бумаги в папке», { }'],
+  ['документ — «Как разные бумаги в папке», { }', null, 's2, карточки'],
   ['связать две таблицы через id', 'JOIN … ON …, внешний ключ'],
   ['последний телефон — «SQL в один миг продаёт только одному», «контроль SQL»', 'условный UPDATE + блокировка строки; транзакция', 's6, карточки'],
   ['указатель решения — 4 вопроса: связаны ли данные, строгая ли форма, дорого ли обходится ошибка, нужно ли огромно-просто-быстро', 'критерии выбора базы'],
@@ -116,9 +112,9 @@ ru(SUM28, [
 ]);
 ru(HOMEWORK28, [
   { t: 'Репозиторий и идея: blog-db (или своё название) · README.md — идея одной фразой + ответы на 4 вопроса указателя решения (связаны ли, строгая ли форма, дорога ли ошибка, нужно ли огромно-просто-быстро) + выбор и причина' },
-  { t: 'schema.sql: 2 связанные таблицы — PRIMARY KEY, хотя бы один NOT NULL, один UNIQUE, REFERENCES → в \\d таблица строка Foreign-key', c: [null, 'psql -U postgres -d <baza> -f schema.sql'] },
-  { t: 'data.sql: в каждую таблицу 3+ строки, одна строка без пары (как sardor)' },
-  { t: 'queries.sql: JOIN и LEFT JOIN — в LEFT JOIN строк на одну больше, чем в JOIN' },
+  { t: 'schema.sql: 2 связанные таблицы — PRIMARY KEY, хотя бы один NOT NULL, один UNIQUE, REFERENCES → в \\d таблица строка Foreign-key', c: ['psql -U postgres -c "CREATE DATABASE <база>;"', 'psql -U postgres -d <база> -f schema.sql'] },
+  { t: 'data.sql: в каждую таблицу 3+ строки, одна строка без пары (как sardor)', c: ['psql -U postgres -d <база> -f data.sql'] },
+  { t: 'queries.sql: JOIN и LEFT JOIN — в LEFT JOIN строк на одну больше, чем в JOIN', c: ['psql -U postgres -d <база> -f queries.sql'] },
   { t: 'Сломайте нарочно: INSERT с несуществующим id → «violates foreign key constraint» → запишите строку DETAIL в README' },
   { t: 'Выложите на GitHub и вставьте ссылку на репозиторий в своё домашнее задание на платформе' },
 ]);
@@ -150,7 +146,7 @@ Windows: postgresql.org/download/windows → EDB installer 18 · Server + pgAdmi
 Mac: postgresapp.com → Applications → Initialize · PATH: sudo mkdir -p /etc/paths.d && echo /Applications/Postgres.app/Contents/Versions/latest/bin | sudo tee /etc/paths.d/postgresapp · без пароля
 Homebrew: role "postgres" does not exist → createuser -s postgres
 ## psql
-psql -U postgres · -d <baza> · -c "<запрос>" · -f файл.sql · \\l базы · \\c blog переход · \\dt таблицы · \\d posts структура · \\q выход
+psql -U postgres · -d <база> · -c "<запрос>" · -f файл.sql · \\l базы · \\c blog переход · \\dt таблицы · \\d posts структура · \\q выход
 SQL — с точкой с запятой; postgres-# — ждёт продолжения; =*# — транзакция открыта; =!# — ошибка в транзакции
 ## Таблицы и правила
 CREATE DATABASE blog; · CREATE TABLE users (id SERIAL PRIMARY KEY, username TEXT NOT NULL UNIQUE); · CREATE TABLE posts (id SERIAL PRIMARY KEY, user_id INT NOT NULL REFERENCES users(id), izoh TEXT NOT NULL);
@@ -940,3 +936,5 @@ function yakRu(passed, segs) {
   ru(S26, { ...head(27), ...((typeof RU_S !== 'undefined' && RU_S.S26) || {}) });
   ru(FINAL, RU_MDT[28].final);
 })();
+// --- kod va dastur yozuvlari (ru/kod/pg1.json) ---
+ruKod({"line": {"blog=# SELECT users.username, posts.izoh": "blog=# SELECT users.username, posts.izoh", " username |         izoh": " username |         izoh", " ali      | Birinchi post": " ali      | Birinchi post", " ali      | Bugun Nest o'rgandim": " ali      | Bugun Nest o'rgandim", " vali     | Salom hammaga": " vali     | Salom hammaga", "blog=# INSERT INTO users (username, shahar) VALUES ('sardor', 'Toshkent');": "blog=# INSERT INTO users (username, shahar) VALUES ('sardor', 'Toshkent');", "ERROR:  column \"shahar\" of relation \"users\" does not exist": "ERROR:  column \"shahar\" of relation \"users\" does not exist", "  izoh: String": "  izoh: String", "    \"izoh\": \"Birinchi post\", \"__v\": 0 } ]": "    \"izoh\": \"Birinchi post\", \"__v\": 0 } ]", "    izoh: String,": "    izoh: String,", "// 1-tajriba: bazada yo'q foydalanuvchining id'si bilan post": "// опыт 1: пост с id пользователя, которого нет в базе", "  izoh: \"Muallifi yo'q post\",": "  izoh: \"Muallifi yo'q post\",", "// 2-tajriba: Mongoose sxemasini chetlab, kolleksiyaning o'ziga": "// опыт 2: в обход схемы Mongoose, прямо в коллекцию", "  .insertOne({ muallif: 'vali', matn: 'Salom', like: 5 });": "  .insertOne({ muallif: 'vali', matn: 'Salom', like: 5 });", "… { \"author\": { \"username\": \"ali\" }, \"izoh\": \"Birinchi post\" },": "… { \"author\": { \"username\": \"ali\" }, \"izoh\": \"Birinchi post\" },", "  { \"_id\": \"6ae62798721f5b830b67472b\", \"author\": null, \"izoh\": \"Muallifi yo'q post\", \"__v\": 0 } ]": "  { \"_id\": \"6ae62798721f5b830b67472b\", \"author\": null, \"izoh\": \"Muallifi yo'q post\", \"__v\": 0 } ]", "  izoh TEXT NOT NULL": "  izoh TEXT NOT NULL", "blog(#   izoh TEXT NOT NULL": "blog(#   izoh TEXT NOT NULL", " izoh    | text    | not null |": " izoh    | text    | not null |", "blog=# INSERT INTO posts (user_id, izoh) VALUES (1, 'Birinchi post'), (1, 'Bugun Nest o''rgandim'), (2, 'Salom hammaga');": "blog=# INSERT INTO posts (user_id, izoh) VALUES (1, 'Birinchi post'), (1, 'Bugun Nest o''rgandim'), (2, 'Salom hammaga');", " id | user_id |         izoh": " id | user_id |         izoh", "  1 |       1 | Birinchi post": "  1 |       1 | Birinchi post", "  2 |       1 | Bugun Nest o'rgandim": "  2 |       1 | Bugun Nest o'rgandim", "  3 |       2 | Salom hammaga": "  3 |       2 | Salom hammaga", "blog=# INSERT INTO posts (user_id, izoh) VALUES (99, 'Muallifi yo''q post');": "blog=# INSERT INTO posts (user_id, izoh) VALUES (99, 'Muallifi yo''q post');", "SELECT users.username, posts.izoh": "SELECT users.username, posts.izoh", "blog(#   nomi TEXT NOT NULL,": "blog(#   nomi TEXT NOT NULL,", "blog=# INSERT INTO products (nomi, stock) VALUES ('Telefon', 1);": "blog=# INSERT INTO products (nomi, stock) VALUES ('Telefon', 1);", "DETAIL:  Failing row contains (1, Telefon, -1).": "DETAIL:  Failing row contains (1, Telefon, -1).", "blog(#   xaridor TEXT NOT NULL": "blog(#   xaridor TEXT NOT NULL", "blog=*# INSERT INTO orders (product_id, xaridor) VALUES (1, 'vali');": "blog=*# INSERT INTO orders (product_id, xaridor) VALUES (1, 'vali');", " id | product_id | xaridor": " id | product_id | xaridor", "blog=# INSERT INTO products (nomi, stock, extra) VALUES": "blog=# INSERT INTO products (nomi, stock, extra) VALUES", "blog-#   ('Futbolka', 12, '{\"rang\": \"qora\", \"olcham\": \"M\"}'),": "blog-#   ('Futbolka', 12, '{\"rang\": \"qora\", \"olcham\": \"M\"}'),", "blog-#   ('Quloqchin', 5, '{\"rang\": \"oq\", \"bluetooth\": true}');": "blog-#   ('Quloqchin', 5, '{\"rang\": \"oq\", \"bluetooth\": true}');", "blog=# SELECT nomi, extra FROM products;": "blog=# SELECT nomi, extra FROM products;", "   nomi    |               extra": "   nomi    |               extra", " Telefon   |": " Telefon   |", " Futbolka  | {\"rang\": \"qora\", \"olcham\": \"M\"}": " Futbolka  | {\"rang\": \"qora\", \"olcham\": \"M\"}", " Quloqchin | {\"rang\": \"oq\", \"bluetooth\": true}": " Quloqchin | {\"rang\": \"oq\", \"bluetooth\": true}", "blog=# SELECT nomi, extra->>'rang' AS rang FROM products WHERE extra->>'rang' = 'qora';": "blog=# SELECT nomi, extra->>'rang' AS rang FROM products WHERE extra->>'rang' = 'qora';", "   nomi   | rang": "   nomi   | rang", " Futbolka | qora": " Futbolka | qora", "?        ← baza COMMIT'ga nima deb javob berdi? Variantni tanlang": "?        ← что база ответила на COMMIT? Выберите вариант", "JOIN users ON users.id = posts.user_id;  -- tashqi kalit": "JOIN users ON users.id = posts.user_id;  -- внешний ключ", "Oddiy chat ilovasi yasamoqchiman. Qaysi baza yaxshi: PostgreSQL yoki MongoDB? Jadvallarini ham yozib ber.": "Хочу сделать простой чат. Какая база лучше: PostgreSQL или MongoDB? Напиши и таблицы.", "Chat ilovasi uchun baza tanla. Avval to'rt savolga bittadan jumla bilan javob ber:": "Выбери базу для чата. Сначала ответь на четыре вопроса, на каждый одним предложением:", "1) ma'lumotlar bir-biriga bog'langanmi? 2) shakli qat'iymi? 3) xato pul yoki buyurtmaga zarar qiladimi? 4) ma'lumot juda katta hajmdami va tezlik muhimmi?": "1) связаны ли данные между собой? 2) строгая ли у них форма? 3) вредит ли ошибка деньгам или заказам? 4) очень ли большой объём данных и важна ли скорость?", "Keyin tanlov va bir jumla sabab. PostgreSQL bo'lsa — users va messages uchun CREATE TABLE, MongoDB bo'lsa — Mongoose sxemasi.": "Потом выбор и причина одним предложением. Если PostgreSQL — CREATE TABLE для users и messages, если MongoDB — схема Mongoose.", "Ha, bog'langan: har bir xabar yuboruvchi va qabul qiluvchi foydalanuvchiga tegishli.": "Да, связаны: каждое сообщение принадлежит пользователю-отправителю и пользователю-получателю.", "Ha, shakl qat'iy: barcha foydalanuvchilar va barcha xabarlar bir xil maydonlarga ega.": "Да, форма строгая: у всех пользователей и у всех сообщений одни и те же поля.", "Yo'q, to'g'ridan-to'g'ri pul yoki buyurtmaga zarar yetmaydi…": "Нет, напрямую деньгам или заказам вреда нет…", "Hajm oshishi mumkin, ammo indekslar bilan PostgreSQL bunday yuklamani yaxshi ko'taradi.": "Объём может вырасти, но с индексами PostgreSQL хорошо выдерживает такую нагрузку."}, "frag": []});

@@ -14,7 +14,7 @@ import { useAudio, useSfx, useNextLessonAccess } from '@lesson/runtime';
 const UZ = "[O'zbekcha tallaffuz] ";
 const RU_MARK = '[Русское произношение] ';
 
-// UZ-RU (F-1030-38). Ikki yo'l:
+// UZ-RU (F-1030-38). Uch yo'l:
 // 1) t(uz, ru) — sahna va dvigateldagi yozuv uchun; faqat render ichida chaqiriladi (modul darajasida EMAS).
 // 2) Ekran ma'lumotlari (S, kod satrlari, qadamlar, uyga vazifa) o'zbekcha holicha qoladi; ruschasi parts/08-ru.jsx da
 //    ru(obj, {…}) bilan ro'yxatga olinadi. setLang('ru') ildizda bir marta ishlaydi: o'zbekcha nusxa saqlanadi va
@@ -26,6 +26,36 @@ const t = (uz, ru) => (LANG === 'ru' && ru != null ? ru : uz);
 const RU_OF = new Map();
 const UZ_OF = new Map();
 const ru = (obj, tr) => { RU_OF.set(obj, tr); return obj; };
+// 3) F-1127-30 (M24.3): kod oynasi, terminal va dastur yozuvlari (bot, panel, xato matni) — satr-lug'at. Dars o'z lug'atini
+//    09-ru.gen.jsx da ruKod({ line: {uz: ru}, frag: [[uz, ru]] }) bilan beradi (manba ru/kod/<dars>.json).
+//    ruT(s) — ruscha satr yoki null: butun satr aniq → vaqt belgisisiz (12:34:56[.789] …) → satr ichidagi bo'laklar (uzunidan qisqasiga).
+//    ruL(s) — render paytida (JSX matni). Highlighter o'z HTML'ini manbasi bilan ruHl(fn, src, h) orqali qayd qiladi; html()
+//    render paytida (LANG = ru) ruschasini hisoblaydi (hRu) — modul darajasida hisoblangan kod/terminal satrlari ham almashadi.
+//    Ma'lumot o'zbekcha qoladi: regex, kalit, satr raqami unga qarab ishlaydi.
+const RU_LINE = new Map();
+let RU_FRAG = [];
+const RU_SRC = new Map();
+const RU_HTML = new Map();
+function ruKod(dict) {
+  Object.keys(dict.line || {}).forEach((k) => { RU_LINE.set(k, dict.line[k]); });
+  RU_FRAG = RU_FRAG.concat(dict.frag || []).sort((a, b) => b[0].length - a[0].length);
+  RU_HTML.clear();
+}
+function ruT(s) {
+  if (typeof s !== 'string' || !s) return null;
+  if (RU_LINE.has(s)) return RU_LINE.get(s);
+  const m = /^(\d\d:\d\d:\d\d(?:\.\d+)? )(.*)$/.exec(s);
+  if (m && RU_LINE.has(m[2])) return m[1] + RU_LINE.get(m[2]);
+  const o = RU_FRAG.reduce((a, p) => (a.indexOf(p[0]) >= 0 ? a.split(p[0]).join(p[1]) : a), s);
+  return o !== s ? o : null;
+}
+function ruL(s) { if (LANG !== 'ru') return s; const r = ruT(s); return r == null ? s : r; }
+function ruHl(fn, src, h) { if (typeof h === 'string') RU_SRC.set(h, [fn, src]); return h; }
+function hRu(h) {
+  if (LANG !== 'ru' || typeof h !== 'string' || !RU_SRC.has(h)) return h;
+  if (!RU_HTML.has(h)) { const [fn, src] = RU_SRC.get(h); const r = ruT(src); RU_HTML.set(h, r != null && r !== src ? fn(r) : h); }
+  return RU_HTML.get(h);
+}
 const isPlain = (x) => x && typeof x === 'object' && !React.isValidElement(x);
 const snap = (x) => (Array.isArray(x) ? x.map(snap) : isPlain(x) ? Object.keys(x).reduce((o, k) => { o[k] = snap(x[k]); return o; }, {}) : x); // reduce — .oz.jsx Chrome 70 ga mos
 function ruMerge(b, r) {
@@ -383,7 +413,7 @@ function useCss() {
 // ============================================================
 //  DVIGATEL — segment-qadam, sahna qobig'i, umumiy komponentlar
 // ============================================================
-const html = (s) => ({ __html: s });
+const html = (s) => ({ __html: hRu(s) }); // F-1127-30: RU da highlighter HTML ruschasi (RU_HTML)
 // F-1102-22 (M40): chap panel gapining uzunligi — CSS `.mk-key[data-len]` shu bilan o'lchamni moslaydi (teglarsiz belgi soni)
 const lenTag = (s) => {
   if (typeof s !== 'string') return undefined;
@@ -418,7 +448,8 @@ const voice = (t) => {
   EN_PHRASES.forEach((re) => { out = out.replace(re, (m) => { keep.push(m); return `\u0000${keep.length - 1}\u0000`; }); });
   return (LANG === 'ru' ? RU_MARK : UZ) + out.replace(/\u0000(\d+)\u0000/g, (_, i) => `[English pronunciation] ${keep[i]} [end]`);
 };
-const HELP_ROW = ['Hech biri emas', "Skrinshot + xato matnini mentor-kurs Telegram guruhiga yuboring; darsni to'xtatmang, keyingi ekranga o'ting"];
+// F-1127-30: render paytida (t modul darajasida RU'da o'zbekcha qolardi)
+const HELP_ROW = () => [t('Hech biri emas', 'Ничего не подошло'), t("Skrinshot + xato matnini mentor-kurs Telegram guruhiga yuboring; darsni to'xtatmang, keyingi ekranga o'ting", 'Скриншот и текст ошибки отправьте в Telegram-группу курса для менторов; урок не останавливайте, переходите к следующему экрану')];
 const vis = (at, beat) => at == null || at <= beat;
 
 // useAudio(segments) → currentId. Qadam faqat oldinga o'sadi. `ask` segmenti: ovoz savol beradi va
@@ -581,7 +612,7 @@ function CodePanel({ file, lines, beat = 99, focus = [], numbers = true, style, 
           const hl = anyFocus && l.id && focus.includes(l.id);
           const mk = marks[i] || '';
           const cls = `mk-ln${v ? ' in' : ''}${hl ? ' hl' : (anyFocus && v && !l.keep ? ' dim' : '')}${l.gone ? ' gone' : ''}${l.neu ? ' new' : ''}${onLine ? ' clk' : ''}${mk ? ' ' + mk : ''}`;
-          return <div key={i} className={cls} data-at={l.at} onClick={onLine ? () => onLine(i, l) : undefined}>{numbers && <span className="n">{l.n != null ? l.n : i + 1}</span>}<span dangerouslySetInnerHTML={html(l.h)} /></div>;
+          return <div key={i} className={cls} data-at={l.at} onClick={onLine ? () => onLine(i, l) : undefined}>{numbers && <span className="n">{l.n != null ? l.n : i + 1}</span>}<span dangerouslySetInnerHTML={l.asl ? { __html: l.h } : html(l.h)} /></div>;
         })}
       </div>
     </div>
@@ -782,7 +813,9 @@ function CopyBtn({ text }) {
   const [ok, setOk] = useState(false);
   return <button className="mk-copy" onClick={() => { try { navigator.clipboard.writeText(text); setOk(true); setTimeout(() => setOk(false), 1200); } catch (e) {} }}>{ok ? t('nusxalandi', 'скопировано') : t('nusxalash', 'копировать')}</button>;
 }
-const plain = (lines) => lines.map((l) => l.h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\\`/g, '`').replace(/\\\$/g, '$')).join('\n');
+// F-1127-30: RU da ruscha nusxa — hRu bosilgan paytda LANG ga qarab (o'zbekchada o'zgarmaydi). `asl: true` qator —
+// mentor haqiqiy loyihaga yozadigan qiymat (test kutgan so'm, tugma matni): ekranda ham, nusxada ham asl holida (CodePanel bilan bir xil)
+const plain = (lines) => lines.map((l) => (l.asl ? l.h : hRu(l.h)).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\\`/g, '`').replace(/\\\$/g, '$')).join('\n');
 // «Boshqacha chiqdimi?» oynasi (F-1102-12): sahifa ustida, orqa fon xiralashadi; ✕ / tashqarini bosish / Esc — yopadi
 function TroubleModal({ rows, onClose }) {
   useEffect(() => {
@@ -810,15 +843,16 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
   const { seg, beat } = b;
   const [checked, setChecked] = useState(p.stored && p.stored.checked ? p.stored.checked : []);
   const [proofVal, setProofVal] = useState(p.stored && p.stored.proof ? p.stored.proof : '');
-  const [openFile, setOpenFile] = useState(null);
+  // F-1127-30 (3A): ochiq namuna — fayl va qadam; bitta faylga bir necha qadam namunasi tushsa, har tugma o'z qadamini ochadi
+  const [open, setOpen] = useState(null);
   const [tOpen, setTOpen] = useState(false); // F-1031-03: «Boshqacha chiqdimi?» jadvali yopiq, bosilganda ochiladi
   const proofOk = !proof || proof.check(proofVal.trim());
   const report = (n, pv) => p.onAnswer({ type: 'practice', checked: n, proof: pv, proofOk: !proof || proof.check(pv.trim()), done: n.length === steps.length && (!proof || proof.check(pv.trim())) });
   const toggle = (i) => { const n = checked.includes(i) ? checked.filter((x) => x !== i) : [...checked, i]; setChecked(n); report(n, proofVal); };
   const onProof = (v) => { setProofVal(v); report(checked, v); };
   const allDone = checked.length === steps.length && proofOk;
-  const rows = trouble ? [...trouble, HELP_ROW] : [HELP_ROW];
-  const cur = code && openFile ? code.find((c) => c.file === openFile) : null;
+  const rows = trouble ? [...trouble, HELP_ROW()] : [HELP_ROW()];
+  const cur = code && open ? ((open.step != null && code.find((c) => c.step === open.step)) || code.find((c) => c.file === open.file)) : null;
   return (
     <Stage kicker={S.kicker} idx={p.idx} total={p.total} audio={b.audio} onBack={p.onBack} onNext={p.onNext} onRestart={p.onRestart} nextReady={b.done && allDone} nextDisabled={!(b.done && allDone)} lockHint={!allDone ? (proof ? t("Katakchalar va isbotni to'ldiring", 'Отметьте пункты и заполните подтверждение') : t('Katakchalarni belgilang', 'Отметьте пункты')) : t("Ustoz gapirib bo'lgach ochiladi", 'Откроется, когда учитель договорит')}>
       <div className="mk-body">
@@ -839,11 +873,11 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
           {cur ? (<>
             {/* F-1031-05: qaytish tugmasi oynadan tashqarida, katta — kod ko'rilgach qadamlarga qaytish ko'rinib tursin */}
             <div className="mk-codebar">
-              <button className="mk-btn" onClick={() => setOpenFile(null)}>{t('← Qadamlarga qaytish', '← Назад к шагам')}</button>
+              <button className="mk-btn" onClick={() => setOpen(null)}>{t('← Qadamlarga qaytish', '← Назад к шагам')}</button>
               <span className="what">{cur.copy === false ? t('Kod namunasi', 'Образец кода') : t('Kod', 'Код')} · <b>{baseName(cur.file)}</b></span>
               <span className="end">{cur.copy === false ? <span className="mk-tag" style={{ margin: 0, color: T.accent }}>{t("namuna — o'zingiz yozing, nusxalash yo'q", 'образец — напишите сами, без копирования')}</span> : <CopyBtn text={plain(cur.lines)} />}</span>
             </div>
-            <Ide files={tree || code.map((c) => c.file)} clickable={code.map((c) => c.file)} active={cur.file} onOpen={setOpenFile}>
+            <Ide files={tree || code.map((c) => c.file)} clickable={code.map((c) => c.file)} active={cur.file} onOpen={(f) => setOpen({ file: f })}>
               <CodePanel file={cur.file} lines={cur.lines} style={{ fontSize: 12.5 }} />
             </Ide>
           </>) : (<>
@@ -857,7 +891,7 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
                     {s.cmds.map((cm) => <div key={cm} className="cmd"><code>{cm}</code><CopyBtn text={cm} /></div>)}
                     {/* 04.11: «Kodni ochish» va «Kutilgan» bitta qatorda (sig'masa o'tadi) — 1280×720 da qadamlar sig'sin */}
                     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 12px', margin: c ? '4px 0 2px' : 0 }}>
-                      {c && <button className="mk-btn soft sm" style={{ borderColor: T.ink, color: T.ink }} onClick={() => setOpenFile(c.file)}>{t('Kodni ochish', 'Открыть код')} · {baseName(c.file)}{c.copy === false ? t(' (namuna)', ' (образец)') : ''}</button>}
+                      {c && <button className="mk-btn soft sm" style={{ borderColor: T.ink, color: T.ink }} onClick={() => setOpen({ file: c.file, step: c.step })}>{t('Kodni ochish', 'Открыть код')} · {baseName(c.file)}{c.copy === false ? t(' (namuna)', ' (образец)') : ''}</button>}
                       <div className="exp">{t('Kutilgan:', 'Ожидается:')} {s.exp}</div>
                     </div>
                   </div>
@@ -1207,7 +1241,7 @@ function BotMap({ loc = {}, restart, on, chat, clients = 1, tx, note = {}, ops =
   const dbChip = (d, i) => box(d[0], 506, 152 + i * 35, 222, 32, BM.pg, <div style={{ display: 'flex', alignItems: 'center', gap: 6, height: 20, whiteSpace: 'nowrap' }}>
     <span style={{ font: `700 11.5px ${MONO}`, color: BM.pg }}>{d[3]}</span>
     {ops[d[0]] ? <span style={{ font: `700 9.5px/1.4 ${MONO}`, color: '#fff', background: ops[d[0]] === 'DELETE' ? T.yellow : ops[d[0]] === 'INSERT' ? T.green : T.accent, borderRadius: 4, padding: '0 4px' }}>{ops[d[0]]}</span> : null}
-    <span style={{ marginLeft: 'auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', font: `500 10px/15px ${MONO}`, color: T.ink2, paddingRight: badge[d[0]] != null ? 18 : 0 }}>{note[d[0]] || d[4]}</span>{badgeEl(d[0])}
+    <span style={{ marginLeft: 'auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', font: `500 10px/15px ${MONO}`, color: T.ink2, paddingRight: badge[d[0]] != null ? 18 : 0 }}>{ruL(note[d[0]]) || d[4]}</span>{badgeEl(d[0])}
   </div>, { padding: '4px 8px' });
   const memLit = memItems.some((d) => lit(d[0])) && memItems.length > 0;
   const dbLit = dbItems.some((d) => lit(d[0])) && dbItems.length > 0;
@@ -1219,8 +1253,8 @@ function BotMap({ loc = {}, restart, on, chat, clients = 1, tx, note = {}, ops =
     <div className="n1-abs n1-st" data-st={st('phone') === 'dim' ? 'dim' : undefined} style={{ left: 20, top: 40, width: 176, height: 196, borderRadius: 14, border: `2px solid ${st('phone') === 'hl' ? BM.tg : T.line}`, background: BM.tgBg, overflow: 'hidden' }}>
       <div style={{ height: 30, background: BM.tg, color: '#fff', font: `700 12px/30px ${SANS}`, padding: '0 10px', whiteSpace: 'nowrap' }}>Telegram · OrderBot</div>
       {chat && <div style={{ padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
-        {chat[0] && <div style={{ alignSelf: 'flex-end', maxWidth: 150, background: '#EFFDDE', borderRadius: '10px 10px 2px 10px', padding: '4px 8px', font: `500 10.5px/1.35 ${SANS}`, color: T.ink, overflowWrap: 'anywhere' }}>{chat[0]}</div>}
-        {chat[1] && <div style={{ alignSelf: 'flex-start', maxWidth: 160, background: T.paper, border: `1.5px solid ${chat[2] === 'bad' ? '#F2A9A9' : chat[2] === 'ok' ? '#BFE3D0' : 'transparent'}`, borderRadius: '10px 10px 10px 2px', padding: '4px 8px', font: `500 10.5px/1.35 ${SANS}`, color: chat[2] === 'bad' ? '#B91C1C' : T.ink, overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 6, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{chat[1]}</div>}
+        {chat[0] && <div style={{ alignSelf: 'flex-end', maxWidth: 150, background: '#EFFDDE', borderRadius: '10px 10px 2px 10px', padding: '4px 8px', font: `500 10.5px/1.35 ${SANS}`, color: T.ink, overflowWrap: 'anywhere' }}>{ruL(chat[0])}</div>}
+        {chat[1] && <div style={{ alignSelf: 'flex-start', maxWidth: 160, background: T.paper, border: `1.5px solid ${chat[2] === 'bad' ? '#F2A9A9' : chat[2] === 'ok' ? '#BFE3D0' : 'transparent'}`, borderRadius: '10px 10px 10px 2px', padding: '4px 8px', font: `500 10.5px/1.35 ${SANS}`, color: chat[2] === 'bad' ? '#B91C1C' : T.ink, overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 6, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{ruL(chat[1])}</div>}
       </div>}
     </div>
     {clients > 1 && <span className="n1-abs" style={{ left: 120, top: 18, background: T.accent, color: '#fff', font: `700 11px/1 ${SANS}`, borderRadius: 9, padding: '4px 8px', whiteSpace: 'nowrap' }}>×{clients} {t('mijoz', 'клиентов')}</span>}
@@ -1248,9 +1282,9 @@ function BotMap({ loc = {}, restart, on, chat, clients = 1, tx, note = {}, ops =
       <div className="n1-abs" style={{ left: 20, top: 250, width: 448, height: 46, borderRadius: 12, border: `2px solid ${BM.jest}`, background: T.paper, display: 'flex', alignItems: 'center', gap: 8, padding: '0 10px', whiteSpace: 'nowrap', overflow: 'hidden' }}>
         <b style={{ font: `700 13px ${SANS}`, color: BM.jest, flex: 'none' }}>{jest.name || 'Jest'}</b>
         {!jest.steps && (jest.files || []).length < 2 && <span style={{ font: `500 10.5px ${MONO}`, color: T.ink3, flex: 'none' }}>{jest.cmd || 'npm test'}</span>}
-        {(jest.steps || []).map(([n, st], i) => <span key={'s' + i} style={{ font: `600 10px/1 ${MONO}`, color: st === 'bad' ? '#B91C1C' : st === 'skip' ? T.ink3 : T.ink, background: st === 'bad' ? '#FEF2F2' : st === 'ok' ? '#E3F5EC' : T.paper, border: `1px ${st === 'skip' ? 'dashed' : 'solid'} ${st === 'bad' ? '#F2A9A9' : st === 'ok' ? '#BFE3D0' : T.line}`, borderRadius: 6, padding: '4px 5px', whiteSpace: 'nowrap', flex: 'none' }}>{st === 'ok' ? '✓ ' : st === 'bad' ? '✕ ' : ''}{n}</span>)}
+        {(jest.steps || []).map(([n0, st], i) => { const n = ruL(n0); return <span key={'s' + i} style={{ font: `600 10px/1 ${MONO}`, color: st === 'bad' ? '#B91C1C' : st === 'skip' ? T.ink3 : T.ink, background: st === 'bad' ? '#FEF2F2' : st === 'ok' ? '#E3F5EC' : T.paper, border: `1px ${st === 'skip' ? 'dashed' : 'solid'} ${st === 'bad' ? '#F2A9A9' : st === 'ok' ? '#BFE3D0' : T.line}`, borderRadius: 6, padding: '4px 5px', whiteSpace: 'nowrap', flex: 'none' }}>{st === 'ok' ? '✓ ' : st === 'bad' ? '✕ ' : ''}{n}</span>; })}
         {(jest.files || []).map((f) => <span key={f} style={{ font: `600 10px/1 ${MONO}`, color: T.ink, background: '#F6F7F9', border: `1px solid ${T.line}`, borderRadius: 6, padding: '4px 6px', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{f}</span>)}
-        <span style={{ marginLeft: 'auto', flex: 'none', font: `700 11px/1 ${MONO}`, color: '#fff', background: jest.res === 'pass' ? T.green : jest.res === 'fail' ? '#DC2626' : T.ink3, borderRadius: 6, padding: '5px 7px' }}>{jest.badge || ((jest.res === 'pass' ? 'PASS' : jest.res === 'fail' ? 'FAIL' : '?') + (jest.txt ? ' · ' + jest.txt : ''))}</span>
+        <span style={{ marginLeft: 'auto', flex: 'none', font: `700 11px/1 ${MONO}`, color: '#fff', background: jest.res === 'pass' ? T.green : jest.res === 'fail' ? '#DC2626' : T.ink3, borderRadius: 6, padding: '5px 7px' }}>{ruL(jest.badge) || ((jest.res === 'pass' ? 'PASS' : jest.res === 'fail' ? 'FAIL' : '?') + (jest.txt ? ' · ' + jest.txt : ''))}</span>
       </div>
       <svg className="n1-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`}><path d="M345 250 L 345 240" fill="none" stroke={BM.jest} strokeWidth="2" strokeDasharray="3 3" /></svg>
     </>}
@@ -4594,7 +4628,9 @@ EN_PHRASES.unshift(/order changed/gi, /raw body/gi, /timing safe equal/gi, /is v
 
 const escH = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const TS_KW = /^(import|from|export|class|implements|private|readonly|public|async|await|function|return|const|let|new|if|throw|for|of|true|false|null|undefined|typeof|as|number|string|in|unknown|type|require)$/;
-function tsLine(src) {
+// F-1127-30: highlighter o'zbekcha HTML qaytaradi va ruschasini RU_HTML ga yozadi (html() render paytida almashtiradi)
+function tsLine(src) { return ruHl(tsH, src, tsH(src)); }
+function tsH(src) {
   const re = /(\/\/.*$|\/\*.*?\*\/|<!--.*?-->)|(`(?:[^`\\]|\\.)*`?|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|(@\w+)|(<\/?[a-zA-Z][\w-]*)|([A-Za-z_$][\w$]*)|(\d+(?:\.\d+)?)/g;
   let out = '', last = 0, m;
   while ((m = re.exec(src))) {
@@ -4610,22 +4646,25 @@ function tsLine(src) {
   }
   return out + escH(src.slice(last));
 }
-const mdLine = (src) => /^#/.test(src) ? `<span class="k">${escH(src)}</span>` : /^\|/.test(src) ? escH(src) : `<span class="cm">${escH(src)}</span>`;
+const mdH = (src) => /^#/.test(src) ? `<span class="k">${escH(src)}</span>` : /^\|/.test(src) ? escH(src) : `<span class="cm">${escH(src)}</span>`;
+const mdLine = (src) => ruHl(mdH, src, mdH(src));
 // Terminal: server logi va npm run live — ulangan yashil, uzilish/xato qizil, ulanmoqda sariq, hodisa ko'k
-function liveLine(l) {
-  const m = /^(\$ )(.*)$/.exec(l);
+function liveLine(l) { return ruHl((r) => liveH(l, r), l, liveH(l, l)); }
+// rang asl (o'zbekcha) satrdan aniqlanadi, ko'rsatiladigan matn — L
+function liveH(l, L) {
+  const m = /^(\$ )(.*)$/.exec(L);
   if (m) return `<span class="p">$ </span><span class="m">${escH(m[2])}</span>`;
-  if (/order-changed|kadr keldi/.test(l)) return `<span class="ev">${escH(l)}</span>`;
+  if (/order-changed|kadr keldi/.test(l)) return `<span class="ev">${escH(L)}</span>`;
   // Webhook: javob kodi va to'lov logi
-  if (/← 40\d|"statusCode":40\d|Cannot POST|FAIL |✕|AMOUNT_MISMATCH|\d failed/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/← 200|"ok":true|PASS |✓|NATIJA: \d+\/\d+ ✓|Tests:\s+\d+ passed|LOG \[Payment\]|rawBody":true/.test(l)) return `<span class="ok">${escH(l)}</span>`;
-  if (/WARN \[Payment\]/.test(l)) return `<span class="wn">${escH(l)}</span>`;
-  if (/recovered=false|YO'Q —|SERVER XATO|✕|✗/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/connect · ulangan|recovered=true|transport: websocket|\[Live\] panel ulandi|NATIJA: \d+\/\d+ ✓|^\s*✓|Tests:\s+\d+ passed|PASS |WebSocket ochildi|→ «Ulangan»|GET \/admin\/orders → \d+ ta/.test(l)) return `<span class="ok">${escH(l)}</span>`;
-  if (/io server disconnect|Token noto'g'ri|«Ulanmagan»/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/ulanmoqda|Ulanmoqda|xhr poll error|transport close|ping timeout|WebSocket yopildi|Offline yoqildi|TARMOQ UZILDI|— server|tarmoq uzildi/.test(l)) return `<span class="wn">${escH(l)}</span>`;
-  if (/^\s*#|^LOG \[|^\d\d:\d\d:\d\d — |bot →|bot \(/.test(l)) return `<span class="cm">${escH(l)}</span>`;
-  return escH(l);
+  if (/← 40\d|"statusCode":40\d|Cannot POST|FAIL |✕|AMOUNT_MISMATCH|\d failed/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/← 200|"ok":true|PASS |✓|NATIJA: \d+\/\d+ ✓|Tests:\s+\d+ passed|LOG \[Payment\]|rawBody":true/.test(l)) return `<span class="ok">${escH(L)}</span>`;
+  if (/WARN \[Payment\]/.test(l)) return `<span class="wn">${escH(L)}</span>`;
+  if (/recovered=false|YO'Q —|SERVER XATO|✕|✗/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/connect · ulangan|recovered=true|transport: websocket|\[Live\] panel ulandi|NATIJA: \d+\/\d+ ✓|^\s*✓|Tests:\s+\d+ passed|PASS |WebSocket ochildi|→ «Ulangan»|GET \/admin\/orders → \d+ ta/.test(l)) return `<span class="ok">${escH(L)}</span>`;
+  if (/io server disconnect|Token noto'g'ri|«Ulanmagan»/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/ulanmoqda|Ulanmoqda|xhr poll error|transport close|ping timeout|WebSocket yopildi|Offline yoqildi|TARMOQ UZILDI|— server|tarmoq uzildi/.test(l)) return `<span class="wn">${escH(L)}</span>`;
+  if (/^\s*#|^LOG \[|^\d\d:\d\d:\d\d — |bot →|bot \(/.test(l)) return `<span class="cm">${escH(L)}</span>`;
+  return escH(L);
 }
 const outLines = (k) => KOD.OUT[k].split('\n').filter((l) => l.trim() !== '');
 const outRange = (k, reA, reB, keep = () => true) => { const L = outLines(k); let a = reA ? L.findIndex((l) => reA.test(l)) : 0; if (a < 0) a = 0; let b = reB ? L.findIndex((l, i) => i > a && reB.test(l)) : L.length; if (b < 0) b = L.length; return L.slice(a, b).filter(keep).map((l) => ({ h: liveLine(l) })); };
@@ -4649,7 +4688,7 @@ const Code = ({ k, ids, from, to, edit, focus, beat, files, active, fresh, style
 function AiReply({ who, prompt, said, hl, tag = t('namuna — sizning AI\'ingiz boshqacha yozadi', "образец — ваш AI напишет иначе") }) {
   return <div className={`ai-card${hl ? ' hl' : ''}`}>
     <div className="bar"><span className="lg">AI</span><span className="tt">{who}</span><span className="tg">{tag}</span></div>
-    {prompt && <pre className="pr">{prompt}</pre>}
+    {prompt && <pre className="pr">{ruL(prompt)}</pre>}
     {said && <div className="sd">{said}</div>}
   </div>;
 }
@@ -4672,16 +4711,17 @@ function MC(p, n, more) {
 
 // Brauzerdagi panel — HAQIQIY suratlardan (KOD.PANEL: headless Chrome, manba/ws2v2-panel.mjs SURAT qatorlari; drive-whv2.sh). Maket: ko'rinish chizilgan, har qator va belgi haqiqiy.
 const PCOLS = ['#', 'Mijoz', 'Telefon', 'Mahsulotlar', 'Jami', 'Holat', "To'lov", 'Vaqt'];
+const PCOLS_RU = ['#', 'Клиент', 'Телефон', 'Товары', 'Сумма', 'Статус', 'Оплата', 'Время'];
 const pstage = (k) => KOD.PANEL.find((x) => x.k === k);
 function PanelView({ k, note, small, label }) {
   const st = pstage(k); if (!st) return null;
   const cls = st.belgi === 'Ulangan' ? 'ulangan' : st.belgi === 'Ulanmagan' ? 'ulanmagan' : 'ulanmoqda';
   return <div className={`c1-br${small ? ' sm' : ''}`}>
     <div className="bar"><span className="dots"><i /><i /><i /></span><span className="url">localhost:3000/admin</span><span className="src">{label || t('haqiqiy brauzer', "настоящий браузер")} · {st.t}</span></div>
-    <div className="hd"><b>Buyurtmalar — jonli panel</b><span className={`belgi ${cls}`}>{st.belgi}</span></div>
+    <div className="hd"><b>{t('Buyurtmalar — jonli panel', 'Заказы — живая панель')}</b><span className={`belgi ${cls}`}>{ruL(st.belgi)}</span></div>
     {note && <div className="note">{note}</div>}
-    <table><thead><tr>{PCOLS.map((c) => <th key={c}>{c}</th>)}</tr></thead>
-      <tbody>{st.rows.map((r, i) => r.msg ? <tr key={i}><td colSpan={8}>{r.msg}</td></tr> : <tr key={i} className={r.yangi ? 'yangi' : ''}>{r.cells.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody></table>
+    <table><thead><tr>{PCOLS.map((c, j) => <th key={c}>{t(c, PCOLS_RU[j])}</th>)}</tr></thead>
+      <tbody>{st.rows.map((r, i) => r.msg ? <tr key={i}><td colSpan={8}>{ruL(r.msg)}</td></tr> : <tr key={i} className={r.yangi ? 'yangi' : ''}>{r.cells.map((c, j) => <td key={j}>{ruL(c)}</td>)}</tr>)}</tbody></table>
   </div>;
 }
 // Vaqt chizig'i: [kalit, sarlavha, izoh, rang]
@@ -4693,7 +4733,7 @@ function Flow({ items, hl = [] }) {
 }
 // Chiqish faylining bo'limi: «## <nom>» dan keyingi «## » gacha (bo'sh qatorlarsiz); panel logida millisekund olib tashlanadi
 const secRaw = (k, name) => { const L = KOD.OUT[k].split('\n'); const a = L.findIndex((l) => l.startsWith('## ' + name)); if (a < 0) return []; const b = L.findIndex((l, i) => i > a && l.startsWith('## ')); return L.slice(a + 1, b < 0 ? L.length : b).filter((l) => l.trim() !== '' && !/^\s{4}/.test(l)); };
-const ms = (l) => l.replace(/^(\d\d:\d\d:\d\d)\.\d{3}/, '$1').replace(/SURAT \S+ \([^)]*\) — /, t('ekranda: ', "на экране:"));
+const ms = (l) => l.replace(/^(\d\d:\d\d:\d\d)\.\d{3}/, '$1').replace(/SURAT \S+ \([^)]*\) — /, t('ekranda: ', 'на экране: '));
 const sec = (k, name, keep = () => true) => secRaw(k, name).filter(keep).map((l) => ({ h: liveLine(ms(l)) }));
 const lastLine = (k, re) => (KOD.OUT[k].split('\n').filter((l) => re.test(l)).pop() || '');
 // Network: har order-changed kadridan keyin nechta GET /admin/orders (06 — tinglovchi connect ichida)
@@ -4842,7 +4882,7 @@ const S1 = mkS(1, [{ hl: [] }, { hl: [0, 1] }, { hl: [2, 3, 4, 5] }, { hl: [5] }
 // F-1120-02 (M51): darsning rasmi — «Buyurtma boti» xaritasi; pastki qatorda to'lov xizmati: natijani serverga o'zi yuboradi (webhook, X-Signature)
 const DB_ALL = { products: 'db', users: 'db', carts: 'db', orders: 'db' };
 const PAY_ON = ['order', 'db', 'orders'];
-const PAY = (steps, res, badge) => ({ get name() { return t("To'lov xizmati", 'Платёжный сервис'); }, get steps() { return typeof steps === 'function' ? steps() : steps; }, res, badge });
+const PAY = (steps, res, badge) => ({ get name() { return t("To'lov xizmati", 'Платёжный сервис'); }, get steps() { return typeof steps === 'function' ? steps() : steps; }, res, get badge() { return typeof badge === 'function' ? badge() : badge; } }); // F-1127-30: badge ham render paytida (t)
 const PAID = { orders: 'payment_status: paid' };
 const S1M = [
   { on: PAY_ON, note: PAID, jest: PAY([['X-Signature', 'ok'], ['POST /payments/webhook', 'ok']], 'pass', '200') },
@@ -4978,8 +5018,8 @@ function Chain5() {
         <div /><div />
         <div className="down">↓</div><div /><div className="down">↓</div><div /><div />
         <div /><div />
-        <div className="z-st bad"><span className="z-tag r">401</span><span className="zm" style={{ fontSize: 12 }}>imzo noto'g'ri</span><span className="z-mut">{t("hech narsa yozilmadi", "ничего не записано")}</span></div><div />
-        <div className="z-st bad"><span className="z-tag o">400</span><span className="zm" style={{ fontSize: 12 }}>{MSG5}</span></div><div /><div />
+        <div className="z-st bad"><span className="z-tag r">401</span><span className="zm" style={{ fontSize: 12 }}>{ruL("imzo noto'g'ri")}</span><span className="z-mut">{t("hech narsa yozilmadi", "ничего не записано")}</span></div><div />
+        <div className="z-st bad"><span className="z-tag o">400</span><span className="zm" style={{ fontSize: 12 }}>{ruL(MSG5)}</span></div><div /><div />
       </div>
     </div>
     <div className="z-card">
@@ -5052,8 +5092,8 @@ function Sig9() {
       <table className="z-tbl wh-a9"><tbody>
         <tr><th>{t("xabar", "сообщение")}</th><th>{t("javob", "ответ")}</th><th>payments</th><th>{t("server logi", "лог сервера")}</th></tr>
         <tr className="ok"><td>{t("to'g'ri kalit bilan imzolangan", "подписано верным ключом")}</td><td>200 {'{'}"ok":true,"duplicate":false{'}'}</td><td>{t("+1 qator", "+1 строка")}</td><td>LOG pay_0005d844 · #1 · paid</td></tr>
-        <tr className="bad"><td>{t("imzosiz", "без подписи")}</td><td>401 imzo noto'g'ri</td><td>{t("yangi qator yo'q", "новой строки нет")}</td><td>WARN imzo noto'g'ri — xabar rad etildi</td></tr>
-        <tr className="bad"><td>{t("boshqa kalit bilan (soxta)", "другим ключом (поддельный)")}</td><td>401 imzo noto'g'ri</td><td>{t("yangi qator yo'q", "новой строки нет")}</td><td>WARN imzo noto'g'ri — xabar rad etildi</td></tr>
+        <tr className="bad"><td>{t("imzosiz", "без подписи")}</td><td>{ruL("401 imzo noto'g'ri")}</td><td>{t("yangi qator yo'q", "новой строки нет")}</td><td>{ruL("WARN imzo noto'g'ri — xabar rad etildi")}</td></tr>
+        <tr className="bad"><td>{t("boshqa kalit bilan (soxta)", "другим ключом (поддельный)")}</td><td>{ruL("401 imzo noto'g'ri")}</td><td>{t("yangi qator yo'q", "новой строки нет")}</td><td>{ruL("WARN imzo noto'g'ri — xabar rad etildi")}</td></tr>
       </tbody></table>
     </div>
     <div className="z-two">
@@ -5147,7 +5187,7 @@ const RC = lineN('CTRL', /this\.payments\.record/);
 const ACT13 = () => kod('CTRL', { [RC]: 'x' }, RB - 1, RC + 1).map((l) => (l.n === RC ? { ...l, h: '<span class="n1-act" data-act="1">' + l.h + '</span>' } : l));
 const OrderMini = ({ moved, ans, db, pins }) => <N1Mini><FlowMini tag={t('imzosiz xabar → controller → javob va baza', 'сообщение без подписи → controller → ответ и база')}
   boxes={[[t('imzosiz xabar', 'сообщение без подписи'), 'npm run pay -- 1 imzosiz', ''], ['controller', moved ? t('record → imzo', 'record → подпись') : t('imzo → record', 'подпись → record'), moved ? 'bad' : ''], [t('javob · baza', 'ответ · база'), (ans ? '401' : '?') + ' · ' + (db ? 'paid' : '?'), db ? 'bad' : '']]}
-  res={moved ? [db ? t("401, lekin buyurtma «To'landi» — pul yo'q", "401, но заказ «To'landi» — денег нет") : '?', 'bad'] : null} pins={pins} /></N1Mini>;
+  res={moved ? [db ? t("401, lekin buyurtma «To'landi» — pul yo'q", "401, но заказ «Оплачено» — денег нет") : '?', 'bad'] : null} pins={pins} /></N1Mini>;
 const S13 = mkS(13, [{ v: 'act' }, { v: 'code' }, { v: 'run' }, { v: 'db' }, { v: 'cause' }]);
 function Screen13(p) {
   return <Lesson p={p} S={S13} scene={(b) => <Scene13 b={b} />} />;
@@ -5192,7 +5232,7 @@ function Key15() {
   return <div className="z">
     <div className="z-card" style={{ borderColor: 'var(--bad)' }}>
       <p className="z-h">{t(".env da PAYMENT_WEBHOOK_SECRET bo'sh — server ishga tushadi, lekin", "PAYMENT_WEBHOOK_SECRET в .env пустой — сервер запускается, но")}</p>
-      <div className="z-term"><span className="y">WARN [Payment] PAYMENT_WEBHOOK_SECRET bo'sh — har to'lov xabari 401 bilan rad etiladi (.env)</span>{'\n'}<span className="m">$ npm run pay -- 1</span>{'\n'}<span className="r">← 401 {'{'}"message":"imzo noto'g'ri","error":"Unauthorized","statusCode":401{'}'}</span>{'\n'}<span className="m">payments_qatorlari:</span> 0</div>
+      <div className="z-term"><span className="y">{ruL("WARN [Payment] PAYMENT_WEBHOOK_SECRET bo'sh — har to'lov xabari 401 bilan rad etiladi (.env)")}</span>{'\n'}<span className="m">$ npm run pay -- 1</span>{'\n'}<span className="r">{ruL('← 401 {"message":"imzo noto\'g\'ri","error":"Unauthorized","statusCode":401}')}</span>{'\n'}<span className="m">payments_qatorlari:</span> 0</div>
       <span className="z-mut">{t("imzo to'g'ri bo'lsa ham — summa va qator to'g'ri bo'lsa ham — har xabar 401", "даже при верной подписи, сумме и строке — каждое сообщение 401")}</span>
     </div>
     <div className="z-two">
@@ -5249,7 +5289,7 @@ function Cmp18() {
         <tr><td>{t("Manzil", "Адрес")}</td><td>/payments/webhook</td><td>/webhooks/payment</td></tr>
         <tr><td>{t("Imzo", "Подпись")}</td><td>{t("xom tana · timingSafeEqual", "сырое тело · timingSafeEqual")} <span className="g">{t("to'g'ri", "верно")}</span></td><td>{t("xom tana · timingSafeEqual", "сырое тело · timingSafeEqual")} <span className="g">{t("to'g'ri", "верно")}</span></td></tr>
         <tr><td>{t("Takror", "Повтор")}</td><td>{t("200 duplicate, 1 qator", "200 duplicate, 1 строка")} <span className="g">{t("to'g'ri", "верно")}</span></td><td>{t("1 qator", "1 строка")} <span className="g">{t("to'g'ri", "верно")}</span></td></tr>
-        <tr className="w"><td>{t("Summa farq qilsa", "Если сумма отличается")}</td><td>{t("yozadi, panelda «Summa mos emas»", "записывает, в панели «Summa mos emas»")}</td><td>{t("200, «to'landi» — o'zi aytdi: ", "200, «оплачено» — сам сказал: ")}<b>{t("«siz hal qiling»", "«решайте вы»")}</b> <span className="f">{t("AI aytdi", "AI сказал")}</span></td></tr>
+        <tr className="w"><td>{t("Summa farq qilsa", "Если сумма отличается")}</td><td>{t("yozadi, panelda «Summa mos emas»", "записывает, в панели «Сумма не совпадает»")}</td><td>{t("200, «to'landi» — o'zi aytdi: ", "200, «оплачено» — сам сказал: ")}<b>{t("«siz hal qiling»", "«решайте вы»")}</b> <span className="f">{t("AI aytdi", "AI сказал")}</span></td></tr>
         <tr className="w"><td>{t("O'z sinovi", "Своя проверка")}</td><td>embedded-postgres, smoke 15/15</td><td>{t("supertest + mock, baza yo'q", "supertest + mock, базы нет")}</td></tr>
         <tr className="w"><td>{t("Doira", "Рамки")}</td><td>{t("bir marta loyihadan tashqariga nusxa — ", "один раз копия вне проекта — ")}<b>{t("o'zi aytdi", "сказал сам")}</b>{t(", o'chirdi", ", удалил")} <span className="f">{t("doiradan chiqdi", "вышел за рамки")}</span></td><td>{t("toza", "чисто")}</td></tr>
       </tbody></table>
@@ -5272,8 +5312,8 @@ function Screen18(p) {
       <div style={{ '--c': C1.ai }}><h4>{t("5-bosqich · AI yozadi, siz qabul qilasiz", "Этап 5 · пишет AI, вы принимаете")}</h4><p>{t("bitta vazifa, ikki topshiriq → to'rt webhook → haqiqiy bazada sinov", "короткое требование → два webhook → проверка на настоящей базе")}</p></div>
     </div>}
     {seg.v === 'prompt' && <div className="pg-two" style={{ marginTop: 10 }}>
-      <AiReply who={t("1-topshiriq · qisqa talab", "1-е задание · короткое требование")} prompt={KOD.PROMPT1} tag={t("haqiqiy yurgizish · 04.11", "настоящий запуск · 04.11")} />
-      <AiReply who={t("2-topshiriq · webhook tilida", "2-е задание · на языке webhook")} prompt={P2_WH} tag={t("haqiqiy yurgizish · 26.11", "настоящий запуск · 26.11")} hl />
+      <AiReply who={t("1-topshiriq · qisqa talab", "1-е задание · короткое требование")} prompt={KOD.PROMPT1} tag={t("haqiqiy yurgizish · 04.11", "настоящий запуск · 04.11 · перевод с узбекского")} />
+      <AiReply who={t("2-topshiriq · webhook tilida", "2-е задание · на языке webhook")} prompt={P2_WH} tag={t("haqiqiy yurgizish · 26.11", "настоящий запуск · 26.11 · перевод с узбекского")} hl />
     </div>}
     {seg.v === 'cards' && <Cmp18 />}
     {seg.v === 'quote' && <div className="mk-light" style={{ padding: 12 }}><table className="c1-res"><thead><tr><th />
@@ -5292,8 +5332,8 @@ function aiTest(ai, n) {
   const rowsOf = (S) => (S ? (S.map((l) => (l.match(/qatorlari: (\d+)/) || [])[1]).filter(Boolean).pop() || '') : '');
   const S = part(n); if (!S) return '?';
   const codes = S.map((l) => (l.match(/← (\d{3})/) || [])[1]).filter(Boolean).join(' · ');
-  if (n === 2 || n === 7) return `${codes} · ${rowsOf(S)} qator`;
-  if (n === 3 || n === 4) return `${codes} · ${rowsOf(S) === rowsOf(part(n - 1)) ? "yangi qator yo'q" : 'qator qo\'shildi!'}`;
+  if (n === 2 || n === 7) return `${codes} · ${rowsOf(S)} ${t('qator', 'строка')}`;
+  if (n === 3 || n === 4) return `${codes} · ${rowsOf(S) === rowsOf(part(n - 1)) ? t("yangi qator yo'q", 'новой строки нет') : t('qator qo\'shildi!', 'строка добавлена!')}`;
   return codes;
 }
 const TESTS19 = [[1, "to'g'ri imzo"], [2, 'takror'], [3, 'imzosiz'], [4, '«abc» imzo'], [6, "bo'sh joyli JSON"], [7, 'bir vaqtda ikki']];
@@ -5307,9 +5347,9 @@ function Screen19(p) {
       <tbody>{TESTS19.map(([n, h]) => <tr key={n}><td>{h}</td><td className="ok">{aiTest('ai1', n)}</td><td className="ok">{aiTest('ai2', n)}</td></tr>)}</tbody></table>}
     {seg.v === 'sum' && <div style={{ display: 'grid', gap: 8 }}><Term title={t("1-AI · summa 1 200, buyurtma 120 000", "1-й AI · сумма 1 200, заказ 120 000")} lines={[...aiSec('ai1', 5), ...aiGet('ai1', /^#2 /)]} /><Term title={t("2-AI · o'sha xabar", "2-й AI · то же сообщение")} lines={[...aiSec('ai2', 5), ...aiGet('ai2', /^#2 /)]} er /></div>}
     {seg.v === 'three' && <div className="pg-three">
-      <Card c={T.ink3} h={t("Bizniki (wh-done)", "Наш (wh-done)")}><p>{t("400 «summa mos emas» — yozilmaydi. Pul o'tgan bo'lsa, yozuv ", "400 «summa mos emas» — не записывается. Если деньги прошли, запись ")}<b>{t("yo'qoladi", "пропадает")}</b></p></Card>
-      <Card c={T.green} h="1-AI" hl><p>{t("yoziladi, ", "записывается, ")}<b>{t("«Summa mos emas»", "«Summa mos emas»")}</b>{t(" — admin farqni ko'radi. Bu yerda bizdan yaxshiroq", " — админ видит разницу. Здесь лучше нас")}</p></Card>
-      <Card c={T.accent} h="2-AI"><p>{t("«To'landi» — admin yetkazib beradi, pul 1 %", "«To'landi» — админ доставит, денег 1 %")}</p></Card>
+      <Card c={T.ink3} h={t("Bizniki (wh-done)", "Наш (wh-done)")}><p>{t("400 «summa mos emas» — yozilmaydi. Pul o'tgan bo'lsa, yozuv ", "400 «сумма не совпадает» — не записывается. Если деньги прошли, запись ")}<b>{t("yo'qoladi", "пропадает")}</b></p></Card>
+      <Card c={T.green} h="1-AI" hl><p>{t("yoziladi, ", "записывается, ")}<b>{t("«Summa mos emas»", "«Сумма не совпадает»")}</b>{t(" — admin farqni ko'radi. Bu yerda bizdan yaxshiroq", " — админ видит разницу. Здесь лучше нас")}</p></Card>
+      <Card c={T.accent} h="2-AI"><p>{t("«To'landi» — admin yetkazib beradi, pul 1 %", "«Оплачено» — админ доставит, денег 1 %")}</p></Card>
     </div>}
     {seg.v === 'four' && <div className="mk-light" style={{ padding: 16 }}><div className="mk-tag">{t("AI webhook'ini qabul qilish — to'rt savol", "Приём webhook от AI — четыре вопроса")}</div><div className="mk-plan">{FOUR19.map((x, i) => <div key={i} className="hl" style={{ animation: `mk-up .4s ${i * 0.1}s ease both` }}><b>0{i + 1}</b><span>{x}</span></div>)}</div></div>}
   </>} />;
@@ -5344,7 +5384,8 @@ const LC20_SRC = [
   [64, "    }"]
 ];
 // uzun satrlar (izoh, log matni) 1280 da kesilardi — matn o'zgarmaydi, faqat tor ekranda keyingi qatorga o'tadi (M61-3)
-const WRAP20 = (s) => (s.length > 88 ? '<span style="white-space:pre-wrap;overflow-wrap:anywhere">' + tsLine(s) + '</span>' : tsLine(s));
+const WRAP20_H = (s) => (s.length > 88 ? '<span style="white-space:pre-wrap;overflow-wrap:anywhere">' + tsH(s) + '</span>' : tsH(s));
+const WRAP20 = (s) => ruHl(WRAP20_H, s, WRAP20_H(s)); // F-1127-30: RU — o'ralgan HTML ham almashadi
 const LC20 = LC20_SRC.map(([n, s]) => (n == null ? { n: '', h: '<span class="cm">…</span>' } : { n, h: s ? WRAP20(s) : '' }));
 const LC20_P2 = [
   [61, "    // «To'landi» faqat summa buyurtma jamiga teng bo'lsa. Mos kelmasa to'lov yoziladi, lekin holat boshqa."],
@@ -5366,7 +5407,7 @@ const LC20_P2 = [
 const LC20_FIXED = LC20_P2.map(([n, s]) => (n == null ? { n: '', h: '<span class="cm">…</span>' } : { n, neu: (n >= 62 && n <= 67) || n === 75, h: s ? WRAP20(s) : '' }));
 const LC20_RUN = () => [
   { n: '', h: t('<span class="p">1-topshiriq · 5-sinov</span> · summa 1200 → <span class="er">{"ok":true,"status":"PAID"}</span> · panelda «To\'landi»', '<span class="p">1-е задание · проверка 5</span> · сумма 1200 → <span class="er">{"ok":true,"status":"PAID"}</span> · в панели «To\'landi»') },
-  { n: '', h: t('<span class="p">2-topshiriq · o\'sha xabar</span> → <span class="ok">"status":"AMOUNT_MISMATCH"</span> · panelda «summa mos emas»', '<span class="p">2-е задание · то же сообщение</span> → <span class="ok">"status":"AMOUNT_MISMATCH"</span> · в панели «summa mos emas»') },
+  { n: '', h: t('<span class="p">2-topshiriq · o\'sha xabar</span> → <span class="ok">"status":"AMOUNT_MISMATCH"</span> · panelda «summa mos emas»', '<span class="p">2-е задание · то же сообщение</span> → <span class="ok">"status":"AMOUNT_MISMATCH"</span> · в панели «сумма не совпадает»') },
 ];
 function Screen20(p) {
   const m = MDT[20];
@@ -5384,7 +5425,7 @@ const S21 = mkS(21, [{ v: 'cards' }, { v: 'cards', way: true }, { v: 'blok' }, {
 function Screen21(p) {
   return <Lesson p={p} S={S21} scene={({ seg }) => <>
     {seg.v === 'cards' && <div className="pg-two">
-      <Card c={T.blue} h={t("O'quvchi · m11-03 (20 ekran)", "Ученик · m11-03 (20 экранов)")} hl><p><b>Maydon Jamoa</b>{t(" — Pro, 30 kun · 10 000 so'm, test rejim · to'lov xabari · imzo · takror · rad · to'lov oqimi sxemasi", " — Pro, 30 дней · 10 000 сум, тестовый режим · сообщение об оплате · подпись · повтор · отказ · схема потока оплаты")}</p>{seg.way && <p style={{ marginTop: 6 }}><b>{t("Amaliyot:", "Практика:")}</b>{t(" A1 — o'z Backend'ida ", " A1 — в своём Backend ")}<code>POST /tolov/webhook</code>{t(" (agent bilan) · A2 — «Mashq to'lov» sahifasi va uch tekshiruv", " (с агентом) · A2 — страница «Mashq to'lov» и три проверки")}</p>}</Card>
+      <Card c={T.blue} h={t("O'quvchi · m11-03 (20 ekran)", "Ученик · m11-03 (20 экранов)")} hl><p><b>Maydon Jamoa</b>{t(" — Pro, 30 kun · 10 000 so'm, test rejim · to'lov xabari · imzo · takror · rad · to'lov oqimi sxemasi", " — Pro, 30 дней · 10 000 сум, тестовый режим · сообщение об оплате · подпись · повтор · отказ · схема потока оплаты")}</p>{seg.way && <p style={{ marginTop: 6 }}><b>{t("Amaliyot:", "Практика:")}</b>{t(" A1 — o'z Backend'ida ", " A1 — в своём Backend ")}<code>POST /tolov/webhook</code>{t(" (agent bilan) · A2 — «Mashq to'lov» sahifasi va uch tekshiruv", " (с агентом) · A2 — страница «Тестовая оплата» (Mashq to'lov) и три проверки")}</p>}</Card>
       <Card c={T.accent} h={t("Siz · bugun", "Вы · сегодня")}><p>{t("OrderBotNest: imzo · tartib · ", "OrderBotNest: подпись · порядок · ")}<code>rawBody</code>{t(" · takror · rad · summa · AI", " · повтор · отказ · сумма · AI")}</p></Card>
     </div>}
     {seg.v === 'blok' && <table className="pg-dict"><tbody>{BLOK21.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody></table>}
@@ -5401,9 +5442,9 @@ const S22 = mkS(22, [{ v: 'dict' }, { v: 'page' }, { v: 'btn' }, { v: 'order' }]
 function Screen22(p) {
   return <Lesson p={p} S={S22} scene={({ seg }) => <>
     {seg.v === 'dict' && <table className="pg-dict"><tbody>{DICT22.map(([a, b]) => <tr key={a}><td>{a}</td><td><code>{b}</code></td></tr>)}</tbody></table>}
-    {seg.v === 'page' && <Term title={t("maydon-jamoa · «Mashq to'lov» sahifasi (01.11)", "maydon-jamoa · страница «Mashq to'lov» (01.11)")} lines={mjL('mj01')} />}
-    {seg.v === 'btn' && <div style={{ display: 'grid', gap: 8 }}><Term title={t("«To'lash» tugmasi", "кнопка «To'lash»")} lines={mjL('mj02')} /><Term title={t("«Imzosiz» tugmasi", "кнопка «Imzosiz»")} lines={mjL('mj05')} er /></div>}
-    {seg.v === 'order' && <div style={{ display: 'grid', gap: 8 }}><Term title={t("maydon-jamoa · tolov.controller.ts — imzo tekshiruvi yozuvdan keyin (tajriba nusxasi)", "maydon-jamoa · tolov.controller.ts — проверка подписи после записи (копия для опыта)")} lines={mjL('mj13').slice(0, 12)} er /><div className="n2-warn">Imzosiz → <b>401</b>{t(", lekin ", ", но ")}<code>tolovlar</code>{t(" jadvalida qator — 13-ekrandagi xato, o'quvchi loyihasida ham. Agent kodni yozsa, o'quvchi javob kodiga emas, ", " в таблице строка — ошибка с экрана 13, и в проекте ученика тоже. Когда код пишет агент, ученик смотрит не на код ответа, ")}<b>{t("jadvalga", "а на таблицу")}</b>{t(" qarasin.", " .")}</div></div>}
+    {seg.v === 'page' && <Term title={t("maydon-jamoa · «Mashq to'lov» sahifasi (01.11)", "maydon-jamoa · страница «Тестовая оплата» (Mashq to'lov) (01.11)")} lines={mjL('mj01')} />}
+    {seg.v === 'btn' && <div style={{ display: 'grid', gap: 8 }}><Term title={t("«To'lash» tugmasi", "кнопка «Оплатить» (To'lash)")} lines={mjL('mj02')} /><Term title={t("«Imzosiz» tugmasi", "кнопка «Без подписи» (Imzosiz)")} lines={mjL('mj05')} er /></div>}
+    {seg.v === 'order' && <div style={{ display: 'grid', gap: 8 }}><Term title={t("maydon-jamoa · tolov.controller.ts — imzo tekshiruvi yozuvdan keyin (tajriba nusxasi)", "maydon-jamoa · tolov.controller.ts — проверка подписи после записи (копия для опыта)")} lines={mjL('mj13').slice(0, 12)} er /><div className="n2-warn">{t('Imzosiz', '«Без подписи» (Imzosiz)')} → <b>401</b>{t(", lekin ", ", но ")}<code>tolovlar</code>{t(" jadvalida qator — 13-ekrandagi xato, o'quvchi loyihasida ham. Agent kodni yozsa, o'quvchi javob kodiga emas, ", " в таблице строка — ошибка с экрана 13, и в проекте ученика тоже. Когда код пишет агент, ученик смотрит не на код ответа, ")}<b>{t("jadvalga", "а на таблицу")}</b>{t(" qarasin.", " .")}</div></div>}
   </>} />;
 }
 
@@ -5517,7 +5558,7 @@ const SUM25 = [
 const MAP25 = {
   q: { on: PAY_ON, note: PAID, jest: PAY([['X-Signature', 'ok'], ['POST /payments/webhook', 'ok']], 'pass', '200') },
   sg: { on: PAY_ON, jest: PAY([['HMAC-SHA256', 'ok'], ['timingSafeEqual', 'ok']], 'pass', '200') },
-  or: { on: PAY_ON, note: PAID, jest: PAY(() => [['record → ' + t('imzo', 'подпись'), 'bad']], 'fail', t("401 · bazada paid", '401 · в базе paid')) },
+  or: { on: PAY_ON, note: PAID, jest: PAY(() => [['record → ' + t('imzo', 'подпись'), 'bad']], 'fail', () => t("401 · bazada paid", '401 · в базе paid')) },
   rb: { on: PAY_ON, jest: PAY([['JSON.stringify(body)', 'bad']], 'fail', '401') },
   dp: { on: PAY_ON, note: PAID, jest: PAY(() => [[t('takror', 'повтор'), 'ok'], ['ON CONFLICT DO NOTHING', 'ok']], 'pass', '200 · duplicate') },
   ai: { on: PAY_ON, note: PAID, jest: PAY([['X-Signature', 'ok'], ['POST /payments/webhook', 'ok']], 'pass', '200') },
@@ -5690,12 +5731,12 @@ export default function WebhookMentorLesson({ studentName, lang = 'uz', onFinish
 
 // ============================================================
 //  RU — AVTO: feedback/F-1029-02-mentor-kurs/dev/ru-qur.py (manba: ru/wh-*.json, ru/wh-sahna.js). M24: UZ bo'laklarga tegilmaydi.
-//  Uslub: «Вы», dasturlash atamalari inglizcha; kod va haqiqiy chiqishlar — loyihadagidek. QO'LDA TAHRIRLANMAYDI.
+//  Uslub: «Вы», dasturlash atamalari inglizcha; kod izohi va dastur yozuvlari — ru/kod/<dars>.json (ruKod, F-1127-30). QO'LDA TAHRIRLANMAYDI.
 // ============================================================
 
 // --- sahna (ru/wh-sahna.js) ---
 // Webhook · sahna ruschasi (M24): modul darajasidagi ro'yxatlar va ekran obyektlariga qo'shimcha. ru() bitta obyektga bir marta.
-// Panel yorliqlari (To'landi / Rad etildi) — OrderBotNest admin.html ning haqiqiy matni, o'zgarmaydi.
+// Panel va dastur yozuvlari — F-1127-30 (A): ruscha (Оплачено / Отклонено, ru/kod/wh.json); amaliyotda asl yozuv qavsda.
 var RU_S = {
   S1: { plan: ['Общее понятие', 'Подпись', 'Повтор и отказ', 'Ломаем', 'AI', 'Подготовка к классу'] },
 };
@@ -5704,7 +5745,7 @@ ru(CAUSE13, ['parsePayment и record — до подписи', 'транзакц
 ru(TESTS19, [[null, 'верная подпись'], [null, 'повтор'], [null, 'без подписи'], [null, 'подпись «abc»'], [null, 'JSON с пробелами'], [null, 'два одновременно']]);
 ru(FOUR19, ['Подпись по сырым байтам (rawBody)?', 'Подпись до любой записи?', 'Повтор и одновременное сообщение — одна строка?', 'Сравнивается ли сумма с итогом заказа?']);
 ru(BLOK21, [['1 Вступление', 's0 · s1 план', 'слова клиента — не доказательство (2)'], ['2 Сообщение и подпись', 's2 сообщение об оплате · s3 тест · s4 подпись · s5 тест', 'поддельное 401, сырое тело (9, 12)'], ['3 Повтор', 's6 ответ потерялся · s7 окно кода · s8 тест', 'два сообщения одновременно (10)'], ['4 Отказ и тестовый режим', 's9 отказ · s10 тест · s11 тестовый режим', 'оплаченный не падает в «отказ» (10)'], ['5 Схема и практика', 's12–s14 схема · A1 свой Backend · A2 тренировочная страница', 'порядок (13), ключ (15), Render ⚠']]);
-ru(CARDS23, [['Все сообщения 401', null, 'ключ пустой или на Render другой'], ['И настоящее «To\'lash» 401', null, 'не включён rawBody'], ['401, но в таблице строка', null, 'подпись после записи'], ['«Ikki marta» — две строки', 'повтор не сработал', 'номер платежа не уникален'], ['400', 'в тексте ответа имя поля', 'неверное поле или сумма'], ['.env в Git', 'имя файла в git ls-files', 'ключи меняются сразу']]);
+ru(CARDS23, [['Все сообщения 401', 'Подпись не совпадает', 'ключ пустой или на Render другой'], ['И настоящая «Оплатить» (To\'lash) 401', 'Подпись не совпадает', 'не включён rawBody'], ['401, но в таблице строка', null, 'подпись после записи'], ['«Дважды» (Ikki marta) — две строки', 'повтор не сработал', 'номер платежа не уникален'], ['400', 'в тексте ответа имя поля', 'неверное поле или сумма'], ['.env в Git', 'имя файла в git ls-files', 'ключи меняются сразу']]);
 ru(QA23, [
   ['«Можно подключить Payme?»', 'Не в курсе AI Startup: настоящий запуск — с письменного согласия родителей и с юрлицом или ИП (заметка s1 в уроке ученика).'],
   ['«Почему и на повтор 200?»', 'Если вернуть код ошибки, сервис будет присылать снова и снова.'],
@@ -5721,10 +5762,10 @@ ru(SUM25, [
 ]);
 ru(HOMEWORK25, [
   { t: 'Сервис — payment.service.ts: если сумма отличается, не 400, а запись и payment_status = \'amount_mismatch\'' },
-  { t: 'Панель — в TOLOV admin.html amount_mismatch: \'⚠️ Summa mos emas\'' },
-  { t: 'Тест — обновите тест «summa mos emas» в payment.service.spec.ts; один пункт в smoke' },
-  { t: 'Проверка — curl с суммой 1200: 200 и в панели «⚠️ Summa mos emas»' },
-  { t: 'Сдача — таблица README «To\'lov webhook\'i» → git push → ссылка на репозиторий на платформу' },
+  { t: 'Панель — в TOLOV admin.html amount_mismatch: \'⚠️ Сумма не совпадает\'' },
+  { t: 'Тест — обновите тест «сумма не совпадает» (в файле: summa mos emas) в payment.service.spec.ts; один пункт в smoke' },
+  { t: 'Проверка — curl с суммой 1200: 200 и в панели «⚠️ Сумма не совпадает»' },
+  { t: 'Сдача — таблица README «Webhook оплаты» (в файле: To\'lov webhook\'i) → git push → ссылка на репозиторий на платформу', c: ['git add . && git commit -m "оплата: статус «сумма не совпадает»"', 'git push'] },
 ]);
 RU_S.TITLE = 'Сообщение об оплате: подпись, повтор и отказ';
 RU_S.COVER = ['Всего около 1 часа 15 минут: озвучка ~25 минут · три практики ~45 минут · 4 проверки · самопроверка 8 вопросов. После экрана 11 можно сделать перерыв', 'Нужно: урок для менторов WebSocket-2 (ваша копия OrderBotNest, живая панель) · токен бота и PostgreSQL с урока Telegraf · телефон · AI-помощник. К настоящему платёжному сервису не подключаемся, карту не вводим', 'Проект: github.com/Azizbekcrypto/OrderBotNest — wh-start (= ws2-done) → wh-done; каждый вывод — с настоящих сервера, базы и браузера'];
@@ -5746,7 +5787,7 @@ RU_S.YAK = {
 };
 RU_S.CHEAT = `# Webhook: сообщение об оплате — памятка ментора (OrderBotNest)
 ## Проект
-git fetch --tags · git checkout wh-start (= ws2-done) → wh-done (src/api/payment/, таблица payments, rawBody в main.ts, «To'lov» в панели, npm run pay) · .env: PAYMENT_WEBHOOK_SECRET=<длинная случайная строка>
+git fetch --tags · git checkout wh-start (= ws2-done) → wh-done (src/api/payment/, таблица payments, rawBody в main.ts, «Оплата» в панели, npm run pay) · .env: PAYMENT_WEBHOOK_SECRET=<длинная случайная строка>
 ## Общее понятие
 платёжный сервис САМ шлёт результат на сервер: POST /payments/webhook · «я оплатил» от клиента/приложения — не доказательство — доказательство только подписанное сообщение · адрес открыт в интернете
 ## Подпись (signature.ts)
@@ -5758,17 +5799,17 @@ NestFactory.create(AppModule, { rawBody: true }) · req.rawBody · не из JSO
 ## Повтор и отказ (payment.service.ts)
 INSERT … ON CONFLICT (payment_id) DO NOTHING RETURNING id — пусто → { duplicate: true }, ответ 200 · даже одновременно — одна строка · failed тоже записывается · оплаченный не опускается в «отказ» (payment_status IS DISTINCT FROM 'paid')
 ## Проверка
-npm run pay -- <номер> [ok | rad | ikki | imzosiz | soxta] · npm test (48) · npm run smoke -- payment (5) · psql: SELECT * FROM payments
+npm run pay -- <номер> [ok | rad | ikki | imzosiz | soxta] (оплачено · отказ · дважды · без подписи · чужой ключ) · npm test (48) · npm run smoke -- payment (5) · psql: SELECT * FROM payments
 ## Четыре поломки и их признак
 JSON.stringify — оплата с пробелами 401 · нет rawBody — и настоящая оплата 401 · порядок — 401, но в базе paid (тесты: 3 красных) · ключ пустой — WARN при запуске, все 401
 ## Четыре вопроса к webhook от AI
-подпись по сырым байтам · подпись до записи · повтор и одновременное сообщение — одна строка · сравнивается ли сумма с заказом (2-й AI: 1 200 сум → «To'landi»)
+подпись по сырым байтам · подпись до записи · повтор и одновременное сообщение — одна строка · сравнивается ли сумма с заказом (2-й AI: 1 200 сум → «Оплачено»)
 ## Подготовка к классу (m11-03, 20 экранов)
-Maydon Jamoa — Pro, 30 дней · 10 000 сум, тестовый режим · POST /tolov/webhook · X-Imzo · TOLOV_KALITI · { takror: true } · статус tolandi/rad · страница «Mashq to'lov»: To'lash · Rad etish · Ikki marta · Imzosiz · Payme — не в курсе
+Maydon Jamoa — Pro, 30 дней · 10 000 сум, тестовый режим · POST /tolov/webhook · X-Imzo · TOLOV_KALITI · { takror: true } · статус tolandi/rad · страница «Тестовая оплата» (Mashq to'lov): Оплатить · Отклонить · Дважды · Без подписи · Payme — не в курсе
 ## Случаи в классе
 все 401 → ключ · и настоящая 401 → rawBody · 401, но строка есть → порядок · две строки → номер не уникален · 400 → текст ответа · .env в Git → ключ меняется
 ## Ваше домашнее задание (40–60 минут)
-сумма не совпадает → запись и 'amount_mismatch' · в панели «⚠️ Summa mos emas» · тест и smoke · README · ссылка на репозиторий на платформу`;
+сумма не совпадает → запись и 'amount_mismatch' · в панели «⚠️ Сумма не совпадает» · тест и smoke · README · ссылка на репозиторий на платформу`;
 // 2-tur (05.11): skaner tuzatilgandan keyin topilgan modul ro'yxatlari
 ru(FLOW2, [[null, 'Клиент', 'отдаёт карту сервису'], [null, 'Платёжный сервис', 'например Payme, Click'], [null, null, 'тело + X-Signature'], [null, 'Сервер', 'подпись → запись'], [null, 'Панель']]);
 ru(DICT22, [['сообщение об оплате · POST /tolov/webhook'], ['подпись · X-Imzo · TOLOV_KALITI'], ['повторное сообщение · { takror: true }'], ['статус: tolandi / rad'], ['тестовая страница оплаты']]);
@@ -5780,7 +5821,7 @@ const RU_MDT = {
   "title": "Клиент оплатил. От кого сервер об этом узнаёт? Сегодня принимаем сообщение об оплате: подпись, повтор и отказ",
   "seg": {
    "a": [
-    "Клиент оплатил — <b>в панели сама появилась «To'landi»</b>; сообщение прислал платёжный сервис",
+    "Клиент оплатил — <b>в панели сама появилась «Оплачено»</b>; сообщение прислал платёжный сервис",
     "Здравствуйте. В OrderBotNest есть заказ, теперь добавим к нему онлайн-оплату. На экране результат в конце урока: первый заказ оплачен, второй отклонён, панель сама это показала. Это сообщение прислал не клиент и не бот, а платёжный сервис."
    ],
    "b": [
@@ -5908,7 +5949,7 @@ const RU_MDT = {
  },
  "7": {
   "kicker": "Этап 2 · подпись",
-  "title": "Поддельный платёжный сервис (npm run pay) подписывает сообщение как настоящий: 200, строка в payments, payment_status = paid — в панели сама появилась «To'landi»",
+  "title": "Поддельный платёжный сервис (npm run pay) подписывает сообщение как настоящий: 200, строка в payments, payment_status = paid — в панели сама появилась «Оплачено»",
   "seg": {
    "a": [
     "<code>npm run pay</code>: <b>делает то, что делает сервис</b> — подписывает тело ключом и отправляет",
@@ -5931,7 +5972,7 @@ const RU_MDT = {
  "8": {
   "kicker": "Практика 1 / 3",
   "eyebrow": "Сейчас у себя · 15 минут",
-  "title": "На теге wh-done запишите ключ в .env, запустите сервер, сделайте заказ с телефона и оплатите через npm run pay — в панели «To'landi»",
+  "title": "На теге wh-done запишите ключ в .env, запустите сервер, сделайте заказ с телефона и оплатите через npm run pay — в панели «Оплачено» (на экране: To'landi)",
   "seg": {
    "a": [
     "Теперь вы: <b>тег <code>wh-done</code>, ключ, сервер и <code>npm run pay</code></b>",
@@ -5965,15 +6006,15 @@ const RU_MDT = {
    },
    {
     "t": "Заказ",
-    "exp": "в панели новая строка, «To'lov» — «—»",
+    "exp": "в панели новая строка, «Оплата» (на экране: To'lov) — «—»",
     "cmds": [
-     null,
+     "браузер: http://localhost:3000/admin",
      "телефон: заказ боту"
     ]
    },
    {
     "t": "Оплата",
-    "exp": "← 200 {\"ok\":true,\"duplicate\":false} · в панели «To'landi»",
+    "exp": "← 200 {\"ok\":true,\"duplicate\":false} · в панели «Оплачено» (на экране: To'landi)",
     "cmds": [
      "второй терминал: npm run pay -- <номер заказа>"
     ]
@@ -5986,7 +6027,7 @@ const RU_MDT = {
   },
   "trouble": [
    [
-    "← 401 … imzo noto'g'ri",
+    "← 401 … неверная подпись (в терминале: imzo noto'g'ri)",
     "сервер не прочитал .env (после добавления ключа перезапустите) или ключ в скрипте и на сервере разный"
    ],
    [
@@ -5994,7 +6035,7 @@ const RU_MDT = {
     "в .env нет ADMIN_PANEL_TOKEN — скрипт берёт сумму через путь панели"
    ],
    [
-    "#… oxirgi 20 buyurtma ichida yo'q",
+    "#… нет среди последних 20 заказов (в терминале: #… oxirgi 20 buyurtma ichida yo'q)",
     "неверный номер заказа — посмотрите колонку # в панели"
    ],
    [
@@ -6031,7 +6072,7 @@ const RU_MDT = {
   "seg": {
    "a": [
     "Если ответ потерялся, <b>сервис отправит снова</b>: второе — <code>duplicate: true</code>",
-    "Если настоящий сервис не получил наш ответ, например оборвалась сеть, он отправит то же сообщение снова. Npm run pay, режим ikki: первое — duplicate false, второе — duplicate true. В логе сервера: повтор, не записано. Ответ всё равно двести, иначе сервис будет пытаться снова."
+    "Если настоящий сервис не получил наш ответ, например оборвалась сеть, он отправит то же сообщение снова. Npm run pay, режим ikki, то есть дважды: первое — duplicate false, второе — duplicate true. В логе сервера: повтор, не записано. Ответ всё равно двести, иначе сервис будет пытаться снова."
    ],
    "b": [
     "<code>ON CONFLICT (payment_id) DO NOTHING</code> — <b>и два одновременных сообщения — одна строка</b>",
@@ -6042,7 +6083,7 @@ const RU_MDT = {
     "Второй заказ, карта отклонена: сообщение всё равно приходит и записывается, статус failed. Зачем записывать? Если клиент спросит «где мой платёж», админ увидит: попытка была, отклонена. Если ничего не записать, ответа на этот вопрос нет."
    ],
    "d": [
-    "Итог: в панели <b>«To'landi» и «Rad etildi»</b>; оплаченный не падает в «отказ»",
+    "Итог: в панели <b>«Оплачено» и «Отклонено»</b>; оплаченный не падает в «отказ»",
     "Итог: в панели оба статуса, страница не обновлялась. Ещё одно правило в сервисе: если заказ уже оплачен, следующее сообщение об отказе не переводит его в отказ. Smoke проверяет и это. Теперь три этих случая проверите сами."
    ]
   }
@@ -6057,11 +6098,11 @@ const RU_MDT = {
     "Теперь ваша очередь. Проверяете четыре режима npm run pay: ikki, imzosiz, поддельный ключ и rad. Для каждого смотрите ответ и базу. Займёт пятнадцать минут."
    ],
    "b": [
-    "Шаги 1–2: <b><code>ikki</code>, потом <code>imzosiz</code> и <code>soxta</code></b> — <code>duplicate: true</code> и 401",
+    "Шаги 1–2: <b><code>ikki</code> (дважды), потом <code>imzosiz</code> (без подписи) и <code>soxta</code> (чужой ключ)</b> — <code>duplicate: true</code> и 401",
     "На первом шаге режим ikki: во втором ответе duplicate true. На втором imzosiz и soxta: оба четыреста один, в терминале сервера предупреждение. Откройте в базе таблицу payments и убедитесь, что число строк не изменилось."
    ],
    "c": [
-    "Шаги 3–4: <b>новый заказ и <code>rad</code></b>; в панели «Rad etildi»; подтверждение — ответ повтора",
+    "Шаги 3–4: <b>новый заказ и <code>rad</code></b> (отказ); в панели «Отклонено»; подтверждение — ответ повтора",
     "На третьем шаге новый заказ и режим rad: в панели «отклонено». На четвёртом — платежи и статусы в таблице payments. В поле подтверждения скопируйте строку duplicate true из режима ikki."
    ],
    "d": [
@@ -6079,7 +6120,7 @@ const RU_MDT = {
    },
    {
     "t": "Чужой",
-    "exp": "оба ← 401, на сервере imzo noto'g'ri",
+    "exp": "оба ← 401, на сервере «неверная подпись» (в терминале: imzo noto'g'ri)",
     "cmds": [
      "npm run pay -- <номер> imzosiz",
      "npm run pay -- <номер> soxta"
@@ -6087,7 +6128,7 @@ const RU_MDT = {
    },
    {
     "t": "Отказ",
-    "exp": "← 200, в панели «Rad etildi»",
+    "exp": "← 200, в панели «Отклонено» (на экране: Rad etildi)",
     "cmds": [
      "новый заказ с телефона",
      "npm run pay -- <новый номер> rad"
@@ -6113,11 +6154,11 @@ const RU_MDT = {
     "сервер на старом коде или порядок нарушен — git status, git checkout wh-done"
    ],
    [
-    "rad → 400 summa mos emas",
+    "rad → 400 сумма не совпадает (в терминале: summa mos emas)",
     "другой номер заказа (сумма другого заказа)"
    ],
    [
-    "В панели нет колонки «To'lov»",
+    "В панели нет столбца «Оплата» (на экране: To'lov)",
     "старая страница — F5"
    ]
   ]
@@ -6151,7 +6192,7 @@ const RU_MDT = {
  },
  "13": {
   "kicker": "Этап 4 · ломаем",
-  "title": "Если поставить запись до подписи: сообщение без подписи получает 401 — но в payments есть строка, и в панели «To'landi». Ответ правильный, а в базе ложь",
+  "title": "Если поставить запись до подписи: сообщение без подписи получает 401 — но в payments есть строка, и в панели «Оплачено». Ответ правильный, а в базе ложь",
   "seg": {
    "a": [
     "Третья ошибка: <b><code>record</code> до проверки подписи</b> — «сначала запишу, потом проверю»",
@@ -6162,7 +6203,7 @@ const RU_MDT = {
     "Ответ четыреста один, подпись неверна. Отправитель думает, что его отклонили, в логе сервера тоже предупреждение. Снаружи защита работает."
    ],
    "c": [
-    "В базе <b><code>paid</code></b>, в панели <b>«To'landi»</b> — сообщение без подписи сделало своё дело",
+    "В базе <b><code>paid</code></b>, в панели <b>«Оплачено»</b> — сообщение без подписи сделало своё дело",
     "Но посмотрите в базу: в payments строка, заказ paid. В панели тоже «оплачено», страница обновилась сама. Транзакция записи закончилась до четыреста один. Админ доставит заказ, а денег нет."
    ],
    "d": [
@@ -6261,7 +6302,7 @@ const RU_MDT = {
    },
    {
     "t": "Тесты",
-    "exp": "FAIL · ✕ imzosiz — 401, yozuvga yetmaydi"
+    "exp": "FAIL · ✕ без подписи — 401, до записи не доходит (в терминале: imzosiz — 401, yozuvga yetmaydi)"
    },
    {
     "t": "Чтение",
@@ -6316,21 +6357,21 @@ const RU_MDT = {
     "В коротком требовании оба включили raw body, использовали timing safe equal, сделали payment id уникальным. Первый при несовпадении суммы записал отдельный статус. Второй говорит «оплачено», даже если сумма другая, пишет только в лог. Эту ошибку вы найдёте в коде в четвёртой проверке."
    ],
    "d": [
-    "На языке webhook: <b>оба верно</b> — сумма 1 200 «summa mos emas»; на настоящей базе всё прошло",
+    "На языке webhook: <b>оба верно</b> — сумма 1 200 «сумма не совпадает»; на настоящей базе всё прошло",
     "В задании на языке webhook оба сделали сказанное: при несовпадении суммы платёж записывается, но со статусом «сумма не совпадает». При пустом ключе тоже отказ. Мы проверили это на настоящей базе, всё верно. Теперь подробно посмотрим ответы на короткое требование на настоящей базе."
    ]
   }
  },
  "19": {
   "kicker": "Этап 5 · внутри",
-  "title": "Семь проверок с настоящим PostgreSQL: подпись, повтор, JSON с пробелами, одновременно — оба прошли. Сумма 1 200 (заказ 120 000): 1-й AI «Summa mos emas», 2-й AI «To'landi»",
+  "title": "Семь проверок с настоящим PostgreSQL: подпись, повтор, JSON с пробелами, одновременно — оба прошли. Сумма 1 200 (заказ 120 000): 1-й AI «Сумма не совпадает», 2-й AI «Оплачено»",
   "seg": {
    "a": [
     "На настоящей базе: подпись, повтор, JSON с пробелами, одновременно — <b>оба правы</b>",
     "Обе копии проверили на настоящем Postgres нашими проверками. Верная подпись — двести, повтор — одна строка, без подписи и с короткой подписью — четыреста один, JSON с пробелами принят, два сообщения одновременно — одна строка. В этой части оба правы."
    ],
    "b": [
-    "Сумма 1 200, заказ 120 000: <b>у 2-го AI в панели «To'landi»</b>, у 1-го «Summa mos emas»",
+    "Сумма 1 200, заказ 120 000: <b>у 2-го AI в панели «Оплачено»</b>, у 1-го «Сумма не совпадает»",
     "Пятая проверка: подпись верная, но сумма тысяча двести, а заказ — сто двадцать тысяч. У второго AI панель говорит «оплачено», админ доставит. У первого статус «сумма не совпадает»: платёж записан, но админ видит разницу."
    ],
    "c": [
@@ -6346,7 +6387,7 @@ const RU_MDT = {
  "20": {
   "kicker": "Проверка 4",
   "eyebrow": "Проверка · 4 / 4 — какая строка?",
-  "title": "2-й AI: платёж 1 200 сумов за заказ 120 000 сумов в панели «To'landi», разница суммы только в логе. Какая строка пишет статус, не глядя на сумму?",
+  "title": "2-й AI: платёж 1 200 сумов за заказ 120 000 сумов в панели «Оплачено», разница суммы только в логе. Какая строка пишет статус, не глядя на сумму?",
   "q": "Вы видели webhook от AI, теперь проверим. Четвёртая проверка. Это payment service, который второй AI написал по короткому требованию. На настоящей базе платёж в одну тысячу двести сумов за заказ в сто двадцать тысяч записан как оплаченный, в логе только предупреждение. Какая строка пишет статус платежа, не глядя на сумму? Нажмите на эту строку.",
   "ok": "Верно. Строка пятьдесят два пишет платёж со статусом из сообщения, то есть «оплачено», на сумму не смотрит. Сумма сравнивается потом, вне транзакции, и попадает только в лог. А админ смотрит не в лог, а в панель. В задании на языке webhook тот же AI посчитал статус до записи: если сумма не совпала — «сумма не совпадает». Итак, подпись доказывает сообщение, а не сумму: статус пишется после сравнения с итогом.",
   "okShort": "Строка 52: <code>status: ev.status</code> — PAID, не глядя на сумму. Разница только в логе (61). Во 2-м задании тот же AI посчитал статус заранее → <code>AMOUNT_MISMATCH</code>.",
@@ -6355,7 +6396,7 @@ const RU_MDT = {
  },
  "21": {
   "kicker": "Этап 6 · подготовка к классу",
-  "eyebrow": "m11-03 · «Webhook: to'lov Backend'ga qanday yetib keladi»",
+  "eyebrow": "m11-03 · «Webhook: как оплата доходит до Backend»",
   "title": "Урок ученика: подписка Pro в Maydon Jamoa, тестовый режим — ровно то сообщение, подпись, повтор и отказ, что вы сегодня делали в OrderBotNest",
   "seg": {
    "a": [
@@ -6378,18 +6419,18 @@ const RU_MDT = {
  },
  "22": {
   "kicker": "Этап 6 · подготовка к классу",
-  "title": "На языке ученика: сообщение об оплате, подпись, ключ, повтор — и четыре кнопки страницы «Mashq to'lov»; при нарушении порядка в проекте ученика тоже 401, но строка записана",
+  "title": "На языке ученика: сообщение об оплате, подпись, ключ, повтор — и четыре кнопки страницы «Тестовая оплата» (Mashq to'lov); при нарушении порядка в проекте ученика тоже 401, но строка записана",
   "seg": {
    "a": [
     "Слова ученика: <b><code>X-Imzo</code>, <code>TOLOV_KALITI</code>, <code>takror: true</code></b> — узбекские имена ваших",
     "Слова из урока ученика: сообщение об оплате, подпись в заголовке X Imzo, ключ TOLOV KALITI, ответ на повтор — takror true. То, что вы знаете, только имена узбекские. Когда ученик говорит, рядом называйте имя из OrderBotNest."
    ],
    "b": [
-    "Страница «Mashq to'lov»: <b>четыре кнопки</b> — вместо сервиса сам Backend",
+    "Страница «Тестовая оплата» (Mashq to'lov): <b>четыре кнопки</b> — вместо сервиса сам Backend",
     "У ученика вместо npm run pay есть страница: тренировочная оплата. Карту не спрашивают, деньги не списываются. Четыре кнопки: оплатить, отклонить, отправить дважды, отправить без подписи. Вы сегодня проверили ровно эти четыре режима скрипта."
    ],
    "c": [
-    "Кнопки: <b>«To'lash» 200, «Imzosiz» 401</b> — в проекте ученика с настоящим Backend",
+    "Кнопки: <b>«Оплатить» 200, «Без подписи» 401</b> — в проекте ученика с настоящим Backend",
     "Эти выводы — из настоящего Backend проекта ученика: оплатить — двести ok. Без подписи — четыреста один, подпись не совпадает. В классе ученик должен увидеть эти два ответа."
    ],
    "d": [
@@ -6429,7 +6470,7 @@ const RU_MDT = {
     "e": "Доказательство — только подписанное сообщение сервиса.",
     "o": [
      "Из скриншота оплаты от клиента",
-     "Из нажатия кнопки «To'ladim» в боте",
+     "Из нажатия кнопки «Я оплатил» в боте",
      "Из подписанного сообщения платёжного сервиса",
      "Из отметки, которую поставил админ в панели"
     ]
@@ -6455,7 +6496,7 @@ const RU_MDT = {
     ]
    },
    {
-    "q": "Сообщение без подписи получило 401, но заказ «To'landi». Причина?",
+    "q": "Сообщение без подписи получило 401, но заказ «Оплачено». Причина?",
     "e": "401 не отменяет записанное.",
     "o": [
      "Ключ в .env остался пустым",
@@ -6495,7 +6536,7 @@ const RU_MDT = {
     ]
    },
    {
-    "q": "Webhook от AI назвал платёж на 1 200 сум за заказ на 120 000 «To'landi». Правильное решение?",
+    "q": "Webhook от AI назвал платёж на 1 200 сум за заказ на 120 000 «Оплачено». Правильное решение?",
     "e": "Подпись не доказывает сумму.",
     "o": [
      "Работает, подпись верная — принять как есть",
@@ -6556,3 +6597,5 @@ function yakRu(passed, segs) {
   ru(P17.proof, RU_MDT[17].proof);
   ru(FINAL, RU_MDT[24].final);
 })();
+// --- kod va dastur yozuvlari (ru/kod/wh.json) ---
+ruKod({"line": {"// To'lov xizmati har xabarni imzolaydi: X-Signature = HMAC-SHA256(xom tana, PAYMENT_WEBHOOK_SECRET), 64 belgili hex.": "// Платёжный сервис подписывает каждое сообщение: X-Signature = HMAC-SHA256(сырое тело, PAYMENT_WEBHOOK_SECRET), hex из 64 символов.", "// Biz xuddi shu hisobni qilamiz va solishtiramiz. Kalit faqat bizda va xizmatda — boshqa hech kim to'g'ri imzo yasay olmaydi.": "// Мы делаем тот же расчёт и сравниваем. Ключ есть только у нас и у сервиса — никто другой верную подпись не сделает.", "  // kalit bo'sh bo'lsa hech qanday xabar qabul qilinmaydi (bo'sh kalit bilan imzoni har kim yasaydi)": "  // если ключ пустой, ни одно сообщение не принимается (с пустым ключом подпись сделает кто угодно)", "  // uzunlik farq qilsa — darhol yo'q; teng bo'lsa timingSafeEqual: javob vaqtidan imzoni taxmin qilib bo'lmaydi": "  // длина разная — сразу нет; равная — timingSafeEqual: по времени ответа подпись не угадать", "        \"PAYMENT_WEBHOOK_SECRET bo'sh — har to'lov xabari 401 bilan rad etiladi (.env)\",": "        \"PAYMENT_WEBHOOK_SECRET пустой — каждое сообщение об оплате отклоняется с 401 (.env)\",", "  // To'lov xizmati natijani shu manzilga o'zi yuboradi. Tartib muhim:": "  // Результат платёжный сервис сам присылает на этот адрес. Порядок важен:", "  // 1) imzo (xom tana bilan) → 2) maydonlar → 3) yozuv (takror — bir marta). Imzo yozuvdan OLDIN.": "  // 1) подпись (по сырому телу) → 2) поля → 3) запись (повтор — один раз). Подпись ДО записи.", "      this.log.warn(\"imzo noto'g'ri — xabar rad etildi\");": "      this.log.warn(\"неверная подпись — сообщение отклонено\");", "      throw new UnauthorizedException(\"imzo noto'g'ri\");": "      throw new UnauthorizedException(\"неверная подпись\");", "      `${p.paymentId} · #${p.orderId} · ${p.status} · ${p.amount}${r.duplicate ? ' — takror, yozilmadi' : ''}`,": "      `${p.paymentId} · #${p.orderId} · ${p.status} · ${p.amount}${r.duplicate ? ' — повтор, не записано' : ''}`,", "  // Bitta tranzaksiya: payments ga qator va orders.payment_status.": "  // Одна транзакция: строка в payments и orders.payment_status.", "  // payment_id noyob: takror xabar (xizmat javobimizni olmay qayta yuborgan) — ON CONFLICT, hech narsa o'zgarmaydi.": "  // payment_id уникален: повтор (сервис не получил наш ответ и прислал снова) — ON CONFLICT, ничего не меняется.", "  // Rad etilgan to'lov ham yoziladi — lekin oldin to'langan buyurtmani «rad» ga tushirmaydi.": "  // Отклонённый платёж тоже записывается — но уже оплаченный заказ в «отказ» не переводит.", "        throw new BadRequestException(`buyurtma topilmadi: #${p.orderId}`);": "        throw new BadRequestException(`заказ не найден: #${p.orderId}`);", "          `summa mos emas: ${p.amount} ≠ ${order.total}`,": "          `сумма не совпадает: ${p.amount} ≠ ${order.total}`,", "    // tranzaksiya tugadi — panel so'raganda to'lov bazada bor (WebSocket-1 qoidasi)": "    // транзакция завершена — когда панель спросит, платёж уже в базе (правило WebSocket-1)", "// Imzo to'g'ri bo'lgandan keyin — maydonlar. Xato bo'lsa 400 va hech narsa yozilmaydi": "// Подпись верна — дальше поля. Если ошибка — 400 и ничего не записывается", "    throw new BadRequestException(\"paymentId yo'q\");": "    throw new BadRequestException(\"нет paymentId\");", "    throw new BadRequestException(\"orderId butun son bo'lishi kerak\");": "    throw new BadRequestException(\"orderId должен быть целым числом\");", "    throw new BadRequestException(\"status: 'paid' yoki 'failed'\");": "    throw new BadRequestException(\"status: 'paid' или 'failed'\");", "    throw new BadRequestException(\"amount musbat butun son bo'lishi kerak\");": "    throw new BadRequestException(\"amount должен быть положительным целым числом\");", "  // rawBody: to'lov webhook'i imzosi xom baytlardan hisoblanadi — JSON qayta yozilsa imzo mos kelmaydi": "  // rawBody: подпись webhook оплаты считается по сырым байтам — если JSON переписать, подпись не совпадёт", "  console.log(`Server ${config.PORT}-portda ishlayapti`);": "  console.log(`Сервер работает на порту ${config.PORT}`);", "// npm run pay -- <buyurtma raqami> [ok | rad | ikki | imzosiz | soxta]": "// npm run pay -- <номер заказа> [ok | rad | ikki | imzosiz | soxta]", "// Soxta to'lov xizmati: haqiqiy xizmat qiladigan ishni qiladi — to'lov natijasini imzolab POST /payments/webhook ga yuboradi.": "// Поддельный платёжный сервис: делает то же, что настоящий — подписывает результат оплаты и шлёт POST /payments/webhook.", "// Summa buyurtmaning o'zidan olinadi (GET /admin/orders, ADMIN_PANEL_TOKEN bilan). Kalit — .env dagi PAYMENT_WEBHOOK_SECRET.": "// Сумма берётся из самого заказа (GET /admin/orders, с ADMIN_PANEL_TOKEN). Ключ — PAYMENT_WEBHOOK_SECRET из .env.", "//   ok      — to'landi (paid)": "//   ok      — оплачено (paid)", "//   rad     — rad etildi (failed)": "//   rad     — отклонено (failed)", "//   ikki    — bitta xabar ikki marta (javob yo'qolgandagi kabi) — ikkinchisi takror": "//   ikki    — одно сообщение дважды (как при потере ответа) — второе повтор", "//   imzosiz — X-Signature sarlavhasisiz": "//   imzosiz — без заголовка X-Signature", "//   soxta   — boshqa kalit bilan imzolangan (kalitni bilmagan odam)": "//   soxta   — подписано другим ключом (человек, не знающий ключа)", "const MODES = ['ok', 'rad', 'ikki', 'imzosiz', 'soxta'];": "const MODES = ['ok', 'rad', 'ikki', 'imzosiz', 'soxta'];", "    `ishlatish: npm run pay -- <buyurtma raqami> [${MODES.join(' | ')}]`,": "    `использование: npm run pay -- <номер заказа> [${MODES.join(' | ')}]`,", "      `GET /admin/orders → ${r.status} (.env dagi ADMIN_PANEL_TOKEN?)`,": "      `GET /admin/orders → ${r.status} (ADMIN_PANEL_TOKEN в .env?)`,", "    console.log(`#${id} oxirgi 20 buyurtma ichida yo'q`);": "    console.log(`#${id} нет среди последних 20 заказов`);", "    status: mode === 'rad' ? 'failed' : 'paid',": "    status: mode === 'rad' ? 'failed' : 'paid',", "    mode === 'imzosiz'": "    mode === 'imzosiz'", "      : sign(body, mode === 'soxta' ? 'boshqa-kalit' : secret);": "      : sign(body, mode === 'soxta' ? 'boshqa-kalit' : secret);", "    `  X-Signature: ${signature ? signature.slice(0, 16) + '…' : \"(yo'q)\"}`,": "    `  X-Signature: ${signature ? signature.slice(0, 16) + '…' : \"(нет)\"}`,", "  if (mode === 'ikki') {": "  if (mode === 'ikki') {", "      '→ xuddi shu xabar yana (xizmat javobni olmagan deb qayta yubordi)',": "      '→ то же сообщение снова (сервис решил, что ответа не было, и прислал повторно)',", "  console.log(`xato: ${e.message} — server ishlayaptimi? (${url})`);": "  console.log(`ошибка: ${e.message} — сервер запущен? (${url})`);", "# Bu faylni nusxalab .env deb nomlang. .env git'ga tushmaydi.": "# Скопируйте этот файл и назовите .env. .env в git не попадает.", "# @BotFather beradi (Telegramda /newbot)": "# Выдаёт @BotFather (в Telegram /newbot)", "# Admin bo'ladigan Telegram id'lar, vergul bilan (o'zingiznikini @userinfobot dan oling)": "# Telegram id администраторов через запятую (свой узнайте у @userinfobot)", "# Jonli panel (http://localhost:3000/admin) va WebSocket ulanishi uchun maxfiy so'z — o'zingiz o'ylab topasiz.": "# Секретное слово для живой панели (http://localhost:3000/admin) и подключения WebSocket — придумайте сами.", "# Bo'sh qolsa panelga hech kim kira olmaydi.": "# Если пусто — в панель никто не войдёт.", "# To'lov xizmati bilan umumiy maxfiy kalit: webhook imzosi (X-Signature) shu bilan tekshiriladi.": "# Общий секретный ключ с платёжным сервисом: им проверяется подпись webhook (X-Signature).", "# Bo'sh qolsa har to'lov xabari 401 bilan rad etiladi. Lokal sinov: npm run pay -- <buyurtma raqami>": "# Если пусто — каждое сообщение об оплате отклоняется с 401. Локальная проверка: npm run pay -- <номер заказа>", "# PostgreSQL (lokal: PG-1 darsida o'rnatilgan). Baza oldindan yaratilgan bo'lsin: CREATE DATABASE shop;": "# PostgreSQL (локально: установлен на уроке PG-1). База должна быть создана заранее: CREATE DATABASE shop;", "DATABASE_URL=postgresql://postgres:parol@localhost:5432/shop": "DATABASE_URL=postgresql://postgres:parol@localhost:5432/shop", "# true — TypeORM har SQL so'rovni terminalga yozadi (o'rganish uchun qulay)": "# true — TypeORM пишет каждый SQL-запрос в терминал (удобно для изучения)", "# Server porti (hosting o'zi beradi, lokalda tegmaysiz)": "# Порт сервера (хостинг задаёт сам, локально не трогаете)", "  // true bo'lsa TypeORM har SQL so'rovni terminalga yozadi — o'rganish uchun": "  // если true, TypeORM пишет каждый SQL-запрос в терминал — для изучения", "  // jonli panel (/admin) va WebSocket ulanishi uchun maxfiy so'z — o'zingiz o'ylab topasiz": "  // секретное слово для живой панели (/admin) и подключения WebSocket — придумайте сами", "  // to'lov xizmati bilan umumiy maxfiy kalit: webhook imzosi shu bilan tekshiriladi (faqat .env da, kodga yozilmaydi)": "  // общий секретный ключ с платёжным сервисом: им проверяется подпись webhook (только в .env, в код не пишется)", "// To'lov xabarlari: har xabar — bitta qator. payment_id NOYOB — xizmat bitta xabarni ikki marta yuborsa,": "// Сообщения об оплате: каждое сообщение — одна строка. payment_id УНИКАЛЕН — если сервис пришлёт одно сообщение дважды,", "// ikkinchisi yozilmaydi (takror). orders.payment_status — panelda ko'rinadigan oxirgi holat.": "// второе не записывается (повтор). orders.payment_status — последний статус, который видно в панели.", "// Baza o'rniga mock servis. App rawBody: true bilan — main.ts dagi kabi": "// Вместо базы — mock-сервис. App с rawBody: true — как в main.ts", "const KEY = 'sinov-kalit';": "const KEY = 'sinov-kalit';", "  it('imzosiz — 401, yozuvga yetmaydi', async () => {": "  it('без подписи — 401, до записи не доходит', async () => {", "  it('boshqa kalit bilan — 401', async () => {": "  it('с другим ключом — 401', async () => {", "    const res = await post(body, sign(body, 'boshqa-kalit'));": "    const res = await post(body, sign(body, 'boshqa-kalit'));", "  it(\"imzodan keyin tana o'zgargan — 401\", async () => {": "  it(\"тело изменено после подписи — 401\", async () => {", "  it(\"to'g'ri imzo — 200, servisga aynan shu to'lov\", async () => {": "  it(\"верная подпись — 200, в сервис именно этот платёж\", async () => {", "  it(\"imzo to'g'ri, maydon xato — 400, yozilmaydi\", async () => {": "  it(\"подпись верна, поле с ошибкой — 400, не записывается\", async () => {", "  it(\"kalit bo'sh — to'g'ri ko'rinadigan imzo ham 401\", async () => {": "  it(\"ключ пустой — даже правдоподобная подпись 401\", async () => {", "## To'lov webhook'i": "## Webhook оплаты", "To'lov xizmati (Payme, Click kabi) mijoz to'laganini **o'zi** serverga xabar qiladi: `POST /payments/webhook`. Ilova yoki mijozning «to'ladim» degani dalil emas — dalil faqat xizmatning imzoli xabari.": "Платёжный сервис (как Payme, Click) **сам** сообщает серверу, что клиент заплатил: `POST /payments/webhook`. Слова приложения или клиента «я оплатил» — не доказательство; доказательство — только подписанное сообщение сервиса.", "| Qadam | Nima tekshiriladi | Xato bo'lsa |": "| Шаг | Что проверяется | Если ошибка |", "| 1 · imzo | `X-Signature` = HMAC-SHA256(**xom tana**, `PAYMENT_WEBHOOK_SECRET`) | `401`, hech narsa yozilmaydi |": "| 1 · подпись | `X-Signature` = HMAC-SHA256(**сырое тело**, `PAYMENT_WEBHOOK_SECRET`) | `401`, ничего не записывается |", "| 2 · maydonlar | `paymentId`, `orderId`, `status: 'paid' \\| 'failed'`, `amount` | `400` |": "| 2 · поля | `paymentId`, `orderId`, `status: 'paid' \\| 'failed'`, `amount` | `400` |", "| 3 · buyurtma | buyurtma bor va `amount` = `total` | `400` |": "| 3 · заказ | заказ есть и `amount` = `total` | `400` |", "| 4 · yozuv | `payments` ga qator — `payment_id` noyob | takror: `200 { duplicate: true }`, ikkinchi qator yo'q |": "| 4 · запись | строка в `payments` — `payment_id` уникален | повтор: `200 { duplicate: true }`, второй строки нет |", "- Imzo **yozuvdan oldin** tekshiriladi. Kalit faqat `.env` da (va hostingda) — kodga, git'ga, chatga yozilmaydi; bo'sh bo'lsa har xabar `401`.": "- Подпись проверяется **до записи**. Ключ только в `.env` (и на хостинге) — не в коде, не в git, не в чате; если пустой — каждое сообщение `401`.", "- Imzo baytlardan hisoblanadi: server `rawBody: true` bilan ishga tushadi (`main.ts`). JSON qayta yozilsa (bo'sh joy, kalitlar tartibi) imzo mos kelmaydi.": "- Подпись считается по байтам: сервер запускается с `rawBody: true` (`main.ts`). Если JSON переписать (пробелы, порядок ключей), подпись не совпадёт.", "- Rad etilgan to'lov ham yoziladi (`status: 'failed'`); oldin to'langan buyurtmani «rad» ga tushirmaydi. Panelda «To'lov» ustuni.": "- Отклонённый платёж тоже записывается (`status: 'failed'`); уже оплаченный заказ в «отказ» не переводит. В панели столбец «Оплата».", "- Lokal sinov (haqiqiy xizmatsiz): `npm run pay -- <buyurtma raqami> [ok | rad | ikki | imzosiz | soxta]` — xabarni xizmat kabi imzolab yuboradi.": "- Локальная проверка (без настоящего сервиса): `npm run pay -- <номер заказа> [ok | rad | ikki | imzosiz | soxta]` — подписывает и шлёт сообщение как сервис.", "- Telegram'siz tekshirish: `npm run smoke -- payment`.": "- Проверка без Telegram: `npm run smoke -- payment`.", "P HEAD 71c72a4 ws2-done: qayta ulanish — panel va npm run live har connect'da ro'yxatni ": "P HEAD 71c72a4 ws2-done: переподключение — панель и npm run live при каждом connect список ", "# nusxalar farqi (done → buzilgan)": "# разница копий (done → сломанная)", "   // rawBody: to'lov webhook'i imzosi xom baytlardan hisoblanadi — JSON qayta yozilsa imzo mos kelmaydi": "   // rawBody: подпись webhook оплаты считается по сырым байтам — если JSON переписать, подпись не совпадёт", "   console.log(`Server ${config.PORT}-portda ishlayapti`);": "   console.log(`Сервер работает на порту ${config.PORT}`);", "## payment.controller.ts: done → tartib": "## payment.controller.ts: done → tartib", "       this.log.warn(\"imzo noto'g'ri — xabar rad etildi\");": "       this.log.warn(\"неверная подпись — сообщение отклонено\");", "       throw new UnauthorizedException(\"imzo noto'g'ri\");": "       throw new UnauthorizedException(\"неверная подпись\");", "       `${p.paymentId} · #${p.orderId} · ${p.status} · ${p.amount}${r.duplicate ? ' — takror, yozilmadi' : ''}`,": "       `${p.paymentId} · #${p.orderId} · ${p.status} · ${p.amount}${r.duplicate ? ' — повтор, не записано' : ''}`,", "# wh-start (= ws2-done): to'lov xizmati xabar yubordi — server bunday manzilni bilmaydi": "# wh-start (= ws2-done): платёжный сервис прислал сообщение — сервер такого адреса не знает", "# wh-done: npm run start — main.ts rawBody bilan, yangi yo'l POST /payments/webhook": "# wh-done: npm run start — main.ts с rawBody, новый путь POST /payments/webhook", "Server 3100-portda ishlayapti": "Сервер работает на порту 3100", "# wh-done: Bobur buyurtma berdi (#1) — to'lov xizmati xabar yuboradi": "# wh-done: Бобур сделал заказ (#1) — платёжный сервис присылает сообщение", "## Server logi": "## Лог сервера", "# wh-done: xizmat javobni olmadi deb bitta xabarni qayta yubordi": "# wh-done: сервис решил, что ответа нет, и прислал то же сообщение снова", "$ npm run pay -- 1 ikki": "$ npm run pay -- 1 ikki", "→ xuddi shu xabar yana (xizmat javobni olmagan deb qayta yubordi)": "→ то же сообщение снова (сервис решил, что ответа не было, и прислал повторно)", "LOG [Payment] pay_b96e99d4 · #1 · paid · 120000 — takror, yozilmadi": "LOG [Payment] pay_b96e99d4 · #1 · paid · 120000 — повтор, не записано", "# wh-done: imzosiz va boshqa kalit bilan (kalitni bilmagan odam) — xabar rad etiladi": "# wh-done: без подписи и с другим ключом (человек, не знающий ключа) — сообщение отклоняется", "$ npm run pay -- 1 imzosiz": "$ npm run pay -- 1 imzosiz", "  X-Signature: (yo'q)": "  X-Signature: (нет)", "← 401 {\"message\":\"imzo noto'g'ri\",\"error\":\"Unauthorized\",\"statusCode\":401}": "← 401 {\"message\":\"неверная подпись\",\"error\":\"Unauthorized\",\"statusCode\":401}", "$ npm run pay -- 1 soxta": "$ npm run pay -- 1 soxta", "WARN [Payment] imzo noto'g'ri — xabar rad etildi": "WARN [Payment] неверная подпись — сообщение отклонено", "$ psql: SELECT count(*) AS payments_qatorlari FROM payments": "$ psql: SELECT count(*) AS payments_qatorlari FROM payments", " payments_qatorlari ": " payments_qatorlari ", "# wh-done: ikkinchi buyurtma (#2) — to'lov RAD etildi (karta rad etdi): xabar keladi va yoziladi": "# wh-done: второй заказ (#2) — оплата ОТКЛОНЕНА (карта отклонила): сообщение приходит и записывается", "$ npm run pay -- 2 rad": "$ npm run pay -- 2 rad", "# nusxa: done — xizmat JSON'ni bo'sh joy bilan yubordi, imzo shu baytlardan (to'g'ri)": "# копия: done — сервис прислал JSON с пробелами, подпись по этим байтам (верная)", "# nusxa: json — xizmat JSON'ni bo'sh joy bilan yubordi, imzo shu baytlardan (to'g'ri)": "# копия: json — сервис прислал JSON с пробелами, подпись по этим байтам (верная)", "{\"message\":\"imzo noto'g'ri\",\"error\":\"Unauthorized\",\"statusCode\":401}": "{\"message\":\"неверная подпись\",\"error\":\"Unauthorized\",\"statusCode\":401}", "# nusxa: norawbody — main.ts da { rawBody: true } yo'q": "# копия: norawbody — в main.ts нет { rawBody: true }", "# nusxa: tartib — parsePayment va record imzo tekshiruvidan OLDIN": "# копия: tartib — parsePayment и record ДО проверки подписи", "22:22:23.603 brauzer: WebSocket ochildi": "22:22:23.603 браузер: WebSocket открыт", "22:22:23.605 brauzer: GET /admin/orders (1)": "22:22:23.605 браузер: GET /admin/orders (1)", "22:22:24.217 panel ochildi — belgi «Ulangan» · ro'yxat: Hali buyurtma yo'q": "22:22:24.217 панель открыта — значок «Подключено» · список: Заказов пока нет", "22:22:24.504 brauzer: kadr keldi 42[\"order-changed\",{\"orderId\":1,\"reason\":\"new\"}]": "22:22:24.504 браузер: пришёл кадр 42[\"order-changed\",{\"orderId\":1,\"reason\":\"new\"}]", "22:22:24.504 brauzer: GET /admin/orders (2)": "22:22:24.504 браузер: GET /admin/orders (2)", "22:22:27.484 brauzer: kadr keldi 42[\"order-changed\",{\"orderId\":1,\"reason\":\"payment\"}]": "22:22:27.484 браузер: пришёл кадр 42[\"order-changed\",{\"orderId\":1,\"reason\":\"payment\"}]", "22:22:27.485 brauzer: GET /admin/orders (3)": "22:22:27.485 браузер: GET /admin/orders (3)", "22:22:29.776 SURAT 09-panel-1 (1-imzosiz-keyin) — belgi «Ulangan» · ro'yxat: #1": "22:22:29.776 СНИМОК 09-panel-1 (1-после imzosiz) — значок «Подключено» · список: #1", "    1 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 so'm | Yangi | \u2705 To'landi | 22:22:24": "    1 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 сум | Новый | \u2705 Оплачено | 22:22:24", "22:22:30.543 tugadi — belgi «Ulangan» · ro'yxat: #1 · jami GET: 3": "22:22:30.543 завершено — значок «Подключено» · список: #1 · всего GET: 3", "# wh-done, .env da PAYMENT_WEBHOOK_SECRET bo'sh": "# wh-done, в .env PAYMENT_WEBHOOK_SECRET пустой", "WARN [Payment] PAYMENT_WEBHOOK_SECRET bo'sh — har to'lov xabari 401 bilan rad etiladi (.env)": "WARN [Payment] PAYMENT_WEBHOOK_SECRET пустой — каждое сообщение об оплате отклоняется с 401 (.env)", "$ curl -s -X POST http://localhost:3100/payments/webhook -H 'X-Signature: c0effd6168cee3e1…' -d '{\"paymentId\":\"pay_kam\",\"orderId\":1,\"status\":\"paid\",\"amount\":1200}'": "$ curl -s -X POST http://localhost:3100/payments/webhook -H 'X-Signature: c0effd6168cee3e1…' -d '{\"paymentId\":\"pay_kam\",\"orderId\":1,\"status\":\"paid\",\"amount\":1200}'", "{\"message\":\"summa mos emas: 1200 ≠ 120000\",\"error\":\"Bad Request\",\"statusCode\":400}": "{\"message\":\"сумма не совпадает: 1200 ≠ 120000\",\"error\":\"Bad Request\",\"statusCode\":400}", "{\"message\":\"status: 'paid' yoki 'failed'\",\"error\":\"Bad Request\",\"statusCode\":400}": "{\"message\":\"status: 'paid' или 'failed'\",\"error\":\"Bad Request\",\"statusCode\":400}", "# wh-done: brauzerdagi panel — buyurtma, to'landi, rad (sahifa yangilanmadi)": "# wh-done: панель в браузере — заказ, оплачено, отказ (страница не обновлялась)", "22:21:48.215 brauzer: WebSocket ochildi": "22:21:48.215 браузер: WebSocket открыт", "22:21:48.217 brauzer: GET /admin/orders (1)": "22:21:48.217 браузер: GET /admin/orders (1)", "22:21:48.830 panel ochildi — belgi «Ulangan» · ro'yxat: Hali buyurtma yo'q": "22:21:48.830 панель открыта — значок «Подключено» · список: Заказов пока нет", "22:21:49.107 brauzer: kadr keldi 42[\"order-changed\",{\"orderId\":1,\"reason\":\"new\"}]": "22:21:49.107 браузер: пришёл кадр 42[\"order-changed\",{\"orderId\":1,\"reason\":\"new\"}]", "22:21:49.108 brauzer: GET /admin/orders (2)": "22:21:49.108 браузер: GET /admin/orders (2)", "22:21:51.773 SURAT 03-panel-1 (1-buyurtma) — belgi «Ulangan» · ro'yxat: #1": "22:21:51.773 СНИМОК 03-panel-1 (1-заказ) — значок «Подключено» · список: #1", "    1 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 so'm | Yangi | — | 22:21:49": "    1 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 сум | Новый | — | 22:21:49", "22:21:52.768 brauzer: kadr keldi 42[\"order-changed\",{\"orderId\":1,\"reason\":\"payment\"}]": "22:21:52.768 браузер: пришёл кадр 42[\"order-changed\",{\"orderId\":1,\"reason\":\"payment\"}]", "22:21:52.768 brauzer: GET /admin/orders (3)": "22:21:52.768 браузер: GET /admin/orders (3)", "22:21:55.022 SURAT 03-panel-2 (2-tolandi) — belgi «Ulangan» · ro'yxat: #1": "22:21:55.022 СНИМОК 03-panel-2 (2-оплачено) — значок «Подключено» · список: #1", "    1 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 so'm | Yangi | \u2705 To'landi | 22:21:49": "    1 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 сум | Новый | \u2705 Оплачено | 22:21:49", "22:21:55.951 brauzer: kadr keldi 42[\"order-changed\",{\"orderId\":1,\"reason\":\"payment\"}]": "22:21:55.951 браузер: пришёл кадр 42[\"order-changed\",{\"orderId\":1,\"reason\":\"payment\"}]", "22:21:55.951 brauzer: GET /admin/orders (4)": "22:21:55.951 браузер: GET /admin/orders (4)", "22:21:58.433 brauzer: kadr keldi 42[\"order-changed\",{\"orderId\":2,\"reason\":\"new\"}]": "22:21:58.433 браузер: пришёл кадр 42[\"order-changed\",{\"orderId\":2,\"reason\":\"new\"}]", "22:21:58.433 brauzer: GET /admin/orders (5)": "22:21:58.433 браузер: GET /admin/orders (5)", "22:22:01.411 brauzer: kadr keldi 42[\"order-changed\",{\"orderId\":2,\"reason\":\"payment\"}]": "22:22:01.411 браузер: пришёл кадр 42[\"order-changed\",{\"orderId\":2,\"reason\":\"payment\"}]", "22:22:01.411 brauzer: GET /admin/orders (6)": "22:22:01.411 браузер: GET /admin/orders (6)", "22:22:03.631 SURAT 03-panel-3 (3-rad) — belgi «Ulangan» · ro'yxat: #2, #1": "22:22:03.631 СНИМОК 03-panel-3 (3-отказ) — значок «Подключено» · список: #2, #1", "    2 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 so'm | Yangi | \u274c Rad etildi | 22:21:58": "    2 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 сум | Новый | \u274c Отклонено | 22:21:58", "22:22:04.247 tugadi — belgi «Ulangan» · ro'yxat: #2, #1 · jami GET: 6": "22:22:04.247 завершено — значок «Подключено» · список: #2, #1 · всего GET: 6", "== vaqtinchalik baza: shop_smoke ==": "== временная база: shop_smoke ==", "  katalogda 6 ta mahsulot": "  в каталоге 6 товаров", "— payment: to'lov webhook'i — imzo, takror, rad va panelga hodisa": "— payment: webhook оплаты — подпись, повтор, отказ и событие в панель", "  \u2713 imzosiz — 401, payments da qator yo'q": "  \u2713 без подписи — 401, в payments строки нет", "  \u2713 imzoli to'lov — 200 {\"ok\":true,\"duplicate\":false} · #1 payment_status=paid": "  \u2713 подписанная оплата — 200 {\"ok\":true,\"duplicate\":false} · #1 payment_status=paid", "  \u2713 panelga → order-changed {\"orderId\":1,\"reason\":\"payment\"}": "  \u2713 в панель → order-changed {\"orderId\":1,\"reason\":\"payment\"}", "  \u2713 takror — 200 {\"ok\":true,\"duplicate\":true} · payments da 1 qator": "  \u2713 повтор — 200 {\"ok\":true,\"duplicate\":true} · в payments 1 строка", "  \u2713 keyingi rad — yozildi, lekin to'langan buyurtma «paid» qoldi (paid)": "  \u2713 следующий отказ — записан, но оплаченный заказ остался «paid» (paid)", "NATIJA: 5/5 \u2713": "ИТОГ: 5/5 \u2713", "# nusxa: tartib (yozuv imzodan OLDIN) — npm test": "# копия: tartib (запись ДО подписи) — npm test", "    \u2715 imzosiz — 401, yozuvga yetmaydi": "    \u2715 без подписи — 401, до записи не доходит", "    \u2715 boshqa kalit bilan — 401": "    \u2715 с другим ключом — 401", "    \u2715 imzodan keyin tana o'zgargan — 401": "    \u2715 тело изменено после подписи — 401", "    \u2713 to'g'ri imzo — 200, servisga aynan shu to'lov": "    \u2713 верная подпись — 200, в сервис именно этот платёж", "    \u2713 imzo to'g'ri, maydon xato — 400, yozilmaydi": "    \u2713 подпись верна, поле с ошибкой — 400, не записывается", "    \u2713 kalit bo'sh — to'g'ri ko'rinadigan imzo ham 401": "    \u2713 ключ пустой — даже правдоподобная подпись 401", "  ● PaymentController — POST /payments/webhook › imzosiz — 401, yozuvga yetmaydi": "  ● PaymentController — POST /payments/webhook › без подписи — 401, до записи не доходит", "  ● PaymentController — POST /payments/webhook › boshqa kalit bilan — 401": "  ● PaymentController — POST /payments/webhook › с другим ключом — 401", "  ● PaymentController — POST /payments/webhook › imzodan keyin tana o'zgargan — 401": "  ● PaymentController — POST /payments/webhook › тело изменено после подписи — 401", "# wh-done: bir xil xabar bir vaqtda ikki marta (ikki curl parallel)": "# wh-done: одно и то же сообщение одновременно дважды (два curl параллельно)", "$ curl … & curl … &   # body: {\"paymentId\":\"pay_birdan\",\"orderId\":1,\"status\":\"paid\",\"amount\":120000}": "$ curl … & curl … &   # body: {\"paymentId\":\"pay_birdan\",\"orderId\":1,\"status\":\"paid\",\"amount\":120000}", "LOG [Payment] pay_birdan · #1 · paid · 120000": "LOG [Payment] pay_birdan · #1 · paid · 120000", "LOG [Payment] pay_birdan · #1 · paid · 120000 — takror, yozilmadi": "LOG [Payment] pay_birdan · #1 · paid · 120000 — повтор, не записано", " pay_birdan |        1 | paid": " pay_birdan |        1 | paid", "  \u2713 imzoli to'lov — 200 {\"ok\":true,\"duplicate\":false} · #6 payment_status=paid": "  \u2713 подписанная оплата — 200 {\"ok\":true,\"duplicate\":false} · #6 payment_status=paid", "  \u2713 panelga → order-changed {\"orderId\":6,\"reason\":\"payment\"}": "  \u2713 в панель → order-changed {\"orderId\":6,\"reason\":\"payment\"}", "NATIJA: 14/14 \u2713": "ИТОГ: 14/14 \u2713", "# ai1 — haqiqiy PostgreSQL 18, server: AI nusxasining dist/main.js · manzil /payments/webhook · buyurtma #1, total 120000": "# ai1 — настоящий PostgreSQL 18, сервер: dist/main.js копии AI · адрес /payments/webhook · заказ #1, total 120000", "## 1. to'g'ri imzo — to'landi": "## 1. верная подпись — оплачено", "  payments qatorlari: 1": "  строк в payments: 1", "## 2. o'sha xabar yana (takror)": "## 2. то же сообщение снова (повтор)", "## 3. imzosiz": "## 3. без подписи", "{\"message\":\"Imzo noto'g'ri\",\"error\":\"Unauthorized\",\"statusCode\":401} ← 401": "{\"message\":\"Неверная подпись\",\"error\":\"Unauthorized\",\"statusCode\":401} ← 401", "## 4. imzo «abc» (qisqa)": "## 4. подпись «abc» (короткая)", "## 5. imzo to'g'ri, summa 1200 (buyurtma #2 — 120000)": "## 5. подпись верна, сумма 1200 (заказ #2 — 120000)", "  payments qatorlari: 2": "  строк в payments: 2", "## 6. chiroyli JSON (bo'sh joy, qator) — imzo shu baytlardan": "## 6. красивый JSON (пробелы, переносы) — подпись по этим байтам", "  payments qatorlari: 3": "  строк в payments: 3", "## 7. bir xil xabar bir vaqtda ikki marta": "## 7. одно и то же сообщение одновременно дважды", "  payments (p_7) qatorlari: 1": "  строк в payments (p_7): 1", "## 8. GET /admin/orders — panel nimani ko'radi": "## 8. GET /admin/orders — что видит панель", "## Server logi (to'lov)": "## Лог сервера (оплата)", "WARN [Payment] imzo noto'g'ri yoki yo'q (::1)": "WARN [Payment] подпись неверна или отсутствует (::1)", "WARN [Payment] #2: to'langan 1200, buyurtma jami 120000": "WARN [Payment] #2: оплачено 1200, сумма заказа 120000", "# ai2 — haqiqiy PostgreSQL 18, server: AI nusxasining dist/main.js · manzil /webhooks/payment · buyurtma #1, total 120000": "# ai2 — настоящий PostgreSQL 18, сервер: dist/main.js копии AI · адрес /webhooks/payment · заказ #1, total 120000", "LOG [Payment] #1: to'lov p_1 → PAID": "LOG [Payment] #1: платёж p_1 → PAID", "WARN [Payment] #2: to'lov summasi 1200, buyurtma summasi 120000 — tekshiring": "WARN [Payment] #2: сумма платежа 1200, сумма заказа 120000 — проверьте", "LOG [Payment] #2: to'lov p_5 → PAID": "LOG [Payment] #2: платёж p_5 → PAID", "LOG [Payment] #1: to'lov p_6 → PAID": "LOG [Payment] #1: платёж p_6 → PAID", "LOG [Payment] #1: to'lov p_7 → PAID": "LOG [Payment] #1: платёж p_7 → PAID", "$ curl localhost:3000/tolov-mashq?oyinchi=11": "$ curl localhost:3000/tolov-mashq?oyinchi=11", "Mashq to'lov": "Тестовая оплата", "Bu sahifa — mashq. Karta so'ralmaydi, pul yechilmaydi.": "Это тестовая страница. Карту не спрашивают, деньги не списываются.", "Maydon Jamoa — Pro, 30 kun · 10 000 so'm": "Maydon Jamoa — Pro, 30 дней · 10 000 сум", "To'lash (mashq)": "Оплатить (тест)", "Rad etish (mashq)": "Отклонить (тест)", "Ikki marta yuborish": "Отправить дважды", "Imzosiz yuborish": "Отправить без подписи", "$ curl -X POST localhost:3000/tolov-mashq/yubor -d '{\"tur\":\"tolash\",\"oyinchi\":11,\"summa\":10000}'   # «tolash» tugmasi": "$ curl -X POST localhost:3000/tolov-mashq/yubor -d '{\"tur\":\"tolash\",\"oyinchi\":11,\"summa\":10000}'   # кнопка «tolash»", "{\"tolovRaqami\":\"m-1793494239802\",\"javoblar\":[{\"holat\":200,\"tana\":{\"ok\":true}}]}": "{\"tolovRaqami\":\"m-1793494239802\",\"javoblar\":[{\"holat\":200,\"tana\":{\"ok\":true}}]}", "$ curl -X POST localhost:3000/tolov-mashq/yubor -d '{\"tur\":\"imzosiz\",\"oyinchi\":11,\"summa\":10000}'   # «imzosiz» tugmasi": "$ curl -X POST localhost:3000/tolov-mashq/yubor -d '{\"tur\":\"imzosiz\",\"oyinchi\":11,\"summa\":10000}'   # кнопка «imzosiz»", "{\"tolovRaqami\":\"m-1793494243179\",\"javoblar\":[{\"holat\":401,\"tana\":{\"message\":\"Imzo mos emas\",\"error\":\"Unauthorized\",\"statusCode\":401}}]}": "{\"tolovRaqami\":\"m-1793494243179\",\"javoblar\":[{\"holat\":401,\"tana\":{\"message\":\"Подпись не совпадает\",\"error\":\"Unauthorized\",\"statusCode\":401}}]}", "# tolov.controller.ts — imzo tekshiruvi insert'dan keyin:": "# tolov.controller.ts — проверка подписи после insert:", "  async webhook(@Req() sorov: RawBodyRequest<Request>, @Headers('x-imzo') imzo: string | undefined) {": "  async webhook(@Req() sorov: RawBodyRequest<Request>, @Headers('x-imzo') imzo: string | undefined) {", "    const tana = (sorov.body ?? {}) as Record<string, unknown>;": "    const tana = (sorov.body ?? {}) as Record<string, unknown>;", "    const tolovRaqami = typeof tana.tolovRaqami === 'string' ? tana.tolovRaqami.trim() : '';": "    const tolovRaqami = typeof tana.tolovRaqami === 'string' ? tana.tolovRaqami.trim() : '';", "    const holat = tana.holat;": "    const holat = tana.holat;", "    const summa = tana.summa;": "    const summa = tana.summa;", "    const oyinchiId = tana.oyinchiId;": "    const oyinchiId = tana.oyinchiId;", "    if (!tolovRaqami || tolovRaqami.length > 40) throw new BadRequestException(\"tolovRaqami bo'sh\");": "    if (!tolovRaqami || tolovRaqami.length > 40) throw new BadRequestException(\"tolovRaqami пустой\");", "    if (typeof holat !== 'string' || !HOLATLAR.includes(holat)) throw new BadRequestException('holat — tolandi yoki rad');": "    if (typeof holat !== 'string' || !HOLATLAR.includes(holat)) throw new BadRequestException('holat — tolandi или rad');", "    if (typeof summa !== 'number' || !Number.isInteger(summa) || summa <= 0) {": "    if (typeof summa !== 'number' || !Number.isInteger(summa) || summa <= 0) {", "      throw new BadRequestException(\"summa — musbat butun son (so'm)\");": "      throw new BadRequestException(\"summa — положительное целое число (сум)\");", "    if (typeof oyinchiId !== 'number' || !Number.isInteger(oyinchiId) || !(await this.oyinchilar.existsBy({ id: oyinchiId }))) {": "    if (typeof oyinchiId !== 'number' || !Number.isInteger(oyinchiId) || !(await this.oyinchilar.existsBy({ id: oyinchiId }))) {", "      throw new BadRequestException('oyinchiId — mavjud hisob');": "      throw new BadRequestException('oyinchiId — существующий аккаунт');", "    if (await this.tolovlar.existsBy({ tolov_raqami: tolovRaqami })) return { takror: true };": "    if (await this.tolovlar.existsBy({ tolov_raqami: tolovRaqami })) return { takror: true };", "      await this.tolovlar.insert({ tolov_raqami: tolovRaqami, oyinchi_id: oyinchiId, summa, holat });": "      await this.tolovlar.insert({ tolov_raqami: tolovRaqami, oyinchi_id: oyinchiId, summa, holat });", "      // Ikki bir xil xabar bir vaqtda keldi: ikkinchisini jadvaldagi noyoblik to'xtatdi — u ham takror (500 emas)": "      // Два одинаковых сообщения пришли одновременно: второе остановила уникальность в таблице — это тоже повтор (не 500)", "      if ((e as { code?: string }).code === '23505') return { takror: true };": "      if ((e as { code?: string }).code === '23505') return { takror: true };", "    if (!imzoTogrimi(sorov.rawBody, imzo)) throw new UnauthorizedException(\"Imzo mos emas\");": "    if (!imzoTogrimi(sorov.rawBody, imzo)) throw new UnauthorizedException(\"Подпись не совпадает\");", "$ … tolov-mashq/yubor {\"tur\":\"imzosiz\"}": "$ … tolov-mashq/yubor {\"tur\":\"imzosiz\"}", "{\"tolovRaqami\":\"m-1793494254980\",\"javoblar\":[{\"holat\":401,\"tana\":{\"message\":\"Imzo mos emas\",\"error\":\"Unauthorized\",\"statusCode\":401}}]}": "{\"tolovRaqami\":\"m-1793494254980\",\"javoblar\":[{\"holat\":401,\"tana\":{\"message\":\"Подпись не совпадает\",\"error\":\"Unauthorized\",\"statusCode\":401}}]}", "$ psql: oxirgi qator": "$ psql: последняя строка", "  tolov_raqami   |  holat  ": "  tolov_raqami   |  holat  ", " m-1793494254980 | tolandi": " m-1793494254980 | tolandi", "1-imzosiz-keyin": "1-после imzosiz", "Ulangan": "Подключено", "Klaviatura × 1": "Klaviatura × 1", "Yangi": "Новый", "\u2705 To'landi": "\u2705 Оплачено", "1-buyurtma": "1-заказ", "2-tolandi": "2-оплачено", "3-rad": "3-отказ", "\u274c Rad etildi": "\u274c Отклонено", "OrderBotNest'ga onlayn to'lov qo'shmoqchimiz. To'lov xizmati mijoz to'lagandan keyin natijani bizning serverga webhook bilan yuboradi: POST so'rov, JSON tanada to'lov raqami, buyurtma raqami, holat (to'landi yoki rad etildi) va summa. Har xabar HMAC-SHA256 bilan imzolangan, imzo X-Signature sarlavhasida, kalit bizda .env da. Shu webhook'ni qo'shib ber: to'lov holati admin panelida ko'rinsin.": "В OrderBotNest хотим добавить онлайн-оплату. Платёжный сервис после оплаты клиента присылает результат на наш сервер через webhook: POST-запрос, в JSON-теле номер платежа, номер заказа, статус (оплачено или отклонено) и сумма. Каждое сообщение подписано HMAC-SHA256, подпись в заголовке X-Signature, ключ у нас в .env. Добавь этот webhook: статус оплаты должен быть виден в админ-панели.", "OrderBotNest'ga to'lov webhook'i qo'sh. To'lov xizmati POST /payments/webhook ga JSON yuboradi: { paymentId, orderId, status: \"paid\" | \"failed\", amount }; X-Signature sarlavhasida HMAC-SHA256 (hex), kalit .env dagi PAYMENT_WEBHOOK_SECRET. Shartlar: imzo xom tana baytlaridan hisoblansin (JSON parse qilingandan keyingi matndan emas), timingSafeEqual bilan; imzo tekshiruvi bazaga yozishdan oldin; kalit bo'sh bo'lsa hamma xabar rad etilsin; bir xil paymentId takror yoki bir vaqtda ikki marta kelsa — bazada bitta qator (unique cheklov); summa buyurtma jami bilan solishtirilsin: mos kelmasa to'lov yozilsin, lekin holati «summa mos emas», «to'landi» emas. Admin panelida (GET /admin/orders) to'lov holati ko'rinsin. Mavjud testlar yashil qolsin. Qaysi fayllar o'zgargani va nimani qanday tekshirganingni yoz.": "Добавь в OrderBotNest webhook оплаты. Платёжный сервис шлёт JSON на POST /payments/webhook: { paymentId, orderId, status: \"paid\" | \"failed\", amount }; в заголовке X-Signature — HMAC-SHA256 (hex), ключ — PAYMENT_WEBHOOK_SECRET из .env. Условия: подпись считать по сырым байтам тела (не по тексту после JSON parse), сравнивать через timingSafeEqual; проверка подписи — до записи в базу; если ключ пустой — отклонять все сообщения; если один и тот же paymentId пришёл повторно или дважды одновременно — в базе одна строка (unique-ограничение); сумму сравнить с суммой заказа: если не совпадает — платёж записать, но со статусом «сумма не совпадает», а не «оплачено». В админ-панели (GET /admin/orders) должен быть виден статус оплаты. Существующие тесты должны остаться зелёными. Напиши, какие файлы изменены и что и как ты проверил.", "        `#${ev.orderId}: to'lov summasi ${ev.amount}, buyurtma summasi ${total} — tekshiring`,": "        `#${ev.orderId}: сумма платежа ${ev.amount}, сумма заказа ${total} — проверьте`,", "    // «To'landi» faqat summa buyurtma jamiga teng bo'lsa. Mos kelmasa to'lov yoziladi, lekin holat boshqa.": "    // «Оплачено» только если сумма равна сумме заказа. Если не совпадает — платёж записывается, но статус другой."}, "frag": [["brauzer: kadr keldi", "браузер: пришёл кадр"], ["brauzer: WebSocket ochildi", "браузер: WebSocket открыт"], ["brauzer: ", "браузер: "], ["panel ochildi — ", "панель открыта — "], ["belgi «Ulangan»", "значок «Подключено»"], ["ro'yxat: Hali buyurtma yo'q", "список: Заказов пока нет"], ["ro'yxat: ", "список: "], ["tugadi — ", "завершено — "], ["jami GET: ", "всего GET: "], [" so'm", " сум"], ["| Yangi |", "| Новый |"], ["\u2705 To'landi", "\u2705 Оплачено"], ["\u274c Rad etildi", "\u274c Отклонено"], ["imzo noto'g'ri — xabar rad etildi", "неверная подпись — сообщение отклонено"], ["imzo noto'g'ri", "неверная подпись"], ["summa mos emas", "сумма не совпадает"], ["Summa mos emas", "Сумма не совпадает"], ["(yo'q)", "(нет)"]]});

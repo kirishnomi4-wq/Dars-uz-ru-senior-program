@@ -14,7 +14,7 @@ import { useAudio, useSfx, useNextLessonAccess } from '@lesson/runtime';
 const UZ = "[O'zbekcha tallaffuz] ";
 const RU_MARK = '[Русское произношение] ';
 
-// UZ-RU (F-1030-38). Ikki yo'l:
+// UZ-RU (F-1030-38). Uch yo'l:
 // 1) t(uz, ru) — sahna va dvigateldagi yozuv uchun; faqat render ichida chaqiriladi (modul darajasida EMAS).
 // 2) Ekran ma'lumotlari (S, kod satrlari, qadamlar, uyga vazifa) o'zbekcha holicha qoladi; ruschasi parts/08-ru.jsx da
 //    ru(obj, {…}) bilan ro'yxatga olinadi. setLang('ru') ildizda bir marta ishlaydi: o'zbekcha nusxa saqlanadi va
@@ -26,6 +26,36 @@ const t = (uz, ru) => (LANG === 'ru' && ru != null ? ru : uz);
 const RU_OF = new Map();
 const UZ_OF = new Map();
 const ru = (obj, tr) => { RU_OF.set(obj, tr); return obj; };
+// 3) F-1127-30 (M24.3): kod oynasi, terminal va dastur yozuvlari (bot, panel, xato matni) — satr-lug'at. Dars o'z lug'atini
+//    09-ru.gen.jsx da ruKod({ line: {uz: ru}, frag: [[uz, ru]] }) bilan beradi (manba ru/kod/<dars>.json).
+//    ruT(s) — ruscha satr yoki null: butun satr aniq → vaqt belgisisiz (12:34:56[.789] …) → satr ichidagi bo'laklar (uzunidan qisqasiga).
+//    ruL(s) — render paytida (JSX matni). Highlighter o'z HTML'ini manbasi bilan ruHl(fn, src, h) orqali qayd qiladi; html()
+//    render paytida (LANG = ru) ruschasini hisoblaydi (hRu) — modul darajasida hisoblangan kod/terminal satrlari ham almashadi.
+//    Ma'lumot o'zbekcha qoladi: regex, kalit, satr raqami unga qarab ishlaydi.
+const RU_LINE = new Map();
+let RU_FRAG = [];
+const RU_SRC = new Map();
+const RU_HTML = new Map();
+function ruKod(dict) {
+  Object.keys(dict.line || {}).forEach((k) => { RU_LINE.set(k, dict.line[k]); });
+  RU_FRAG = RU_FRAG.concat(dict.frag || []).sort((a, b) => b[0].length - a[0].length);
+  RU_HTML.clear();
+}
+function ruT(s) {
+  if (typeof s !== 'string' || !s) return null;
+  if (RU_LINE.has(s)) return RU_LINE.get(s);
+  const m = /^(\d\d:\d\d:\d\d(?:\.\d+)? )(.*)$/.exec(s);
+  if (m && RU_LINE.has(m[2])) return m[1] + RU_LINE.get(m[2]);
+  const o = RU_FRAG.reduce((a, p) => (a.indexOf(p[0]) >= 0 ? a.split(p[0]).join(p[1]) : a), s);
+  return o !== s ? o : null;
+}
+function ruL(s) { if (LANG !== 'ru') return s; const r = ruT(s); return r == null ? s : r; }
+function ruHl(fn, src, h) { if (typeof h === 'string') RU_SRC.set(h, [fn, src]); return h; }
+function hRu(h) {
+  if (LANG !== 'ru' || typeof h !== 'string' || !RU_SRC.has(h)) return h;
+  if (!RU_HTML.has(h)) { const [fn, src] = RU_SRC.get(h); const r = ruT(src); RU_HTML.set(h, r != null && r !== src ? fn(r) : h); }
+  return RU_HTML.get(h);
+}
 const isPlain = (x) => x && typeof x === 'object' && !React.isValidElement(x);
 const snap = (x) => (Array.isArray(x) ? x.map(snap) : isPlain(x) ? Object.keys(x).reduce((o, k) => { o[k] = snap(x[k]); return o; }, {}) : x); // reduce — .oz.jsx Chrome 70 ga mos
 function ruMerge(b, r) {
@@ -383,7 +413,7 @@ function useCss() {
 // ============================================================
 //  DVIGATEL — segment-qadam, sahna qobig'i, umumiy komponentlar
 // ============================================================
-const html = (s) => ({ __html: s });
+const html = (s) => ({ __html: hRu(s) }); // F-1127-30: RU da highlighter HTML ruschasi (RU_HTML)
 // F-1102-22 (M40): chap panel gapining uzunligi — CSS `.mk-key[data-len]` shu bilan o'lchamni moslaydi (teglarsiz belgi soni)
 const lenTag = (s) => {
   if (typeof s !== 'string') return undefined;
@@ -418,7 +448,8 @@ const voice = (t) => {
   EN_PHRASES.forEach((re) => { out = out.replace(re, (m) => { keep.push(m); return `\u0000${keep.length - 1}\u0000`; }); });
   return (LANG === 'ru' ? RU_MARK : UZ) + out.replace(/\u0000(\d+)\u0000/g, (_, i) => `[English pronunciation] ${keep[i]} [end]`);
 };
-const HELP_ROW = ['Hech biri emas', "Skrinshot + xato matnini mentor-kurs Telegram guruhiga yuboring; darsni to'xtatmang, keyingi ekranga o'ting"];
+// F-1127-30: render paytida (t modul darajasida RU'da o'zbekcha qolardi)
+const HELP_ROW = () => [t('Hech biri emas', 'Ничего не подошло'), t("Skrinshot + xato matnini mentor-kurs Telegram guruhiga yuboring; darsni to'xtatmang, keyingi ekranga o'ting", 'Скриншот и текст ошибки отправьте в Telegram-группу курса для менторов; урок не останавливайте, переходите к следующему экрану')];
 const vis = (at, beat) => at == null || at <= beat;
 
 // useAudio(segments) → currentId. Qadam faqat oldinga o'sadi. `ask` segmenti: ovoz savol beradi va
@@ -581,7 +612,7 @@ function CodePanel({ file, lines, beat = 99, focus = [], numbers = true, style, 
           const hl = anyFocus && l.id && focus.includes(l.id);
           const mk = marks[i] || '';
           const cls = `mk-ln${v ? ' in' : ''}${hl ? ' hl' : (anyFocus && v && !l.keep ? ' dim' : '')}${l.gone ? ' gone' : ''}${l.neu ? ' new' : ''}${onLine ? ' clk' : ''}${mk ? ' ' + mk : ''}`;
-          return <div key={i} className={cls} data-at={l.at} onClick={onLine ? () => onLine(i, l) : undefined}>{numbers && <span className="n">{l.n != null ? l.n : i + 1}</span>}<span dangerouslySetInnerHTML={html(l.h)} /></div>;
+          return <div key={i} className={cls} data-at={l.at} onClick={onLine ? () => onLine(i, l) : undefined}>{numbers && <span className="n">{l.n != null ? l.n : i + 1}</span>}<span dangerouslySetInnerHTML={l.asl ? { __html: l.h } : html(l.h)} /></div>;
         })}
       </div>
     </div>
@@ -782,7 +813,9 @@ function CopyBtn({ text }) {
   const [ok, setOk] = useState(false);
   return <button className="mk-copy" onClick={() => { try { navigator.clipboard.writeText(text); setOk(true); setTimeout(() => setOk(false), 1200); } catch (e) {} }}>{ok ? t('nusxalandi', 'скопировано') : t('nusxalash', 'копировать')}</button>;
 }
-const plain = (lines) => lines.map((l) => l.h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\\`/g, '`').replace(/\\\$/g, '$')).join('\n');
+// F-1127-30: RU da ruscha nusxa — hRu bosilgan paytda LANG ga qarab (o'zbekchada o'zgarmaydi). `asl: true` qator —
+// mentor haqiqiy loyihaga yozadigan qiymat (test kutgan so'm, tugma matni): ekranda ham, nusxada ham asl holida (CodePanel bilan bir xil)
+const plain = (lines) => lines.map((l) => (l.asl ? l.h : hRu(l.h)).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\\`/g, '`').replace(/\\\$/g, '$')).join('\n');
 // «Boshqacha chiqdimi?» oynasi (F-1102-12): sahifa ustida, orqa fon xiralashadi; ✕ / tashqarini bosish / Esc — yopadi
 function TroubleModal({ rows, onClose }) {
   useEffect(() => {
@@ -810,15 +843,16 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
   const { seg, beat } = b;
   const [checked, setChecked] = useState(p.stored && p.stored.checked ? p.stored.checked : []);
   const [proofVal, setProofVal] = useState(p.stored && p.stored.proof ? p.stored.proof : '');
-  const [openFile, setOpenFile] = useState(null);
+  // F-1127-30 (3A): ochiq namuna — fayl va qadam; bitta faylga bir necha qadam namunasi tushsa, har tugma o'z qadamini ochadi
+  const [open, setOpen] = useState(null);
   const [tOpen, setTOpen] = useState(false); // F-1031-03: «Boshqacha chiqdimi?» jadvali yopiq, bosilganda ochiladi
   const proofOk = !proof || proof.check(proofVal.trim());
   const report = (n, pv) => p.onAnswer({ type: 'practice', checked: n, proof: pv, proofOk: !proof || proof.check(pv.trim()), done: n.length === steps.length && (!proof || proof.check(pv.trim())) });
   const toggle = (i) => { const n = checked.includes(i) ? checked.filter((x) => x !== i) : [...checked, i]; setChecked(n); report(n, proofVal); };
   const onProof = (v) => { setProofVal(v); report(checked, v); };
   const allDone = checked.length === steps.length && proofOk;
-  const rows = trouble ? [...trouble, HELP_ROW] : [HELP_ROW];
-  const cur = code && openFile ? code.find((c) => c.file === openFile) : null;
+  const rows = trouble ? [...trouble, HELP_ROW()] : [HELP_ROW()];
+  const cur = code && open ? ((open.step != null && code.find((c) => c.step === open.step)) || code.find((c) => c.file === open.file)) : null;
   return (
     <Stage kicker={S.kicker} idx={p.idx} total={p.total} audio={b.audio} onBack={p.onBack} onNext={p.onNext} onRestart={p.onRestart} nextReady={b.done && allDone} nextDisabled={!(b.done && allDone)} lockHint={!allDone ? (proof ? t("Katakchalar va isbotni to'ldiring", 'Отметьте пункты и заполните подтверждение') : t('Katakchalarni belgilang', 'Отметьте пункты')) : t("Ustoz gapirib bo'lgach ochiladi", 'Откроется, когда учитель договорит')}>
       <div className="mk-body">
@@ -839,11 +873,11 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
           {cur ? (<>
             {/* F-1031-05: qaytish tugmasi oynadan tashqarida, katta — kod ko'rilgach qadamlarga qaytish ko'rinib tursin */}
             <div className="mk-codebar">
-              <button className="mk-btn" onClick={() => setOpenFile(null)}>{t('← Qadamlarga qaytish', '← Назад к шагам')}</button>
+              <button className="mk-btn" onClick={() => setOpen(null)}>{t('← Qadamlarga qaytish', '← Назад к шагам')}</button>
               <span className="what">{cur.copy === false ? t('Kod namunasi', 'Образец кода') : t('Kod', 'Код')} · <b>{baseName(cur.file)}</b></span>
               <span className="end">{cur.copy === false ? <span className="mk-tag" style={{ margin: 0, color: T.accent }}>{t("namuna — o'zingiz yozing, nusxalash yo'q", 'образец — напишите сами, без копирования')}</span> : <CopyBtn text={plain(cur.lines)} />}</span>
             </div>
-            <Ide files={tree || code.map((c) => c.file)} clickable={code.map((c) => c.file)} active={cur.file} onOpen={setOpenFile}>
+            <Ide files={tree || code.map((c) => c.file)} clickable={code.map((c) => c.file)} active={cur.file} onOpen={(f) => setOpen({ file: f })}>
               <CodePanel file={cur.file} lines={cur.lines} style={{ fontSize: 12.5 }} />
             </Ide>
           </>) : (<>
@@ -857,7 +891,7 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
                     {s.cmds.map((cm) => <div key={cm} className="cmd"><code>{cm}</code><CopyBtn text={cm} /></div>)}
                     {/* 04.11: «Kodni ochish» va «Kutilgan» bitta qatorda (sig'masa o'tadi) — 1280×720 da qadamlar sig'sin */}
                     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 12px', margin: c ? '4px 0 2px' : 0 }}>
-                      {c && <button className="mk-btn soft sm" style={{ borderColor: T.ink, color: T.ink }} onClick={() => setOpenFile(c.file)}>{t('Kodni ochish', 'Открыть код')} · {baseName(c.file)}{c.copy === false ? t(' (namuna)', ' (образец)') : ''}</button>}
+                      {c && <button className="mk-btn soft sm" style={{ borderColor: T.ink, color: T.ink }} onClick={() => setOpen({ file: c.file, step: c.step })}>{t('Kodni ochish', 'Открыть код')} · {baseName(c.file)}{c.copy === false ? t(' (namuna)', ' (образец)') : ''}</button>}
                       <div className="exp">{t('Kutilgan:', 'Ожидается:')} {s.exp}</div>
                     </div>
                   </div>
@@ -1207,7 +1241,7 @@ function BotMap({ loc = {}, restart, on, chat, clients = 1, tx, note = {}, ops =
   const dbChip = (d, i) => box(d[0], 506, 152 + i * 35, 222, 32, BM.pg, <div style={{ display: 'flex', alignItems: 'center', gap: 6, height: 20, whiteSpace: 'nowrap' }}>
     <span style={{ font: `700 11.5px ${MONO}`, color: BM.pg }}>{d[3]}</span>
     {ops[d[0]] ? <span style={{ font: `700 9.5px/1.4 ${MONO}`, color: '#fff', background: ops[d[0]] === 'DELETE' ? T.yellow : ops[d[0]] === 'INSERT' ? T.green : T.accent, borderRadius: 4, padding: '0 4px' }}>{ops[d[0]]}</span> : null}
-    <span style={{ marginLeft: 'auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', font: `500 10px/15px ${MONO}`, color: T.ink2, paddingRight: badge[d[0]] != null ? 18 : 0 }}>{note[d[0]] || d[4]}</span>{badgeEl(d[0])}
+    <span style={{ marginLeft: 'auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', font: `500 10px/15px ${MONO}`, color: T.ink2, paddingRight: badge[d[0]] != null ? 18 : 0 }}>{ruL(note[d[0]]) || d[4]}</span>{badgeEl(d[0])}
   </div>, { padding: '4px 8px' });
   const memLit = memItems.some((d) => lit(d[0])) && memItems.length > 0;
   const dbLit = dbItems.some((d) => lit(d[0])) && dbItems.length > 0;
@@ -1219,8 +1253,8 @@ function BotMap({ loc = {}, restart, on, chat, clients = 1, tx, note = {}, ops =
     <div className="n1-abs n1-st" data-st={st('phone') === 'dim' ? 'dim' : undefined} style={{ left: 20, top: 40, width: 176, height: 196, borderRadius: 14, border: `2px solid ${st('phone') === 'hl' ? BM.tg : T.line}`, background: BM.tgBg, overflow: 'hidden' }}>
       <div style={{ height: 30, background: BM.tg, color: '#fff', font: `700 12px/30px ${SANS}`, padding: '0 10px', whiteSpace: 'nowrap' }}>Telegram · OrderBot</div>
       {chat && <div style={{ padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
-        {chat[0] && <div style={{ alignSelf: 'flex-end', maxWidth: 150, background: '#EFFDDE', borderRadius: '10px 10px 2px 10px', padding: '4px 8px', font: `500 10.5px/1.35 ${SANS}`, color: T.ink, overflowWrap: 'anywhere' }}>{chat[0]}</div>}
-        {chat[1] && <div style={{ alignSelf: 'flex-start', maxWidth: 160, background: T.paper, border: `1.5px solid ${chat[2] === 'bad' ? '#F2A9A9' : chat[2] === 'ok' ? '#BFE3D0' : 'transparent'}`, borderRadius: '10px 10px 10px 2px', padding: '4px 8px', font: `500 10.5px/1.35 ${SANS}`, color: chat[2] === 'bad' ? '#B91C1C' : T.ink, overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 6, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{chat[1]}</div>}
+        {chat[0] && <div style={{ alignSelf: 'flex-end', maxWidth: 150, background: '#EFFDDE', borderRadius: '10px 10px 2px 10px', padding: '4px 8px', font: `500 10.5px/1.35 ${SANS}`, color: T.ink, overflowWrap: 'anywhere' }}>{ruL(chat[0])}</div>}
+        {chat[1] && <div style={{ alignSelf: 'flex-start', maxWidth: 160, background: T.paper, border: `1.5px solid ${chat[2] === 'bad' ? '#F2A9A9' : chat[2] === 'ok' ? '#BFE3D0' : 'transparent'}`, borderRadius: '10px 10px 10px 2px', padding: '4px 8px', font: `500 10.5px/1.35 ${SANS}`, color: chat[2] === 'bad' ? '#B91C1C' : T.ink, overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 6, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{ruL(chat[1])}</div>}
       </div>}
     </div>
     {clients > 1 && <span className="n1-abs" style={{ left: 120, top: 18, background: T.accent, color: '#fff', font: `700 11px/1 ${SANS}`, borderRadius: 9, padding: '4px 8px', whiteSpace: 'nowrap' }}>×{clients} {t('mijoz', 'клиентов')}</span>}
@@ -1248,9 +1282,9 @@ function BotMap({ loc = {}, restart, on, chat, clients = 1, tx, note = {}, ops =
       <div className="n1-abs" style={{ left: 20, top: 250, width: 448, height: 46, borderRadius: 12, border: `2px solid ${BM.jest}`, background: T.paper, display: 'flex', alignItems: 'center', gap: 8, padding: '0 10px', whiteSpace: 'nowrap', overflow: 'hidden' }}>
         <b style={{ font: `700 13px ${SANS}`, color: BM.jest, flex: 'none' }}>{jest.name || 'Jest'}</b>
         {!jest.steps && (jest.files || []).length < 2 && <span style={{ font: `500 10.5px ${MONO}`, color: T.ink3, flex: 'none' }}>{jest.cmd || 'npm test'}</span>}
-        {(jest.steps || []).map(([n, st], i) => <span key={'s' + i} style={{ font: `600 10px/1 ${MONO}`, color: st === 'bad' ? '#B91C1C' : st === 'skip' ? T.ink3 : T.ink, background: st === 'bad' ? '#FEF2F2' : st === 'ok' ? '#E3F5EC' : T.paper, border: `1px ${st === 'skip' ? 'dashed' : 'solid'} ${st === 'bad' ? '#F2A9A9' : st === 'ok' ? '#BFE3D0' : T.line}`, borderRadius: 6, padding: '4px 5px', whiteSpace: 'nowrap', flex: 'none' }}>{st === 'ok' ? '✓ ' : st === 'bad' ? '✕ ' : ''}{n}</span>)}
+        {(jest.steps || []).map(([n0, st], i) => { const n = ruL(n0); return <span key={'s' + i} style={{ font: `600 10px/1 ${MONO}`, color: st === 'bad' ? '#B91C1C' : st === 'skip' ? T.ink3 : T.ink, background: st === 'bad' ? '#FEF2F2' : st === 'ok' ? '#E3F5EC' : T.paper, border: `1px ${st === 'skip' ? 'dashed' : 'solid'} ${st === 'bad' ? '#F2A9A9' : st === 'ok' ? '#BFE3D0' : T.line}`, borderRadius: 6, padding: '4px 5px', whiteSpace: 'nowrap', flex: 'none' }}>{st === 'ok' ? '✓ ' : st === 'bad' ? '✕ ' : ''}{n}</span>; })}
         {(jest.files || []).map((f) => <span key={f} style={{ font: `600 10px/1 ${MONO}`, color: T.ink, background: '#F6F7F9', border: `1px solid ${T.line}`, borderRadius: 6, padding: '4px 6px', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{f}</span>)}
-        <span style={{ marginLeft: 'auto', flex: 'none', font: `700 11px/1 ${MONO}`, color: '#fff', background: jest.res === 'pass' ? T.green : jest.res === 'fail' ? '#DC2626' : T.ink3, borderRadius: 6, padding: '5px 7px' }}>{jest.badge || ((jest.res === 'pass' ? 'PASS' : jest.res === 'fail' ? 'FAIL' : '?') + (jest.txt ? ' · ' + jest.txt : ''))}</span>
+        <span style={{ marginLeft: 'auto', flex: 'none', font: `700 11px/1 ${MONO}`, color: '#fff', background: jest.res === 'pass' ? T.green : jest.res === 'fail' ? '#DC2626' : T.ink3, borderRadius: 6, padding: '5px 7px' }}>{ruL(jest.badge) || ((jest.res === 'pass' ? 'PASS' : jest.res === 'fail' ? 'FAIL' : '?') + (jest.txt ? ' · ' + jest.txt : ''))}</span>
       </div>
       <svg className="n1-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`}><path d="M345 250 L 345 240" fill="none" stroke={BM.jest} strokeWidth="2" strokeDasharray="3 3" /></svg>
     </>}
@@ -3067,7 +3101,7 @@ function RaceMini({ locked, known, fixed, pins = {} }) {
   </div>;
   return <>
     <span className="n1-tagl" style={{ left: 8, top: 12 }}>{t("5 mijoz · 1 ta Planshet · bir vaqtda", '5 клиентов · 1 Planshet · одновременно')}</span>
-    {box(8, 104, '×5 mijoz', '✅ Buyurtma', '')}
+    {box(8, 104, t('×5 mijoz', '×5 клиентов'), t('✅ Buyurtma', '✅ Заказ'), '')}
     {box(128, 196, locked || fixed ? 'findOne + lock' : 'findOneBy', locked || fixed ? t('qulf: biri kutadi', 'блок: второй ждёт') : t('qulfsiz: hammasi 1 ni ko\'radi', 'без блока: все видят 1'), bad ? 'bad' : fixed ? 'ok' : '')}
     {box(340, 172, 'products', 'Planshet · stock 1', '')}
     {[112, 324].map((x) => <div key={x} className="n1-arr" style={{ left: x + 1, top: 58, width: 14 }} />)}
@@ -3160,7 +3194,9 @@ EN_PHRASES.unshift(
 // Kod rang beruvchilar. Matn — String.raw yoki KOD (03b-kod.gen.jsx), HTML'siz.
 const escH = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const TS_KW = /^(import|from|export|class|private|readonly|public|async|await|function|return|const|let|new|if|throw|for|of|true|false|null|undefined|typeof|as|number|string)$/;
-function tsLine(src) {
+// F-1127-30: highlighter o'zbekcha HTML qaytaradi va ruschasini RU_HTML ga yozadi (html() render paytida almashtiradi)
+function tsLine(src) { return ruHl(tsH, src, tsH(src)); }
+function tsH(src) {
   const re = /(\/\/.*$|\/\*.*?\*\/)|(`(?:[^`\\]|\\.)*`?|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|(@\w+)|([A-Za-z_$][\w$]*)|(\d+(?:\.\d+)?)/g;
   let out = '', last = 0, m;
   while ((m = re.exec(src))) {
@@ -3177,7 +3213,8 @@ function tsLine(src) {
 }
 const ts = (src, meta = {}) => src.replace(/^\n/, '').replace(/\n\s*$/, '').split('\n').map((l, i) => ({ h: tsLine(l), ...(meta[i + 1] || {}) }));
 const SQL_KW = /^(SELECT|FROM|WHERE|JOIN|ON|AND|AS|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|DATABASE|ALTER|ADD|COLUMN|DROP|PRIMARY|KEY|REFERENCES|NOT|NULL|UNIQUE|CHECK|SERIAL|INTEGER|BIGINT|VARCHAR|BEGIN|COMMIT|ROLLBACK|RETURNING|DEFAULT|CONFLICT|DO|FOR|ORDER|BY|LIMIT|CONSTRAINT|START|TRANSACTION)$/;
-function sqlLine(src) {
+function sqlLine(src) { return ruHl(sqlH, src, sqlH(src)); }
+function sqlH(src) {
   const re = /(--.*$)|('(?:[^']|'')*')|([A-Za-z_][\w]*)|(\d+)/g;
   let out = '', last = 0, m;
   while ((m = re.exec(src))) {
@@ -3192,25 +3229,29 @@ function sqlLine(src) {
   return out + escH(src.slice(last));
 }
 // psql: prompt (shop=#) alohida rangda; xato qizil; buyruq javobi yashil
-function psqlLine(l) {
-  let m = /^(\w+[=\-(][*!]?# ?)(.*)$/.exec(l);
-  if (m) return `<span class="p">${escH(m[1])}</span>${/^\\/.test(m[2]) ? `<span class="m">${escH(m[2])}</span>` : sqlLine(m[2])}`;
-  m = /^(\$ )(.*)$/.exec(l);
+function psqlLine(l) { return ruHl((r) => psqlH(l, r), l, psqlH(l, l)); }
+// F-1127-30: rang asl (o'zbekcha) satrdan aniqlanadi, ko'rsatiladigan matn — L
+function psqlH(l, L) {
+  let m = /^(\w+[=\-(][*!]?# ?)(.*)$/.exec(L);
+  if (m) return `<span class="p">${escH(m[1])}</span>${/^\\/.test(m[2]) ? `<span class="m">${escH(m[2])}</span>` : sqlH(m[2])}`;
+  m = /^(\$ )(.*)$/.exec(L);
   if (m) return `<span class="p">$ </span><span class="m">${escH(m[2])}</span>`;
-  if (/ERROR:|FATAL:/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/^(DETAIL|HINT)/.test(l)) return `<span class="wn">${escH(l)}</span>`;
-  return escH(l);
+  if (/ERROR:|FATAL:/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/^(DETAIL|HINT)/.test(l)) return `<span class="wn">${escH(L)}</span>`;
+  return escH(L);
 }
 const psql = (src, meta = {}) => src.replace(/^\n/, '').replace(/\n\s*$/, '').split('\n').map((l, i) => ({ h: psqlLine(l), ...(meta[i + 1] || {}) }));
 // Oddiy terminal (npm, node, smoke, TypeORM logi)
-function termLine(l) {
-  const m = /^(\$ )(.*)$/.exec(l);
+function termLine(l) { return ruHl((r) => termH(l, r), l, termH(l, l)); }
+// F-1127-30: rang asl (o'zbekcha) satrdan aniqlanadi, ko'rsatiladigan matn — L (RU da lug'atdan)
+function termH(l, L) {
+  const m = /^(\$ )(.*)$/.exec(L);
   if (m) return `<span class="p">$ </span><span class="m">${escH(m[2])}</span>`;
-  if (/^\s*✗|error|Error|ERROR|query failed|Unauthorized|aborted|out of range|XATO|berilmadi/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/^\s*✓|NATIJA: 5\/5|qabul qilindi|ulandi|ishlayapti|tsc: xato yo'q|COMMIT/.test(l)) return `<span class="ok">${escH(l)}</span>`;
-  if (/^query: /.test(l)) return `<span class="cm">query: </span>${sqlLine(l.slice(7))}`;
-  if (/^\s*(#|—|\(|Eslatma)/.test(l)) return `<span class="cm">${escH(l)}</span>`;
-  return escH(l);
+  if (/^\s*✗|error|Error|ERROR|query failed|Unauthorized|aborted|out of range|XATO|berilmadi/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/^\s*✓|NATIJA: 5\/5|qabul qilindi|ulandi|ishlayapti|tsc: xato yo'q|COMMIT/.test(l)) return `<span class="ok">${escH(L)}</span>`;
+  if (/^query: /.test(l)) return `<span class="cm">query: </span>${sqlH(L.slice(7))}`;
+  if (/^\s*(#|—|\(|Eslatma)/.test(l)) return `<span class="cm">${escH(L)}</span>`;
+  return escH(L);
 }
 const term = (src, meta = {}) => src.replace(/^\n/, '').replace(/\n\s*$/, '').split('\n').map((l, i) => ({ h: termLine(l), ...(meta[i + 1] || {}) }));
 const rng = (a, b, v) => { const o = {}; for (let i = a; i <= b; i++) o[i] = { ...v }; return o; };
@@ -3229,13 +3270,14 @@ const Pair = ({ code, res }) => <div className="mk-pair"><b style={{ color: PG.m
 
 // Bot oqimi kartasi — haqiqiy Nest + Telegraf kodi, Telegram serverisiz (handleUpdate + javob ushlanadi). Telegram ilovasi ko'rinishi EMAS (GATE M 04.11).
 // items: [kim, matn, belgi] — kim: 'u' mijoz · 'b' bot · 'sep' ajratgich · 'kb' tugmalar qatori
+// F-1127-30 (A): bot xabari, tugma va mijoz bosgan tugma RU da ruscha (ruL — ru/kod/tgpg.json, _LUGAT.md); 'sep' izohi — ru() bilan
 function TgFlow({ title = t('Bot oqimi', "Поток бота"), items = [], note, src }) {
   return <div className="tg-flow">
     <div className="bar"><span className="av">🤖</span><span className="tt">{title}</span><span className="src">{src || t("haqiqiy bot javoblari · Telegram'siz sinov", "настоящие ответы бота · проверка без Telegram")}</span></div>
     <div className="bd">{items.map(([who, tx, extra], i) => who === 'sep'
       ? <div key={i} className="sep">{tx}</div>
-      : who === 'kb' ? <div key={i} className="kb">{tx.split(' | ').map((b) => <span key={b}>{b}</span>)}</div>
-        : <div key={i} className={`m ${who}${extra ? ' ' + extra : ''}`}>{tx}</div>)}</div>
+      : who === 'kb' ? <div key={i} className="kb">{tx.split(' | ').map((b) => <span key={b}>{ruL(b)}</span>)}</div>
+        : <div key={i} className={`m ${who}${extra ? ' ' + extra : ''}`}>{ruL(tx)}</div>)}</div>
     {note && <div className="nt">{note}</div>}
   </div>;
 }
@@ -3243,7 +3285,7 @@ function TgFlow({ title = t('Bot oqimi', "Поток бота"), items = [], not
 function AiReply({ who, prompt, said, diff, hl, tag = t('namuna — sizning AI\'ingiz boshqacha yozadi', "образец — ваш AI напишет иначе") }) {
   return <div className={`ai-card${hl ? ' hl' : ''}`}>
     <div className="bar"><span className="lg">AI</span><span className="tt">{who}</span><span className="tg">{tag}</span></div>
-    {prompt && <pre className="pr">{prompt}</pre>}
+    {prompt && <pre className="pr">{ruL(prompt)}</pre>}
     {said && <div className="sd">{said}</div>}
     {diff && <pre className="df">{diff}</pre>}
   </div>;
@@ -3386,7 +3428,7 @@ function Screen3(p) {
   return <Lesson p={p} S={S3} scene={({ seg }) => <>
     {(seg.v === 'a' || seg.v === 'b') && <div className="pg-two" style={{ gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)' }}>
       <TgFlow title={t("1-jarayon", "1-й процесс")} items={FLOW3A} />
-      {seg.v === 'b' ? <TgFlow title="Restart" items={FLOW3B} /> : <div />}
+      {seg.v === 'b' ? <TgFlow title={t('Restart', 'Перезапуск')} items={FLOW3B} /> : <div />}
     </div>}
     {/* F-1120-02 (M51): Node/RAM/Disk kartalari va ro'yxat o'rniga darsning rasmi */}
     {seg.v === 'map' && <div className="mk-light" style={{ padding: 14 }}><BotMap restart chat={['/cart', "Savat bo'sh. /catalog dan mahsulot tanlang.", 'bad']} on={['mem', 'products', 'users', 'carts', 'orders', 'telegram']} ro={['user.service.ts:8', 'private readonly users = <span class="n1-k">new</span> Map&lt;number, User&gt;();']} tag={t("Restart — jarayon xotirasi bo'shadi", 'Перезапуск — память процесса очистилась')} /></div>}
@@ -3404,7 +3446,7 @@ $ node k3p.cjs tgpg-start 2
 jarayon 277003 (qayta ishga tushdi): Kolonka stock = 10`);
 function Screen4(p) {
   return MC(p, 4, {
-    above: <div style={{ display: 'grid', gap: 8 }}><CodePanel file="catalog.service.ts" lines={kod('START_CAT', { 11: 'mi' }, 7, 14)} focus={['mi']} /><div className="mk-pair">{t("1-jarayon: Aziza [Kolonka] ×2 → «Buyurtma #1 qabul qilindi!» → qoldiq 8", "процесс 1: Азиза [Kolonka] ×2 → «Buyurtma #1 qabul qilindi!» → остаток 8")}</div></div>,
+    above: <div style={{ display: 'grid', gap: 8 }}><CodePanel file="catalog.service.ts" lines={kod('START_CAT', { 11: 'mi' }, 7, 14)} focus={['mi']} /><div className="mk-pair">{t("1-jarayon: Aziza [Kolonka] ×2 → «Buyurtma #1 qabul qilindi!» → qoldiq 8", "процесс 1: Азиза [Kolonka] ×2 → «Заказ #1 принят!» → остаток 8")}</div></div>,
     after: <Term title={t("terminal — ikki alohida jarayon", "терминал — два отдельных процесса")} lines={T4_AFTER} />,
   });
 }
@@ -3426,8 +3468,8 @@ const S6 = mkS(6, [{ v: 'st', hl: -1 }, { v: 'chk', hl: -1 }, { v: 'haiku' }, { 
 function Screen6(p) {
   return <Lesson p={p} S={S6} scene={({ seg }) => <>
     {seg.v === 'st' && <div className="mk-light" style={{ padding: 14 }}><BotMap loc={seg.hl === 'all' ? DB_ALL : {}} badge={STAGE_NO} on={seg.hl === 'all' ? ['db', 'products', 'users', 'carts', 'orders'] : ['mem', 'products', 'users', 'carts', 'orders']} tag={t("To'rt bosqich: raqam — ma'lumot qaysi bosqichda bazaga ko'chadi", 'Четыре этапа: число — на каком этапе данные переезжают в базу')} /></div>}
-    {seg.v === 'chk' && <div className="mk-light" style={{ padding: 14 }}><BotMap loc={{ products: 'db' }} badge={STAGE_NO} on={['db', 'products']} note={{ products: '✓ build · restart · psql' }} ro={['git', 'git add -A &amp;&amp; git commit -m "1-bosqich: katalog"  <span class="n1-ok">' + t('→ keyin 2-bosqich', '→ потом 2-й этап') + '</span>']} tag={t("1-bosqichdan keyin: build, restart, psql — keyin commit", 'После 1-го этапа: build, restart, psql — потом commit')} /></div>}
-    {seg.v === 'haiku' && <AiReply who={t("Oddiy prompt (2-tajriba)", "Обычный промпт (2-й опыт)")} prompt="Katalogni postgresqlga ko'chirib ber, TypeORM ishlat. .env da DATABASE_URL bor." said={<>{t("AI: «katalog va holat xotiradan PostgreSQL'ga ko'chirildi» — ", "AI: «каталог и состояние перенесены из памяти в PostgreSQL» — ")}<b>{t("hamma servis", "все сервисы")}</b>{t(" o'zgardi, chetga chiqqani alohida aytilmadi.", " изменены, выход за рамки отдельно не назван.")}</>} diff={DIFF6} hl />}
+    {seg.v === 'chk' && <div className="mk-light" style={{ padding: 14 }}><BotMap loc={{ products: 'db' }} badge={STAGE_NO} on={['db', 'products']} note={{ products: '✓ build · restart · psql' }} ro={['git', 'git add -A &amp;&amp; git commit -m "' + t('1-bosqich: katalog', 'этап 1: каталог') + '"  <span class="n1-ok">' + t('→ keyin 2-bosqich', '→ потом 2-й этап') + '</span>']} tag={t("1-bosqichdan keyin: build, restart, psql — keyin commit", 'После 1-го этапа: build, restart, psql — потом commit')} /></div>}
+    {seg.v === 'haiku' && <AiReply who={t("Oddiy prompt (2-tajriba)", "Обычный промпт (2-й опыт)")} prompt="Katalogni postgresqlga ko'chirib ber, TypeORM ishlat. .env da DATABASE_URL bor." tag={t("namuna — sizning AI'ingiz boshqacha yozadi", 'образец — ваш AI напишет иначе · перевод с узбекского')} said={<>{t("AI: «katalog va holat xotiradan PostgreSQL'ga ko'chirildi» — ", "AI: «каталог и состояние перенесены из памяти в PostgreSQL» — ")}<b>{t("hamma servis", "все сервисы")}</b>{t(" o'zgardi, chetga chiqqani alohida aytilmadi.", " изменены, выход за рамки отдельно не назван.")}</>} diff={DIFF6} hl />}
     {seg.v === 'st' && seg.hl === 'all' && <div className="mk-rule">{t("Bitta prompt — ", "Один промпт — ")}<b>{t("bitta bosqich", "один этап")}</b>{t(". Tekshirmaguncha keyingisi yozilmaydi.", ". Пока не проверено, следующий не пишется.")}</div>}
   </>} />;
 }
@@ -3461,7 +3503,7 @@ const DIFF8B = ` src/api/order/order.service.ts                     |  11 +-
 function Screen8(p) {
   return MC(p, 8, {
     above: <div style={{ display: 'grid', gap: 10 }}>
-      <AiReply who="A · «Katalogni postgresqlga ko'chirib ber, TypeORM ishlat.»" said={t("«katalog va holat xotiradan PostgreSQL'ga ko'chirildi»", "«каталог и состояние перенесены из памяти в PostgreSQL»")} diff=" 22 files changed, 1145 insertions(+), 210 deletions(-)" />
+      <AiReply who={t("A · «Katalogni postgresqlga ko'chirib ber, TypeORM ishlat.»", 'A · «Перенеси каталог в postgresql, используй TypeORM.» (перевод с узбекского)')} said={t("«katalog va holat xotiradan PostgreSQL'ga ko'chirildi»", "«каталог и состояние перенесены из памяти в PostgreSQL»")} diff=" 22 files changed, 1145 insertions(+), 210 deletions(-)" />
       <AiReply who={t("B · besh qismli prompt (faqat 1-bosqich, «tegmang»)", "B · промпт из пяти частей (только 1-й этап, «не трогай»)")} said={<>«<b>{t("Bitta chetga chiqish:", "Один выход за рамки:")}</b>{t(" order va telegram servislarida bir nechta qatorni o'zgartirdim… await qo'shilmasa, kod kompilyatsiyadan o'tmaydi.»", " в сервисах order и telegram я изменил несколько строк… если не добавить await, код не скомпилируется.»")}</>} diff=" 15 files changed, 721 insertions(+), 77 deletions(-)" />
     </div>,
     after: <Term title={t("B · git diff --stat (parcha)", "B · git diff --stat (фрагмент)")} lines={term(DIFF8B)} />,
@@ -3557,7 +3599,7 @@ const FLOW11B = [['sep', 'server qayta ishga tushdi'], ['u', '/orders (admin)'],
 const S11 = mkS(11, [{ v: 'a' }, { v: 'b' }, { v: 'c' }, { v: 'c' }]);
 function Screen11(p) {
   return <Lesson p={p} S={S11} scene={({ seg }) => <>
-    {seg.v !== 'c' && <div className="pg-two"><TgFlow title={t("buyurtma — xotirada", "заказ — в памяти")} items={FLOW11A} />{seg.v === 'b' && <TgFlow title="restart" items={FLOW11B} />}</div>}
+    {seg.v !== 'c' && <div className="pg-two"><TgFlow title={t("buyurtma — xotirada", "заказ — в памяти")} items={FLOW11A} />{seg.v === 'b' && <TgFlow title={t('restart', 'перезапуск')} items={FLOW11B} />}</div>}
     {seg.v === 'b' && <Psql lines={T11} focus={['k']} />}
     {/* F-1120-02 (M51): ikki karta o'rniga rasm — ombor bazada qoldi, buyurtma xotirada edi va restartda o'chdi */}
     {seg.v === 'c' && <div className="mk-light" style={{ padding: 14 }}><BotMap loc={{ products: 'db' }} restart chat={['/orders (admin)', "Hozircha buyurtma yo'q.", 'bad']} on={['products', 'orders', 'mem', 'db', 'order', 'catalog']} note={{ products: 'Klaviatura 7 · Kolonka 8' }} tag={t("Bitta sotuv — ikki joyda: ombor bazada, buyurtma xotirada", 'Одна продажа — в двух местах: склад в базе, заказ в памяти')} /></div>}
@@ -3846,7 +3888,8 @@ LC22_FIXED.splice(2, 0, ...ts(String.raw`
           where: { id: c.product.id },
           lock: { mode: 'pessimistic_write' },
         });`).map((l) => ({ ...l, neu: true })));
-function plainLines(src) { return src.split('\n').map((l) => ({ h: `<span class="ok">${escH(l)}</span>` })); }
+const plainH = (l) => `<span class="ok">${escH(l)}</span>`;
+function plainLines(src) { return src.split('\n').map((l) => ({ h: ruHl(plainH, l, plainH(l)) })); } // F-1127-30: RU — smoke satri ruscha (ru/kod/tgpg.json)
 function Screen22(p) {
   const m = MDT[22];
   return <LineCheck {...p} kicker={m.kicker} eyebrow={m.eyebrow} title={m.title} task={m.task} q={m.q} file="order.service.ts" lines={LC22} target={1}
@@ -4191,18 +4234,20 @@ export default function TgPgMentorLesson({ studentName, lang = 'uz', onFinished,
 
 // ============================================================
 //  RU — AVTO: feedback/F-1029-02-mentor-kurs/dev/ru-qur.py (manba: ru/tgpg-*.json, ru/tgpg-sahna.js). M24: UZ bo'laklarga tegilmaydi.
-//  Uslub: «Вы», dasturlash atamalari inglizcha; kod va haqiqiy chiqishlar — loyihadagidek. QO'LDA TAHRIRLANMAYDI.
+//  Uslub: «Вы», dasturlash atamalari inglizcha; kod izohi va dastur yozuvlari — ru/kod/<dars>.json (ruKod, F-1127-30). QO'LDA TAHRIRLANMAYDI.
 // ============================================================
 
 // --- sahna (ru/tgpg-sahna.js) ---
 // TgPg · sahna ruschasi (M24): modul darajasidagi ro'yxatlar va ekran obyektlariga qo'shimcha. ru() bitta obyektga bir marta.
-// Bot xabarlari (b) va tugmalar — OrderBotNest ning haqiqiy matni, o'zgarmaydi; faqat izoh qatorlari (sep) tarjima qilinadi.
+// F-1127-30 (A): bot xabarlari (b), tugmalar (kb) va mijoz bosgan tugma (u) — RU da ruscha: ru/kod/tgpg.json, TgFlow ruL qiladi (_LUGAT.md).
+// Bu yerda — faqat izoh qatorlari (sep) va sahna ro'yxatlari.
 var RU_S = {
   S1: { plan: ['Проект и проблема', 'План и промпт', 'Подключение и каталог', 'Пользователь, state, корзина', 'Заказ и транзакция', 'Подготовка к классу'] },
 };
 ru(SVC2, [[null, 'товары и склад', null], [null, 'пользователь, роль, state', null], [null, 'корзина', null], [null, 'заказ, статус админа', null]]);
 ru(FLOW2, [null, null, null, null, null, null, null, null, null, [null, 'админ Жасур'], null, null, null]);
 ru(FLOW3B, [[null, 'сервер перезапустился'], null, null, null, null, [null, 'перезапуск в момент запроса телефона'], null, null]);
+ru(PART7, ['контекст', 'цель', 'условия', 'граница', 'ответ']); // F-1127-30: 7-ekran prompt qismlari yorlig'i (SUM28 bilan bir xil)
 ru(PROMPT1, [
   [null, 'Это проект NestJS + Telegraf (Telegram-бот заказов). Сейчас каталог, корзина, пользователи и заказы в памяти (Map и array) — при перезапуске сервера всё пропадает. Переносим их в PostgreSQL поэтапно.\n\n'],
   [null, 'Этап 1 — только подключение к базе и каталог:\n'],
@@ -4213,12 +4258,12 @@ ru(PROMPT1, [
 ru(FLOW11B, [[null, 'сервер перезапустился'], null, null]);
 ru(FLOW15, [null, null, [null, 'сервер перезапустился'], null, null]);
 ru(CHK24, [[null, null, 'объём = запрошенный этап (1145 строк — нет)'], null, [null, 'перезапуск', 'посреди разговора · smoke restart'], null, [null, 'много клиентов', 'smoke race · отмена дважды']]);
-ru(FOUND24, ['сделал работу, о которой не просили (22 файла)', 'не заметил промежуточного состояния', 'в проверке ушёл один запрос в Telegram (401)', 'в нашем коде: дважды «Bekor» → склад 2']);
+ru(FOUND24, ['сделал работу, о которой не просили (22 файла)', 'не заметил промежуточного состояния', 'в проверке ушёл один запрос в Telegram (401)', 'в нашем коде: дважды «Отменить» → склад 2']);
 ru(ADD25, [[null, 'практика, после того как AI написал'], ['/start дважды — SELECT count(*)', 'практика, проверка в Telegram'], ['перезапуск, когда спрошено имя', 'конец практики'], ['sslmode=require не удалять', 'шаг Neon'], ['файлы AI — git diff --stat', 'шаг Antigravity']]);
 ru(CARDS26, [
-  ['Бот не отвечает', 'Telegram ulanmadi: 401: Unauthorized (сервер «работает»)', 'токен — BotFather'],
-  ['Сервер не запускается', null, '.env'],
-  ['После перезапуска имя забыто', 'ошибки нет, «Salom! Ismingiz nima?»', 'state не пишется в базу — SELECT … FROM users'],
+  ['Бот не отвечает', 'Telegram не подключился: 401: Unauthorized, сервер «работает» (в терминале: Telegram ulanmadi)', 'токен — BotFather'],
+  ['Сервер не запускается', 'DATABASE_URL не найден. Впишите в .env URL от Neon (в терминале: DATABASE_URL topilmadi)', '.env'],
+  ['После перезапуска имя забыто', 'ошибки нет, «Здравствуйте! Как вас зовут?» (в Telegram: Salom! Ismingiz nima?)', 'state не пишется в базу — SELECT … FROM users'],
   ['Большой id', 'value "5123456789" is out of range for type integer · или duplicate key', 'bigint; сначала поиск или ON CONFLICT'],
 ]);
 ru(QA26, [
@@ -4237,11 +4282,11 @@ ru(SUM28, [
   { t: 'Пять проверок на каждом этапе: diff · build · перезапуск · psql · много клиентов (npm run smoke). Класс: m5-04 — \\d users, дважды /start, перезапуск, когда спрошено имя' },
 ]);
 ru(HOMEWORK28, [
-  { t: 'Своя копия — новый репозиторий на GitHub, выложите в него OrderBotNest (tgpg-done или ваш 4-й этап)' },
+  { t: 'Своя копия — новый репозиторий на GitHub, выложите в него OrderBotNest (tgpg-done или ваш 4-й этап)', c: ['git remote set-url origin <ваш репозиторий>', null] },
   { t: '/report — только для админа: число и сумма заказов за сегодня (CANCELLED не считается), топ-3 по order_items (JOIN, GROUP BY, SUM). Тот же SQL напишите сами в psql и сравните с ответом бота' },
   { t: 'Предупреждение — после COMMIT сообщение админу о товаре с остатком меньше 2; внутри транзакции запрос в Telegram не отправлять' },
   { t: 'Пять проверок — diff · build · перезапуск · psql · много клиентов' },
-  { t: 'README «Работа с AI»: промпт каждого этапа, где AI вышел за рамки, какие ошибки нашла проверка → git push → ссылка на репозиторий в домашнее задание на платформе' },
+  { t: 'README «Работа с AI»: промпт каждого этапа, где AI вышел за рамки, какие ошибки нашла проверка → git push → ссылка на репозиторий в домашнее задание на платформе', c: ['git add -A && git commit -m "report + предупреждение"', null] },
 ]);
 RU_S.SPOKEN = [['бэкслеша ', 'backslash '], ['Бэкслеш ', 'Backslash '], ['бэкслеш ', 'backslash ']];  // F-1109-01: ruscha ovoz → «Matn»da `\d products` kabi kod
 RU_S.TITLE = 'Бот заказов: переносим в базу вместе с AI';
@@ -4276,20 +4321,20 @@ entity описывает · миграция создаёт · таблица m
 ## Ловушки (все из настоящих запусков)
 промежуточное состояние: заказ в памяти, склад в базе → после перезапуска заказа нет, а склад уменьшен
 Telegram id > 2 147 483 647 → BIGINT; node-pg и TypeORM возвращают BIGINT строкой: "5123456789" === 5123456789 → false (в Mongoose number)
-колонка INTEGER → value "5123456789" is out of range for type integer, бот «Tushunmadim»
+колонка INTEGER → value "5123456789" is out of range for type integer, бот «Не понял» (Tushunmadim)
 сначала SELECT, потом INSERT — без UNIQUE в 19/20 попыток 2 строки → UNIQUE + INSERT … ON CONFLICT DO UPDATE (upsert Mongoose без unique index тоже 2 документа)
 findOneBy без блокировки → save: 1 планшет продан пятерым, CHECK молчит (0 не отрицательное) → lock: pessimistic_write или UPDATE … WHERE stock >= qty
 запрос после ошибки CHECK в транзакции → current transaction is aborted → проверка до UPDATE; CHECK — последний сторож
-дважды одновременно «Bekor» → склад вернулся дважды → строка заказа FOR UPDATE
+дважды одновременно «Отменить» (Bekor) → склад вернулся дважды → строка заказа FOR UPDATE
 ## Пять проверок
 diff · build (tsc, nest build) · перезапуск посреди разговора · psql (\\d, CHECK, bigint, SELECT) · много клиентов (npm run smoke -- race)
 ## Ошибки
-BOT_TOKEN topilmadi → .env · DATABASE_URL topilmadi → .env · Unable to connect … database "shop" does not exist → CREATE DATABASE shop · password authentication failed → пароль · Telegram ulanmadi: 401 → токен (сервер продолжает работать) · 409 Conflict → вторая копия (не проверено)
+BOT_TOKEN / DATABASE_URL не найден (topilmadi) → .env · Unable to connect … database "shop" does not exist → CREATE DATABASE shop · password authentication failed → пароль · Telegram не подключился: 401 (ulanmadi) → токен (сервер работает) · 409 Conflict → вторая копия (не проверено)
 ## Подготовка к классу (m5-04, 20 экранов)
 TelegramBotNest dars-03-done → dars-04-done · Neon (sslmode=require) · промпт Antigravity из 3 строк · synchronize: true · вы добавляете: \\d users (bigint), дважды /start, перезапуск, когда спрошено имя, git diff --stat
 ## Ваше домашнее задание (60–90 минут)
 /report (JOIN + GROUP BY + SUM, без CANCELLED) + предупреждение о малом остатке (после COMMIT) + пять проверок + README «Работа с AI» → GitHub → ссылка на репозиторий на платформу`;
-// 2-tur (05.11): skaner tuzatilgandan keyin topilgan modul ro'yxatlari. Bot xabarlari — haqiqiy chiqish, o'zgarmaydi; faqat 'sep' izohlari
+// 2-tur (05.11): skaner tuzatilgandan keyin topilgan modul ro'yxatlari — faqat 'sep' izohlari (bot xabarlari — ru/kod/tgpg.json, F-1127-30)
 ru(FLOW3A, [[null, '1-й процесс']]);
 ru(FLOW11A, [[null, 'после 1-го этапа']]);
 ru(FLOW15B, [[null, 'после 2-го этапа (корзина ещё в памяти)']]);
@@ -4413,15 +4458,15 @@ const RU_MDT = {
    },
    {
     "t": ".env — впишите BOT_TOKEN (BotFather) и ADMIN_TELEGRAM_IDS (@userinfobot), потом запустите",
-    "exp": "Server 3000-portda ishlayapti · Telegram bot ulandi"
+    "exp": "Сервер работает на порту 3000 · Telegram-бот подключён (в терминале: Server 3000-portda ishlayapti · Telegram bot ulandi)"
    },
    {
-    "t": "Поток бота — в Telegram: /start → /catalog → ▶ → товар → /cart → «✅ Buyurtma berish» → телефон → /orders",
-    "exp": "«Buyurtma #1 qabul qilindi!» · кнопки админа"
+    "t": "Поток бота — в Telegram: /start → /catalog → ▶ → товар → /cart → «✅ Оформить заказ» (в Telegram: Buyurtma berish) → телефон → /orders",
+    "exp": "«Заказ #1 принят!» (в Telegram: Buyurtma #1 qabul qilindi!) · кнопки админа"
    },
    {
     "t": "Перезапуск — положите товар в корзину, остановите сервер и включите снова, в Telegram /cart и /orders",
-    "exp": "«Savat bo'sh…» · «Hozircha buyurtma yo'q.» · NATIJA: 0/3"
+    "exp": "«Корзина пуста…» (в Telegram: Savat bo'sh…) · «Заказов пока нет.» (Hozircha buyurtma yo'q.) · ИТОГ: 0/3 (в терминале: NATIJA: 0/3)"
    }
   ],
   "proof": {
@@ -4431,11 +4476,11 @@ const RU_MDT = {
   },
   "trouble": [
    [
-    "BOT_TOKEN topilmadi",
+    "BOT_TOKEN не найден (в терминале: BOT_TOKEN topilmadi)",
     "нет .env или он пустой — cp .env.example .env, впишите токен"
    ],
    [
-    "Server … ishlayapti и Telegram ulanmadi: 401: Unauthorized",
+    "Сервер … работает и Telegram не подключился: 401: Unauthorized (в терминале: Server … ishlayapti · Telegram ulanmadi)",
     "неверный токен; сервер работает, бот не отвечает — получите заново в BotFather"
    ],
    [
@@ -4443,7 +4488,7 @@ const RU_MDT = {
     "с этим токеном работает вторая копия — остановите старый терминал (⚠ из документации Telegram, не проверено — нужен настоящий токен)"
    ],
    [
-    "/orders → «faqat admin uchun»",
+    "/orders → «только для админа» (в Telegram: faqat admin uchun)",
     "в ADMIN_TELEGRAM_IDS другой id — впишите число из @userinfobot"
    ],
    [
@@ -4625,7 +4670,12 @@ const RU_MDT = {
    },
    {
     "t": "Правило и commit",
-    "exp": "violates check constraint · 6"
+    "exp": "violates check constraint · 6",
+    "cmds": [
+     null,
+     null,
+     "git add -A && git commit -m \"этап 1: каталог\""
+    ]
    }
   ],
   "proof": {
@@ -4713,7 +4763,7 @@ const RU_MDT = {
     "Посмотрим на state. State — то, что бот запомнил о пользователе: на каком шаге он стоит. У нашего бота их два: IDLE, то есть обычный, и WAITING PHONE, то есть ждём телефон. Когда клиент нажимает «оформить заказ», state становится WAITING PHONE."
    ],
    "b": [
-    "После перезапуска пришёл номер — <b>бот узнал в нём телефон</b>, не сказал «Tushunmadim»",
+    "После перезапуска пришёл номер — <b>бот узнал в нём телефон</b>, не сказал «Не понял»",
     "Бобур нажал «оформить заказ», бот спросил телефон. В этот момент сервер перезапустился. Бобур написал номер. Так как state в базе, бот узнал в номере телефон и создал заказ. Если бы state был в памяти, бот сказал бы «не понял»."
    ],
    "c": [
@@ -4739,7 +4789,7 @@ const RU_MDT = {
    "Жасур видит заказы — id 111 верный",
    "Сервер не запустится — tsc отклонит тип",
    "База выдаст ошибку — id запрошен строкой",
-   "Выйдет «faqat admin uchun» — \"111\" !== 111"
+   "Выйдет «только для админа» — \"111\" !== 111"
   ],
   "wrong": {
    "0": "Из базы приходит строка: \"111\" — не число.",
@@ -4783,8 +4833,8 @@ const RU_MDT = {
     "exp": "UNIQUE · одна строка, qty 3"
    },
    {
-    "t": "Перезапуск — нажмите «✅ Buyurtma berish»; когда спросят телефон, посмотрите state; перезапустите сервер и отправьте номер",
-    "exp": "WAITING_PHONE · «Buyurtma #… qabul qilindi!»"
+    "t": "Перезапуск — нажмите «✅ Оформить заказ» (в Telegram: Buyurtma berish); когда спросят телефон, посмотрите state; перезапустите сервер и отправьте номер",
+    "exp": "WAITING_PHONE · «Заказ #… принят!» (в Telegram: Buyurtma #… qabul qilindi!)"
    }
   ],
   "proof": {
@@ -4795,7 +4845,7 @@ const RU_MDT = {
   "trouble": [
    [
     "telegram_id — integer",
-    "AI выбрал неверный тип — новая миграция: ALTER COLUMN … TYPE BIGINT; при большом id в терминале value \"5123456789\" is out of range for type integer, бот говорит «Tushunmadim»"
+    "AI выбрал неверный тип — новая миграция: ALTER COLUMN … TYPE BIGINT; при большом id в терминале value \"5123456789\" is out of range for type integer, бот говорит «Не понял» (в Telegram: Tushunmadim)"
    ],
    [
     "/start дважды — две строки",
@@ -4806,15 +4856,15 @@ const RU_MDT = {
     "добавляется, не поискав — ON CONFLICT (экран 14)"
    ],
    [
-    "После перезапуска «Tushunmadim»",
+    "После перезапуска «Не понял» (в Telegram: Tushunmadim)",
     "state не записан в базу или не читается — SELECT state …"
    ],
    [
-    "После перезапуска «Savat bo'sh»",
+    "После перезапуска «Корзина пуста» (в Telegram: Savat bo'sh)",
     "корзина ещё в памяти — выполнен ли 3-й промпт"
    ],
    [
-    "Админ /orders — «faqat admin uchun»",
+    "Админ /orders — «только для админа» (в Telegram: faqat admin uchun)",
     "\"111\" === 111 (экран 16) — тип"
    ]
   ]
@@ -4843,7 +4893,7 @@ const RU_MDT = {
  },
  "19": {
   "kicker": "Этап 5 · внутри",
-  "title": "На складе один планшет, два клиента одновременно нажали «Buyurtma berish»: одному продаётся, второй получает понятное сообщение",
+  "title": "На складе один планшет, два клиента одновременно нажали «Оформить заказ»: одному продаётся, второй получает понятное сообщение",
   "seg": {
    "a": [
     "Проверка: на складе <b>остался один планшет, две транзакции начинаются одновременно</b>",
@@ -4955,24 +5005,24 @@ const RU_MDT = {
    },
    {
     "t": "Пять клиентов",
-    "exp": "✓ ortiqcha sotilmadi (sotildi/ombor): 1/0  1/0  1/0",
+    "exp": "✓ нет лишних продаж (продано/склад): 1/0  1/0  1/0 (в терминале: ✓ ortiqcha sotilmadi (sotildi/ombor))",
     "cmds": [
      "npm run smoke -- race (во временной базе, ваша база не меняется)"
     ]
    },
    {
-    "t": "Отмена — как админ в /orders дважды нажмите «❌ Bekor», посмотрите остаток, commit",
-    "exp": "1-й «Bekor qilingan», 2-й «allaqachon bekor qilingan» · 1"
+    "t": "Отмена — как админ в /orders дважды нажмите «❌ Отменить» (в Telegram: Bekor), посмотрите остаток, commit",
+    "exp": "1-й «Отменён», 2-й «уже отменён» · 1 (в Telegram: Bekor qilingan · allaqachon bekor qilingan)"
    }
   ],
   "proof": {
    "label": "Сообщение, пришедшее второму клиенту",
    "placeholder": "скопируйте из результата smoke",
-   "wrong": "Обоим пришло \"qabul qilindi\"? Тогда блокировки нет — экран 20: посмотрите, как читается остаток внутри place."
+   "wrong": "Обоим пришло «принят» (в терминале: qabul qilindi)? Тогда блокировки нет — экран 20: посмотрите, как читается остаток внутри place."
   },
   "trouble": [
    [
-    "✗ ortiqcha sotilmadi (например 5/0)",
+    "✗ нет лишних продаж (например 5/0) (в терминале: ✗ ortiqcha sotilmadi)",
     "чтение без блокировки (экраны 20, 22) — AI: «заблокируй строку через FOR UPDATE или UPDATE … WHERE stock >= qty»"
    ],
    [
@@ -5017,7 +5067,7 @@ const RU_MDT = {
  },
  "25": {
   "kicker": "Этап 6 · подготовка к классу",
-  "eyebrow": "m5-04 · «Bot eslab qoladi»",
+  "eyebrow": "m5-04 · «Бот запоминает»",
   "title": "Урок ученика: одна таблица users, Neon и промпт из трёх строк — маленький вариант пути, который вы знаете",
   "seg": {
    "a": [
@@ -5047,7 +5097,7 @@ const RU_MDT = {
     "Теперь посмотрим четыре ситуации, которые обязательно возникнут на уроке ученика. Две приходят с сообщением, две без. Все вы сегодня видели сами, поэтому скажу коротко."
    ],
    "b": [
-    "401 и <code>DATABASE_URL topilmadi</code> — <b>узнаются по сообщению сразу</b>",
+    "401 и <code>DATABASE_URL не найден</code> — <b>узнаются по сообщению сразу</b>",
     "Первая: сервер говорит, что работает, но бот не отвечает, в терминале четыреста один. Неверный токен. Вторая: сервер вообще не запускается, database url не найден. Нет env-файла или адрес не записан."
    ],
    "c": [
@@ -5202,3 +5252,5 @@ function yakRu(passed, segs) {
   ru(P23.proof, RU_MDT[23].proof);
   ru(FINAL, RU_MDT[27].final);
 })();
+// --- kod va dastur yozuvlari (ru/kod/tgpg.json) ---
+ruKod({"line": {"  // telegramId → foydalanuvchi. Xotirada: server qayta ishga tushsa bo'shaydi.": "  // telegramId → пользователь. В памяти: при перезапуске сервера очищается.", "    const bor = this.users.get(from.id);": "    const bor = this.users.get(from.id);", "    if (bor) return bor;": "    if (bor) return bor;", "  // Buyurtmalar ro'yxati xotirada; id oddiy hisoblagich": "  // Список заказов в памяти; id — простой счётчик", "// Katalog hozircha koddagi ro'yxat. Narx so'mda, stock — omborda nechta.": "// Каталог пока — список в коде. Цена в сумах, stock — сколько на складе.", "  { id: 1, name: 'Klaviatura', price: 120000, stock: 8 },": "  { id: 1, name: 'Klaviatura', price: 120000, stock: 8 },", "  { id: 2, name: 'Sichqoncha', price: 75000, stock: 15 },": "  { id: 2, name: 'Sichqoncha', price: 75000, stock: 15 },", "  { id: 3, name: 'Quloqchin', price: 95000, stock: 5 },": "  { id: 3, name: 'Quloqchin', price: 95000, stock: 5 },", "  { id: 4, name: 'Kolonka', price: 50000, stock: 10 },": "  { id: 4, name: 'Kolonka', price: 50000, stock: 10 },", "  { id: 5, name: 'Planshet', price: 300000, stock: 3 },": "  { id: 5, name: 'Planshet', price: 300000, stock: 3 },", "  { id: 6, name: \"O'yinchoq\", price: 30000, stock: 4 },": "  { id: 6, name: \"O'yinchoq\", price: 30000, stock: 4 },", "      CONSTRAINT \"stock_nonneg\" CHECK (\"stock\" >= 0)": "      CONSTRAINT \"stock_nonneg\" CHECK (\"stock\" >= 0)", "// products — PG-2 darsidagi jadvalning o'zi: id, name, price, stock": "// products — та же таблица, что в уроке PG-2: id, name, price, stock", "  price: number; // so'm": "  price: number; // сум", "  stock: number; // omborda nechta; bazada CHECK (stock >= 0)": "  stock: number; // сколько на складе; в базе CHECK (stock >= 0)", "  // Telegram id 32 bitga sig'maydi (5 123 456 789) — BIGINT.": "  // Telegram id не помещается в 32 бита (5 123 456 789) — BIGINT.", "  // node-pg BIGINT'ni MATN qilib qaytaradi, shuning uchun tipi string.": "  // node-pg возвращает BIGINT СТРОКОЙ, поэтому тип string.", "  // Suhbat qaysi bosqichda — bazada, server qayta ishga tushsa ham qoladi": "  // На каком шаге диалог — в базе, сохраняется и после перезапуска сервера", "  // Bitta so'rov: yo'q bo'lsa INSERT, bor bo'lsa qty + 1 (ON CONFLICT — UNIQUE (user_id, product_id) ustiga)": "  // Один запрос: нет — INSERT, есть — qty + 1 (ON CONFLICT — по UNIQUE (user_id, product_id))", "    if (!user.phone) throw new Error(\"Telefon raqami yo'q\");": "    if (!user.phone) throw new Error(\"Нет телефона\");", "    if (cart.length === 0) throw new Error(\"Savat bo'sh\");": "    if (cart.length === 0) throw new Error(\"Корзина пуста\");", "        // 1) Qatorni qulflab o'qiymiz (SELECT ... FOR UPDATE): ikkinchi mijoz shu qatorni biz tugatguncha kutadi": "        // 1) Читаем строку с блокировкой (SELECT ... FOR UPDATE): второй клиент ждёт эту строку, пока мы не закончим", "        if (!p) throw new Error(`Mahsulot topilmadi: ${c.product.name}`);": "        if (!p) throw new Error(`Товар не найден: ${c.product.name}`);", "          throw new Error(`${p.name}: omborda faqat ${p.stock} ta qoldi`);": "          throw new Error(`${p.name}: на складе осталось только ${p.stock}`);", "        // 2) Ayiramiz. Bazadagi CHECK (stock >= 0) — oxirgi qo'riqchi: kod xato qilsa ham manfiy bo'lmaydi.": "        // 2) Вычитаем. CHECK (stock >= 0) в базе — последний сторож: даже если код ошибётся, минуса не будет.", "        //    Diqqat: tranzaksiya ichida xato chiqsa, keyingi so'rovlar ham rad etiladi": "        //    Внимание: если в транзакции ошибка, следующие запросы тоже отклоняются", "        //    («current transaction is aborted») — faqat ROLLBACK qoladi.": "        //    («current transaction is aborted») — остаётся только ROLLBACK.", "// Bitta ulanish sozlamasi — ham Nest (DatabaseModule), ham typeorm CLI (migration:run) shuni ishlatadi": "// Одна настройка подключения — её используют и Nest (DatabaseModule), и typeorm CLI (migration:run)", "  synchronize: false, // jadvallar faqat migratsiya bilan o'zgaradi": "  synchronize: false, // таблицы меняются только миграциями", "        // 1) Mahsulotni o'qiymiz va omborda yetarlimi — tekshiramiz": "        // 1) Читаем товар и проверяем, хватает ли на складе", "Buyurtma #1 qabul qilindi! Jami: 220 000 so'm": "Заказ #1 принят! Итого: 220 000 сум", "Katalog (1/3-sahifa). Qo'shish uchun mahsulotni bosing:": "Каталог (страница 1/3). Нажмите на товар, чтобы добавить:", "Klaviatura · 120 000 so'm": "Klaviatura · 120 000 сум", "Sichqoncha · 75 000 so'm": "Sichqoncha · 75 000 сум", "[Kolonka · 50 000 so'm] ×2": "[Kolonka · 50 000 сум] ×2", "Kolonka savatga qo'shildi (2 ta).": "Kolonka — добавлено в корзину (2 шт.).", "Sichqoncha savatga qo'shildi (1 ta).": "Sichqoncha — добавлено в корзину (1 шт.).", "[\u2705 Buyurtma berish]": "[\u2705 Оформить заказ]", "Buyurtma uchun telefon raqamingizni yozing (masalan, +998901234567):": "Для заказа напишите номер телефона (например, +998901234567):", "Buyurtma #1 qabul qilindi! … Jami: 220 000 so'm": "Заказ #1 принят! … Итого: 220 000 сум", "\ud83c\udd95 Yangi buyurtma #1 — Aziza, 220 000 so'm. /orders": "\ud83c\udd95 Новый заказ #1 — Aziza, 220 000 сум. /orders", "[\u2705 Tasdiqlash]": "[\u2705 Подтвердить]", "Buyurtmangiz #1: \u2705 Tasdiqlangan": "Ваш заказ #1: \u2705 Подтверждён", "[Klaviatura] → [Kolonka] ×2 → telefon": "[Klaviatura] → [Kolonka] ×2 → телефон", "/orders (admin) → [\u2705 Tasdiqlash]": "/orders (админ) → [\u2705 Подтвердить]", "Savat bo'sh. /catalog dan mahsulot tanlang.": "Корзина пуста. Выберите товар в /catalog.", "/orders (admin)": "/orders (админ)", "Hozircha buyurtma yo'q.": "Заказов пока нет.", "Tushunmadim. /help ni bosing.": "Не понял. Нажмите /help.", "/start → [Sichqoncha] → [\u2705 Buyurtma berish]": "/start → [Sichqoncha] → [\u2705 Оформить заказ]", "Buyurtma #1 qabul qilindi!\n• Sichqoncha × 1 = 75 000 so'm": "Заказ #1 принят!\n• Sichqoncha × 1 = 75 000 сум", "Buyurtma berilmadi: Savat bo'sh": "Заказ не оформлен: Корзина пуста", "Buyurtma #1 qabul qilindi!": "Заказ #1 принят!", "Buyurtma berilmadi: SINOV: order_items yozilmadi": "Заказ не оформлен: ТЕСТ: order_items не записан", "Aziza: [\u2705 Buyurtma berish]   ·   Bobur: [\u2705 Buyurtma berish]": "Aziza: [\u2705 Оформить заказ]   ·   Bobur: [\u2705 Оформить заказ]", "Aziza ← Buyurtma #4 qabul qilindi!": "Aziza ← Заказ #4 принят!", "Bobur ← Buyurtma berilmadi: Planshet: omborda faqat 0 ta qoldi": "Bobur ← Заказ не оформлен: Planshet: на складе осталось только 0", "Bobur ← omborda faqat 0 ta qoldi": "Bobur ← на складе осталось только 0", "6 ta · UNIQUE · CHECK": "6 шт. · UNIQUE · CHECK", "BIGINT · state bazada": "BIGINT · state в базе", "Planshet · sotildi 1 / 0": "Planshet · продано 1 / 0", "Katalogni postgresqlga ko'chirib ber, TypeORM ishlat. .env da DATABASE_URL bor.": "Перенеси каталог в postgresql, используй TypeORM. В .env есть DATABASE_URL.", "jarayon 276989: Buyurtma #1 qabul qilindi! · Kolonka stock = 8": "процесс 276989: Заказ #1 принят! · Kolonka stock = 8", "jarayon 277003 (qayta ishga tushdi): Kolonka stock = 10": "процесс 277003 (перезапущен): Kolonka stock = 10", " (15 fayl, shundan package-lock.json 536 qator)": " (15 файлов, из них package-lock.json — 536 строк)", "Seed: 6 ta mahsulot qo'shildi, 0 tasi bazada bor edi.": "Seed: добавлено 6 товаров, 0 уже были в базе.", "Seed: 0 ta mahsulot qo'shildi, 6 tasi bazada bor edi.": "Seed: добавлено 0 товаров, 6 уже были в базе.", "$ node sinov-typeorm.js   # TypeORM": "$ node sinov-typeorm.js   # TypeORM", "# avval SELECT, keyin INSERT — UNIQUE yo'q, 20 urinish × 2 parallel bosish:": "# сначала SELECT, потом INSERT — UNIQUE нет, 20 попыток × 2 параллельных нажатия:", "2 qator chiqqan urinishlar: 19/20": "попыток, где вышло 2 строки: 19/20", "# UNIQUE (user_id, product_id) bor:": "# UNIQUE (user_id, product_id) есть:", "# INSERT … ON CONFLICT … DO UPDATE SET qty = qty + 1 (2 parallel):": "# INSERT … ON CONFLICT … DO UPDATE SET qty = qty + 1 (2 параллельно):", "  // raw = this.ds.query — natija turi any": "  // raw = this.ds.query — тип результата any", "(tsc: xato yo'q)": "(tsc: ошибок нет)", "Jasur (id 111, ADMIN_TELEGRAM_IDS=111): /orders → bot: Bu buyruq faqat admin uchun.": "Jasur (id 111, ADMIN_TELEGRAM_IDS=111): /orders → бот: Эта команда только для админа.", "oldin  · products Klaviatura 8, Kolonka 10 · orders 0 · cart_items 2": "до     · products Klaviatura 8, Kolonka 10 · orders 0 · cart_items 2", "error: error: SINOV: order_items yozilmadi": "error: error: ТЕСТ: order_items не записан", "bot: Buyurtma berilmadi: SINOV: order_items yozilmadi": "бот: Заказ не оформлен: ТЕСТ: order_items не записан", "keyin  · products Klaviatura 8, Kolonka 10 · orders 0 · cart_items 2": "после  · products Klaviatura 8, Kolonka 10 · orders 0 · cart_items 2", "  \u2713 ortiqcha sotilmadi (sotildi/ombor): 1/0  1/0  1/0": "  \u2713 нет лишних продаж (продано/склад): 1/0  1/0  1/0", "\u2713 ortiqcha sotilmadi (sotildi/ombor): 1/0  1/0  1/0": "\u2713 нет лишних продаж (продано/склад): 1/0  1/0  1/0", "  \u2713 ikki marta bir vaqtda bekor — ombor bir marta qaytdi: 0 → 1": "  \u2713 две одновременные отмены — склад вернулся один раз: 0 → 1", "# 5 xaridor, 1 ta Planshet, bir vaqtda checkout — 5 raund": "# 5 покупателей, 1 Planshet, одновременный checkout — 5 раундов", "buzuq (findOneBy → if → save):  sotildi/ombor  1/0  5/0  5/0  5/0  5/0": "сломанный (findOneBy → if → save):  продано/склад  1/0  5/0  5/0  5/0  5/0", "  \u2717 ortiqcha sotilmadi (sotildi/ombor): 4/0  5/0  5/0": "  \u2717 нет лишних продаж (продано/склад): 4/0  5/0  5/0", "tgpg-done (lock: pessimistic_write):  sotildi/ombor  1/0  1/0  1/0  1/0  1/0": "tgpg-done (lock: pessimistic_write):  продано/склад  1/0  1/0  1/0  1/0  1/0", "Aziza: [\u2705 Buyurtma berish]     # 4 ta Planshet, omborda 3 ta": "Aziza: [\u2705 Оформить заказ]     # 4 Planshet, на складе 3", "  bot → Aziza: Buyurtma berilmadi: current transaction is aborted, commands ignored until end of transaction block": "  бот → Aziza: Заказ не оформлен: current transaction is aborted, commands ignored until end of transaction block", "$ npm run smoke        # tgpg-done, birinchi yurish": "$ npm run smoke        # tgpg-done, первый запуск", "  \u2717 ikki marta bekor — ombor bir marta qaytdi: 2": "  \u2717 две отмены — склад вернулся один раз: 2", "$ npm run smoke        # FOR UPDATE qo'shilgach": "$ npm run smoke        # после добавления FOR UPDATE", "NATIJA: 5/5 \u2713": "ИТОГ: 5/5 \u2713"}, "frag": [[" so'm", " сум"]]});

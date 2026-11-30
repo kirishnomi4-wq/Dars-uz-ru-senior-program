@@ -56,7 +56,7 @@ function Flow15() {
       <div className="st off"><h6>{t("Omborni kamaytirish", "Уменьшение склада")}</h6><div className="zm">UPDATE products SET stock = stock - $1</div><span className="z-tag g">{t("chaqirilmadi · ombor 1 qoldi", "не вызван · на складе осталось 1")}</span><div className="ln">{t("service 42-satr", "service строка 42")}</div></div>
     </div>
     <div className="as">
-      <div className="a"><b>{t("1-qism · xato chiqdi", "Часть 1 · ошибка вышла")}</b><div className="zm">await expect(service.place(user, cart)){'\n'}.rejects.toThrow('Kolonka: omborda faqat 1 ta qoldi')</div><small>{t("«Tekshiruv» qutisini tekshiradi", "проверяет блок «Проверка»")}</small></div>
+      <div className="a"><b>{t("1-qism · xato chiqdi", "Часть 1 · ошибка вышла")}</b><div className="zm">await expect(service.place(user, cart)){'\n'}{t(".rejects.toThrow('Kolonka: omborda faqat 1 ta qoldi')", ".rejects.toThrow('Kolonka: на складе осталось только 1')")}</div><small>{t("«Tekshiruv» qutisini tekshiradi", "проверяет блок «Проверка»")}</small></div>
       <div className="a"><b>{t("2-qism · keyingi qadam bo'lmadi", "Часть 2 · следующий шаг не случился")}</b><div className="zm">expect(manager.query){'\n'}.not.toHaveBeenCalled()</div><small>{t("«Omborni kamaytirish» qutisini tekshiradi", "проверяет блок «Уменьшение склада»")}</small></div>
     </div>
   </div>;
@@ -93,7 +93,7 @@ function Scene16({ b }) {
   const act = useAct(b);
   const v = beat === 0 ? (act.hit ? 'break' : 'act') : seg.v;
   const broken = v !== 'act' && v !== 'ok';
-  const res = v === 'act' || v === 'break' ? (v === 'break' ? ['?', ''] : null) : v === 'four' ? ['npm test -- order.service → 4 passed ' + t('(sezilmadi)', '(не заметили)'), 'ok'] : v === 'five' ? ['5-test → 1 failed: Kolonka: omborda faqat 2 ta qoldi', 'bad'] : ['5 passed', 'ok'];
+  const res = v === 'act' || v === 'break' ? (v === 'break' ? ['?', ''] : null) : v === 'four' ? ['npm test -- order.service → 4 passed ' + t('(sezilmadi)', '(не заметили)'), 'ok'] : v === 'five' ? [t('5-test → 1 failed: Kolonka: omborda faqat 2 ta qoldi', '5-й тест → 1 failed: Kolonka: на складе осталось только 2'), 'bad'] : ['5 passed', 'ok'];
   const mini = <N1Mini><FlowMini tag={t("Chegara: omborda 2 ta, savatda 2 ta", 'Граница: на складе 2, в корзине 2')}
     boxes={[[t('mock: stock 2', 'mock: stock 2'), t('savatda: 2 ta', 'в корзине: 2'), ''], [broken ? 'p.stock <= c.qty' : 'p.stock < c.qty', t('36-satr', 'строка 36'), broken ? 'bad' : v === 'ok' ? 'ok' : ''], [t('buyurtma', 'заказ'), v === 'five' ? t("rad: «faqat 2 ta qoldi»", 'отказ: «осталось только 2»') : v === 'act' || v === 'ok' ? t('qabul · 100 000', 'принят · 100 000') : '?', v === 'five' ? 'bad' : '']]}
     res={res} pins={beat === 3 ? { 1: 1, 2: 2 } : {}} /></N1Mini>;
@@ -115,7 +115,7 @@ function Scene16({ b }) {
 const P17 = mkPractice(17, [[], [0, 1], [2, 3], []], {
   code: [
     { step: 0, file: F.ors, lines: kod('SPEC_ORDER_05', {}, 1, 31), copy: false },
-    { step: 1, file: F.ors, lines: kod('SPEC_ORDER_05', {}, 33, 68), copy: false },
+    { step: 1, file: F.ors, lines: aslN(kod('SPEC_ORDER_05', {}, 33, 68), [36, 41, 52]), copy: false },
     { step: 2, file: F.ors, lines: kod('SPEC_ORDER_10', {}, 69, 79), copy: false },
   ],
 });
@@ -137,7 +137,7 @@ function Two18() {
   return <div className="z">
     <div className="z-card">
       <p className="z-h">{t("Bot handler'i — order.service.spec.ts", "Handler бота — order.service.spec.ts")}</p>
-      {row(<><span className="zm">place(user, cart)</span><span className="z-mut">{t("Kolonka × 2, omborda 1", "Kolonka × 2, на складе 1")}</span></>, 'OrderService.place', t("manager — mock", "manager — mock"), <span className="zm">throw 'Kolonka: omborda faqat 1 ta qoldi'</span>, '.rejects.toThrow(…)')}
+      {row(<><span className="zm">place(user, cart)</span><span className="z-mut">{t("Kolonka × 2, omborda 1", "Kolonka × 2, на складе 1")}</span></>, 'OrderService.place', t("manager — mock", "manager — mock"), <span className="zm">{t("throw 'Kolonka: omborda faqat 1 ta qoldi'", "throw 'Kolonka: на складе осталось только 1'")}</span>, '.rejects.toThrow(…)')}
     </div>
     <div className="z-card">
       <p className="z-h">{t("Sayt route'i — app.controller.spec.ts · supertest · Tests: 2 passed", "Route сайта — app.controller.spec.ts · supertest · Tests: 2 passed")}</p>
@@ -215,7 +215,7 @@ function Screen20(p) {
       </tbody></table></div>}
     {seg.v === 'snip' && <div className="pg-two">
       <CodePanel file={t("1-AI · 1-topshiriq · telegram.service.phone.spec.ts · rad ro'yxati", "1-й AI · 1-е задание · telegram.service.phone.spec.ts · список отказов")} lines={kod('AI1_TEL', { 90: 'p' })} focus={['p']} />
-      <CodePanel file={t("2-AI · 1-topshiriq · telegram.service.spec.ts · «rad etiladi»", "2-й AI · 1-е задание · telegram.service.spec.ts · «rad etiladi»")} lines={AI2_P1_PROBEL} focus={['p']} />
+      <CodePanel file={t("2-AI · 1-topshiriq · telegram.service.spec.ts · «rad etiladi»", "2-й AI · 1-е задание · telegram.service.spec.ts · «отклоняется»")} lines={AI2_P1_PROBEL} focus={['p']} />
     </div>}
     {seg.sum && <div className="mk-rule">{t(<>Topshiriqni <b>dars tilida</b> bering — tuzilish to'g'ri bo'ladi. <b>Qoidani</b> (probelli raqam qabul qilinadimi) siz aytasiz; «hammasi yashil» — hali <b>tekshiruv emas</b>.</>, <>Давайте задание <b>на языке урока</b> — структура будет верной. <b>Правило</b> (принимать ли номер с пробелами) задаёте вы; «всё зелёное» — ещё <b>не проверка</b>.</>)}</div>}
   </>} />;
@@ -230,7 +230,7 @@ function Screen21(p) {
     {!seg.seal && <div className="mk-light" style={{ padding: 12 }}><div className="mk-tag">{t("Nechta test qizardi (0 — buzilish sezilmadi) · ", "Сколько тестов покраснело (0 — поломка не замечена) · ")}<code>jest2v2-mutatsiya.sh</code></div><MutTable rows={seg.rows} />{(seg.all || seg.sum) && <div className="mk-pair" style={{ marginTop: 6 }}>{t("2-topshiriq (Jest tilida): 1-AI 23 test · 2-AI 23 test — beshala buzishda bittadan qizardi", "2-е задание (на языке Jest): 1-й AI 23 теста · 2-й AI 23 теста — на всех пяти поломках покраснело по одному")} · <code>p2/mutatsiya-p2.txt</code></div>}</div>}
     {seg.seal && <div style={{ display: 'grid', gap: 8 }}>
       <div className="mk-tag" style={{ margin: 0 }}>{t("Oltinchi «buzilish» — buzib bo'lmaydi: AI hozirgi xulqni muhrlagan", "Шестую «поломку» — не сломать: AI запечатал текущее поведение")}</div>
-      <CodePanel file={t("1-AI · telegram.service.phone.spec.ts · «rad etiladi» ro'yxatida", '1-й AI · telegram.service.phone.spec.ts · в списке «rad etiladi»')} lines={kod('AI1_TEL', { 90: 'p' }, 88, 92)} focus={['p']} />
+      <CodePanel file={t("1-AI · telegram.service.phone.spec.ts · «rad etiladi» ro'yxatida", '1-й AI · telegram.service.phone.spec.ts · в списке «отклоняется»')} lines={kod('AI1_TEL', { 90: 'p' }, 88, 92)} focus={['p']} />
       <CodePanel file={t("phone.ts · 6-ekrandagi tuzatish", "phone.ts · исправление с экрана 6")} lines={kod('PHONE_NEW', { 4: 'f' }, 3, 4)} focus={['f']} />
       <div className="n2-warn">{t(<>Tuzatishdan keyin AI testi <b>qizaradi</b>: u qoidani emas, kod hozir qanday ishlashini qo'riqlayapti. Mijoz odatini AI bilmaydi.</>, <>После исправления тест от AI <b>краснеет</b>: он охраняет не правило, а то, как код работает сейчас. О привычке клиента AI не знает.</>)}</div>
     </div>}
@@ -241,8 +241,9 @@ function Screen21(p) {
 // ============================================================
 //  22 · Amaliyot 3 — AI test yozadi, siz buzib tekshirasiz (prompt — MD 22-ekrandan aynan, setStatus 66–87)
 // ============================================================
-const PROMPT22 = KOD.PROMPT2.split('. ').map((s, i, a) => ({ h: escH(s + (i < a.length - 1 ? '.' : '')) }));
+// F-1127-30: RU — har gap lug'atdan (ruHl); nusxa ham ruscha bo'lsin deb ScreenP22 render paytida hRu qiladi (AI'ga prompt — ruscha)
+const PROMPT22 = KOD.PROMPT2.split('. ').map((s, i, a) => { const x = s + (i < a.length - 1 ? '.' : ''); return { h: ruHl(escH, x, escH(x)) }; });
 const P22 = mkPractice(22, [[], [0, 1], [2, 3], []], {
-  code: [{ step: 0, file: 'prompt.txt', lines: PROMPT22 }, { step: 2, file: F.ord, lines: kod('ORDER_SETSTATUS'), copy: false }],
+  code: [{ step: 0, file: 'prompt.txt', lines: PROMPT22 }, { step: 2, file: F.ord, lines: aslN(kod('ORDER_SETSTATUS'), [74, 76]), copy: false }],
 });
-function ScreenP22(p) { return <Practice p={p} S={P22.S} steps={P22.steps} trouble={P22.trouble} proof={P22.proof} code={P22.code} tree={['prompt.txt', F.ord, F.ors]} />; }
+function ScreenP22(p) { return <Practice p={p} S={P22.S} steps={P22.steps} trouble={P22.trouble} proof={P22.proof} code={P22.code.map((c) => (c.file === 'prompt.txt' ? { ...c, lines: c.lines.map((l) => ({ ...l, h: hRu(l.h) })) } : c))} tree={['prompt.txt', F.ord, F.ors]} />; }

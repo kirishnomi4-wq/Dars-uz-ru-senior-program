@@ -6,7 +6,7 @@
 //  Uslub: «Вы», mentor imtihoni — dasturlash atamalari inglizcha (Controller, Service, route, dependency…);
 //  ovoz matnida kod va belgilar o'qilmaydi (fayl nomi «app controller ts»), raqam raqam bilan (TTS o'qiydi).
 // ============================================================
-ru(HELP_ROW, ['Ничего не подошло', 'Скриншот и текст ошибки отправьте в Telegram-группу курса для менторов; урок не останавливайте, переходите к следующему экрану']);
+// HELP_ROW ruschasi — dvigatelda (F-1127-30: hamma darsda bir xil, render paytida t())
 
 // --- 03 · S1–S5b, Практика 1 ---
 ru(S1, {

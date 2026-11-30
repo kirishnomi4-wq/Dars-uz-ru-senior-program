@@ -14,7 +14,7 @@ import { useAudio, useSfx, useNextLessonAccess } from '@lesson/runtime';
 const UZ = "[O'zbekcha tallaffuz] ";
 const RU_MARK = '[Русское произношение] ';
 
-// UZ-RU (F-1030-38). Ikki yo'l:
+// UZ-RU (F-1030-38). Uch yo'l:
 // 1) t(uz, ru) — sahna va dvigateldagi yozuv uchun; faqat render ichida chaqiriladi (modul darajasida EMAS).
 // 2) Ekran ma'lumotlari (S, kod satrlari, qadamlar, uyga vazifa) o'zbekcha holicha qoladi; ruschasi parts/08-ru.jsx da
 //    ru(obj, {…}) bilan ro'yxatga olinadi. setLang('ru') ildizda bir marta ishlaydi: o'zbekcha nusxa saqlanadi va
@@ -26,6 +26,36 @@ const t = (uz, ru) => (LANG === 'ru' && ru != null ? ru : uz);
 const RU_OF = new Map();
 const UZ_OF = new Map();
 const ru = (obj, tr) => { RU_OF.set(obj, tr); return obj; };
+// 3) F-1127-30 (M24.3): kod oynasi, terminal va dastur yozuvlari (bot, panel, xato matni) — satr-lug'at. Dars o'z lug'atini
+//    09-ru.gen.jsx da ruKod({ line: {uz: ru}, frag: [[uz, ru]] }) bilan beradi (manba ru/kod/<dars>.json).
+//    ruT(s) — ruscha satr yoki null: butun satr aniq → vaqt belgisisiz (12:34:56[.789] …) → satr ichidagi bo'laklar (uzunidan qisqasiga).
+//    ruL(s) — render paytida (JSX matni). Highlighter o'z HTML'ini manbasi bilan ruHl(fn, src, h) orqali qayd qiladi; html()
+//    render paytida (LANG = ru) ruschasini hisoblaydi (hRu) — modul darajasida hisoblangan kod/terminal satrlari ham almashadi.
+//    Ma'lumot o'zbekcha qoladi: regex, kalit, satr raqami unga qarab ishlaydi.
+const RU_LINE = new Map();
+let RU_FRAG = [];
+const RU_SRC = new Map();
+const RU_HTML = new Map();
+function ruKod(dict) {
+  Object.keys(dict.line || {}).forEach((k) => { RU_LINE.set(k, dict.line[k]); });
+  RU_FRAG = RU_FRAG.concat(dict.frag || []).sort((a, b) => b[0].length - a[0].length);
+  RU_HTML.clear();
+}
+function ruT(s) {
+  if (typeof s !== 'string' || !s) return null;
+  if (RU_LINE.has(s)) return RU_LINE.get(s);
+  const m = /^(\d\d:\d\d:\d\d(?:\.\d+)? )(.*)$/.exec(s);
+  if (m && RU_LINE.has(m[2])) return m[1] + RU_LINE.get(m[2]);
+  const o = RU_FRAG.reduce((a, p) => (a.indexOf(p[0]) >= 0 ? a.split(p[0]).join(p[1]) : a), s);
+  return o !== s ? o : null;
+}
+function ruL(s) { if (LANG !== 'ru') return s; const r = ruT(s); return r == null ? s : r; }
+function ruHl(fn, src, h) { if (typeof h === 'string') RU_SRC.set(h, [fn, src]); return h; }
+function hRu(h) {
+  if (LANG !== 'ru' || typeof h !== 'string' || !RU_SRC.has(h)) return h;
+  if (!RU_HTML.has(h)) { const [fn, src] = RU_SRC.get(h); const r = ruT(src); RU_HTML.set(h, r != null && r !== src ? fn(r) : h); }
+  return RU_HTML.get(h);
+}
 const isPlain = (x) => x && typeof x === 'object' && !React.isValidElement(x);
 const snap = (x) => (Array.isArray(x) ? x.map(snap) : isPlain(x) ? Object.keys(x).reduce((o, k) => { o[k] = snap(x[k]); return o; }, {}) : x); // reduce — .oz.jsx Chrome 70 ga mos
 function ruMerge(b, r) {
@@ -383,7 +413,7 @@ function useCss() {
 // ============================================================
 //  DVIGATEL — segment-qadam, sahna qobig'i, umumiy komponentlar
 // ============================================================
-const html = (s) => ({ __html: s });
+const html = (s) => ({ __html: hRu(s) }); // F-1127-30: RU da highlighter HTML ruschasi (RU_HTML)
 // F-1102-22 (M40): chap panel gapining uzunligi — CSS `.mk-key[data-len]` shu bilan o'lchamni moslaydi (teglarsiz belgi soni)
 const lenTag = (s) => {
   if (typeof s !== 'string') return undefined;
@@ -418,7 +448,8 @@ const voice = (t) => {
   EN_PHRASES.forEach((re) => { out = out.replace(re, (m) => { keep.push(m); return `\u0000${keep.length - 1}\u0000`; }); });
   return (LANG === 'ru' ? RU_MARK : UZ) + out.replace(/\u0000(\d+)\u0000/g, (_, i) => `[English pronunciation] ${keep[i]} [end]`);
 };
-const HELP_ROW = ['Hech biri emas', "Skrinshot + xato matnini mentor-kurs Telegram guruhiga yuboring; darsni to'xtatmang, keyingi ekranga o'ting"];
+// F-1127-30: render paytida (t modul darajasida RU'da o'zbekcha qolardi)
+const HELP_ROW = () => [t('Hech biri emas', 'Ничего не подошло'), t("Skrinshot + xato matnini mentor-kurs Telegram guruhiga yuboring; darsni to'xtatmang, keyingi ekranga o'ting", 'Скриншот и текст ошибки отправьте в Telegram-группу курса для менторов; урок не останавливайте, переходите к следующему экрану')];
 const vis = (at, beat) => at == null || at <= beat;
 
 // useAudio(segments) → currentId. Qadam faqat oldinga o'sadi. `ask` segmenti: ovoz savol beradi va
@@ -581,7 +612,7 @@ function CodePanel({ file, lines, beat = 99, focus = [], numbers = true, style, 
           const hl = anyFocus && l.id && focus.includes(l.id);
           const mk = marks[i] || '';
           const cls = `mk-ln${v ? ' in' : ''}${hl ? ' hl' : (anyFocus && v && !l.keep ? ' dim' : '')}${l.gone ? ' gone' : ''}${l.neu ? ' new' : ''}${onLine ? ' clk' : ''}${mk ? ' ' + mk : ''}`;
-          return <div key={i} className={cls} data-at={l.at} onClick={onLine ? () => onLine(i, l) : undefined}>{numbers && <span className="n">{l.n != null ? l.n : i + 1}</span>}<span dangerouslySetInnerHTML={html(l.h)} /></div>;
+          return <div key={i} className={cls} data-at={l.at} onClick={onLine ? () => onLine(i, l) : undefined}>{numbers && <span className="n">{l.n != null ? l.n : i + 1}</span>}<span dangerouslySetInnerHTML={l.asl ? { __html: l.h } : html(l.h)} /></div>;
         })}
       </div>
     </div>
@@ -782,7 +813,9 @@ function CopyBtn({ text }) {
   const [ok, setOk] = useState(false);
   return <button className="mk-copy" onClick={() => { try { navigator.clipboard.writeText(text); setOk(true); setTimeout(() => setOk(false), 1200); } catch (e) {} }}>{ok ? t('nusxalandi', 'скопировано') : t('nusxalash', 'копировать')}</button>;
 }
-const plain = (lines) => lines.map((l) => l.h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\\`/g, '`').replace(/\\\$/g, '$')).join('\n');
+// F-1127-30: RU da ruscha nusxa — hRu bosilgan paytda LANG ga qarab (o'zbekchada o'zgarmaydi). `asl: true` qator —
+// mentor haqiqiy loyihaga yozadigan qiymat (test kutgan so'm, tugma matni): ekranda ham, nusxada ham asl holida (CodePanel bilan bir xil)
+const plain = (lines) => lines.map((l) => (l.asl ? l.h : hRu(l.h)).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\\`/g, '`').replace(/\\\$/g, '$')).join('\n');
 // «Boshqacha chiqdimi?» oynasi (F-1102-12): sahifa ustida, orqa fon xiralashadi; ✕ / tashqarini bosish / Esc — yopadi
 function TroubleModal({ rows, onClose }) {
   useEffect(() => {
@@ -810,15 +843,16 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
   const { seg, beat } = b;
   const [checked, setChecked] = useState(p.stored && p.stored.checked ? p.stored.checked : []);
   const [proofVal, setProofVal] = useState(p.stored && p.stored.proof ? p.stored.proof : '');
-  const [openFile, setOpenFile] = useState(null);
+  // F-1127-30 (3A): ochiq namuna — fayl va qadam; bitta faylga bir necha qadam namunasi tushsa, har tugma o'z qadamini ochadi
+  const [open, setOpen] = useState(null);
   const [tOpen, setTOpen] = useState(false); // F-1031-03: «Boshqacha chiqdimi?» jadvali yopiq, bosilganda ochiladi
   const proofOk = !proof || proof.check(proofVal.trim());
   const report = (n, pv) => p.onAnswer({ type: 'practice', checked: n, proof: pv, proofOk: !proof || proof.check(pv.trim()), done: n.length === steps.length && (!proof || proof.check(pv.trim())) });
   const toggle = (i) => { const n = checked.includes(i) ? checked.filter((x) => x !== i) : [...checked, i]; setChecked(n); report(n, proofVal); };
   const onProof = (v) => { setProofVal(v); report(checked, v); };
   const allDone = checked.length === steps.length && proofOk;
-  const rows = trouble ? [...trouble, HELP_ROW] : [HELP_ROW];
-  const cur = code && openFile ? code.find((c) => c.file === openFile) : null;
+  const rows = trouble ? [...trouble, HELP_ROW()] : [HELP_ROW()];
+  const cur = code && open ? ((open.step != null && code.find((c) => c.step === open.step)) || code.find((c) => c.file === open.file)) : null;
   return (
     <Stage kicker={S.kicker} idx={p.idx} total={p.total} audio={b.audio} onBack={p.onBack} onNext={p.onNext} onRestart={p.onRestart} nextReady={b.done && allDone} nextDisabled={!(b.done && allDone)} lockHint={!allDone ? (proof ? t("Katakchalar va isbotni to'ldiring", 'Отметьте пункты и заполните подтверждение') : t('Katakchalarni belgilang', 'Отметьте пункты')) : t("Ustoz gapirib bo'lgach ochiladi", 'Откроется, когда учитель договорит')}>
       <div className="mk-body">
@@ -839,11 +873,11 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
           {cur ? (<>
             {/* F-1031-05: qaytish tugmasi oynadan tashqarida, katta — kod ko'rilgach qadamlarga qaytish ko'rinib tursin */}
             <div className="mk-codebar">
-              <button className="mk-btn" onClick={() => setOpenFile(null)}>{t('← Qadamlarga qaytish', '← Назад к шагам')}</button>
+              <button className="mk-btn" onClick={() => setOpen(null)}>{t('← Qadamlarga qaytish', '← Назад к шагам')}</button>
               <span className="what">{cur.copy === false ? t('Kod namunasi', 'Образец кода') : t('Kod', 'Код')} · <b>{baseName(cur.file)}</b></span>
               <span className="end">{cur.copy === false ? <span className="mk-tag" style={{ margin: 0, color: T.accent }}>{t("namuna — o'zingiz yozing, nusxalash yo'q", 'образец — напишите сами, без копирования')}</span> : <CopyBtn text={plain(cur.lines)} />}</span>
             </div>
-            <Ide files={tree || code.map((c) => c.file)} clickable={code.map((c) => c.file)} active={cur.file} onOpen={setOpenFile}>
+            <Ide files={tree || code.map((c) => c.file)} clickable={code.map((c) => c.file)} active={cur.file} onOpen={(f) => setOpen({ file: f })}>
               <CodePanel file={cur.file} lines={cur.lines} style={{ fontSize: 12.5 }} />
             </Ide>
           </>) : (<>
@@ -857,7 +891,7 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
                     {s.cmds.map((cm) => <div key={cm} className="cmd"><code>{cm}</code><CopyBtn text={cm} /></div>)}
                     {/* 04.11: «Kodni ochish» va «Kutilgan» bitta qatorda (sig'masa o'tadi) — 1280×720 da qadamlar sig'sin */}
                     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 12px', margin: c ? '4px 0 2px' : 0 }}>
-                      {c && <button className="mk-btn soft sm" style={{ borderColor: T.ink, color: T.ink }} onClick={() => setOpenFile(c.file)}>{t('Kodni ochish', 'Открыть код')} · {baseName(c.file)}{c.copy === false ? t(' (namuna)', ' (образец)') : ''}</button>}
+                      {c && <button className="mk-btn soft sm" style={{ borderColor: T.ink, color: T.ink }} onClick={() => setOpen({ file: c.file, step: c.step })}>{t('Kodni ochish', 'Открыть код')} · {baseName(c.file)}{c.copy === false ? t(' (namuna)', ' (образец)') : ''}</button>}
                       <div className="exp">{t('Kutilgan:', 'Ожидается:')} {s.exp}</div>
                     </div>
                   </div>
@@ -1207,7 +1241,7 @@ function BotMap({ loc = {}, restart, on, chat, clients = 1, tx, note = {}, ops =
   const dbChip = (d, i) => box(d[0], 506, 152 + i * 35, 222, 32, BM.pg, <div style={{ display: 'flex', alignItems: 'center', gap: 6, height: 20, whiteSpace: 'nowrap' }}>
     <span style={{ font: `700 11.5px ${MONO}`, color: BM.pg }}>{d[3]}</span>
     {ops[d[0]] ? <span style={{ font: `700 9.5px/1.4 ${MONO}`, color: '#fff', background: ops[d[0]] === 'DELETE' ? T.yellow : ops[d[0]] === 'INSERT' ? T.green : T.accent, borderRadius: 4, padding: '0 4px' }}>{ops[d[0]]}</span> : null}
-    <span style={{ marginLeft: 'auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', font: `500 10px/15px ${MONO}`, color: T.ink2, paddingRight: badge[d[0]] != null ? 18 : 0 }}>{note[d[0]] || d[4]}</span>{badgeEl(d[0])}
+    <span style={{ marginLeft: 'auto', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', font: `500 10px/15px ${MONO}`, color: T.ink2, paddingRight: badge[d[0]] != null ? 18 : 0 }}>{ruL(note[d[0]]) || d[4]}</span>{badgeEl(d[0])}
   </div>, { padding: '4px 8px' });
   const memLit = memItems.some((d) => lit(d[0])) && memItems.length > 0;
   const dbLit = dbItems.some((d) => lit(d[0])) && dbItems.length > 0;
@@ -1219,8 +1253,8 @@ function BotMap({ loc = {}, restart, on, chat, clients = 1, tx, note = {}, ops =
     <div className="n1-abs n1-st" data-st={st('phone') === 'dim' ? 'dim' : undefined} style={{ left: 20, top: 40, width: 176, height: 196, borderRadius: 14, border: `2px solid ${st('phone') === 'hl' ? BM.tg : T.line}`, background: BM.tgBg, overflow: 'hidden' }}>
       <div style={{ height: 30, background: BM.tg, color: '#fff', font: `700 12px/30px ${SANS}`, padding: '0 10px', whiteSpace: 'nowrap' }}>Telegram · OrderBot</div>
       {chat && <div style={{ padding: 8, display: 'flex', flexDirection: 'column', gap: 6 }}>
-        {chat[0] && <div style={{ alignSelf: 'flex-end', maxWidth: 150, background: '#EFFDDE', borderRadius: '10px 10px 2px 10px', padding: '4px 8px', font: `500 10.5px/1.35 ${SANS}`, color: T.ink, overflowWrap: 'anywhere' }}>{chat[0]}</div>}
-        {chat[1] && <div style={{ alignSelf: 'flex-start', maxWidth: 160, background: T.paper, border: `1.5px solid ${chat[2] === 'bad' ? '#F2A9A9' : chat[2] === 'ok' ? '#BFE3D0' : 'transparent'}`, borderRadius: '10px 10px 10px 2px', padding: '4px 8px', font: `500 10.5px/1.35 ${SANS}`, color: chat[2] === 'bad' ? '#B91C1C' : T.ink, overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 6, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{chat[1]}</div>}
+        {chat[0] && <div style={{ alignSelf: 'flex-end', maxWidth: 150, background: '#EFFDDE', borderRadius: '10px 10px 2px 10px', padding: '4px 8px', font: `500 10.5px/1.35 ${SANS}`, color: T.ink, overflowWrap: 'anywhere' }}>{ruL(chat[0])}</div>}
+        {chat[1] && <div style={{ alignSelf: 'flex-start', maxWidth: 160, background: T.paper, border: `1.5px solid ${chat[2] === 'bad' ? '#F2A9A9' : chat[2] === 'ok' ? '#BFE3D0' : 'transparent'}`, borderRadius: '10px 10px 10px 2px', padding: '4px 8px', font: `500 10.5px/1.35 ${SANS}`, color: chat[2] === 'bad' ? '#B91C1C' : T.ink, overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 6, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{ruL(chat[1])}</div>}
       </div>}
     </div>
     {clients > 1 && <span className="n1-abs" style={{ left: 120, top: 18, background: T.accent, color: '#fff', font: `700 11px/1 ${SANS}`, borderRadius: 9, padding: '4px 8px', whiteSpace: 'nowrap' }}>×{clients} {t('mijoz', 'клиентов')}</span>}
@@ -1248,9 +1282,9 @@ function BotMap({ loc = {}, restart, on, chat, clients = 1, tx, note = {}, ops =
       <div className="n1-abs" style={{ left: 20, top: 250, width: 448, height: 46, borderRadius: 12, border: `2px solid ${BM.jest}`, background: T.paper, display: 'flex', alignItems: 'center', gap: 8, padding: '0 10px', whiteSpace: 'nowrap', overflow: 'hidden' }}>
         <b style={{ font: `700 13px ${SANS}`, color: BM.jest, flex: 'none' }}>{jest.name || 'Jest'}</b>
         {!jest.steps && (jest.files || []).length < 2 && <span style={{ font: `500 10.5px ${MONO}`, color: T.ink3, flex: 'none' }}>{jest.cmd || 'npm test'}</span>}
-        {(jest.steps || []).map(([n, st], i) => <span key={'s' + i} style={{ font: `600 10px/1 ${MONO}`, color: st === 'bad' ? '#B91C1C' : st === 'skip' ? T.ink3 : T.ink, background: st === 'bad' ? '#FEF2F2' : st === 'ok' ? '#E3F5EC' : T.paper, border: `1px ${st === 'skip' ? 'dashed' : 'solid'} ${st === 'bad' ? '#F2A9A9' : st === 'ok' ? '#BFE3D0' : T.line}`, borderRadius: 6, padding: '4px 5px', whiteSpace: 'nowrap', flex: 'none' }}>{st === 'ok' ? '✓ ' : st === 'bad' ? '✕ ' : ''}{n}</span>)}
+        {(jest.steps || []).map(([n0, st], i) => { const n = ruL(n0); return <span key={'s' + i} style={{ font: `600 10px/1 ${MONO}`, color: st === 'bad' ? '#B91C1C' : st === 'skip' ? T.ink3 : T.ink, background: st === 'bad' ? '#FEF2F2' : st === 'ok' ? '#E3F5EC' : T.paper, border: `1px ${st === 'skip' ? 'dashed' : 'solid'} ${st === 'bad' ? '#F2A9A9' : st === 'ok' ? '#BFE3D0' : T.line}`, borderRadius: 6, padding: '4px 5px', whiteSpace: 'nowrap', flex: 'none' }}>{st === 'ok' ? '✓ ' : st === 'bad' ? '✕ ' : ''}{n}</span>; })}
         {(jest.files || []).map((f) => <span key={f} style={{ font: `600 10px/1 ${MONO}`, color: T.ink, background: '#F6F7F9', border: `1px solid ${T.line}`, borderRadius: 6, padding: '4px 6px', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis' }}>{f}</span>)}
-        <span style={{ marginLeft: 'auto', flex: 'none', font: `700 11px/1 ${MONO}`, color: '#fff', background: jest.res === 'pass' ? T.green : jest.res === 'fail' ? '#DC2626' : T.ink3, borderRadius: 6, padding: '5px 7px' }}>{jest.badge || ((jest.res === 'pass' ? 'PASS' : jest.res === 'fail' ? 'FAIL' : '?') + (jest.txt ? ' · ' + jest.txt : ''))}</span>
+        <span style={{ marginLeft: 'auto', flex: 'none', font: `700 11px/1 ${MONO}`, color: '#fff', background: jest.res === 'pass' ? T.green : jest.res === 'fail' ? '#DC2626' : T.ink3, borderRadius: 6, padding: '5px 7px' }}>{ruL(jest.badge) || ((jest.res === 'pass' ? 'PASS' : jest.res === 'fail' ? 'FAIL' : '?') + (jest.txt ? ' · ' + jest.txt : ''))}</span>
       </div>
       <svg className="n1-svg" width={W} height={H} viewBox={`0 0 ${W} ${H}`}><path d="M345 250 L 345 240" fill="none" stroke={BM.jest} strokeWidth="2" strokeDasharray="3 3" /></svg>
     </>}
@@ -4849,7 +4883,9 @@ EN_PHRASES.unshift(/Received function did not throw/g, /Cannot GET/g, /Expected 
 // Kod rang beruvchi (Jest-1 dan). Matn — KOD (03b-kod.gen.jsx), HTML'siz.
 const escH = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const TS_KW = /^(import|from|export|class|private|readonly|public|async|await|function|return|const|let|new|if|throw|for|of|true|false|null|undefined|typeof|as|number|string|in|unknown)$/;
-function tsLine(src) {
+// F-1127-30: highlighter o'zbekcha HTML qaytaradi va ruschasini RU_HTML ga yozadi (html() render paytida almashtiradi; lug'at — ru/kod/jest2.json)
+function tsLine(src) { return ruHl(tsH, src, tsH(src)); }
+function tsH(src) {
   const re = /(\/\/.*$|\/\*.*?\*\/)|(`(?:[^`\\]|\\.)*`?|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|(@\w+)|([A-Za-z_$][\w$]*)|(\d+(?:\.\d+)?)/g;
   let out = '', last = 0, m;
   while ((m = re.exec(src))) {
@@ -4865,22 +4901,24 @@ function tsLine(src) {
   return out + escH(src.slice(last));
 }
 // Jest terminali: PASS yashil, FAIL qizil, ✓ / ✕, ● sarlavha, Expected / Received, > satr, Node.js qulashi qizil
-function jestLine(l) {
-  const m = /^(\$ )(.*)$/.exec(l);
+function jestLine(l) { return ruHl((r) => jestH(l, r), l, jestH(l, l)); }
+// rang asl (o'zbekcha) satrdan aniqlanadi, ko'rsatiladigan matn — L (F-1127-30)
+function jestH(l, L) {
+  const m = /^(\$ )(.*)$/.exec(L);
   if (m) return `<span class="p">$ </span><span class="m">${escH(m[2])}</span>`;
-  if (/^PASS /.test(l)) return `<span class="jp">PASS</span>${escH(l.slice(4))}`;
-  if (/^FAIL /.test(l)) return `<span class="jf">FAIL</span>${escH(l.slice(4))}`;
-  if (/^\s*✓/.test(l)) return `<span class="ok">${escH(l)}</span>`;
-  if (/^\s*○/.test(l)) return `<span class="cm">${escH(l)}</span>`;
-  if (/^\s*✕|^\s*●/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/^\s*(Expected|- Expected|Expected substring)/.test(l)) return `<span class="ok">${escH(l)}</span>`;
-  if (/^\s*(Received|\+ Received|Received string|Received message|\+ )/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/^\s*>\s*\d+ \|/.test(l)) return `<span class="wn">${escH(l)}</span>`;
-  if (/No tests found|^Error:|Error \[|JestAssertionError|Cannot find|\[chiqish kodi: 1\]|Node\.js v/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/^Tests:.*failed/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/^Tests:|\[chiqish kodi: 0\]/.test(l)) return `<span class="ok">${escH(l)}</span>`;
-  if (/^\s*(#|at |\(|—)/.test(l)) return `<span class="cm">${escH(l)}</span>`;
-  return escH(l);
+  if (/^PASS /.test(l)) return `<span class="jp">PASS</span>${escH(L.slice(4))}`;
+  if (/^FAIL /.test(l)) return `<span class="jf">FAIL</span>${escH(L.slice(4))}`;
+  if (/^\s*✓/.test(l)) return `<span class="ok">${escH(L)}</span>`;
+  if (/^\s*○/.test(l)) return `<span class="cm">${escH(L)}</span>`;
+  if (/^\s*✕|^\s*●/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/^\s*(Expected|- Expected|Expected substring)/.test(l)) return `<span class="ok">${escH(L)}</span>`;
+  if (/^\s*(Received|\+ Received|Received string|Received message|\+ )/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/^\s*>\s*\d+ \|/.test(l)) return `<span class="wn">${escH(L)}</span>`;
+  if (/No tests found|^Error:|Error \[|JestAssertionError|Cannot find|\[chiqish kodi: 1\]|Node\.js v/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/^Tests:.*failed/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/^Tests:|\[chiqish kodi: 0\]/.test(l)) return `<span class="ok">${escH(L)}</span>`;
+  if (/^\s*(#|at |\(|—)/.test(l)) return `<span class="cm">${escH(L)}</span>`;
+  return escH(L);
 }
 const outLines = (k) => KOD.OUT[k].split('\n').filter((l) => l.trim() !== '');
 const out = (k, a = 1, b, meta = {}) => outLines(k).slice(a - 1, b == null ? undefined : b).map((l, i) => ({ h: jestLine(l), ...(meta[a + i] || {}) }));
@@ -4894,6 +4932,9 @@ const kod = (k, ids = {}, from, to, edit = {}) => KOD[k].lines.filter((l) => (fr
   return [{ ...base, gone: true }, { h: tsLine(edit[l.n]), n: l.n, neu: true, ...(ids[l.n] ? { id: ids[l.n] } : {}) }];
 });
 const rngIds = (a, b, id) => Object.fromEntries(Array.from({ length: b - a + 1 }, (_, i) => [a + i, id]));
+// F-1127-30: amaliyot namunasida haqiqiy dastur chiqishi bilan solishtiriladigan satr (test kutgan so'm, tugma/xabar matni) — asl:
+// dvigatel uni RU da ham ekranda va nusxada o'zbekcha chiqaradi (mentorning OrderBotNest'i o'zbekcha qaytaradi). Izoh va it() nomi — ruscha.
+const aslN = (lines, ns) => lines.map((l) => (ns.includes(l.n) ? { ...l, asl: true } : l));
 const Code = ({ k, ids, from, to, edit, focus, beat, files, active, fresh, style, title }) => <Ide files={compact(files || FILES(F.ph, F.phs, F.ors, F.apps), active || KOD[k].file)} active={active || KOD[k].file} fresh={fresh} style={style}>
   <CodePanel file={title || baseName(KOD[k].file)} lines={kod(k, ids, from, to, edit)} focus={focus} beat={beat} />
 </Ide>;
@@ -4901,7 +4942,7 @@ const Code = ({ k, ids, from, to, edit, focus, beat, files, active, fresh, style
 function AiReply({ who, prompt, said, diff, hl, tag = t('namuna — sizning AI\'ingiz boshqacha yozadi', "образец — ваш AI напишет иначе") }) {
   return <div className={`ai-card${hl ? ' hl' : ''}`}>
     <div className="bar"><span className="lg">AI</span><span className="tt">{who}</span><span className="tg">{tag}</span></div>
-    {prompt && <pre className="pr">{prompt}</pre>}
+    {prompt && <pre className="pr">{ruL(prompt)}</pre>}
     {said && <div className="sd">{said}</div>}
     {diff && <pre className="df">{diff}</pre>}
   </div>;
@@ -4912,7 +4953,8 @@ const mkPractice = (n, hls, extra = {}) => {
   const m = MDT[n]; const pr = m.proof;
   return {
     S: mkS(n, hls.map((hl) => ({ hl })), { tableAt: 3 }), steps: m.steps, trouble: m.trouble,
-    proof: { label: pr.label, placeholder: pr.placeholder, check: (v) => new RegExp(pr.re, pr.flags).test(v), wrong: pr.wrong }, ...extra,
+    // F-1127-30: shablon tekshiruv paytida MDT dan o'qiladi — RU (ru-qur: proof.re) ruscha test nomini ham qabul qiladi; UZ da o'sha shablon. re/flags — ru(P.proof) tekshiruvi (ruCheck) uchun
+    proof: { label: pr.label, placeholder: pr.placeholder, re: pr.re, flags: pr.flags, check: (v) => { const q = MDT[n].proof || pr; return new RegExp(q.re, q.flags).test(v); }, wrong: pr.wrong }, ...extra,
   };
 };
 const Demak = (n) => <span dangerouslySetInnerHTML={html(MDT[n].demak)} />;
@@ -5143,7 +5185,7 @@ function Each5() {
       <table className="z-tbl j2-5"><tbody>
         <tr><th>{t("kirish", "ввод")}</th><th>{t("test nomi", "имя теста")}</th><th className="c">{t("kutilgan", "ожидалось")}</th><th className="c">isPhone</th><th className="c">test</th></tr>
         {ROWS5.map((r, i) => r[0] === 'g' ? <tr key={i} className="grp"><td colSpan={5}>{t(r[1], r[2])}</td></tr>
-          : <tr key={i} className={r[5] ? '' : 'bad'}><td>{r[1]}</td><td>{r[2]}</td><td className="c">{r[3]}</td><td className="c">{r[5] ? r[4] : <b>{r[4]}</b>}</td><td className={'c ' + (r[5] ? 'p' : 'f')}>{r[5] ? '✓' : '✕'}</td></tr>)}
+          : <tr key={i} className={r[5] ? '' : 'bad'}><td>{r[1]}</td><td>{ruL(r[2])}</td><td className="c">{r[3]}</td><td className="c">{r[5] ? r[4] : <b>{r[4]}</b>}</td><td className={'c ' + (r[5] ? 'p' : 'f')}>{r[5] ? '✓' : '✕'}</td></tr>)}
       </tbody></table>
       <span className="z-mut">Tests: 1 failed, 6 passed, 7 total</span>
     </div>
@@ -5222,8 +5264,8 @@ function Flow8({ hl }) {
     <div className="fl-grid">
       <div className="fl-box" style={{ '--c': T.blue }}><small>place(user, cart)</small><b>{t("funksiya chaqirildi", "функция вызвана")}</b></div>
       <div className="fl-tests">
-        <div className="fl-row"><span className="fl-ar">→</span><div className={`fl-box${hl === 'sync' ? ' hl' : ''}`} style={{ '--c': JC.err }}><small>{t("25–26-satr · darhol, funksiyaning o'zida", "строки 25–26 · сразу, в самой функции")}</small><b>throw «Telefon raqami yo'q» · «Savat bo'sh»</b></div><div className="fl-v bad">{t("sinxron xato", "синхронная ошибка")}</div></div>
-        <div className="fl-row"><span className="fl-ar">→</span><div className={`fl-box${hl === 'async' ? ' hl' : ''}`} style={{ '--c': JC.edge }}><small>{t("27-satr: transaction(async …) → 37-satr", "строка 27: transaction(async …) → строка 37")}</small><b>throw «Kolonka: omborda faqat 1 ta qoldi»</b></div><div className="fl-v bad">{t("promise xatosi", "ошибка promise")}</div></div>
+        <div className="fl-row"><span className="fl-ar">→</span><div className={`fl-box${hl === 'sync' ? ' hl' : ''}`} style={{ '--c': JC.err }}><small>{t("25–26-satr · darhol, funksiyaning o'zida", "строки 25–26 · сразу, в самой функции")}</small><b>{t("throw «Telefon raqami yo'q» · «Savat bo'sh»", 'throw «Нет телефона» · «Корзина пуста»')}</b></div><div className="fl-v bad">{t("sinxron xato", "синхронная ошибка")}</div></div>
+        <div className="fl-row"><span className="fl-ar">→</span><div className={`fl-box${hl === 'async' ? ' hl' : ''}`} style={{ '--c': JC.edge }}><small>{t("27-satr: transaction(async …) → 37-satr", "строка 27: transaction(async …) → строка 37")}</small><b>{t('throw «Kolonka: omborda faqat 1 ta qoldi»', 'throw «Kolonka: на складе осталось только 1»')}</b></div><div className="fl-v bad">{t("promise xatosi", "ошибка promise")}</div></div>
       </div>
     </div>
   </div>;
@@ -5404,7 +5446,7 @@ function Flow15() {
       <div className="st off"><h6>{t("Omborni kamaytirish", "Уменьшение склада")}</h6><div className="zm">UPDATE products SET stock = stock - $1</div><span className="z-tag g">{t("chaqirilmadi · ombor 1 qoldi", "не вызван · на складе осталось 1")}</span><div className="ln">{t("service 42-satr", "service строка 42")}</div></div>
     </div>
     <div className="as">
-      <div className="a"><b>{t("1-qism · xato chiqdi", "Часть 1 · ошибка вышла")}</b><div className="zm">await expect(service.place(user, cart)){'\n'}.rejects.toThrow('Kolonka: omborda faqat 1 ta qoldi')</div><small>{t("«Tekshiruv» qutisini tekshiradi", "проверяет блок «Проверка»")}</small></div>
+      <div className="a"><b>{t("1-qism · xato chiqdi", "Часть 1 · ошибка вышла")}</b><div className="zm">await expect(service.place(user, cart)){'\n'}{t(".rejects.toThrow('Kolonka: omborda faqat 1 ta qoldi')", ".rejects.toThrow('Kolonka: на складе осталось только 1')")}</div><small>{t("«Tekshiruv» qutisini tekshiradi", "проверяет блок «Проверка»")}</small></div>
       <div className="a"><b>{t("2-qism · keyingi qadam bo'lmadi", "Часть 2 · следующий шаг не случился")}</b><div className="zm">expect(manager.query){'\n'}.not.toHaveBeenCalled()</div><small>{t("«Omborni kamaytirish» qutisini tekshiradi", "проверяет блок «Уменьшение склада»")}</small></div>
     </div>
   </div>;
@@ -5441,7 +5483,7 @@ function Scene16({ b }) {
   const act = useAct(b);
   const v = beat === 0 ? (act.hit ? 'break' : 'act') : seg.v;
   const broken = v !== 'act' && v !== 'ok';
-  const res = v === 'act' || v === 'break' ? (v === 'break' ? ['?', ''] : null) : v === 'four' ? ['npm test -- order.service → 4 passed ' + t('(sezilmadi)', '(не заметили)'), 'ok'] : v === 'five' ? ['5-test → 1 failed: Kolonka: omborda faqat 2 ta qoldi', 'bad'] : ['5 passed', 'ok'];
+  const res = v === 'act' || v === 'break' ? (v === 'break' ? ['?', ''] : null) : v === 'four' ? ['npm test -- order.service → 4 passed ' + t('(sezilmadi)', '(не заметили)'), 'ok'] : v === 'five' ? [t('5-test → 1 failed: Kolonka: omborda faqat 2 ta qoldi', '5-й тест → 1 failed: Kolonka: на складе осталось только 2'), 'bad'] : ['5 passed', 'ok'];
   const mini = <N1Mini><FlowMini tag={t("Chegara: omborda 2 ta, savatda 2 ta", 'Граница: на складе 2, в корзине 2')}
     boxes={[[t('mock: stock 2', 'mock: stock 2'), t('savatda: 2 ta', 'в корзине: 2'), ''], [broken ? 'p.stock <= c.qty' : 'p.stock < c.qty', t('36-satr', 'строка 36'), broken ? 'bad' : v === 'ok' ? 'ok' : ''], [t('buyurtma', 'заказ'), v === 'five' ? t("rad: «faqat 2 ta qoldi»", 'отказ: «осталось только 2»') : v === 'act' || v === 'ok' ? t('qabul · 100 000', 'принят · 100 000') : '?', v === 'five' ? 'bad' : '']]}
     res={res} pins={beat === 3 ? { 1: 1, 2: 2 } : {}} /></N1Mini>;
@@ -5463,7 +5505,7 @@ function Scene16({ b }) {
 const P17 = mkPractice(17, [[], [0, 1], [2, 3], []], {
   code: [
     { step: 0, file: F.ors, lines: kod('SPEC_ORDER_05', {}, 1, 31), copy: false },
-    { step: 1, file: F.ors, lines: kod('SPEC_ORDER_05', {}, 33, 68), copy: false },
+    { step: 1, file: F.ors, lines: aslN(kod('SPEC_ORDER_05', {}, 33, 68), [36, 41, 52]), copy: false },
     { step: 2, file: F.ors, lines: kod('SPEC_ORDER_10', {}, 69, 79), copy: false },
   ],
 });
@@ -5485,7 +5527,7 @@ function Two18() {
   return <div className="z">
     <div className="z-card">
       <p className="z-h">{t("Bot handler'i — order.service.spec.ts", "Handler бота — order.service.spec.ts")}</p>
-      {row(<><span className="zm">place(user, cart)</span><span className="z-mut">{t("Kolonka × 2, omborda 1", "Kolonka × 2, на складе 1")}</span></>, 'OrderService.place', t("manager — mock", "manager — mock"), <span className="zm">throw 'Kolonka: omborda faqat 1 ta qoldi'</span>, '.rejects.toThrow(…)')}
+      {row(<><span className="zm">place(user, cart)</span><span className="z-mut">{t("Kolonka × 2, omborda 1", "Kolonka × 2, на складе 1")}</span></>, 'OrderService.place', t("manager — mock", "manager — mock"), <span className="zm">{t("throw 'Kolonka: omborda faqat 1 ta qoldi'", "throw 'Kolonka: на складе осталось только 1'")}</span>, '.rejects.toThrow(…)')}
     </div>
     <div className="z-card">
       <p className="z-h">{t("Sayt route'i — app.controller.spec.ts · supertest · Tests: 2 passed", "Route сайта — app.controller.spec.ts · supertest · Tests: 2 passed")}</p>
@@ -5563,7 +5605,7 @@ function Screen20(p) {
       </tbody></table></div>}
     {seg.v === 'snip' && <div className="pg-two">
       <CodePanel file={t("1-AI · 1-topshiriq · telegram.service.phone.spec.ts · rad ro'yxati", "1-й AI · 1-е задание · telegram.service.phone.spec.ts · список отказов")} lines={kod('AI1_TEL', { 90: 'p' })} focus={['p']} />
-      <CodePanel file={t("2-AI · 1-topshiriq · telegram.service.spec.ts · «rad etiladi»", "2-й AI · 1-е задание · telegram.service.spec.ts · «rad etiladi»")} lines={AI2_P1_PROBEL} focus={['p']} />
+      <CodePanel file={t("2-AI · 1-topshiriq · telegram.service.spec.ts · «rad etiladi»", "2-й AI · 1-е задание · telegram.service.spec.ts · «отклоняется»")} lines={AI2_P1_PROBEL} focus={['p']} />
     </div>}
     {seg.sum && <div className="mk-rule">{t(<>Topshiriqni <b>dars tilida</b> bering — tuzilish to'g'ri bo'ladi. <b>Qoidani</b> (probelli raqam qabul qilinadimi) siz aytasiz; «hammasi yashil» — hali <b>tekshiruv emas</b>.</>, <>Давайте задание <b>на языке урока</b> — структура будет верной. <b>Правило</b> (принимать ли номер с пробелами) задаёте вы; «всё зелёное» — ещё <b>не проверка</b>.</>)}</div>}
   </>} />;
@@ -5578,7 +5620,7 @@ function Screen21(p) {
     {!seg.seal && <div className="mk-light" style={{ padding: 12 }}><div className="mk-tag">{t("Nechta test qizardi (0 — buzilish sezilmadi) · ", "Сколько тестов покраснело (0 — поломка не замечена) · ")}<code>jest2v2-mutatsiya.sh</code></div><MutTable rows={seg.rows} />{(seg.all || seg.sum) && <div className="mk-pair" style={{ marginTop: 6 }}>{t("2-topshiriq (Jest tilida): 1-AI 23 test · 2-AI 23 test — beshala buzishda bittadan qizardi", "2-е задание (на языке Jest): 1-й AI 23 теста · 2-й AI 23 теста — на всех пяти поломках покраснело по одному")} · <code>p2/mutatsiya-p2.txt</code></div>}</div>}
     {seg.seal && <div style={{ display: 'grid', gap: 8 }}>
       <div className="mk-tag" style={{ margin: 0 }}>{t("Oltinchi «buzilish» — buzib bo'lmaydi: AI hozirgi xulqni muhrlagan", "Шестую «поломку» — не сломать: AI запечатал текущее поведение")}</div>
-      <CodePanel file={t("1-AI · telegram.service.phone.spec.ts · «rad etiladi» ro'yxatida", '1-й AI · telegram.service.phone.spec.ts · в списке «rad etiladi»')} lines={kod('AI1_TEL', { 90: 'p' }, 88, 92)} focus={['p']} />
+      <CodePanel file={t("1-AI · telegram.service.phone.spec.ts · «rad etiladi» ro'yxatida", '1-й AI · telegram.service.phone.spec.ts · в списке «отклоняется»')} lines={kod('AI1_TEL', { 90: 'p' }, 88, 92)} focus={['p']} />
       <CodePanel file={t("phone.ts · 6-ekrandagi tuzatish", "phone.ts · исправление с экрана 6")} lines={kod('PHONE_NEW', { 4: 'f' }, 3, 4)} focus={['f']} />
       <div className="n2-warn">{t(<>Tuzatishdan keyin AI testi <b>qizaradi</b>: u qoidani emas, kod hozir qanday ishlashini qo'riqlayapti. Mijoz odatini AI bilmaydi.</>, <>После исправления тест от AI <b>краснеет</b>: он охраняет не правило, а то, как код работает сейчас. О привычке клиента AI не знает.</>)}</div>
     </div>}
@@ -5589,11 +5631,12 @@ function Screen21(p) {
 // ============================================================
 //  22 · Amaliyot 3 — AI test yozadi, siz buzib tekshirasiz (prompt — MD 22-ekrandan aynan, setStatus 66–87)
 // ============================================================
-const PROMPT22 = KOD.PROMPT2.split('. ').map((s, i, a) => ({ h: escH(s + (i < a.length - 1 ? '.' : '')) }));
+// F-1127-30: RU — har gap lug'atdan (ruHl); nusxa ham ruscha bo'lsin deb ScreenP22 render paytida hRu qiladi (AI'ga prompt — ruscha)
+const PROMPT22 = KOD.PROMPT2.split('. ').map((s, i, a) => { const x = s + (i < a.length - 1 ? '.' : ''); return { h: ruHl(escH, x, escH(x)) }; });
 const P22 = mkPractice(22, [[], [0, 1], [2, 3], []], {
-  code: [{ step: 0, file: 'prompt.txt', lines: PROMPT22 }, { step: 2, file: F.ord, lines: kod('ORDER_SETSTATUS'), copy: false }],
+  code: [{ step: 0, file: 'prompt.txt', lines: PROMPT22 }, { step: 2, file: F.ord, lines: aslN(kod('ORDER_SETSTATUS'), [74, 76]), copy: false }],
 });
-function ScreenP22(p) { return <Practice p={p} S={P22.S} steps={P22.steps} trouble={P22.trouble} proof={P22.proof} code={P22.code} tree={['prompt.txt', F.ord, F.ors]} />; }
+function ScreenP22(p) { return <Practice p={p} S={P22.S} steps={P22.steps} trouble={P22.trouble} proof={P22.proof} code={P22.code.map((c) => (c.file === 'prompt.txt' ? { ...c, lines: c.lines.map((l) => ({ ...l, h: hRu(l.h) })) } : c))} tree={['prompt.txt', F.ord, F.ors]} />; }
 
 // ============================================================
 //  23 · Sinfga tayyorgarlik: m4b-03 (EdgeCasesTestLesson.jsx — SCREEN_META 21; shumtaka, guard, toThrow, applyCoupon)
@@ -5897,7 +5940,7 @@ export default function JestEdgeMentorLesson({ studentName, lang = 'uz', onFinis
 
 // ============================================================
 //  RU — AVTO: feedback/F-1029-02-mentor-kurs/dev/ru-qur.py (manba: ru/jest2-*.json, ru/jest2-sahna.js). M24: UZ bo'laklarga tegilmaydi.
-//  Uslub: «Вы», dasturlash atamalari inglizcha; kod va haqiqiy chiqishlar — loyihadagidek. QO'LDA TAHRIRLANMAYDI.
+//  Uslub: «Вы», dasturlash atamalari inglizcha; kod izohi va dastur yozuvlari — ru/kod/<dars>.json (ruKod, F-1127-30). QO'LDA TAHRIRLANMAYDI.
 // ============================================================
 
 // --- sahna (ru/jest2-sahna.js) ---
@@ -5905,7 +5948,7 @@ export default function JestEdgeMentorLesson({ studentName, lang = 'uz', onFinis
 var RU_S = {
   S1: { plan: ['Общее понятие', 'Телефон: edge case', 'Заказ: error path', 'Граница и «не должно быть»', 'HTTP-тест и AI', 'Подготовка к классу'] },
 };
-ru(MUT, [[null, 'regex 9–13 → 8–13 цифр (проходят 8 цифр)'], [null, null], [null, 'place: UPDATE ДО проверки склада'], [null, 'сообщение «Telefon raqami yo\'q» → «Raqam yo\'q»'], [null, 'place: убрана проверка пустой корзины']]);
+ru(MUT, [[null, 'regex 9–13 → 8–13 цифр (проходят 8 цифр)'], [null, null], [null, 'place: UPDATE ДО проверки склада'], [null, 'сообщение «Нет телефона» → «Нет номера»'], [null, 'place: убрана проверка пустой корзины']]);
 ru(MUT_COLS, [['Мы', null], null, null]);
 ru(PATHS2, [
   { h: 'Happy path — ожидаемый ввод', ex: [null, 'на складе 10'], q: 'Заказ принят. Все тесты Jest-1 были на этом пути.', t: 'тест: верен ли результат' },
@@ -5940,7 +5983,7 @@ ru(HOMEWORK25, [
   { t: 'cart.service.spec.ts — mock repo (query, delete): add — query 1 раз, RETURNING qty → результат; если query отклонён — await … rejects.toThrow, других вызовов нет' },
   { t: 'user.service.spec.ts — mock repo (findOne, create, save): есть — save 0 · нет — save 1 · роль изменилась — save 1' },
   { t: 'Три поломки — getOrCreate: уберите проверку if (!user) · add: rows[0].qty → rows.length · проверка роли !== → === ; после каждой npm test и git checkout' },
-  { t: 'Раздел README «Тесты»: поломка → имя покрасневшего теста (3 строки) → git push → ссылка на репозиторий в домашнее задание на платформе' },
+  { t: 'Раздел README «Тесты»: поломка → имя покрасневшего теста (3 строки) → git push → ссылка на репозиторий в домашнее задание на платформе', c: ['git add . && git commit -m "тесты edge и error path"', null] },
 ]);
 RU_S.TITLE = 'Путь ошибки: правильно ли бот ломается на неверном вводе';
 RU_S.COVER = ['Всего около 1 часа 15–30 минут: озвучка ~25 минут · три практики 50–65 минут · 5 проверок · самопроверка 8 вопросов. После экрана 14 можно сделать перерыв', 'Нужно: урок для менторов Jest-1 (вы написали в OrderBotNest texts.spec.ts, keyboards.spec.ts) · Node.js 20+ · VS Code · AI-помощник (Antigravity, Claude Code, Codex или Copilot). База и токен бота не нужны', 'Проект: github.com/Azizbekcrypto/OrderBotNest — начинаете с тега jest2-start'];
@@ -5968,14 +6011,14 @@ happy path — ожидаемый ввод · edge case — граница пр�
 ## Вынесите правило
 const PHONE спрятан внутри service → src/api/telegram/phone.ts: export const isPhone = (text) => PHONE.test(text.replace(/[\\s-]/g, '')) · его вызывают и бот, и тест
 ## it.each
-it.each(['+998901234567', '998901234567'])("%s — to'g'ri raqam", (s) => { expect(isPhone(s)).toBe(true); }) · пары [['12345678', '8 ta raqam'], …] — имя видно в терминале
+it.each(['+998901234567', '998901234567'])("%s — верный номер", (s) => { expect(isPhone(s)).toBe(true); }) · пары [['12345678', '8 цифр'], …] — имя видно в терминале
 ## Шаблон mock (без базы)
 const manager = { findOne: jest.fn(), query: jest.fn(), create: jest.fn((_c, d) => d), save: jest.fn(async (o) => ({ id: 1, ...o })), delete: jest.fn() }
 const dataSource = { transaction: jest.fn((cb) => cb(manager)) } · Test.createTestingModule({ providers: [OrderService, { provide: getRepositoryToken(Order), useValue: {} }, { provide: DataSource, useValue: dataSource }] })
 manager.findOne.mockResolvedValue({ id: 4, name: 'Kolonka', stock: 1, price: 50000 })
 ## Форма ошибки
-синхронный throw → expect(() => service.place(u, c)).toThrow("Telefon raqami yo'q")
-ошибка promise → await expect(service.place(u, c)).rejects.toThrow('Kolonka: omborda faqat 1 ta qoldi')
+синхронный throw → expect(() => service.place(u, c)).toThrow("Нет телефона")
+ошибка promise → await expect(service.place(u, c)).rejects.toThrow('Kolonka: на складе осталось только 1')
 РЕЗУЛЬТАТА НЕТ (нет PASS/FAIL, Node.js v24…): toThrow на ошибке promise · rejects без await — проверьте форму
 ## Error path — две части
 1) ошибка вышла (с сообщением) · 2) следующий шаг не случился: expect(manager.query).not.toHaveBeenCalled() · happy path: toHaveBeenCalledTimes(1)
@@ -5987,7 +6030,7 @@ npm i -D supertest @types/supertest · Test.createTestingModule({ controllers: [
 Задание на языке урока (выделить правило · it.each · mock · await + rejects · not.toHaveBeenCalled · граница) — структура выходит верной; ожидаемое значение (например, принимать ли номер с пробелами) пишите сами — иначе AI возьмёт его из текущего кода
 git diff --stat — только .spec.ts · await перед rejects · есть ли тест «не должно быть» · каждый тест: правило или «код просто сейчас так» (AI запечатал отказ номеру с пробелами) · проверка поломкой
 ## Где ошибаются
-Received function did not throw → нет guard · результата нет → нет () => или await · Expected substring / Received message → согласуйте сообщение · Nest can't resolve dependencies … (?, DataSource) → в providers нет repository token · Received message: "Mahsulot topilmadi" → не написан mockResolvedValue
+Received function did not throw → нет guard · результата нет → нет () => или await · Expected substring / Received message → согласуйте сообщение · Nest can't resolve dependencies … (?, DataSource) → в providers нет repository token · Received message: "Товар не найден" → не написан mockResolvedValue
 ## Подготовка к классу (m4b-03, 21 экран)
 KitobShop orderTotal · хитрец = edge case · guard = if → throw → return · обернуть = expect(() => …) · вы добавляете: тест из двух частей, без () => результата нет, обе стороны границы, один раз сломать
 ## Ваше домашнее задание (50–70 минут)
@@ -6155,11 +6198,15 @@ const RU_MDT = {
    },
    {
     "t": "phone.ts + phone.spec.ts (код с экранов 3–5)",
-    "exp": "✕ mijoz probel bilan yozadi · Tests: 1 failed, 6 passed"
+    "exp": "✕ «клиент пишет с пробелами» · Tests: 1 failed, 6 passed (в терминале: mijoz probel bilan yozadi)"
    },
    {
     "t": "Исправление",
-    "exp": "Tests: 7 passed, 7 total"
+    "exp": "Tests: 7 passed, 7 total",
+    "cmds": [
+     "в isPhone — text.replace(/[\\s-]/g, '')",
+     null
+    ]
    },
    {
     "t": "Граница",
@@ -6185,7 +6232,7 @@ const RU_MDT = {
    ],
    [
     "в it.each вместо %s — undefined",
-    "элементы списка не массивы — нужна пара ['12345678', '8 ta raqam']"
+    "элементы списка не массивы — нужна пара ['12345678', '8 цифр'] (в jest2-done: '8 ta raqam')"
    ],
    [
     "Cannot find module './phone'",
@@ -6420,15 +6467,26 @@ const RU_MDT = {
    },
    {
     "t": "Четыре теста",
-    "exp": "Tests: 4 passed, 4 total"
+    "exp": "Tests: 4 passed, 4 total",
+    "cmds": [
+     "телефон",
+     "корзина (toThrow)",
+     "склад (await … rejects.toThrow + not.toHaveBeenCalled)",
+     "хватает (total 100000)",
+     null
+    ]
    },
    {
     "t": "Граница",
-    "exp": "Tests: 5 passed, 5 total"
+    "exp": "Tests: 5 passed, 5 total",
+    "cmds": [
+     "it(\"граница: на складе ровно 2…\") — stock: 2",
+     null
+    ]
    },
    {
     "t": "Поломка и восстановление",
-    "exp": "✕ chegara: omborda aynan 2 ta — 2 tasini olsa bo'ladi",
+    "exp": "✕ «граница: на складе ровно 2 — можно взять 2» (в jest2-done: chegara: omborda aynan 2 ta — 2 tasini olsa bo'ladi)",
     "cmds": [
      "order.service.ts, строка 36: < → <=",
      null,
@@ -6438,8 +6496,9 @@ const RU_MDT = {
   ],
   "proof": {
    "label": "Имя теста, покрасневшего (✕) на шаге 4 — не команда",
-   "placeholder": "например: chegara: omborda aynan 2 ta — 2 tasini olsa bo'ladi",
-   "wrong": "Напишите сюда не команду, а имя теста рядом со знаком ✕ в терминале, например: chegara: omborda aynan 2 ta."
+   "placeholder": "например: граница: на складе ровно 2 — можно взять 2",
+   "wrong": "Напишите сюда не команду, а имя теста рядом со знаком ✕ в терминале, например: граница: на складе ровно 2 (в jest2-done: chegara: omborda aynan 2 ta).",
+   "re": "(chegara|aynan 2|2 ta|границ|ровно 2)"
   },
   "trouble": [
    [
@@ -6451,7 +6510,7 @@ const RU_MDT = {
     "в providers нет getRepositoryToken(Order) — добавьте с пустым объектом (экран 9)"
    ],
    [
-    "Received message: \"Mahsulot topilmadi: Kolonka\"",
+    "Received message: \"Товар не найден: Kolonka\" (в терминале: Mahsulot topilmadi: Kolonka)",
     "в этом тесте не написан mockResolvedValue — findOne вернул undefined, код сказал «не найден»"
    ],
    [
@@ -6598,7 +6657,7 @@ const RU_MDT = {
     "cmds": [
      "order.service.ts setStatus: уберите проверку if (order.status === 'CANCELLED')",
      "перенесите цикл increment раньше проверки",
-     "allaqachon bekor qilingan → bekor — после каждой npm test и git checkout -- src/api/order/order.service.ts"
+     "allaqachon bekor qilingan → bekor («уже отменён» → «отменён») — после каждой npm test и git checkout -- src/api/order/order.service.ts"
     ]
    },
    {
@@ -6613,7 +6672,8 @@ const RU_MDT = {
   "proof": {
    "label": "Результат трёх поломок",
    "placeholder": "например: покраснели все три · или: порядок increment — сначала не покраснел, добавил тест",
-   "wrong": "После каждой поломки напишите результат npm test."
+   "wrong": "После каждой поломки напишите результат npm test.",
+   "re": "(qizar|fail|✕|uchala|hammasi|test qo'sh|покрас|красн|все три|добавил)"
   },
   "trouble": [
    [
@@ -6636,7 +6696,7 @@ const RU_MDT = {
  },
  "23": {
   "kicker": "Этап 6 · подготовка к классу",
-  "eyebrow": "m4b-03 · «Edge cases va error path»",
+  "eyebrow": "m4b-03 · «Edge cases и error path»",
   "title": "Урок ученика: KitobShop orderTotal, «клиент-хитрец» и guard — маленький вариант без базы пути, который вы знаете",
   "seg": {
    "a": [
@@ -6662,7 +6722,7 @@ const RU_MDT = {
   "title": "Восемь вопросов. Одна попытка. Шесть — вы прошли",
   "final": [
    {
-    "q": "Клиент написал «+998 90 123 45 67», бот ответил «Raqam noto'g'ri». Какой это путь?",
+    "q": "Клиент написал «+998 90 123 45 67», бот ответил «Неверный номер». Какой это путь?",
     "e": "Настоящий номер, правило узкое.",
     "o": [
      "Edge case — правило уже привычки клиента",
@@ -6793,3 +6853,5 @@ function yakRu(passed, segs) {
   ru(P22.proof, RU_MDT[22].proof);
   ru(FINAL, RU_MDT[24].final);
 })();
+// --- kod va dastur yozuvlari (ru/kod/jest2.json) ---
+ruKod({"line": {"  // Matn keldi: telefon kutilayotgan bo'lsa — saqlab buyurtma beramiz": "  // Пришёл текст: если ждём телефон — сохраняем его и оформляем заказ", "// Telefon raqami: + bilan yoki + siz, 9–13 ta raqam": "// Номер телефона: с + или без +, 9–13 цифр", "// Telefon raqami: + bilan yoki + siz, 9–13 ta raqam. Mijoz probel yoki chiziqcha bilan yozishi mumkin": "// Номер телефона: с + или без +, 9–13 цифр. Клиент может писать с пробелами или дефисами", "  it.each(['+998901234567', '998901234567'])(\"%s — to'g'ri raqam\", (s) => {": "  it.each(['+998901234567', '998901234567'])(\"%s — верный номер\", (s) => {", "    ['12345678', '8 ta raqam — qisqa'],": "    ['12345678', '8 цифр — коротко'],", "    ['+99890123456789', '14 ta raqam — uzun'],": "    ['+99890123456789', '14 цифр — длинно'],", "    ['abc', 'harf'],": "    ['abc', 'буква'],", "    ['', \"bo'sh\"],": "    ['', 'пусто'],", "  it('mijoz probel bilan yozadi', () => {": "  it('клиент пишет с пробелами', () => {", "describe(\"isPhone — qoida nimani o'tkazib yuboradi\", () => {": "describe(\"isPhone — что пропускает правило\", () => {", "  it(\"9 ta nol ham o'tadi\", () => {": "  it(\"9 нулей тоже проходит\", () => {", "    if (!user.phone) throw new Error(\"Telefon raqami yo'q\");": "    if (!user.phone) throw new Error(\"Нет телефона\");", "    if (cart.length === 0) throw new Error(\"Savat bo'sh\");": "    if (cart.length === 0) throw new Error(\"Корзина пуста\");", "        // 1) Qatorni qulflab o'qiymiz (SELECT ... FOR UPDATE): ikkinchi mijoz shu qatorni biz tugatguncha kutadi": "        // 1) Читаем строку с блокировкой (SELECT ... FOR UPDATE): второй клиент ждёт эту строку, пока мы не закончим", "        if (!p) throw new Error(`Mahsulot topilmadi: ${c.product.name}`);": "        if (!p) throw new Error(`Товар не найден: ${c.product.name}`);", "          throw new Error(`${p.name}: omborda faqat ${p.stock} ta qoldi`);": "          throw new Error(`${p.name}: на складе осталось только ${p.stock}`);", "        // 2) Ayiramiz. Bazadagi CHECK (stock >= 0) — oxirgi qo'riqchi: kod xato qilsa ham manfiy bo'lmaydi.": "        // 2) Вычитаем. CHECK (stock >= 0) в базе — последний страж: даже если код ошибётся, минуса не будет.", "        //    Diqqat: tranzaksiya ichida xato chiqsa, keyingi so'rovlar ham rad etiladi": "        //    Внимание: если внутри транзакции ошибка, следующие запросы тоже отклоняются", "        //    («current transaction is aborted») — faqat ROLLBACK qoladi.": "        //    («current transaction is aborted») — остаётся только ROLLBACK.", "  // Status o'zgaradi; bekor qilinsa mahsulotlar omborga qaytadi — yana tranzaksiya": "  // Статус меняется; при отмене товары возвращаются на склад — снова транзакция", "      // Buyurtma qatorini qulflaymiz: «Bekor» ikki marta bir vaqtda bosilsa,": "      // Блокируем строку заказа: если «Отменить» нажали дважды одновременно,", "      // ikkinchisi birinchisi tugashini kutadi va CANCELLED ni ko'radi — ombor bir marta qaytadi": "      // второй ждёт, пока закончится первый, и видит CANCELLED — склад возвращается один раз", "      if (!order) throw new Error(`Buyurtma topilmadi: #${id}`);": "      if (!order) throw new Error(`Заказ не найден: #${id}`);", "        throw new Error(`#${id} allaqachon bekor qilingan`);": "        throw new Error(`#${id} уже отменён`);", "// Baza o'rniga soxta (mock) EntityManager: findOne mahsulotni qaytaradi, query va save — yozib qoladi": "// Вместо базы — поддельный (mock) EntityManager: findOne возвращает товар, query и save — запоминают вызов", "const cart = [{ product: { id: 4, name: 'Kolonka' }, qty: 2 }] as any;": "const cart = [{ product: { id: 4, name: 'Kolonka' }, qty: 2 }] as any;", "  it(\"telefon yo'q — darhol xato\", () => {": "  it(\"нет телефона — сразу ошибка\", () => {", "      \"Telefon raqami yo'q\",": "      \"Нет телефона\",", "  it(\"savat bo'sh — darhol xato\", () => {": "  it(\"корзина пуста — сразу ошибка\", () => {", "    expect(() => service.place(user, [])).toThrow(\"Savat bo'sh\");": "    expect(() => service.place(user, [])).toThrow(\"Корзина пуста\");", "  it(\"omborda yetmaydi — tranzaksiya ichida xato, UPDATE bo'lmaydi\", async () => {": "  it(\"на складе не хватает — ошибка внутри транзакции, UPDATE нет\", async () => {", "      name: 'Kolonka',": "      name: 'Kolonka',", "      'Kolonka: omborda faqat 1 ta qoldi',": "      'Kolonka: на складе осталось только 1',", "  it('yetarli — jami narx hisoblanadi', async () => {": "  it('хватает — считается итоговая цена', async () => {", "  it(\"telefon yo'q — darhol xato\", async () => {": "  it(\"нет телефона — сразу ошибка\", async () => {", "    ).rejects.toThrow(\"Telefon raqami yo'q\");": "    ).rejects.toThrow(\"Нет телефона\");", "      'Planshet: omborda faqat 9 ta qoldi',": "      'Planshet: на складе осталось только 9',", "  it(\"chegara: omborda aynan 2 ta — 2 tasini olsa bo'ladi\", async () => {": "  it(\"граница: на складе ровно 2 — можно взять 2\", async () => {", "  // Hosting \"tirikmi?\" deb shu manzilni tekshiradi": "  // Хостинг проверяет этот адрес: \"жив ли?\"", "  it('200 va { ok: true }', async () => {": "  it('200 и { ok: true }', async () => {", "  it(\"yo'q manzil — 404\", async () => {": "  it(\"несуществующий адрес — 404\", async () => {", "    ['faqat probel', '   '],": "    ['только пробелы', '   '],", "    ['8 raqam (bittasi kam)', '12345678'],": "    ['8 цифр (на одну меньше)', '12345678'],", "    ['14 raqam (bittasi ortiq)', '+12345678901234'],": "    ['14 цифр (на одну больше)', '+12345678901234'],", "    ['faqat +', '+'],": "    ['только +', '+'],", "    ['ikkita +', '++998901234567'],": "    ['два +', '++998901234567'],", "    ['+ oxirida', '998901234567+'],": "    ['+ в конце', '998901234567+'],", "    [\"o'rtada probel\", '+998 90 123 45 67'],": "    ['пробел в середине', '+998 90 123 45 67'],", "    ['chiziqcha', '+998-90-123-45-67'],": "    ['дефис', '+998-90-123-45-67'],", "    ['qavs', '+998(90)1234567'],": "    ['скобки', '+998(90)1234567'],", "    ['harf', '+99890123456a'],": "    ['буква', '+99890123456a'],", "    ['matn', \"raqamim yo'q\"],": "    ['текст', 'у меня нет номера'],", "    [\"o'rtada qator ko'chishi\", '+998901\\n234567'],": "    ['перенос строки в середине', '+998901\\n234567'],", "    ['arabcha raqamlar', '٩٩٨٩٠١٢٣٤٥٦٧'],": "    ['арабские цифры', '٩٩٨٩٠١٢٣٤٥٦٧'],", "HEAD 9d6b947 jest1-done: birinchi unit-testlar — som (bo'l": "HEAD 9d6b947 jest1-done: первые unit-тесты — som (нераз", "# telegram.service.ts ichida:": "# внутри telegram.service.ts:", "    \u2713 +998901234567 — to'g'ri raqam (2 ms)": "    \u2713 +998901234567 — верный номер (2 ms)", "    \u2713 998901234567 — to'g'ri raqam": "    \u2713 998901234567 — верный номер", "    \u2713 12345678 — 8 ta raqam — qisqa": "    \u2713 12345678 — 8 цифр — коротко", "    \u2713 +99890123456789 — 14 ta raqam — uzun": "    \u2713 +99890123456789 — 14 цифр — длинно", "    \u2713 abc — harf": "    \u2713 abc — буква", "    \u2713  — bo'sh": "    \u2713  — пусто", "    \u2715 mijoz probel bilan yozadi (2 ms)": "    \u2715 клиент пишет с пробелами (2 ms)", "  ● isPhone › mijoz probel bilan yozadi": "  ● isPhone › клиент пишет с пробелами", "      17 |   it('mijoz probel bilan yozadi', () => {": "      17 |   it('клиент пишет с пробелами', () => {", "[chiqish kodi: 1]": "[код выхода: 1]", "    \u2713 998901234567 — to'g'ri raqam (1 ms)": "    \u2713 998901234567 — верный номер (1 ms)", "    \u2713  — bo'sh (1 ms)": "    \u2713  — пусто (1 ms)", "    \u2713 mijoz probel bilan yozadi": "    \u2713 клиент пишет с пробелами", "[chiqish kodi: 0]": "[код выхода: 0]", "    \u2713 12345678 — 8 ta raqam — qisqa (1 ms)": "    \u2713 12345678 — 8 цифр — коротко (1 ms)", "    \u2713 abc — harf (1 ms)": "    \u2713 abc — буква (1 ms)", "    \u2713 mijoz probel bilan yozadi (1 ms)": "    \u2713 клиент пишет с пробелами (1 ms)", "  isPhone — qoida nimani o'tkazib yuboradi": "  isPhone — что пропускает правило", "    \u2713 9 ta nol ham o'tadi": "    \u2713 9 нулей тоже проходит", "    \u2713 telefon yo'q — darhol xato (19 ms)": "    \u2713 нет телефона — сразу ошибка (19 ms)", "    \u2713 savat bo'sh — darhol xato (3 ms)": "    \u2713 корзина пуста — сразу ошибка (3 ms)", "    \u2713 omborda yetmaydi — tranzaksiya ichida xato, UPDATE bo'lmaydi (3 ms)": "    \u2713 на складе не хватает — ошибка внутри транзакции, UPDATE нет (3 ms)", "    \u2713 yetarli — jami narx hisoblanadi (3 ms)": "    \u2713 хватает — считается итоговая цена (3 ms)", "$ npx jest order.service -t telefon": "$ npx jest order.service -t telefon", "    \u2715 telefon yo'q — darhol xato (11 ms)": "    \u2715 нет телефона — сразу ошибка (11 ms)", "    ○ skipped savat bo'sh — darhol xato": "    ○ skipped корзина пуста — сразу ошибка", "    ○ skipped omborda yetmaydi — tranzaksiya ichida xato, UPDATE bo'lmaydi": "    ○ skipped на складе не хватает — ошибка внутри транзакции, UPDATE нет", "    ○ skipped yetarli — jami narx hisoblanadi": "    ○ skipped хватает — считается итоговая цена", "  ● OrderService.place › telefon yo'q — darhol xato": "  ● OrderService.place › нет телефона — сразу ошибка", "    Telefon raqami yo'q": "    Нет телефона", "      23 |   // CHECK (stock >= 0) rad etadi — ikki mijoz bir vaqtda bossa ham ortiqcha sotilmaydi.": "      23 |   // CHECK (stock >= 0) отклонит — даже если два клиента нажмут одновременно, лишнего не продадим.", "    > 25 |     if (!user.phone) throw new Error(\"Telefon raqami yo'q\");": "    > 25 |     if (!user.phone) throw new Error(\"Нет телефона\");", "      26 |     if (cart.length === 0) throw new Error(\"Savat bo'sh\");": "      26 |     if (cart.length === 0) throw new Error(\"Корзина пуста\");", "Ran all test suites matching order.service with tests matching \"telefon\".": "Ran all test suites matching order.service with tests matching \"telefon\".", "$ npx jest order.service -t omborda": "$ npx jest order.service -t omborda", "                    throw new Error(`${p.name}: omborda faqat ${p.stock} ta qoldi`);": "                    throw new Error(`${p.name}: на складе осталось только ${p.stock}`);", "Error: Kolonka: omborda faqat 1 ta qoldi": "Error: Kolonka: на складе осталось только 1", "Expected substring: \"Planshet: omborda faqat 9 ta qoldi\"": "Expected substring: \"Planshet: на складе осталось только 9\"", "Received message:   \"Kolonka: omborda faqat 1 ta qoldi\"": "Received message:   \"Kolonka: на складе осталось только 1\"", "      35 |         if (!p) throw new Error(`Mahsulot topilmadi: ${c.product.name}`);": "      35 |         if (!p) throw new Error(`Товар не найден: ${c.product.name}`);", "    > 37 |           throw new Error(`${p.name}: omborda faqat ${p.stock} ta qoldi`);": "    > 37 |           throw new Error(`${p.name}: на складе осталось только ${p.stock}`);", "      39 |         // 2) Ayiramiz. Bazadagi CHECK (stock >= 0) — oxirgi qo'riqchi: kod xato qilsa ham manfiy bo'lmaydi.": "      39 |         // 2) Вычитаем. CHECK (stock >= 0) в базе — последний страж: даже если код ошибётся, минуса не будет.", "      40 |         //    Diqqat: tranzaksiya ichida xato chiqsa, keyingi so'rovlar ham rad etiladi": "      40 |         //    Внимание: если внутри транзакции ошибка, следующие запросы тоже отклоняются", "      'Expected substring: \"Planshet: omborda faqat 9 ta qoldi\"\\n' +": "      'Expected substring: \"Planshet: на складе осталось только 9\"\\n' +", "      'Received message:   \"Kolonka: omborda faqat 1 ta qoldi\"\\n' +": "      'Received message:   \"Kolonka: на складе осталось только 1\"\\n' +", "      '      35 |         if (!p) throw new Error(`Mahsulot topilmadi: ${c.product.name}`);\\n' +": "      '      35 |         if (!p) throw new Error(`Товар не найден: ${c.product.name}`);\\n' +", "      '    > 37 |           throw new Error(`${p.name}: omborda faqat ${p.stock} ta qoldi`);\\n' +": "      '    > 37 |           throw new Error(`${p.name}: на складе осталось только ${p.stock}`);\\n' +", "      \"      39 |         // 2) Ayiramiz. Bazadagi CHECK (stock >= 0) — oxirgi qo'riqchi: kod xato qilsa ham manfiy bo'lmaydi.\\n\" +": "      \"      39 |         // 2) Вычитаем. CHECK (stock >= 0) в базе — последний страж: даже если код ошибётся, минуса не будет.\\n\" +", "      \"      40 |         //    Diqqat: tranzaksiya ichida xato chiqsa, keyingi so'rovlar ham rad etiladi\\n\" +": "      \"      40 |         //    Внимание: если внутри транзакции ошибка, следующие запросы тоже отклоняются\\n\" +", "    \u2715 omborda yetmaydi — tranzaksiya ichida xato, UPDATE bo'lmaydi (28 ms)": "    \u2715 на складе не хватает — ошибка внутри транзакции, UPDATE нет (28 ms)", "    ○ skipped telefon yo'q — darhol xato": "    ○ skipped нет телефона — сразу ошибка", "  ● OrderService.place › omborda yetmaydi — tranzaksiya ichida xato, UPDATE bo'lmaydi": "  ● OrderService.place › на складе не хватает — ошибка внутри транзакции, UPDATE нет", "    Expected substring: \"Planshet: omborda faqat 9 ta qoldi\"": "    Expected substring: \"Planshet: на складе осталось только 9\"", "    Received message:   \"Kolonka: omborda faqat 1 ta qoldi\"": "    Received message:   \"Kolonka: на складе осталось только 1\"", "          35 |         if (!p) throw new Error(`Mahsulot topilmadi: ${c.product.name}`);": "          35 |         if (!p) throw new Error(`Товар не найден: ${c.product.name}`);", "        > 37 |           throw new Error(`${p.name}: omborda faqat ${p.stock} ta qoldi`);": "        > 37 |           throw new Error(`${p.name}: на складе осталось только ${p.stock}`);", "          39 |         // 2) Ayiramiz. Bazadagi CHECK (stock >= 0) — oxirgi qo'riqchi: kod xato qilsa ham manfiy bo'lmaydi.": "          39 |         // 2) Вычитаем. CHECK (stock >= 0) в базе — последний страж: даже если код ошибётся, минуса не будет.", "          40 |         //    Diqqat: tranzaksiya ichida xato chiqsa, keyingi so'rovlar ham rad etiladi": "          40 |         //    Внимание: если внутри транзакции ошибка, следующие запросы тоже отклоняются", "Ran all test suites matching order.service with tests matching \"omborda\".": "Ran all test suites matching order.service with tests matching \"omborda\".", "    \u2713 telefon yo'q — darhol xato (25 ms)": "    \u2713 нет телефона — сразу ошибка (25 ms)", "    \u2713 yetarli — jami narx hisoblanadi (2 ms)": "    \u2713 хватает — считается итоговая цена (2 ms)", "    \u2713 savat bo'sh — darhol xato (2 ms)": "    \u2713 корзина пуста — сразу ошибка (2 ms)", "    \u2713 omborda yetmaydi — tranzaksiya ichida xato, UPDATE bo'lmaydi (2 ms)": "    \u2713 на складе не хватает — ошибка внутри транзакции, UPDATE нет (2 ms)", "    \u2713 chegara: omborda aynan 2 ta — 2 tasini olsa bo'ladi (2 ms)": "    \u2713 граница: на складе ровно 2 — можно взять 2 (2 ms)", "    \u2713 telefon yo'q — darhol xato (20 ms)": "    \u2713 нет телефона — сразу ошибка (20 ms)", "    \u2715 chegara: omborda aynan 2 ta — 2 tasini olsa bo'ladi (2 ms)": "    \u2715 граница: на складе ровно 2 — можно взять 2 (2 ms)", "  ● OrderService.place › chegara: omborda aynan 2 ta — 2 tasini olsa bo'ladi": "  ● OrderService.place › граница: на складе ровно 2 — можно взять 2", "    Kolonka: omborda faqat 2 ta qoldi": "    Kolonka: на складе осталось только 2", "    \u2713 200 va { ok: true } (39 ms)": "    \u2713 200 и { ok: true } (39 ms)", "    \u2713 yo'q manzil — 404 (12 ms)": "    \u2713 несуществующий адрес — 404 (12 ms)", "    \u2713 200 va { ok: true } (26 ms)": "    \u2713 200 и { ok: true } (26 ms)", "    \u2713 yo'q manzil — 404 (6 ms)": "    \u2713 несуществующий адрес — 404 (6 ms)", "    \u2713 yangi buyurtma — Tasdiqlash va Bekor (2 ms)": "    \u2713 новый заказ — Подтвердить и Отменить (2 ms)", "    \u2713 tasdiqlangan — Yetkazildi va Bekor (1 ms)": "    \u2713 подтверждён — Доставлено и Отменить (1 ms)", "    \u2713 yetkazilgan va bekor qilingan — tugma yo'q (1 ms)": "    \u2713 доставлен и отменён — кнопок нет (1 ms)", "    \u2713 birinchi sahifada ◀ yo'q (6 ms)": "    \u2713 на первой странице нет ◀ (6 ms)", "    \u2713 o'rtada ikkalasi bor": "    \u2713 в середине есть обе", "    \u2713 oxirgi sahifada ▶ yo'q (1 ms)": "    \u2713 на последней странице нет ▶ (1 ms)", "    \u2713 bitta sahifa — faqat 1/1": "    \u2713 одна страница — только 1/1", "    \u2713 tugagan mahsulot bosilmaydi (1 ms)": "    \u2713 закончившийся товар не нажимается (1 ms)", "    \u2713 +998901234567 — to'g'ri raqam": "    \u2713 +998901234567 — верный номер", "    \u2713 120000 ni so'mda yozadi (1 ms)": "    \u2713 пишет 120000 в сумах (1 ms)", "    \u2713 kichik sonda probel yo'q (1 ms)": "    \u2713 в маленьком числе нет пробела (1 ms)", "    \u2715 telefon yo'q — darhol xato (10 ms)": "    \u2715 нет телефона — сразу ошибка (10 ms)", "    \u2715 savat bo'sh — darhol xato (2 ms)": "    \u2715 корзина пуста — сразу ошибка (2 ms)", "    \u2715 omborda yetmaydi — tranzaksiya ichida xato, UPDATE bo'lmaydi (2 ms)": "    \u2715 на складе не хватает — ошибка внутри транзакции, UPDATE нет (2 ms)", "    \u2715 yetarli — jami narx hisoblanadi (1 ms)": "    \u2715 хватает — считается итоговая цена (1 ms)", "  ● OrderService.place › savat bo'sh — darhol xato": "  ● OrderService.place › корзина пуста — сразу ошибка", "  ● OrderService.place › yetarli — jami narx hisoblanadi": "  ● OrderService.place › хватает — считается итоговая цена", "    \u2715 omborda yetmaydi — tranzaksiya ichida xato, UPDATE bo'lmaydi (29 ms)": "    \u2715 на складе не хватает — ошибка внутри транзакции, UPDATE нет (29 ms)", "    Expected substring: \"Kolonka: omborda faqat 1 ta qoldi\"": "    Expected substring: \"Kolonka: на складе осталось только 1\"", "    Received message:   \"Mahsulot topilmadi: Kolonka\"": "    Received message:   \"Товар не найден: Kolonka\"", "        > 35 |         if (!p) throw new Error(`Mahsulot topilmadi: ${c.product.name}`);": "        > 35 |         if (!p) throw new Error(`Товар не найден: ${c.product.name}`);", "          37 |           throw new Error(`${p.name}: omborda faqat ${p.stock} ta qoldi`);": "          37 |           throw new Error(`${p.name}: на складе осталось только ${p.stock}`);", "src/api/order/order.service.ts dagi place funksiyasi va telegram.service.ts dagi telefon raqami tekshiruvi uchun edge case va xato holatlariga jest testlar yozib ber. npm test yashil bo'lsin.": "Напиши jest-тесты на edge case и ошибки для функции place в src/api/order/order.service.ts и проверки номера телефона в telegram.service.ts. npm test должен быть зелёным.", "Loyiha: OrderBotNest (NestJS + Telegraf + TypeORM), Jest sozlangan, testlar src/ ichida *.spec.ts; src/api/order/order.service.spec.ts da place uchun mock namunasi bor. Vazifa: OrderService.setStatus(id, status) uchun unit-testlar yoz (src/api/order/order.service.spec.ts ga qo'sh yoki alohida fayl): buyurtma topilmadi → xato; allaqachon CANCELLED bo'lgan buyurtmani yana bekor qilish → xato va increment chaqirilmaydi; CANCELLED qilinganda har mahsulot uchun increment chaqiriladi; CONFIRMED qilinganda increment chaqirilmaydi. Shartlar: baza o'rniga mock (findOneBy, query, increment, save — jest.fn); promise xatosi await expect(…).rejects.toThrow('…') bilan; xato xabarini qo'lda yoz, koddan olma; har it da kamida bitta expect. Tegma: src/ dagi .spec.ts dan boshqa fayllarga. Javobda: qo'shilgan fayllar ro'yxati va npm test natijasi.": "Проект: OrderBotNest (NestJS + Telegraf + TypeORM), Jest настроен, тесты внутри src/ в файлах *.spec.ts; в src/api/order/order.service.spec.ts есть образец mock для place. Задача: напиши unit-тесты для OrderService.setStatus(id, status) (добавь в src/api/order/order.service.spec.ts или в отдельный файл): заказ не найден → ошибка; повторная отмена заказа, который уже CANCELLED → ошибка, и increment не вызывается; при CANCELLED increment вызывается для каждого товара; при CONFIRMED increment не вызывается. Условия: вместо базы mock (findOneBy, query, increment, save — jest.fn); ошибку promise проверяй через await expect(…).rejects.toThrow('…'); сообщение об ошибке пиши вручную, не бери из кода; в каждом it хотя бы один expect. Не трогай: файлы в src/, кроме .spec.ts. В ответе: список добавленных файлов и результат npm test.", "to'g'ri raqam": "верный номер", "8 ta raqam — qisqa": "8 цифр — коротко", "14 ta raqam — uzun": "14 цифр — длинно", "harf": "буква", "bo'sh": "пусто", "mijoz probel bilan yozadi": "клиент пишет с пробелами", "    ['++998901234567', 'ikki +'],": "    ['++998901234567', 'два +'],", "    ['+998 90 123 45 67', 'ichida bo\\'shliq'],": "    ['+998 90 123 45 67', 'пробел внутри'],", "  ])('rad etiladi: %j (%s)', async (phone) => {": "  ])('отклоняется: %j (%s)', async (phone) => {", "    { nomi: \"to'g'ri raqam\", text: '+998901234567', kutilgan: true },": "    { nomi: \"верный номер\", text: '+998901234567', kutilgan: true },", "    { nomi: \"to'g'ri raqam, «+» siz\", text: '998901234567', kutilgan: true },": "    { nomi: \"верный номер, без «+»\", text: '998901234567', kutilgan: true },", "    { nomi: 'eng qisqa — 9 raqam', text: '901234567', kutilgan: true },": "    { nomi: 'самый короткий — 9 цифр', text: '901234567', kutilgan: true },", "    { nomi: 'eng uzun — 13 raqam', text: '+9989012345678', kutilgan: true },": "    { nomi: 'самый длинный — 13 цифр', text: '+9989012345678', kutilgan: true },", "    { nomi: 'bittaga qisqa — 8 raqam', text: '90123456', kutilgan: false },": "    { nomi: 'на одну короче — 8 цифр', text: '90123456', kutilgan: false },", "    { nomi: 'bittaga uzun — 14 raqam', text: '+99890123456789', kutilgan: false },": "    { nomi: 'на одну длиннее — 14 цифр', text: '+99890123456789', kutilgan: false },", "    { nomi: 'harf aralashgan', text: '+99890abc4567', kutilgan: false },": "    { nomi: 'с буквами', text: '+99890abc4567', kutilgan: false },", "    { nomi: \"bo'sh satr\", text: '', kutilgan: false },": "    { nomi: \"пустая строка\", text: '', kutilgan: false },", "    { nomi: 'probel bilan', text: '+998 90 123 45 67', kutilgan: false },": "    { nomi: 'с пробелами', text: '+998 90 123 45 67', kutilgan: false },", "    { nomi: 'probel bilan', text: '+998 90 123 45 67', kutilgan: true },": "    { nomi: 'с пробелами', text: '+998 90 123 45 67', kutilgan: true },", "OrderBotNest'ga jest bilan edge case va error path testlarini yoz.\n- Telefon qoidasi: telegram.service.ts dagi PHONE ni src/api/telegram/phone.ts ga isPhone(text) funksiyasi qilib ajrat, telegram.service.ts shu funksiyani chaqirsin. phone.spec.ts da it.each bilan: to'g'ri raqam, chegara (eng qisqa va eng uzun to'g'ri raqam, bittaga qisqa va bittaga uzun), harf, bo'sh satr, probel bilan yozilgan raqam.\n- OrderService.place: uch error path — telefon yo'q, savat bo'sh, omborda yetmaydi. Baza o'rniga mock: Test.createTestingModule, DataSource.transaction, manager.findOne va manager.query — jest.fn.\n- Sinxron xato — expect(() => …).toThrow('…'), promise xatosi — await expect(…).rejects.toThrow('…'). Xatodan keyin UPDATE ketmaganini not.toHaveBeenCalled bilan tekshir. Chegara: omborda aynan 2 ta, 2 ta olinadi — o'tadi.\n- Xato xabarini qo'lda yoz, koddan olma. Boshqa kodni o'zgartirma. npm test yashil bo'lsin; qaysi fayl qo'shilgani va o'zgarganini yoz.": "Напиши для OrderBotNest jest-тесты на edge case и error path.\n- Правило телефона: вынеси PHONE из telegram.service.ts в src/api/telegram/phone.ts как функцию isPhone(text), пусть telegram.service.ts вызывает эту функцию. В phone.spec.ts через it.each: верный номер, граница (самый короткий и самый длинный верный номер, на одну цифру короче и на одну длиннее), буква, пустая строка, номер с пробелами.\n- OrderService.place: три error path — нет телефона, корзина пуста, на складе не хватает. Вместо базы mock: Test.createTestingModule, DataSource.transaction, manager.findOne и manager.query — jest.fn.\n- Синхронная ошибка — expect(() => …).toThrow('…'), ошибка promise — await expect(…).rejects.toThrow('…'). Что после ошибки UPDATE не выполнился, проверь через not.toHaveBeenCalled. Граница: на складе ровно 2, берут 2 — проходит.\n- Сообщение об ошибке пиши вручную, не бери из кода. Другой код не меняй. npm test должен быть зелёным; напиши, какой файл добавлен и какой изменён.", "Loyiha: OrderBotNest (NestJS + Telegraf + TypeORM), Jest sozlangan, testlar src/ ichida *.spec.ts; src/api/order/order.service.spec.ts da place uchun mock namunasi bor.": "Проект: OrderBotNest (NestJS + Telegraf + TypeORM), Jest настроен, тесты внутри src/ в файлах *.spec.ts; в src/api/order/order.service.spec.ts есть образец mock для place.", "Vazifa: OrderService.setStatus(id, status) uchun unit-testlar yoz (src/api/order/order.service.spec.ts ga qo'sh yoki alohida fayl): buyurtma topilmadi → xato; allaqachon CANCELLED bo'lgan buyurtmani yana bekor qilish → xato va increment chaqirilmaydi; CANCELLED qilinganda har mahsulot uchun increment chaqiriladi; CONFIRMED qilinganda increment chaqirilmaydi.": "Задача: напиши unit-тесты для OrderService.setStatus(id, status) (добавь в src/api/order/order.service.spec.ts или в отдельный файл): заказ не найден → ошибка; повторная отмена заказа, который уже CANCELLED → ошибка, и increment не вызывается; при CANCELLED increment вызывается для каждого товара; при CONFIRMED increment не вызывается.", "Shartlar: baza o'rniga mock (findOneBy, query, increment, save — jest.fn); promise xatosi await expect(…).rejects.toThrow('…') bilan; xato xabarini qo'lda yoz, koddan olma; har it da kamida bitta expect.": "Условия: вместо базы mock (findOneBy, query, increment, save — jest.fn); ошибку promise проверяй через await expect(…).rejects.toThrow('…'); сообщение об ошибке пиши вручную, не бери из кода; в каждом it хотя бы один expect.", "Tegma: src/ dagi .spec.ts dan boshqa fayllarga.": "Не трогай: файлы в src/, кроме .spec.ts.", "Javobda: qo'shilgan fayllar ro'yxati va npm test natijasi.": "В ответе: список добавленных файлов и результат npm test."}, "frag": []});

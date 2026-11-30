@@ -13,7 +13,7 @@ function RaceMini({ locked, known, fixed, pins = {} }) {
   </div>;
   return <>
     <span className="n1-tagl" style={{ left: 8, top: 12 }}>{t("5 mijoz · 1 ta Planshet · bir vaqtda", '5 клиентов · 1 Planshet · одновременно')}</span>
-    {box(8, 104, '×5 mijoz', '✅ Buyurtma', '')}
+    {box(8, 104, t('×5 mijoz', '×5 клиентов'), t('✅ Buyurtma', '✅ Заказ'), '')}
     {box(128, 196, locked || fixed ? 'findOne + lock' : 'findOneBy', locked || fixed ? t('qulf: biri kutadi', 'блок: второй ждёт') : t('qulfsiz: hammasi 1 ni ko\'radi', 'без блока: все видят 1'), bad ? 'bad' : fixed ? 'ok' : '')}
     {box(340, 172, 'products', 'Planshet · stock 1', '')}
     {[112, 324].map((x) => <div key={x} className="n1-arr" style={{ left: x + 1, top: 58, width: 14 }} />)}

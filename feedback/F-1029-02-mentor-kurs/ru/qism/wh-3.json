@@ -1,5 +1,6 @@
 {
  "8.steps.1.cmd.0": "в .env: PAYMENT_WEBHOOK_SECRET=<длинная случайная строка>",
+ "8.steps.2.cmd.0": "браузер: http://localhost:3000/admin",
  "8.steps.2.cmd.1": "телефон: заказ боту",
  "8.steps.3.cmd.0": "второй терминал: npm run pay -- <номер заказа>",
  "11.steps.0.cmd.0": "npm run pay -- <номер> ikki",

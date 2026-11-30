@@ -1,3 +1,4 @@
 {
- "12.steps.0.cmd.2": "DATABASE_URL=postgresql://postgres:<пароль>@localhost:5432/shop"
+ "12.steps.0.cmd.2": "DATABASE_URL=postgresql://postgres:<пароль>@localhost:5432/shop",
+ "12.steps.3.cmd.2": "git add -A && git commit -m \"этап 1: каталог\""
 }

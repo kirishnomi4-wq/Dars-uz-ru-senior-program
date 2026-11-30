@@ -259,7 +259,7 @@ function Lanes17() {
       <b>{t("Parol xato", "Неверный пароль")}</b>
       <div>{t("Ishga tushganda ", "При запуске ")}<span style={{ color: '#15803D', fontWeight: 700 }}>{t("✓ xato yo'q", "✓ ошибки нет")}</span>{t(" — Pool hali bazaga bormagan", " — Pool ещё не ходил в базу")}</div>
       <span />
-      <div className="z-term">Server 3000-portda ishlayapti{'\n'}<span className="r">{t("so'rov 1", "запрос 1")} → password authentication failed for user "postgres"</span></div>
+      <div className="z-term">{ruL('Server 3000-portda ishlayapti')}{'\n'}<span className="r">{t("so'rov 1", "запрос 1")} → password authentication failed for user "postgres"</span></div>
     </div>
   </div>;
 }
@@ -344,7 +344,7 @@ function Table19() {
     <div className="z-two">
       <div className="z-card" style={{ borderColor: '#B45309' }}>
         <p className="z-h" style={{ color: '#B45309' }}>{t("404 ni rowCount hal qiladi", "404 решает rowCount")}</p>
-        <div className="z-term"><span className="c">if</span> (result.rowCount === <span className="y">0</span>){'\n'}  <span className="c">return</span> res.status(<span className="y">404</span>).json({'{'} error: <span className="g">'Mashina topilmadi'</span> {'}'});</div>
+        <div className="z-term"><span className="c">if</span> (result.rowCount === <span className="y">0</span>){'\n'}  <span className="c">return</span> res.status(<span className="y">404</span>).json({'{'} error: <span className="g">{ruL("'Mashina topilmadi'")}</span> {'}'});</div>
         <span className="z-mut">{t("Bu tekshiruv bo'lmasa javob 200 — yolg'on «o'zgardi»", "Без этой проверки ответ 200 — ложное «изменено»")}</span>
       </div>
       <div className="z-card">
@@ -518,7 +518,7 @@ function Scene23({ b }) {
       <div onClick={act.onClick}><CodePanel key={st} file="server.js" lines={JSON_LINES(st)} focus={['j']} style={{ fontSize: 12.5 }} /></div>
       <N1Mini><CrudMini broken={st === 'ok' ? null : 'json'} known={beat >= 2} fixed={st === 'fix'} pins={beat === 2 ? { a: 1 } : {}} /></N1Mini>
     </Ide>
-    {st === 'gone' && !seg.pm && <div className="mk-tag" style={{ margin: 0 }}>{t("Server baribir «Server 3000-portda ishlayapti» · GET ishlaydi — muammo faqat tanasi bor so'rovlarda (POST, PUT)", "Сервер всё равно «Server 3000-portda ishlayapti» · GET работает — проблема только в запросах с телом (POST, PUT)")}</div>}
+    {st === 'gone' && !seg.pm && <div className="mk-tag" style={{ margin: 0 }}>{t("Server baribir «Server 3000-portda ishlayapti» · GET ishlaydi — muammo faqat tanasi bor so'rovlarda (POST, PUT)", "Сервер всё равно пишет «Сервер работает на порту 3000» · GET работает — проблема только в запросах с телом (POST, PUT)")}</div>}
     {seg.pm === 500 && <PostmanCard {...PM_ELANTRA(500)} res={'{"error":"Cannot destructure property \'model\' of \'req.body\' as it is undefined."}'} hl />}
     {seg.pm === 201 && <PostmanCard {...PM_ELANTRA(201)} hl />}
   </>;
@@ -542,19 +542,20 @@ AggregateError [ECONNREFUSED]:
   code: 'ECONNREFUSED',
   [errors]: [
     Error: connect ECONNREFUSED ::1:5432`, { 3: { id: 'e' }, 6: { id: 'e' }, 8: { id: 'e' } });
-const S24 = mkS(24, [{ show: [], start: true }, { show: [0, 1] }, { show: [2] }, { show: [3], econn: true }, { show: [0, 1, 2, 3] }]);
+// F-1127-30 (4A): kartalar ro'yxati «cards» maydonida — «show» dvigatelning «Matn» matni (avval ustidan yozilib, UZ «Matn» da «0,1…» chiqardi, RU da kartalar chiqmasdi)
+const S24 = mkS(24, [{ cards: [], start: true }, { cards: [0, 1] }, { cards: [2] }, { cards: [3], econn: true }, { cards: [0, 1, 2, 3] }]);
 function Screen24(p) {
-  return <Lesson p={p} S={S24} scene={({ seg }) => <>
+  return <Lesson p={p} S={S24} scene={({ seg, beat }) => <>
     <Psql title={t("terminal — har to'rt holatda", "терминал — во всех четырёх случаях")} lines={psql(String.raw`
 $ node server.js
 Server 3000-portda ishlayapti`)} />
-    {seg.start && <div className="mk-rule">Pool server ishga tushganda ulanmaydi (17-ekran) — <b>birinchi so'rovda</b>. «Ishlayapti» faqat Express haqida.</div>}
-    <div className="pg-two">{CONN24.map((c, i) => seg.show.includes(i) && <div key={i} style={{ display: 'grid', gap: 6, animation: 'mk-up .4s ease both' }}>
+    {seg.start && <div className="mk-rule">{t(<>Pool server ishga tushganda ulanmaydi (17-ekran) — <b>birinchi so'rovda</b>. «Ishlayapti» faqat Express haqida.</>, <>Pool не подключается при запуске сервера (экран 17) — <b>на первом запросе</b>. «Работает» — только про Express.</>)}</div>}
+    <div className="pg-two">{CONN24.map((c, i) => (seg.cards || []).includes(i) && <div key={i} style={{ display: 'grid', gap: 6, animation: 'mk-up .4s ease both' }}>
       <div className="pg-lab">{c.h} · <code style={{ textTransform: 'none' }}>{c.code}</code></div>
       <PostmanCard m="GET" url="/api/cars" st={c.st} res={c.res} />
-      <div className="exp" style={{ fontSize: 12.5, color: T.green }}>Tuzatish: {c.fix}</div>
+      <div className="exp" style={{ fontSize: 12.5, color: T.green }}>{t('Tuzatish:', 'Исправление:')} {c.fix}</div>
     </div>)}</div>
-    {seg.econn && <Psql title="terminal — butun xato obyekti" er lines={ECONN} focus={['e']} />}
+    {seg.econn && <Psql title={t("terminal — butun xato obyekti", "терминал — весь объект ошибки")} er lines={ECONN} focus={['e']} />}
   </>} />;
 }
 

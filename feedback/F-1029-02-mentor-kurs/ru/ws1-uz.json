@@ -151,6 +151,7 @@
  "12.seg.d.voice": "Boshqacha chiqsa, «Boshqacha chiqdimi» tugmasini bosing. To'rtala katakcha va isbot bo'lmasa, Davom ochilmaydi. Demak, shu amaliyotdan keyin siz botingizga jonli sayt sahifasini ulagansiz va uni o'zingiz sinagansiz.",
  "12.steps.0.t": "Panel",
  "12.steps.0.exp": "belgi «Ulangan», ro'yxat",
+ "12.steps.0.cmd.0": "brauzer: http://localhost:3000/admin → token → «Kirish»",
  "12.steps.1.t": "Buyurtma",
  "12.steps.1.exp": "panelda yangi sariq qator",
  "12.steps.1.cmd.0": "telefon: botga /start → /catalog → mahsulot → /cart → «✅ Buyurtma berish»",

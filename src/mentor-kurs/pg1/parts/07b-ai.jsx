@@ -6,7 +6,7 @@
 //  Matn MD generatoridan tashqarida (MD'da «## AI-1», «## AI-2» — hujjat), RU shu faylning oxirida ru() bilan.
 // ============================================================
 SPOKEN.push(['on delete cascade', 'ON DELETE CASCADE'], ['receiver id', 'receiver_id'], ['sender id', 'sender_id'], ['schema sql', 'schema.sql']);
-// Topshiriqlar AI'ga o'zbekcha berilgan — ruscha darsda ham aynan shu matn (tarjima qilinmaydi)
+// Topshiriqlar AI'ga o'zbekcha berilgan; ruscha darsda tarjimasi (F-1127-30: ruL, lug'at — ru/kod/pg1.json), yorliqda «перевод с узбекского»
 const AIP_A = "Oddiy chat ilovasi yasamoqchiman. Qaysi baza yaxshi: PostgreSQL yoki MongoDB? Jadvallarini ham yozib ber.";
 const AIP_B = ["Chat ilovasi uchun baza tanla. Avval to'rt savolga bittadan jumla bilan javob ber:", "1) ma'lumotlar bir-biriga bog'langanmi? 2) shakli qat'iymi? 3) xato pul yoki buyurtmaga zarar qiladimi? 4) ma'lumot juda katta hajmdami va tezlik muhimmi?", "Keyin tanlov va bir jumla sabab. PostgreSQL bo'lsa — users va messages uchun CREATE TABLE, MongoDB bo'lsa — Mongoose sxemasi."];
 // B ning 4 javobi — aynan (ai-pg1/B-mezon/javob.md); side — o'quvchi darsidagi qaror ko'rsatkichi bo'yicha
@@ -48,12 +48,12 @@ function ScreenAI(p) {
     {beat === 0 && <>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
         <div className="mk-light" style={{ padding: 14 }}>
-          <div className="mk-tag">{t('A · oddiy topshiriq', 'A · простое задание (дано на узбекском)')}</div>
-          <div style={{ fontSize: 14.5, lineHeight: 1.5 }}>«{AIP_A}»</div>
+          <div className="mk-tag">{t('A · oddiy topshiriq', 'A · простое задание (перевод с узбекского)')}</div>
+          <div style={{ fontSize: 14.5, lineHeight: 1.5 }}>«{ruL(AIP_A)}»</div>
         </div>
         <div className="mk-light" style={{ padding: 14 }}>
-          <div className="mk-tag">{t('B · 4 mezon bilan', 'B · с 4 критериями (дано на узбекском)')}</div>
-          <div style={{ display: 'grid', gap: 4, fontSize: 14, lineHeight: 1.45 }}>{AIP_B.map((x, i) => <div key={i}>{x}</div>)}</div>
+          <div className="mk-tag">{t('B · 4 mezon bilan', 'B · с 4 критериями (перевод с узбекского)')}</div>
+          <div style={{ display: 'grid', gap: 4, fontSize: 14, lineHeight: 1.45 }}>{AIP_B.map((x, i) => <div key={i}>{ruL(x)}</div>)}</div>
         </div>
       </div>
       <div className="mk-light" style={{ padding: 14, borderLeft: `4px solid ${T.blue}` }}>
@@ -64,13 +64,13 @@ function ScreenAI(p) {
     {(beat === 1 || beat === 2) && <>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.35fr', gap: 12 }}>
         <div className="mk-light" style={{ padding: 14 }}>
-          <div className="mk-tag">{t('A · javob (aynan)', 'A · ответ (дословно, на узбекском)')}</div>
-          <div style={{ fontSize: 14, lineHeight: 1.5 }}><b style={{ color: T.accent }}>Tavsiya: PostgreSQL.</b> «…Postgres bunday bog'lanishlarni JOIN va tashqi kalitlar bilan aniq saqlaydi… MongoDB ham ishlaydi, lekin u xabarlarning sxemasi tez-tez o'zgaradigan… loyihalarda qulayroq.»</div>
+          <div className="mk-tag">{t('A · javob (aynan)', 'A · ответ (перевод с узбекского)')}</div>
+          <div style={{ fontSize: 14, lineHeight: 1.5 }}>{t(<><b style={{ color: T.accent }}>Tavsiya: PostgreSQL.</b> «…Postgres bunday bog'lanishlarni JOIN va tashqi kalitlar bilan aniq saqlaydi… MongoDB ham ishlaydi, lekin u xabarlarning sxemasi tez-tez o'zgaradigan… loyihalarda qulayroq.»</>, <><b style={{ color: T.accent }}>Совет: PostgreSQL.</b> «…Postgres точно хранит такие связи через JOIN и внешние ключи… MongoDB тоже подойдёт, но она удобнее в проектах, где схема сообщений часто… меняется.»</>)}</div>
         </div>
         <div className="mk-light" style={{ padding: 14 }}>
-          <div className="mk-tag">{t('B · 4 mezon (aynan) → Tanlov: PostgreSQL', 'B · 4 критерия (дословно, на узбекском) → Выбор: PostgreSQL')}</div>
+          <div className="mk-tag">{t('B · 4 mezon (aynan) → Tanlov: PostgreSQL', 'B · 4 критерия (перевод с узбекского) → Выбор: PostgreSQL')}</div>
           <div style={{ display: 'grid', gap: 6 }}>{AIP_B4.map((x, i) => <div key={i} style={{ display: 'grid', gridTemplateColumns: '18px 1fr auto', gap: 8, alignItems: 'baseline', fontSize: 13.5, lineHeight: 1.4 }}>
-            <b>{i + 1}</b><span>{x.a}</span>
+            <b>{i + 1}</b><span>{ruL(x.a)}</span>
             <b style={{ font: `700 12px/1.3 ${MONO}`, whiteSpace: 'nowrap', color: x.side === 'sql' ? T.accent : x.side === 'arg' ? T.blue : T.ink3 }}>{x.side === 'sql' ? '→ SQL' : x.side === 'arg' ? t('bahsli', 'спорно') : '—'}</b>
           </div>)}</div>
         </div>

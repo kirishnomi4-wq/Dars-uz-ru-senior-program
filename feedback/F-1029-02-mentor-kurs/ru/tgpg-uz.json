@@ -423,5 +423,6 @@
  "27.final.7.o.2": "0 rows — jadval bo'shab qoladi",
  "27.final.7.o.3": "current transaction is aborted xatosi",
  "28.kicker": "Yakun",
- "28.title": "Endi siz bilasiz"
+ "28.title": "Endi siz bilasiz",
+ "12.steps.3.cmd.2": "git add -A && git commit -m \"1-bosqich: katalog\""
 }

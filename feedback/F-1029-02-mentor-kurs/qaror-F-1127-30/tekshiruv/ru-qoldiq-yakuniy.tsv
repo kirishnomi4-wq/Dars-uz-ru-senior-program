@@ -1,0 +1,980 @@
+cicd-01	3	npm run builddist собрался?	builddist
+cicd-01	6	Kolonka: на складе осталось только 2	Kolonka
+cicd-01	7	git clone https://github.com/Azizbekcrypto/OrderBotNest.git lenta	lenta
+cicd-01	7	cd lenta	lenta
+cicd-01	7	error: pathspec 'jest2-done' did not match	pathspec
+cicd-01	9	CI #11 · ef9e667	ef
+cicd-01	9	ci-sinov	sinov
+cicd-01	9	ci-sinov · ef9e667	sinov · ef
+cicd-01	10	CI #44 · fccde96	fccde
+cicd-01	10	sinov-test-qizil	sinov · qizil
+cicd-01	10	sinov-test-qizil · fccde96	sinov · qizil · fccde
+cicd-01	10	В логе тот же FAIL: тест границы, Kolonka: на складе осталось только 2, 37-я строка	Kolonka
+cicd-01	10	$ npm test FAIL src/api/order/order.service.spec.ts ● OrderService.place › граница: на складе ровно 2 — можно взять 2 Kolonka: на складе осталось только 2 > 37 | throw new Error(`${p.name}: на складе осталось только ${p.stock}`); Tests: 1 failed, 24 passed, 25 total ##[error]Process completed with exit code 1.	Kolonka
+cicd-01	11	ci-sinov · 9c6b5f2	sinov
+cicd-01	13	ci-sinov · 33c3cc8	sinov
+cicd-01	13	$ npm ci npm error code EUSAGE npm error The `npm ci` command can only install with an existing package-lock.json or npm error npm-shrinkwrap.json with lockfileVersion >= 1. Run an install with npm@5 or npm error later to generate a package-lock.json file, then try again.	EUSAGE · shrinkwrap
+cicd-01	14	"reflect-metadata": "^0.2.2",	metadata
+cicd-01	14	"rxjs": "^7.8.1",	rxjs
+cicd-01	14	"resolved": "https://registry.npmjs.org/telegraf/-/telegraf-4.16.3.tgz",	npmjs · tgz
+cicd-01	14	npm error code EUSAGE	EUSAGE
+cicd-01	14	ci-sinov · f7e6f8d	sinov
+cicd-01	14	$ npm ci npm error code EUSAGE npm error `npm ci` can only install packages when your package.json and package-lock.json or npm-shrinkwrap.json are in sync. Please update your lock file with `npm install` before continuing. npm error Invalid: lock file's telegraf@4.16.3 does not satisfy telegraf@4.16.0	EUSAGE · shrinkwrap
+cicd-01	14	npm error code EUSAGE npm error `npm ci` can only install packages when your package.json and package-lock.json … are in sync. npm error Invalid: lock file's telegraf@4.16.3 does not satisfy telegraf@4.16.0	EUSAGE
+cicd-01	15	ci-sinov · b79cc7e	sinov
+cicd-01	16	--- 3-runs-on-yoq.yml	yoq
+cicd-01	16	ОШИБКА: 3-runs-on-yoq.yml (Line: 5, Col: 5): Required property is missing: runs-on	yoq
+cicd-01	17	ci-sinov · 1ab36ac	sinov
+cicd-01	17	$ npm ci npm error code EUSAGE npm error `npm ci` can only install packages when your package.json and package-lock.json or npm-shrinkwrap.json are in sync. Please update your lock file with `npm install` before continuing. npm error Missing: webpack@5.112.2 from lock file	EUSAGE · shrinkwrap
+cicd-01	17	[код выхода: 1] # (zsh: PIPESTATUS оказался пустым; npm ci EUSAGE = 1 — аннотация run 10a/19 «exit code 1»)	zsh · PIPESTATUS · EUSAGE
+cicd-01	19	ci-sinov · a18eb0e	sinov · eb
+cicd-01	19	ci-sinov · d04c083	sinov
+cicd-01	19	ci-sinov · a0469b6	sinov
+cicd-01	22	throw new Error('DATABASE_URL не найден. Укажите в .env адрес PostgreSQL: postgresql://postgres:parol@localhost:5432/shop');	parol
+cicd-01	22	Error: DATABASE_URL не найден. Укажите в .env адрес PostgreSQL: postgresql://postgres:parol@localhost:5432/shop	parol
+cicd-01	23	Could not read package.json … ENOENT	ENOENT
+cicd-01	25	![CI](https://github.com/<ваш-логин>/OrderBotNest/actions/workflows/ci.yml/badge.svg)	svg
+cicd-01	25	# CI/CD — памятка ментора (OrderBotNest, конвейер) ## Проект git fetch --tags · git checkout cicd1-start (= jest2-done) → cicd1-done (.github/workflows/ci.yml) · npm test — 25 тестов, база и токен не нужны ## CI / CD CI — при каждом push ваши команды на чистой машине (установка → типы → тест → build): вместо «у меня работает» — один ответ для всех · CD — выпуск проверенного груза: Delivery (подтверждает человек) · Deployment (конвейер сам) ## Конвейер — четыре шага npm ci → npx tsc --noEmit → npm test → npm run build · код выхода: 0 зелёный, 1 (jest), 2 (tsc), 127 (нет команды) красный · после первого красного остальное «skipped» · локально: npm ci && npx tsc --noEmit && npm test && npm run build ## ci.yml (15 строк) name: CI · on: [push, pull_request] · jobs: test: runs-on: ubuntu-latest · steps: - uses: actions/checkout@v4 · - uses: actions/setup-node@v4 (with: node-version: 24, cache: npm) · - run: npm ci · - run: npx tsc --noEmit · - run: npm test · - run: npm run build push → Actions → run → job → шаги (Set up job, checkout, setup-node, run: …) → лог (нажмите на шаг) ## Четыре ловушки нет checkout → npm ci: «can only install with an existing package-lock.json» (папка пустая) · package.json изменён вручную, lock старый → не «in sync» (локально npm install, lock в commit; в конвейере npm ci) · нет шага tsc → ошибка типа проходит зелёной (ложный зелёный) · сдвиг YAML / нет runs-on → run красный, job нет («workflow file issue») ## Локально зелёный, в конвейере красный Missing: webpack@5.112.2 from lock file → Node (npm) на runner другой, чем на машине: node-version = ваше число из node --version (22 → 24 — зелёный) ## Приём workflow от AI — четыре вопроса есть ли checkout · node-version мой · npm ci (не install) · есть ли шаги tsc и build → push → зелёный ли run · оба AI написали node-version: 22, без tsc/build ## Граница CD node dist/main → DATABASE_URL не найден (нет .env) · нужно: Secrets (DATABASE_URL, BOT_TOKEN) · сервер · команда выпуска — следующие уроки ## Подготовка к классу (m4c-01, 20 экранов) лента аэропорта: Сборка = npm install · Сканер = npm test · Рамка размера = eslint · Упаковка = build · Вылет = deploy · стартовый сигнал = on: push · маршрут = ci.yml · вы добавляете: строку checkout (её нет в yml ученика), причину npm ci, один настоящий run ## Где ошибаются нет run → путь файла / push · Could not read package.json (ENOENT) → нет checkout · run красный, job нет → YAML / runs-on · Missing … from lock file → версия Node ## Ваше домашнее задание (40–60 минут) pull_request · job lint (prettier --check) · badge в README · один раз lint красный → зелёный → ссылка на репозиторий на платформу	cicd · ENOENT
+cicd-01	cover	Урок со звуком · 1 ч 15–30 мин, после 12-го экрана можно сделать перерыв · Нужно: урок Jest-2 (25 тестов), Node.js 20+, VS Code, аккаунт GitHub и свой репозиторий, AI-помощник; база и токен бота не нужны · Проект: тег cicd1-start	cicd
+cicd-02	2	ci.yml · cicd2-start	cicd
+cicd-02	2	ci-sinov · ef9e667	sinov · ef
+cicd-02	2	RUN · 41845454983 · push · ci-sinov · 9fc3af1 · ✓ success	sinov · fc
+cicd-02	3	Current runner version: '2.338.2' Image: ubuntu-26.04 Contents: read Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262) Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)	caeca · afbd
+cicd-02	3	Syncing repository: Azizbekcrypto/OrderBotNest Deleting the contents of '/home/runner/work/OrderBotNest/OrderBotNest' $ git init /home/runner/work/OrderBotNest/OrderBotNest $ git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +ef9e667…	recurse · submodules · ef
+cicd-02	3	node-version: 24 cache: npm Found in cache @ /opt/hostedtoolcache/node/24.22.1/x64 node: v24.22.1 npm: 11.19.1	hostedtoolcache
+cicd-02	3	git init /home/runner/work/OrderBotNest/… git … fetch … --depth=1 origin +ef9e667…	ef
+cicd-02	3	Found in cache @ /opt/hostedtoolcache/node/24.22.1/x64 node: v24.22.1 npm: 11.19.1	hostedtoolcache
+cicd-02	4	ci-sinov · 9c6b5f2	sinov
+cicd-02	4	sinov-test-qizil · fccde96	sinov · qizil · fccde
+cicd-02	4	$ npm test FAIL src/api/order/order.service.spec.ts ● OrderService.place › граница: на складе ровно 2 — можно взять 2 Kolonka: на складе осталось только 2 > 37 | throw new Error(`${p.name}: на складе осталось только ${p.stock}`); Tests: 1 failed, 24 passed, 25 total ##[error]Process completed with exit code 1.	Kolonka
+cicd-02	6	1-й run · ci-sinov #11	sinov
+cicd-02	6	Cache saved with the key: node-cache-Linux-x64-npm-ccb2b15d…	ccb
+cicd-02	6	2-й run · ci-sinov #44	sinov
+cicd-02	6	Cache hit for: node-cache-Linux-x64-npm-ccb2b15d…	ccb
+cicd-02	6	Первый run в main: снова «not found» — cache привязан к ветке, кэш ci-sinov в main не переходит	sinov
+cicd-02	6	ccb2b15dd267… — хеш package-lock.json — если lock меняется, меняется и ключ	ccb
+cicd-02	6	Теперь первый run в ветке main: снова npm cache is not found, npm ci снова одиннадцать секунд. Кэш привязан к ветке: сохранённый в ветке ci sinov в main не переходит. Когда main один раз станет зелёным, следующие run и ветки возьмут этот кэш.	sinov
+cicd-02	8	ci-sinov · 09fe858	sinov
+cicd-02	8	$ npm ci npm error code EUSAGE npm error Missing: webpack@5.112.2 from lock file	EUSAGE
+cicd-02	9	ci-sinov · a77711f	sinov
+cicd-02	12	"migration:revert": "typeorm-ts-node-commonjs migration:revert -d src/infrastructure/data-source.ts",	commonjs
+cicd-02	12	"migration:generate": "typeorm-ts-node-commonjs migration:generate -d src/infrastructure/data-source.ts src/infrastructure/migrations/auto",	commonjs
+cicd-02	12	const db = `${u.pathname.slice(1) || 'shop'}_smoke`;	pathname
+cicd-02	12	— race: 1 Planshet, 5 клиентов одновременно (3 раунда); потом две отмены одновременно	Planshet
+cicd-02	13	--health-cmd "pg_isready -U postgres"	cmd
+cicd-02	13	--health-timeout 5s	timeout
+cicd-02	13	ci-sinov · 9fc3af1	sinov · fc
+cicd-02	14	ci-sinov · 2013fd1	sinov · fd
+cicd-02	15	ВерноDATABSE — нет одной буквы; GitHub молчит, значение пустое, программа падает. Сравните имя с Settings.	DATABSE
+cicd-02	16	Новая работа — отдельная ветка lenta-smoke; push — run и в ветке (on: push)	lenta
+cicd-02	16	$ git checkout -b lenta-smoke	lenta
+cicd-02	16	$ git push -u origin lenta-smoke	lenta
+cicd-02	16	lenta-smoke	lenta
+cicd-02	16	lenta-smoke → main	lenta
+cicd-02	16	Merge pull request #1 from Azizbekcrypto/lenta-smoke	lenta
+cicd-02	16	Итог: badge в README — actions/workflows/ci.yml/badge.svg: кто открыл, видит конвейер	svg
+cicd-02	16	README.md · cicd2-done	cicd
+cicd-02	16	[![CI](https://github.com/Azizbekcrypto/OrderBotNest/actions/workflows/ci.yml/badge.svg)](https://github.com/Azizbekcrypto/OrderBotNest/actions/workflows/ci.yml)	svg
+cicd-02	16	— состояние последнего run в main (actions/workflows/ci.yml/badge.svg)	svg
+cicd-02	16	Job smoke добавляем в main не напрямую, а через pull request, так принято в команде. В терминале git checkout b lenta-smoke, меняем ci.yml, commit, git push u origin lenta-smoke. В Actions run: on: push относится к каждой ветке.	lenta
+cicd-02	16	Открываем на GitHub pull request: из lenta-smoke в main. Срабатывает on: pull_request из ci.yml: ещё один run, на этот раз событие pull request. Внизу страницы PR checks: test зелёный, smoke зелёный. Кнопка merge открыта. Если бы был красный, он был бы виден здесь и в main не попал бы.	lenta
+cicd-02	16	Итог: ветка, pull request, checks, merge. И в первую строку README — badge: workflows ci.yml badge.svg. Любой, кто открыл репозиторий, сразу видит, зелёный конвейер или красный. В уроке ученика это называется табло. Теперь переходим к AI.	svg
+cicd-02	17	ci-sinov · cbf13e3	sinov · cbf
+cicd-02	17	ci-sinov · 94937cc	sinov
+cicd-02	21	git checkout -b lenta-smoke	lenta
+cicd-02	21	git push -u mine lenta-smoke	lenta
+cicd-02	21	GitHub → New pull request (lenta-smoke → main)	lenta
+cicd-02	21	1-я строка README: ![CI](https://github.com/<ваш-логин>/OrderBotNest/actions/workflows/ci.yml/badge.svg)	svg
+cicd-02	21	На первом шаге открываете новую ветку: git checkout b lenta-smoke. На втором даёте промпт AI и читаете файл по четырём вопросам: есть ли services и healthcheck, доходит ли DATABASE_URL до шага smoke, smoke после build, верно ли, что secret не нужен.	lenta
+cicd-02	21	smoke красный: DATABASE_URL не найден (в логе: DATABASE_URL topilmadi)	topilmadi
+cicd-02	21	smoke красный: ECONNREFUSED 127.0.0.1:5432	ECONNREFUSED
+cicd-02	22	README badge — actions/workflows/ci.yml/badge.svg	svg
+cicd-02	22	badge.svg — последний run в main (37)	svg
+cicd-02	23	терминал VS Code · ci-mashq (образец ученика)	mashq
+cicd-02	23	"name": "ci-mashq",	mashq
+cicd-02	23	> ci-mashq@1.0.0 test	mashq
+cicd-02	26	Settings → Branches → Add branch ruleset → main	ruleset
+cicd-02	26	Красный PR — ветка lint-sinov, сломайте формат src/api/app.controller.ts (в одну строку), push, PR: lint ✗, Merge закрыт	sinov
+cicd-02	26	git checkout -b lint-sinov	sinov
+cicd-02	26	git push -u mine lint-sinov	sinov
+cicd-02	26	# GitHub Actions — памятка ментора (OrderBotNest, внутри run → PR) ## Проект git fetch --tags · git checkout cicd2-start (= cicd1-done) → cicd2-done (merge PR #1: job smoke + badge в README) · npm test — 25 тестов · npm run smoke — нужен Postgres (DATABASE_URL) ## run → job → step run = один push · job = каждое имя под jobs: (отдельная машина; needs — порядок) · step = каждый uses/run · GitHub добавляет: Set up job · Post Run … · Complete job ## Внутри uses (лог) Set up job: Image: ubuntu-26.04 · GITHUB_TOKEN Permissions: Contents: read · Download action repository · checkout: Deleting the contents → git init → fetch --depth=1 · setup-node: Found in cache @ …/node/24.22.1 · node: v24.22.1 · npm: 11.19.1 ## Чтение красного run знак → красная job → красный шаг (✗) → лог · аннотация = строки ##[error] (коротко, адрес) · ошибка Jest в аннотацию не выходит — только «exit code 1» ## cache: npm 1-й run: npm cache is not found → Post: Cache saved with the key: node-cache-Linux-x64-npm-<hash lock> · 2-й run: Cache hit for: … (npm ci 11 с → 5 с) · другая ветка: not found (не ошибка) ## matrix strategy: matrix: node-version: [22, 24] · node-version: ${{ matrix.node-version }} → test (22), test (24) параллельно · fail-fast (по умолчанию true): одна упала — остальные cancelled («The strategy configuration was canceled because "test._22" failed») · fail-fast: false — полный ответ · боту/сайту хватит одного Node ## job smoke (services) smoke: needs: test · services: postgres: image: postgres:18 · env: POSTGRES_PASSWORD: postgres, POSTGRES_DB: shop · ports: - 5432:5432 · options: --health-cmd "pg_isready -U postgres" … · steps: checkout · setup-node · npm ci · npm run smoke (env: DATABASE_URL: postgresql://postgres:postgres@localhost:5432/shop) → Initialize containers → ИТОГ: 5/5 ✓ → Stop containers ## env ↔ secrets контейнер — env: (открыто, умирает с job) · внешний ресурс (боевая база, токен бота) — Settings → Secrets and variables → Actions; в yml: ${{ secrets.NAME }}; в логе *** · неверное имя (DATABSE_URL) — ошибки нет, значение пустое → «DATABASE_URL не найден» (код 2) ## Pull request · badge git checkout -b lenta-smoke → push → PR (lenta-smoke → main) → run on: pull_request → checks: test ✓ smoke ✓ → Merge → run в main · README: [![CI](https://github.com/<ваш-логин>/OrderBotNest/actions/workflows/ci.yml/badge.svg)](…) ## Четыре вопроса к workflow smoke от AI есть ли services + healthcheck · доходит ли DATABASE_URL до шага smoke (где env) · порядок (после build / needs: test) · нужен ли secret (контейнер — нет) · если опорный ci.yml верен, AI тоже верен ## Подготовка к классу (m4c-03, 23 экрана) маршрут = ci.yml · точка = job · действие = step · журнал = лог · параллельные ленты = matrix · ближняя полка = cache · сейф = secrets · табло = badge · образец: npm ci без lock → красный; echo ok не ломается ## Где ошибаются can only install with an existing package-lock.json → npm install / lock в commit · cancelled → упала другая job, fail-fast · «сломал, а зелёный» → echo ok · DATABASE_URL не найден → env/имя secret · ECONNREFUSED 5432 → services/ports/healthcheck ## Ваше домашнее задание (40–60 минут) job lint · правило ветки (required checks) · красный PR → зелёный PR · ссылка на репозиторий + адрес PR на платформу	cicd · cmd · lenta · svg · ECONNREFUSED
+cicd-02	cover	Урок со звуком · 1 ч 15–30 мин, после 11-го экрана можно сделать перерыв · Нужно: урок CI/CD-1 (ci.yml в своём репозитории), Node.js 20+, VS Code, AI-помощник; Postgres поднимается в конвейере контейнером · Проект: тег cicd2-start	cicd
+cicd-02	tts:6	  Теперь первый run в ветке main: снова   npm cache is not found  , npm ci снова одиннадцать секунд. Кэш привязан к ветке: сохранённый в ветке ci sinov в main не переходит. Когда main один раз станет зелёным, следующие run и ветки возьмут этот кэш.	sinov
+cicd-02	tts:14	  Буква выпала:   secret  s DATABSE URL. Push. GitHub ошибку не даёт: такого   secret   нет, значит значение пустое. Шаг smoke красный: SMOKE ОШИБКА, DATABASE URL не найден, код выхода два. Посмотрите в лог: пароль в адресе-примере из сообщения — звёздочки,   runner   сам скрыл пароль URL.	DATABSE
+cicd-02	tts:15	  Верно.   Secret  s DATABSE URL: пропала буква E. GitHub такой   secret   не нашёл, но ошибку не дал, а дал пустое значение. Smoke запустился с пустым адресом и сам остановился: DATABASE URL не найден. На экране исправленная строка. Значит, ошибку, связанную с   secret  , сначала ищите в имени.	DATABSE
+cicd-02	tts:16	  Job smoke добавляем в main не напрямую, а через   pull request  , так принято в команде. В терминале git checkout b lenta smoke, меняем ci yml, commit, git push u origin lenta smoke. В Actions run: on push относится к каждой ветке.	lenta
+cicd-02	tts:16	  Открываем на GitHub   pull request  : из lenta smoke в main. Срабатывает on   pull request   из ci yml: ещё один run, на этот раз событие   pull request  . Внизу страницы PR   checks  : test зелёный, smoke зелёный. Кнопка   merge   открыта. Если бы был красный, он был бы виден здесь и в main не попал бы.	lenta
+cicd-02	tts:16	  Итог: ветка,   pull request  ,   checks  ,   merge  . И в первую строку README —   badge  :   workflow  s ci yml   badge   svg. Любой, кто открыл репозиторий, сразу видит, зелёный конвейер или красный. В уроке ученика это называется табло. Теперь переходим к AI.	svg
+cicd-02	tts:21	  На первом шаге открываете новую ветку: git checkout b lenta smoke. На втором даёте промпт AI и читаете файл по четырём вопросам: есть ли   services   и   healthcheck  , доходит ли DATABASE URL до шага smoke, smoke после build, верно ли, что   secret   не нужен.	lenta
+jest-01	8	error: pathspec 'jest1-start' did not match	pathspec
+jest-01	9	yolgon.spec.ts	yolgon
+jest-01	9	терминал VS Code · npm test -- yolgon	yolgon
+jest-01	9	at Object.<anonymous> (api/telegram/yolgon.spec.ts:5:13)	yolgon
+jest-01	9	PASS src/api/telegram/yolgon.spec.ts	yolgon
+jest-01	9	Ran all test suites matching yolgon.	yolgon
+jest-01	9	Писать тесты вы умеете. Теперь посмотрим, как обманывает сам тест. На экране файл yolgon .spec.ts в той же папке telegram. Первый вид ложного теста: в нём нет expect, только console.log. Такой тест часто остаётся после ручной проверки.	yolgon
+jest-01	10	savat.spec.ts	savat
+jest-01	10	FAIL src/api/telegram/savat.spec.ts	savat
+jest-01	10	• Kolonka × 2 = 100,000 сум·	Kolonka
+jest-01	10	Второй вид. В файле savat .spec.ts в папке telegram два теста, оба ищут строку «итого» в тексте корзины. В первом эталон сделан из самой функции som, во втором написан вручную. Посмотрите на схему: сейчас som правильная, оба эталона — сто тысяч сум, оба зелёные.	savat
+jest-01	11	• Kolonka × 1 = 50,000 сум·	Kolonka
+jest-01	12	const buttons = (kb: ReturnType<typeof orderKeyboard>) =>	kb
+jest-01	12	kb?.reply_markup.inline_keyboard.map((row) =>	kb
+jest-01	13	tobe.spec.ts	tobe
+jest-01	13	FAIL src/api/telegram/tobe.spec.ts	tobe
+jest-01	15	const nav = (kb: ReturnType<typeof catalogKeyboard>) => {	kb
+jest-01	17	Ожидается: ✕ «на последней странице нет ▶» или ✕ «доставлен и отменён — кнопок нет» (в jest1-done: oxirgi sahifada ▶ yo'q · yetkazilgan va bekor qilingan — tugma yo'q)	oxirgi · sahifada · yo'q · yetkazilgan · bekor · qilingan · tugma
+jest-01	19	Сколько тестов покраснело (0 — поломка не замечена) · jest1v2-mutatsiya.sh	mutatsiya
+jest-01	21	'❌ Bekor qilingan' → '🆕 Yangi' («Отменён» → «Новый») — после каждой npm test и git checkout -- src/api/telegram/texts.ts	Bekor · qilingan · Yangi
+jest-01	21	в файле сам невидимый символ — так вышло у обоих AI (p2/XULOSA); напишите строки вручную через \u00a0, потом npm test	XULOSA
+jest-01	25	npx jest yolgon	yolgon
+jest-01	tts:9	  Писать тесты вы умеете. Теперь посмотрим, как обманывает сам тест. На экране файл yolgon spec ts в той же папке telegram. Первый вид ложного теста: в нём нет expect, только console log. Такой тест часто остаётся после ручной проверки.	yolgon
+jest-01	tts:10	  Второй вид. В файле savat spec ts в папке telegram два теста, оба ищут строку «итого» в тексте корзины. В первом эталон сделан из самой функции som, во втором написан вручную. Посмотрите на схему: сейчас som правильная, оба эталона — сто тысяч сум, оба зелёные.	savat
+jest-02	1	mock: findOne → Kolonka, stock 1	Kolonka
+jest-02	7	Ожидается: ✕ «клиент пишет с пробелами» · Tests: 1 failed, 6 passed (в терминале: mijoz probel bilan yozadi)	mijoz · probel · bilan · yozadi
+jest-02	7	error: pathspec 'jest2-start' did not match	pathspec
+jest-02	7	элементы списка не массивы — нужна пара ['12345678', '8 цифр'] (в jest2-done: '8 ta raqam')	raqam
+jest-02	8	строка 27: transaction(async …) → строка 37throw «Kolonka: на складе осталось только 1»	Kolonka
+jest-02	9	const cart = [{ product: { id: 4, name: 'Kolonka' }, qty: 2 }] as any;	Kolonka
+jest-02	9	name: 'Kolonka',	Kolonka
+jest-02	10	'Kolonka: на складе осталось только 1',	Kolonka
+jest-02	11	$ npx jest order.service -t omborda	omborda
+jest-02	11	Error: Kolonka: на складе осталось только 1	Kolonka
+jest-02	12	терминал VS Code · npm test -- order.service -t telefon	telefon
+jest-02	13	'Planshet: на складе осталось только 9',	Planshet
+jest-02	13	Expected substring: "Planshet: на складе осталось только 9"	Planshet
+jest-02	13	Received message: "Kolonka: на складе осталось только 1"	Kolonka
+jest-02	15	Kolonka × 2	Kolonka
+jest-02	15	await expect(service.place(user, cart)) .rejects.toThrow('Kolonka: на складе осталось только 1')	Kolonka
+jest-02	16	5-й тест → 1 failed: Kolonka: на складе осталось только 2	Kolonka
+jest-02	16	Kolonka: на складе осталось только 2	Kolonka
+jest-02	17	Ожидается: ✕ «граница: на складе ровно 2 — можно взять 2» (в jest2-done: chegara: omborda aynan 2 ta — 2 tasini olsa bo'ladi)	chegara · omborda · aynan · tasini · olsa · bo'ladi
+jest-02	17	Received message: "Товар не найден: Kolonka" (в терминале: Mahsulot topilmadi: Kolonka)	Kolonka · Mahsulot · topilmadi
+jest-02	18	Kolonka × 2, на складе 1	Kolonka
+jest-02	18	throw 'Kolonka: на складе осталось только 1'	Kolonka
+jest-02	21	Сколько тестов покраснело (0 — поломка не замечена) · jest2v2-mutatsiya.sh	mutatsiya
+jest-02	21	2-е задание (на языке Jest): 1-й AI 23 теста · 2-й AI 23 теста — на всех пяти поломках покраснело по одному · p2/mutatsiya-p2.txt	mutatsiya
+jest-02	22	{ nomi: "верный номер", text: '+998901234567', kutilgan: true },	nomi · kutilgan
+jest-02	22	{ nomi: "верный номер, без «+»", text: '998901234567', kutilgan: true },	nomi · kutilgan
+jest-02	22	{ nomi: 'самый короткий — 9 цифр', text: '901234567', kutilgan: true },	nomi · kutilgan
+jest-02	22	{ nomi: 'самый длинный — 13 цифр', text: '+9989012345678', kutilgan: true },	nomi · kutilgan
+jest-02	22	{ nomi: 'на одну короче — 8 цифр', text: '90123456', kutilgan: false },	nomi · kutilgan
+jest-02	22	{ nomi: 'на одну длиннее — 14 цифр', text: '+99890123456789', kutilgan: false },	nomi · kutilgan
+jest-02	22	{ nomi: 'с буквами', text: '+99890abc4567', kutilgan: false },	nomi · kutilgan
+jest-02	22	{ nomi: "пустая строка", text: '', kutilgan: false },	nomi · kutilgan
+jest-02	22	{ nomi: 'с пробелами', text: '+998 90 123 45 67', kutilgan: false },	nomi · kutilgan
+jest-02	22	])('$nomi: «$text» → $kutilgan', ({ text, kutilgan }) => {	nomi · kutilgan
+jest-02	22	expect(isPhone(text)).toBe(kutilgan);	kutilgan
+jest-02	22	{ nomi: 'с пробелами', text: '+998 90 123 45 67', kutilgan: true },	nomi · kutilgan
+jest-02	23	allaqachon bekor qilingan → bekor («уже отменён» → «отменён») — после каждой npm test и git checkout -- src/api/order/order.service.ts	allaqachon · bekor · qilingan
+jest-02	24	Сайт KitobShop · orderTotal(price, quantity): 0, минус, 'ikki', null → guard (if → throw → return) · expect(() => …).toThrow() · домашнее задание applyCoupon · базы нет, promise нет	ikki
+jest-02	24	«Если напишу 'ikki', VS Code подчёркивает красным»	ikki
+jest-02	26	# Jest — памятка ментора (OrderBotNest, путь ошибки и граница) ## Проект git fetch --tags · git checkout jest2-start → jest2-done (phone.ts, phone.spec.ts, order.service.spec.ts, app.controller.spec.ts, supertest) · npm test — 25 тестов, база и токен не нужны ## Три пути happy path — ожидаемый ввод · edge case — граница правила (код не даёт ошибку, верен ли ответ?) · error path — код нарочно даёт ошибку (какое сообщение? чего потом не происходит?) ## Вынесите правило const PHONE спрятан внутри service → src/api/telegram/phone.ts: export const isPhone = (text) => PHONE.test(text.replace(/[\s-]/g, '')) · его вызывают и бот, и тест ## it.each it.each(['+998901234567', '998901234567'])("%s — верный номер", (s) => { expect(isPhone(s)).toBe(true); }) · пары [['12345678', '8 цифр'], …] — имя видно в терминале ## Шаблон mock (без базы) const manager = { findOne: jest.fn(), query: jest.fn(), create: jest.fn((_c, d) => d), save: jest.fn(async (o) => ({ id: 1, ...o })), delete: jest.fn() } const dataSource = { transaction: jest.fn((cb) => cb(manager)) } · Test.createTestingModule({ providers: [OrderService, { provide: getRepositoryToken(Order), useValue: {} }, { provide: DataSource, useValue: dataSource }] }) manager.findOne.mockResolvedValue({ id: 4, name: 'Kolonka', stock: 1, price: 50000 }) ## Форма ошибки синхронный throw → expect(() => service.place(u, c)).toThrow("Нет телефона") ошибка promise → await expect(service.place(u, c)).rejects.toThrow('Kolonka: на складе осталось только 1') РЕЗУЛЬТАТА НЕТ (нет PASS/FAIL, Node.js v24…): toThrow на ошибке promise · rejects без await — проверьте форму ## Error path — две части 1) ошибка вышла (с сообщением) · 2) следующий шаг не случился: expect(manager.query).not.toHaveBeenCalled() · happy path: toHaveBeenCalledTimes(1) ## Граница тест со значением ровно на равенстве для < / <= / > (на складе 2, берут 2) — 4 теста не увидели, 5-й увидел ## HTTP-тест npm i -D supertest @types/supertest · Test.createTestingModule({ controllers: [AppController] }) → app = mod.createNestApplication(); await app.init() · request(app.getHttpServer()).get('/') → status 200, body · /nope → 404 «Cannot GET /nope» ## Приём теста от AI Задание на языке урока (выделить правило · it.each · mock · await + rejects · not.toHaveBeenCalled · граница) — структура выходит верной; ожидаемое значение (например, принимать ли номер с пробелами) пишите сами — иначе AI возьмёт его из текущего кода git diff --stat — только .spec.ts · await перед rejects · есть ли тест «не должно быть» · каждый тест: правило или «код просто сейчас так» (AI запечатал отказ номеру с пробелами) · проверка поломкой ## Где ошибаются Received function did not throw → нет guard · результата нет → нет () => или await · Expected substring / Received message → согласуйте сообщение · Nest can't resolve dependencies … (?, DataSource) → в providers нет repository token · Received message: "Товар не найден" → не написан mockResolvedValue ## Подготовка к классу (m4b-03, 21 экран) KitobShop orderTotal · хитрец = edge case · guard = if → throw → return · обернуть = expect(() => …) · вы добавляете: тест из двух частей, без () => результата нет, обе стороны границы, один раз сломать ## Ваше домашнее задание (50–70 минут) cart.service.spec.ts + user.service.spec.ts (mock, rejects, not.toHaveBeenCalled) · 3 поломки · таблица README → GitHub → ссылка на репозиторий на платформу	Kolonka
+nest-01	2	const car = cars.find(c => c.id === Number(req.params.id));	params
+nest-01	3	utils/	utils
+nest-01	4	misol.ts	misol
+nest-01	4	src/misol.ts · только пример, в проекте нет	misol
+nest-01	4	price = 'qimmat';	qimmat
+nest-01	4	src/misol.ts:2:1 - error TS2322: Type 'string' is not assignable to type 'number'.	misol
+nest-01	6	установите LTS-версию с nodejs.org, откройте терминал заново, повторите шаг 1	nodejs
+nest-01	12	EADDRINUSE :::3000	EADDRINUSE
+nest-01	18	import { Body, Controller, Get, Param, Post } from '@nestjs/common';	Param
+nest-01	18	findOne(@Param('id') id: string) {	Param
+nest-01	18	@Get(':id') = GET /cars/5; @Param('id') — это req.params.id из Express, значение — строка	Param · params
+nest-01	18	req.params.id	params
+nest-01	18	@Param('id') id	Param
+nest-01	18	@Get(':id'): path вида GET /cars/5. @Param('id') id — это тот же req.params.id из Express, только берётся через decorator. Значение из URL всегда строка, поэтому переводим его в число через Number.	Param · params
+nest-01	21	404, «Car with id NaN not found»: Number('abc') = NaN → findOne не находит → NotFoundException. Проверки нет; если написать @Param('id', ParseIntPipe) — 400 «Validation failed (numeric string is expected)» (проверено).	Param
+nest-01	22	Проект создан как ESM: удалите папку cars-api, создайте проект заново командой из шага 3 практики 1 (скопируйте её целиком) и соберите модуль cars ещё раз	ESM
+nest-01	31	«Loyihamga mijozlar bo'limini qo'shib ber. Mashinani ijaraga oladigan mijozlar ro'yxatini ko'rish, bittasini id bo'yicha olish va yangi mijoz qo'shish kerak. Mijozda ism, telefon va yosh bo'lsin. Yoshi 18 dan kichik bo'lsa, qo'shmasin.»	Loyihamga · mijozlar · bo'limini · qo'shib · Mashinani · ijaraga · oladigan · ro'yxatini · ko'rish · bittasini · bo'yicha · olish · yangi · mijoz · qo'shish · kerak · Mijozda · telefon · yosh · bo'lsin · Yoshi · kichik · bo'lsa · qo'shmasin
+nest-01	31	NestJS'da customers moduli yarat.	moduli · yarat
+nest-01	31	· CLI bilan: module · controller --no-spec · service --no-spec	bilan
+nest-01	31	· Service: findAll, findOne (NotFoundException), create; yosh < 18 → BadRequestException, tekshiruv Service'da	yosh · tekshiruv · Service'da
+nest-01	31	· Controller: GET, GET :id (ParseIntPipe), POST — faqat Service'ni chaqiradi	faqat · Service'ni · chaqiradi
+nest-01	31	· Module ro'yxatlarda, AppModule imports'ida; npm run build xatosiz	ro'yxatlarda · imports'ida · xatosiz
+nest-01	32	POST /customers {"id":1,"name":"Soxta",…}	Soxta
+nest-01	32	→ 201 {"id":5,"name":"Soxta",…}	Soxta
+nest-01	33	main.ts → app.service.ts — здесь запускается сервер (класс Aplication). Называется app.service, но в этом проекте это не Service	Aplication
+nest-01	35	двери Swagger (endpoints), структура папок; тест: задача Controller	endpoints
+nest-01	37	1 · ECONNREFUSED → PostgreSQL не запущен: запустите PostgreSQL	ECONNREFUSED
+nest-01	37	Error: connect ECONNREFUSED 127.0.0.1:5432	ECONNREFUSED
+nest-01	37	connect ECONNREFUSED 127.0.0.1:5432	ECONNREFUSED
+nest-01	37	Запустите PostgreSQL: Windows — Services → postgresql → Start · Mac — brew services start postgresql · Linux — sudo systemctl start postgresql. Потом проверьте, что в .env порт 5432	systemctl
+nest-01	37	Error: SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string	SASL
+nest-01	37	4 · database … does not exist → база не создана: createdb	createdb
+nest-01	37	создайте базу: createdb -U postgres nestarxitechture (имя — последнее слово в DEV_DB_URL)	createdb · nestarxitechture
+nest-01	37	connect ECONNREFUSED 127.0.0.1:5432: на этом порту никто не отвечает — PostgreSQL не запущен или в .env неверный порт. Решение: запустите PostgreSQL (Windows: Services → postgresql → Start; Mac/Linux: команда из таблицы), потом проверьте порт.	ECONNREFUSED
+nest-01	37	database "…" does not exist: подключение и пароль верные, но базы с таким именем не создано. В проекте ученика имя в конце DEV_DB_URL: nestarxitechture. Решение: createdb -U postgres nestarxitechture.	nestarxitechture · createdb
+nest-01	40	Всегда Fastify	Fastify
+nest-01	40	Неверно — правильный ответ зелёныйNest — слой над Express; его можно заменить на Fastify, но по умолчанию это Express.	Fastify
+nest-01	41	# Nest-1 — памятка ментора ## Команды npm i -g @nestjs/cli@12 · nest new cars-api -p npm --type cjs --no-observe --skip-skills · npm run start:dev nest g module cars · nest g controller cars --no-spec · nest g service cars --no-spec ## Три части Controller — принимает запрос, вызывает Service, возвращает ответ (логику не пишут) Service — работа: расчёты, правила, база; нет req/res; @Injectable() Module — список: imports · controllers · providers; нет в списке = нет для Nest ## Dependency Injection constructor(private readonly carsService: CarsService) — вы не создаёте, Nest создаёт по providers (1 instance) ## 4 ошибки 1 «can't resolve dependencies of the X (?) … argument Y at index [0] … in the Z module» → Y в providers модуля Z 2 сервер запустился, /cars 404, в терминале нет Mapped {/cars…} → AppModule imports: [CarsModule] 3 «invalid controller … does not have the @Controller() decorator» → верните decorator 4 без @Injectable работает (нет dependency) → если добавить dependency: сервер запускается, на запросе 500 TypeError (скрытая ошибка) → всё равно пишут ## База не подключилась (проект ученика, TypeORM — «Unable to connect to the database. Retrying (1)…», 10 попыток, потом падает) connect ECONNREFUSED 127.0.0.1:5432 → запустите PostgreSQL (Windows: Services → postgresql; Mac: brew services start postgresql; Linux: sudo systemctl start postgresql) SASL … client password must be a string → нет .env: cp .env.example .env, замените пароль на свой password authentication failed for user → в .env.example пароль «password» — в DEV_DB_URL свой пароль database "…" does not exist → createdb -U postgres nestarxitechture (имя — в конце DEV_DB_URL) ## Помощь Если ничего не подошло: скриншот + текст ошибки → Telegram-группа курса для менторов ## Вид ошибки семейство HttpException (NotFound 404, BadRequest 400, Unauthorized 401, Forbidden 403) → статус + сообщение · обычный Error → 500, сообщение скрыто ## Ответы GET /cars 200 · GET /cars/1 200 · GET /cars/99 404 · POST /cars 201 (сам) · /cars/abc → 404 «NaN» (проверки нет; @Param('id', ParseIntPipe) или DTO + ValidationPipe → 400) ## Язык урока ученика официант=Controller · повар=Service · кладовщик=Repository · чертёж стеллажа=Entity · анкета=DTO · контролёр=Guard · штатное расписание=Module ## Три правила (на уроке) пока сервер не работает у всех, дальше не идите · «повар, то есть Service» · если ошибка — читайте сообщение в терминале вместе, ответ не говорите ## Проверка кода от ИИ 4 вопроса: файлы (module · controller · service) · списки (providers, imports в AppModule, Mapped в терминале) · логика в Service · decorator 3 неожиданных запроса: id из букв (/customers/abc → 400, а не 404 «NaN») · пустой body ({} → 400, а не 201) · чужое поле ("id": 1 → id выдаёт сервер) Порядок разворота: { ...data, id } — id в конце; { id, ...data } — id из body записывается поверх TS1272 «must be imported with 'import type'» → тип в Controller импортируйте через import type ## Словарь decorator — метка, начинается с @ · provider — то, что создаёт модуль (в основном Service) · instance — объект, созданный из класса · inject — Nest передаёт готовый объект в конструктор · path — адрес, route — path + метод · Mapped — строка подключённого route в терминале · pipe — проверяет или меняет входное значение (ParseIntPipe) · DTO — форма входных данных · HttpException — семейство ошибок со статусом · CLI — команды nest g ## Домашнее задание модуль users в cars-api: nest g module/controller/service users · Service: список + findAll/findOne/create, если не найден — NotFoundException · Controller: GET /users · GET /users/:id · POST /users · один раз специально сломайте (пустой providers) и исправьте · push на GitHub → ссылку на репозиторий в домашнее задание на платформе	ECONNREFUSED · systemctl · SASL · createdb · nestarxitechture · Param
+nest-01	tts:18	  Decorator Get с двоеточием и id: после пути cars идёт число, например cars 5. Decorator Param — это тот же req params id из Express, только берётся через decorator. Значение из URL всегда строка, поэтому переводим его в число через Number.	Param · params
+nest-01	tts:37	  Первый: connect ECONNREFUSED, адрес и порт. Значит, на этом порту никто не отвечает: PostgreSQL не запущен или в файле env неверный порт. Решение: запустите PostgreSQL. В Windows в окне Services запускаете postgresql кнопкой Start, в Mac и Linux — командой из таблицы. Потом проверьте порт.	ECONNREFUSED
+nest-01	tts:37	  Четвёртый: database, имя,   does not exist  . Подключение есть, пароль верный, но в PostgreSQL нет базы с таким именем: её ещё никто не создал. В проекте ученика имя в конце DEV DB URL, nestarxitechture. Решение: создать базу с этим именем.	nestarxitechture
+nest-02	2	$ createdb -U postgres nestarxitechture	createdb · nestarxitechture
+nest-02	2	server runnig onn port 3000	runnig · onn
+nest-02	2	server runnig onn port 3000 — строка именно такая, с опечаткой: так написано в коде. Если ученик скажет «вышла ошибка» — это строка успешного запуска.	runnig · onn
+nest-02	2	DEV_DB_URL=postgres://postgres:password@localhost:5432/nestarxitechture	nestarxitechture
+nest-02	2	# JWT == (openssl rand -base64 32) <= генерирует ключ JWT-токена	openssl
+nest-02	2	createdb и start:dev: в терминале superadmin создан и девять строк Mapped	createdb
+nest-02	2	Потом файл env. В проекте есть образец, env example: из него делается копия и заполняются три места. Пароль в адресе базы, ваш пароль от PostgreSQL; имя базы, nestarxitechture; и блок Superadmin, имя и надёжный пароль. Что будет, если Superadmin оставить пустым, увидим на шестом экране.	nestarxitechture
+nest-02	2	Третья команда создаёт базу, четвёртая запускает сервер. Читайте терминал: подключился к базе, superadmin из env записан в базу, дальше девять строк Mapped, все начинаются с api v1. Последняя строка с опечаткой: server runnig onn port. Это не ошибка, так написано в проекте.	runnig · onn
+nest-02	3	Swagger UI	UI
+nest-02	3	Azizbek 1.0 · /api/v1	Azizbek
+nest-02	3	/api/v1/admin/signout	signout
+nest-02	3	В разделе admin 9 routes: signin, token, signout и шесть CRUD routes	signout
+nest-02	3	Замок — пометка в документации: у token и signout замка нет, но токен они тоже требуют	signout
+nest-02	3	В разделе admin девять routes: для входа signin, token и signout, остальные шесть для создания, просмотра, изменения и удаления админов.	signout
+nest-02	3	У некоторых строк есть замок: этому route нужен токен, он передаётся через кнопку Authorize. Но осторожно: замок программист ставит вручную. У token и signout замка нет, но и они требуют токен. Надёжный источник не замок, а код Guard, его прочитаем на четвёртом этапе.	signout
+nest-02	4	Ожидается: DEV_DB_URL (пароль, nestarxitechture) · NODE_ENV=dev · USER_NAME, FULL_NAME, PHONE, PASSWORD (надёжный: например Superadmin1!)	nestarxitechture
+nest-02	4	createdb -U postgres nestarxitechture	createdb · nestarxitechture
+nest-02	4	Ожидается: Super admin created successfully · 9 строк Mapped {/api/v1/admin…} · server runnig onn port 3000	runnig · onn
+nest-02	4	Unable to connect + ECONNREFUSED / password authentication failed / does not exist	ECONNREFUSED
+nest-02	4	Unable to connect + getaddrinfo ENOTFOUND base	getaddrinfo · ENOTFOUND
+nest-02	4	error TS2307: Cannot find module 'class-validator'	validator
+nest-02	4	EADDRINUSE: address already in use :::3000	EADDRINUSE
+nest-02	5	main.ts — три строки, сервер запускается в Aplication.main() из api/app.service.ts	Aplication
+nest-02	5	import { Aplication } from './api/app.service';	Aplication
+nest-02	5	void Aplication.main();	Aplication
+nest-02	5	export class Aplication {	Aplication
+nest-02	5	whitelist: true,	whitelist
+nest-02	5	await app.listen(PORT, () => console.log('server runnig onn port', PORT));	runnig · onn
+nest-02	5	Фильтр превращает обычную ошибку в 500, а причину пишет в терминал; строка Danggg — не ошибка	Danggg
+nest-02	5	exception instanceof HttpException	instanceof
+nest-02	5	if (exception instanceof HttpException) {	instanceof
+nest-02	5	console.log('Danggg', exception.getResponse());	Danggg
+nest-02	5	Проект работает. Теперь сравним его с cars api, отличий три. Первое: в main ts всего три строки, он только вызывает класс Aplication. Сервер запускается в app service ts из папки api. Название Service, но это не Service: внутри create и listen из первого урока по Nest.	Aplication
+nest-02	5	Ещё два слова о фильтре. Любая ошибка не из семейства HttpException становится 500, Internal server error, а настоящая причина пишется в терминал. Перед каждой ошибкой в терминале выводится слово Danggg: это console log в фильтре, не ошибка.	Danggg
+nest-02	6	Решение: psql -U postgres -d nestarxitechture -c "DELETE FROM admins WHERE role='superAdmin';" → npm run start:dev → Super admin created successfully → signin 201	nestarxitechture
+nest-02	6	$ psql -d nestarxitechture -c "select username, role from admins"	nestarxitechture
+nest-02	9	import { IsBoolean, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';	validator
+nest-02	12	findOne(@Param('id') id: string) {	Param
+nest-02	12	update(@Param('id') id: string, @Body() dto: UpdateCarDto) {	Param
+nest-02	12	remove(@Param('id') id: string) {	Param
+nest-02	12	error TS2551: Property 'findOne' does not exist on type 'CarService'. Did you mean 'findOneBy'? ← nom boshqacha yozilsa	nom · boshqacha · yozilsa
+nest-02	12	$ psql -d nestarxitechture -c "\d cars"	nestarxitechture
+nest-02	13	PATCH /api/v1/car/efa80745-… {"price":240}	efa
+nest-02	13	DELETE /api/v1/car/efa80745-…	efa
+nest-02	13	POST /api/v1/car {} · {…, "color":"oq"} · {…, "price":"145"}	oq
+nest-02	13	{"statusCode":201,"message":"success","data":{"id":"efa80745-74d8-4b56-8ea1-f786f2fff787","created_at":"2026-10-30T21:51:37.138Z","updated_at":"2026-10-30T21:51:37.138Z","brand":"Chevrolet","model":"Malibu","price":250,"is_available":true}}	efa · fff
+nest-02	13	{"statusCode":200,"message":"success","data":{"id":"efa80745-…","created_at":"2026-10-30T21:51:37.138Z","updated_at":"2026-10-30T21:51:37.228Z","brand":"Chevrolet","model":"Malibu","price":240,"is_available":true}}	efa
+nest-02	13	findOne(@Param('id', ParseUUIDPipe) id: string) {	Param
+nest-02	14	import { IsNumber } from 'class-validator';	validator
+nest-02	16	@Res({ passthrough: true }) res: Response,	passthrough
+nest-02	17	(roles.includes('ID') && req.user?.id === req.params.id)	params
+nest-02	17	Реальные ответы — проверка с правилами playbook KitobShop	playbook
+nest-02	18	с токеном ali (role: admin) POST /api/v1/book → {"statusCode":201,"message":"success","data":{…"title":"Test kitob"…}}	kitob
+nest-02	19	{"username":"ali","phone_number":"+998901112233","full_name":"Ali Valiyev","password":"Developer1!"}	Valiyev
+nest-02	19	signin → 400 username or password incorect	incorect
+nest-02	23	@Param('id', ParseUUIDPipe) id: string	Param
+nest-02	23	@Param('id', ParseUUIDPipe) — второй аргумент записан в findOne?	Param
+nest-02	24	«Loyihamga mijozlar bo'limini qo'shib ber. Mijozlar ro'yxatini ko'rish, bittasini olish, yangi mijoz qo'shish, o'zgartirish va o'chirish kerak. Mijozda ism, telefon va yosh bo'lsin, yoshi 18 dan kichik bo'lsa qo'shmasin. Ro'yxatni hamma ko'ra olsin, qo'shish, o'zgartirish va o'chirishni faqat admin qila olsin.»	Loyihamga · mijozlar · bo'limini · qo'shib · Mijozlar · ro'yxatini · ko'rish · bittasini · olish · yangi · mijoz · qo'shish · o'zgartirish · o'chirish · kerak · Mijozda · telefon · yosh · bo'lsin · yoshi · kichik · bo'lsa · qo'shmasin · Ro'yxatni · hamma · ko'ra · olsin · o'chirishni · faqat · qila
+nest-02	24	customer resursini car resursi bilan bir xil tuzilishda qo'sh.	resursini · resursi · bilan · bir · xil · tuzilishda · qo'sh
+nest-02	24	· Entity: name, phone (unique), age; core/index.ts'dan export	ts'dan
+nest-02	24	· DTO: class-validator, age butun son, kamida 18; UpdateCustomerDto — PartialType	validator · butun · kamida
+nest-02	24	· Service — BaseService'dan meros	meros
+nest-02	24	· Controller: POST, GET, GET :id, PATCH, DELETE; AuthGuard + RolesGuard; yozish — superAdmin va admin, GET — hammaga	yozish · hammaga
+nest-02	24	· Module — forFeature, AppModule imports; npm run build xatosiz	xatosiz
+nest-02	26	путешествие POST /car · агент пишет 5 файлов (playbook) · debugging: агент поставил @Column в Controller — найти и убрать	playbook
+nest-02	28	Практика 2 — 3 playbook: Category → Book → Order	playbook
+nest-02	28	в playbook @Roles('admin'): с superadmin 403 — создать через superadmin админа и проверять KitobShop под ним	playbook
+nest-02	28	Внимание: в playbook @Roles('admin') — с superadmin 403; пусть каждый ученик сначала создаст обычного админа	playbook
+nest-02	28	Третья ошибка. В playbook на закрытых дверях указан только admin. Ученик, вошедший как superadmin, не сможет добавить книгу и получит 403. Решение: перед уроком каждый ученик создаёт через superadmin обычного админа и проверяет KitobShop под ним.	playbook
+nest-02	28	Вывод: перед KitobShop подготовьте три вещи: показать signin и Authorize, обычный админ у каждого ученика и создание категории раньше книги. Время, предложение: сорок минут из девяноста уходят на три playbook, это самая рискованная часть, потому что агент должен заработать у всех.	playbook
+nest-02	29	Что за Danggg в терминале?	Danggg
+nest-02	30	Неверно — правильный ответ зелёныйmain.ts только вызывает Aplication.main(); сервер — в app.service.ts.	Aplication
+nest-02	31	# Nest-2 — памятка ментора (репозиторий ученика IntroNestArxitechture) ## Запуск git clone https://github.com/Azizbekcrypto/IntroNestArxitechture.git · npm install · cp .env.example .env · createdb -U postgres nestarxitechture · npm run start:dev → localhost:3000/api/v1 (Swagger) ## .env — три блока DEV_DB_URL (пароль, nestarxitechture) · NODE_ENV=dev (другое → база prod, таблицы не создаются) · Access_Token_Key · Superadmin: USER_NAME, FULL_NAME, PHONE, PASSWORD (надёжный) Если superadmin создан пустым: DELETE FROM admins WHERE role='superAdmin'; → снова npm run start:dev → «Super admin created successfully» ## Отличия от cars-api сервер: src/api/app.service.ts → Aplication.main() (main.ts только вызывает) · префикс /api/v1 · успех {statusCode, message:'success', data} · ошибка {statusCode, error:{message}} · обычный Error → 500, причина в терминале («Danggg» — console.log) ## Ресурс — 5 слоёв, 6 файлов + 2 правки src/core/entity/car.entity.ts (+ export в core/index.ts) · src/api/car/dto/create-car.dto.ts · update-car.dto.ts (PartialType из @nestjs/swagger) · car.service.ts (extends BaseService, super(carRepo)) · car.controller.ts (findOneById) · car.module.ts (forFeature) + imports в AppModule ## Таблица статусов 400 правило DTO / лишнее поле («property … should not exist») · 401 нет токена (Authorize) · 403 роли нет в списке · 404 адрес (/api/v1) или модуль (нет Mapped) · 500 читайте терминал (/car/1 → invalid input syntax for type uuid; ParseUUIDPipe → 400) ## Guard 'public' — все · @Roles не указан — вошедшие в систему · 'ID' — своя запись · superAdmin и admin — разные роли (@Roles('admin') → superadmin 403) · токен 24 часа, истёк — снова signin (/admin/token просроченный не восстанавливает) ## Ловушки synchronize убрали @Column — колонка удаляется без ошибки из базы · обязательная колонка в таблице с данными → «contains null values» → nullable: true ## 3 ошибки в уроках ученика m4a-03: /car → /api/v1/car · токен/Authorize не изучаются — показываете вы · m4a-04: перед KitobShop обычный админ ## Слова из урока ученика чертёж стеллажа=Entity · бланк=DTO · контролёр=ValidationPipe · книга рецептов=BaseService · кладовщик=Repository · официант=Controller · табличка у входа=Module · охранник=Guard · ярлык=@ManyToOne ## Проверка ресурса от ИИ пять слоёв (core/index.ts, forFeature, AppModule) · защита: guard над классом, GET — @Roles('public'), запись — superAdmin, admin · неожиданные запросы: /ресурс/abc → 400 (ParseUUIDPipe), пустой body → 400, чужое поле → 400 (forbidNonWhitelisted), повтор unique-значения → при 500 читайте терминал · ИИ копирует образец из проекта вместе с его слабостью ## Ваше домашнее задание ресурс brand + car → brand (@ManyToOne, brandId nullable) + сломать и исправить forFeature → GitHub → ссылка на репозиторий в домашнее задание на платформе	createdb · nestarxitechture · Aplication · Danggg
+nest-02	tts:2	  Потом файл env. В проекте есть образец, env example: из него делается копия и заполняются три места. Пароль в адресе базы, ваш пароль от PostgreSQL; имя базы, nestarxitechture; и блок Superadmin, имя и надёжный пароль. Что будет, если Superadmin оставить пустым, увидим на шестом экране.	nestarxitechture
+nest-02	tts:2	  Третья команда создаёт базу, четвёртая запускает сервер. Читайте терминал: подключился к базе, superadmin из env записан в базу, дальше девять строк Mapped, все начинаются с api v1. Последняя строка с опечаткой:   server runnig onn port  . Это не ошибка, так написано в проекте.	runnig · onn
+nest-02	tts:3	  В разделе admin девять routes: для входа signin, token и signout, остальные шесть для создания, просмотра, изменения и удаления админов.	signout
+nest-02	tts:3	  У некоторых строк есть замок: этому route нужен токен, он передаётся через кнопку Authorize. Но осторожно: замок программист ставит вручную. У token и signout замка нет, но и они требуют токен. Надёжный источник не замок, а код Guard, его прочитаем на четвёртом этапе.	signout
+nest-02	tts:5	  Проект работает. Теперь сравним его с cars api, отличий три. Первое: в main ts всего три строки, он только вызывает класс Aplication. Сервер запускается в app service ts из папки api. Название Service, но это не Service: внутри create и listen из первого урока по Nest.	Aplication
+nest-02	tts:5	  Ещё два слова о фильтре. Любая ошибка не из семейства HttpException становится 500,   Internal server error  , а настоящая причина пишется в терминал. Перед каждой ошибкой в терминале выводится слово Danggg: это console log в фильтре, не ошибка.	Danggg
+nest-02	tts:28	  Третья ошибка. В playbook на закрытых дверях указан только admin. Ученик, вошедший как superadmin, не сможет добавить книгу и получит 403. Решение: перед уроком каждый ученик создаёт через superadmin обычного админа и проверяет KitobShop под ним.	playbook
+nest-02	tts:28	  Вывод: перед KitobShop подготовьте три вещи: показать signin и Authorize, обычный админ у каждого ученика и создание категории раньше книги. Время, предложение: сорок минут из девяноста уходят на три playbook, это самая рискованная часть, потому что агент должен заработать у всех.	playbook
+pg-01	1	izoh	izoh
+pg-01	1	Birinchi post	Birinchi
+pg-01	1	Bugun Nest o'rgandim	Bugun · o'rgandim
+pg-01	1	Salom hammaga	Salom · hammaga
+pg-01	1	SELECT users.username, posts.izoh FROM posts JOIN users ON users.id = posts.user_id;	izoh
+pg-01	1	ali — Birinchi post · ali — Bugun Nest o'rgandim · vali — Salom hammaga · (3 rows)	Birinchi · Bugun · o'rgandim · Salom · hammaga
+pg-01	2	{ _id: ObjectId('6ae8…e667'), username: 'vali', shahar: 'Toshkent' } ← дополнительное поле	shahar
+pg-01	2	psql — blog · колонки shahar нет	shahar
+pg-01	2	blog=# INSERT INTO users (username, shahar) VALUES ('sardor', 'Toshkent');	shahar
+pg-01	2	ERROR: column "shahar" of relation "users" does not exist	shahar
+pg-01	3	izoh: String	izoh
+pg-01	3	"izoh": "Birinchi post", "__v": 0 } ]	izoh · Birinchi
+pg-01	4	izoh: String,	izoh
+pg-01	4	izoh: "Muallifi yo'q post",	izoh · Muallifi · yo'q
+pg-01	4	.insertOne({ muallif: 'vali', matn: 'Salom', like: 5 });	muallif · matn · Salom
+pg-01	4	… { "author": { "username": "ali" }, "izoh": "Birinchi post" },	izoh · Birinchi
+pg-01	4	{ "_id": "6ae62798721f5b830b67472b", "author": null, "izoh": "Muallifi yo'q post", "__v": 0 } ]	izoh · Muallifi · yo'q
+pg-01	4	{ "author": "…a728", "izoh": "Birinchi post" }	izoh · Birinchi
+pg-01	4	{ "author": "…a72a", "izoh": "Muallifi yo'q post" }	izoh · Muallifi · yo'q
+pg-01	4	{ "muallif": "vali", "matn": "Salom", "like": 5 }	muallif · matn · Salom
+pg-01	4	Второй опыт: в обход схемы Mongoose записали прямо в коллекцию документ с другими полями: muallif, matn и like. Это как если бы его записал другой скрипт или другой сервис. Коллекция приняла и его: теперь внутри одной posts документы разной формы.	muallif · matn
+pg-01	5	izoh TEXT NOT NULL	izoh
+pg-01	5	Post.updateOne({ _id }, { izoh })	izoh
+pg-01	5	UPDATE posts SET izoh = … WHERE id = 1	izoh
+pg-01	6	blog=# SELECT users.username, posts.izoh	izoh
+pg-01	6	username | izoh	izoh
+pg-01	6	ali | Birinchi post	Birinchi
+pg-01	6	ali | Bugun Nest o'rgandim	Bugun · o'rgandim
+pg-01	6	vali | Salom hammaga	Salom · hammaga
+pg-01	7	19пока RC (тестовая версия), 31.10.2026	RC
+pg-01	7	C:\Program Files\nodejs\	nodejs
+pg-01	10	Connection refused · Is the server running on that host and accepting TCP/IP connections?	TCP
+pg-01	10	'psql' is not recognized as an internal or external command ⚠ · zsh: command not found: psql ⚠	zsh
+pg-01	12	blog(# izoh TEXT NOT NULL	izoh
+pg-01	12	izoh | text | not null |	izoh
+pg-01	12	blog=# INSERT INTO posts (user_id, izoh) VALUES (1, 'Birinchi post'), (1, 'Bugun Nest o''rgandim'), (2, 'Salom hammaga');	izoh · Birinchi · Bugun · o''rgandim · Salom · hammaga
+pg-01	12	В тексте SQL апостроф пишется дважды: o''rgandim	o''rgandim
+pg-01	12	id | user_id | izoh	izoh
+pg-01	12	1 | 1 | Birinchi post	Birinchi
+pg-01	12	2 | 1 | Bugun Nest o'rgandim	Bugun · o'rgandim
+pg-01	12	3 | 2 | Salom hammaga	Salom · hammaga
+pg-01	13	Muallifi yo'q post	Muallifi · yo'q
+pg-01	13	blog=# INSERT INTO posts (user_id, izoh) VALUES (99, 'Muallifi yo''q post');	izoh · Muallifi · yo''q
+pg-01	13	{ "author": null, "izoh": "Muallifi yo'q post" } ← сохранено	izoh · Muallifi · yo'q
+pg-01	15	CREATE TABLE posts (id SERIAL PRIMARY KEY, user_id INT NOT NULL REFERENCES users(id), izoh TEXT NOT NULL);	izoh
+pg-01	15	INSERT INTO posts (user_id, izoh) VALUES (1, 'Birinchi post'), (1, 'Bugun Nest o''rgandim'), (2, 'Salom hammaga');	izoh · Birinchi · Bugun · o''rgandim · Salom · hammaga
+pg-01	15	INSERT INTO posts (user_id, izoh) VALUES (99, 'Muallifi yo''q post');	izoh · Muallifi · yo''q
+pg-01	16	izoh: NULL	izoh
+pg-01	17	Запрос выполнился без ошибок, но «Bugun Nest o'rgandim» вышло так, будто написал vali	Bugun · o'rgandim
+pg-01	17	Правило: строка ON приравнивает внешний ключ из posts — user_id — к users.id. Этот запрос не выдал ошибку, но результат неверный: второй пост написал ali, а в результате vali. Нажмите строку с ошибкой. username | izoh ----------+---------------------- ali | Birinchi post vali | Bugun Nest o'rgandim ← неверно sardor | Salom hammaga ← неверно (3 rows)	izoh · Birinchi · Bugun · o'rgandim · Salom · hammaga
+pg-01	17	username | izoh ----------+---------------------- ali | Birinchi post vali | Bugun Nest o'rgandim ← неверно sardor | Salom hammaga ← неверно (3 rows)	izoh · Birinchi · Bugun · o'rgandim · Salom · hammaga
+pg-01	17	SELECT users.username, posts.izoh	izoh
+pg-01	18	SELECT users.username, posts.izoh FROM posts JOIN users ON users.id = posts.id;	izoh
+pg-01	18	SELECT users.username, posts.izoh FROM users LEFT JOIN posts ON posts.user_id = users.id;	izoh
+pg-01	18	Ожидается: sardor — с пустым izoh	izoh
+pg-01	19	products · id 1 · Telefon	Telefon
+pg-01	19	blog(# nomi TEXT NOT NULL,	nomi
+pg-01	19	blog=# INSERT INTO products (nomi, stock) VALUES ('Telefon', 1);	nomi · Telefon
+pg-01	19	DETAIL: Failing row contains (1, Telefon, -1).	Telefon
+pg-01	20	xaridor	xaridor
+pg-01	20	nomi	nomi
+pg-01	20	Telefon	Telefon
+pg-01	20	blog(# xaridor TEXT NOT NULL	xaridor
+pg-01	20	blog=*# INSERT INTO orders (product_id, xaridor) VALUES (1, 'vali');	xaridor
+pg-01	20	id | product_id | xaridor	xaridor
+pg-01	20	updateOne({ stock: { $gt: 0 } }, { $inc: { stock: -1 } }) xaridor1 → modifiedCount: 0 xaridor2 → modifiedCount: 1 stock: 0 ← продан одному	gt · xaridor
+pg-01	20	транзакция (обычный mongod): ОШИБКА: This MongoDB deployment does not support retryable writes.	mongod · retryable
+pg-01	21	{ "author": "…", "izoh": "…" }	izoh
+pg-01	21	blog=# INSERT INTO products (nomi, stock, extra) VALUES	nomi
+pg-01	21	blog-# ('Futbolka', 12, '{"rang": "qora", "olcham": "M"}'),	Futbolka · qora · olcham
+pg-01	21	blog-# ('Quloqchin', 5, '{"rang": "oq", "bluetooth": true}');	Quloqchin · oq
+pg-01	21	blog=# SELECT nomi, extra FROM products;	nomi
+pg-01	21	nomi | extra	nomi
+pg-01	21	Telefon |	Telefon
+pg-01	21	Futbolka | {"rang": "qora", "olcham": "M"}	Futbolka · qora · olcham
+pg-01	21	Quloqchin | {"rang": "oq", "bluetooth": true}	Quloqchin · oq
+pg-01	21	blog=# SELECT nomi, extra->>'rang' AS rang FROM products WHERE extra->>'rang' = 'qora';	nomi · qora
+pg-01	21	nomi | rang	nomi
+pg-01	21	Futbolka | qora	Futbolka · qora
+pg-01	23	CREATE TABLE products (id SERIAL PRIMARY KEY, nomi TEXT NOT NULL, stock INT NOT NULL CHECK (stock >= 0));	nomi
+pg-01	23	INSERT INTO products (nomi, stock) VALUES ('Telefon', 1);	nomi · Telefon
+pg-01	23	Ожидается: INSERT и SELECT с 21-го экрана → Futbolka | qora; даже если не выполняете, отметьте галочку	Futbolka · qora
+pg-01	23	телефонов больше одного (INSERT дважды) — посмотрите через SELECT id, nomi, stock FROM products;, UPDATE products SET stock = 1 WHERE id = 1; и заново с шага 2	nomi
+pg-01	25	Правило: если пользователь удалён, сообщение, которое написал другой человек, не должно пропасть. В схеме B удалили ali — ошибки нет, но пропало и «Va alaykum!», которое vali сам написал ali. Нажмите на строку, которая удалила это сообщение.chat=# DELETE FROM users WHERE username = 'ali'; DELETE 1 -- сообщений vali: 3 → 0	alaykum
+pg-01	25	Не эта строкаВ «Va alaykum!» отправитель — vali, получатель — ali. В какой колонке этого сообщения стоит удалённый ali?	alaykum
+pg-01	31	# PostgreSQL-1 — памятка ментора (от Mongo к PostgreSQL) ## Mongo ↔ PostgreSQL collection = таблица (table) · document = строка (row) · поле = колонка (column, с типом) · _id = id SERIAL PRIMARY KEY · ref = REFERENCES (внешний ключ) · populate = JOIN · Schema (в коде) = CREATE TABLE (в базе) · required/unique = NOT NULL/UNIQUE · mongosh = psql ## Установка Windows: postgresql.org/download/windows → EDB installer 18 · Server + pgAdmin 4 + Command Line Tools (Stack Builder не нужен) · запишите пароль · порт 5432 · в Path C:\Program Files\PostgreSQL\18\bin (или Пуск → SQL Shell (psql)) Mac: postgresapp.com → Applications → Initialize · PATH: sudo mkdir -p /etc/paths.d && echo /Applications/Postgres.app/Contents/Versions/latest/bin | sudo tee /etc/paths.d/postgresapp · без пароля Homebrew: role "postgres" does not exist → createuser -s postgres ## psql psql -U postgres · -d <база> · -c "<запрос>" · -f файл.sql · \l базы · \c blog переход · \dt таблицы · \d posts структура · \q выход SQL — с точкой с запятой; postgres-# — ждёт продолжения; =*# — транзакция открыта; =!# — ошибка в транзакции ## Таблицы и правила CREATE DATABASE blog; · CREATE TABLE users (id SERIAL PRIMARY KEY, username TEXT NOT NULL UNIQUE); · CREATE TABLE posts (id SERIAL PRIMARY KEY, user_id INT NOT NULL REFERENCES users(id), izoh TEXT NOT NULL); Чтение сообщения: какая таблица · какое правило (posts_user_id_fkey) · какое значение (DETAIL: Key (user_id)=(99)) ## JOIN SELECT users.username, posts.izoh FROM posts JOIN users ON users.id = posts.user_id; · LEFT JOIN — вся левая таблица · ON users.id = posts.id — ошибки нет, результат неверный ## Надёжность Последний телефон: UPDATE … WHERE id = 1 AND stock > 0 — покупатель 2 ждёт, потом UPDATE 0 · CHECK (stock >= 0) — вторая защита BEGIN … COMMIT — всё или ничего; если внутри ошибка, COMMIT → ROLLBACK · jsonb: extra->>'rang' ## Ошибки подключения password authentication failed → пароль · Connection refused / No such file (socket) → запустите PostgreSQL (Windows: Services → postgresql-x64-18 → Start · Mac: Postgres.app → Start) · relation … does not exist → база в приглашении, \c blog · 'psql' is not recognized → PATH, новый терминал ## Компьютеры класса (после m4-03, до m4-06) PostgreSQL 18 · команда psql в PATH · один пароль класса (в .env.example Nest-проекта — password) · psql -U postgres -c "SELECT version();" — и после перезагрузки ## m4-03 и два упрощения без кода, 21 экран: вступление · два типа и форма · сильные стороны (JOIN, последний телефон, чат) · решение (4 критерия, почему PostgreSQL, AI) · закрепление «сохраняет транзакция» — на самом деле условие + блокировка строки · «в NoSQL связывать трудно» — связь есть, база её не охраняет ## Слова из урока ученика таблица Excel = table · разные бумаги в папке = document · связь через id = JOIN · контроль SQL = транзакция · указатель решения = 4 критерия ## Совет ИИ и схема от ИИ причина — по 4 критериям (связаны ли · строгая ли форма · дорога ли ошибка · огромный объём и скорость); настоящий ИИ для чата сказал PostgreSQL, готовый ответ в m4-03 — MongoDB: решает причина · схему запускайте в базе: несуществующий id → ошибка внешнего ключа · NULL → NOT NULL · повтор → UNIQUE · пустой текст '' — NOT NULL не останавливает → CHECK (trim(body) <> '') · ON DELETE CASCADE — удаление пользователя с сообщениями удаляет все его сообщения без ошибки; без него — DELETE отклоняется ## Ваше домашнее задание blog-db: README (4 критерия) + schema.sql + data.sql + queries.sql (JOIN, LEFT JOIN) + строка DETAIL ошибки FK → GitHub → ссылка на репозиторий в домашнее задание на платформе	izoh
+pg-01	tts:4	  Второй опыт: в обход схемы Mongoose записали прямо в коллекцию документ с другими полями: muallif, matn и like. Это как если бы его записал другой скрипт или другой сервис. Коллекция приняла и его: теперь внутри одной posts документы разной формы.	muallif · matn
+pg-01	tts:17	  Вы видели JOIN, теперь ищем ошибку. Третья проверка. Этот запрос не выдал ошибку, база вернула ответ. Но результат неверный: «Bugun Nest o'rgandim» написал ali, а здесь вышло, что vali. Вспомните правило: строка on приравнивает внешний ключ. Нажмите строку с ошибкой.	Bugun · o'rgandim
+pg-01	tts:25	  Пятая, последняя проверка. Это таблица messages, которую написал B, с девятой строки файла schema sql. Мы удалили ali, база не выдала ошибку, но пропало и сообщение va alaykum, которое vali сам написал ali. Правило: если пользователь удалён, сообщение другого человека не должно пропасть. Какая строка удалила это сообщение? Нажмите на эту строку.	alaykum
+pg-01	tts:25	  В «Va alaykum!» отправитель — vali, получатель — ali. В какой колонке этого сообщения стоит удалённый ali?	alaykum
+pg-01	tts:25	  Верно. Двенадцатая строка: receiver id, on delete cascade. В сообщении va alaykum получателем был ali. Когда ali удалили, база сама удалила все сообщения, где получатель ali, и не выдала ошибку. В одиннадцатой строке то же выражение, оно удалило сообщения, которые написал ali. Исправление: убираем on delete cascade из обеих строк. В исправленной схеме удаление отклонено, как на четырнадцатом экране, три сообщения vali на месте.	alaykum
+pg-02	1	1 · Klaviatura · 99000	Klaviatura
+pg-02	1	2 · Sichqoncha · 75000	Sichqoncha
+pg-02	3	shop-# ('Klaviatura', 120000, 8), ('Sichqoncha', 75000, 15),	Klaviatura · Sichqoncha
+pg-02	3	shop-# ('Quloqchin', 95000, 5), ('Kolonka', 50000, 10);	Quloqchin · Kolonka
+pg-02	3	1 | Klaviatura | 120000 | 8	Klaviatura
+pg-02	3	2 | Sichqoncha | 75000 | 15	Sichqoncha
+pg-02	3	3 | Quloqchin | 95000 | 5	Quloqchin
+pg-02	3	4 | Kolonka | 50000 | 10	Kolonka
+pg-02	3	1 · Klaviatura · 120000 · 8	Klaviatura
+pg-02	3	2 · Sichqoncha · 75000 · 15	Sichqoncha
+pg-02	3	3 · Quloqchin · 95000 · 5	Quloqchin
+pg-02	3	4 · Kolonka · 50000 · 10	Kolonka
+pg-02	4	Klaviatura	Klaviatura
+pg-02	4	Sichqoncha	Sichqoncha
+pg-02	4	Quloqchin	Quloqchin
+pg-02	4	Kolonka	Kolonka
+pg-02	4	Klaviatura | 120000	Klaviatura
+pg-02	4	Sichqoncha | 75000	Sichqoncha
+pg-02	4	Quloqchin | 95000	Quloqchin
+pg-02	4	Kolonka | 50000	Kolonka
+pg-02	5	1 | Klaviatura | 7	Klaviatura
+pg-02	6	1 | Klaviatura | 99000 | 7	Klaviatura
+pg-02	6	Страница файла 0 — место каждой строки (ctid)	ctid
+pg-02	6	Klaviatura · 120000 · 8 — первая копия	Klaviatura
+pg-02	6	Sichqoncha · 75000 · 15	Sichqoncha
+pg-02	6	Quloqchin — удалена (экран 5)	Quloqchin
+pg-02	6	Kolonka · 50000 · 10	Kolonka
+pg-02	6	Klaviatura · 99000 · 8 — копия, записанная при смене цены	Klaviatura
+pg-02	6	Klaviatura · 99000 · 7 — текущая строка	Klaviatura
+pg-02	6	Доказательство: ctid — адрес строки в файле; клавиатура теперь (0,6): два изменения — две новые копии	ctid
+pg-02	6	shop=# SELECT ctid, id, name, price FROM products;	ctid
+pg-02	6	ctid | id | name | price	ctid
+pg-02	6	(0,2) | 2 | Sichqoncha | 75000	Sichqoncha
+pg-02	6	(0,4) | 4 | Kolonka | 50000	Kolonka
+pg-02	6	(0,6) | 1 | Klaviatura | 99000	Klaviatura
+pg-02	6	1 · Klaviatura · 99000 · 7	Klaviatura
+pg-02	6	Это можно увидеть. У каждой строки есть скрытая колонка ctid: её адрес в файле, страница и место. Если сделать select ctid, клавиатура — ноль запятая шесть, то есть на шестом месте. Клавиатура менялась дважды: сначала цена, потом остаток. Каждый раз база писала новую копию: на пятое, потом на шестое место. Поэтому она вышла в конце.	ctid
+pg-02	8	INSERT INTO products (name, price, stock) VALUES ('Klaviatura', 120000, 8), ('Sichqoncha', 75000, 15), ('Quloqchin', 95000, 5), ('Kolonka', 50000, 10);	Klaviatura · Sichqoncha · Quloqchin · Kolonka
+pg-02	8	Ожидается: 3 строки · 1 строка (Quloqchin)	Quloqchin
+pg-02	8	Ожидается: UPDATE 1 · DELETE 1 · (3 rows), Klaviatura в конце	Klaviatura
+pg-02	8	Klaviatura в конце	Klaviatura
+pg-02	9	2 | Sichqoncha | 99000 | 15	Sichqoncha
+pg-02	9	4 | Kolonka | 99000 | 10	Kolonka
+pg-02	10	Обычно PostgreSQL в autocommit: каждая команда сохраняется сразу, как выполнена	autocommit
+pg-02	10	Klaviatura | 99000	Klaviatura
+pg-02	10	обычное — каждая команда сохраняется сразу (autocommit)	autocommit
+pg-02	10	Klaviatura | 89000	Klaviatura
+pg-02	10	Обычно PostgreSQL работает в режиме autocommit: каждая команда сохраняется сразу, как только выполнена, вернуть её нельзя. Update и delete с первого этапа сохранились именно так. Поэтому delete без where в настоящей базе — катастрофа.	autocommit
+pg-02	11	Sichqoncha | 14	Sichqoncha
+pg-02	11	DETAIL: Failing row contains (4, Kolonka, 50000, -2).	Kolonka
+pg-02	11	2-й заказ не записан, остаток Kolonka 10, как и был, — транзакция полностью отменена. Ложного заказа не осталось.	Kolonka
+pg-02	11	4 · Kolonka · 50000	Kolonka
+pg-02	11	Теперь попросили двенадцать колонок, на складе десять. Заказ записался, потом update хотел сделать остаток минус два. Check отклонил: new row violates check constraint stock nonneg. Транзакция aborted. Делаем rollback: и заказ пропал, и остаток десять. Ложного заказа не осталось.	nonneg
+pg-02	13	Подтверждение: Цена Klaviatura после ROLLBACK	Klaviatura
+pg-02	14	DEFAULT 0 — не указанный остаток будет нулём; UNIQUE — второй «Kolonka» отклоняется	Kolonka
+pg-02	14	shop=# INSERT INTO products (name, price) VALUES ('Planshet', 300000) RETURNING *;	Planshet
+pg-02	14	7 | Planshet | 300000 | 0	Planshet
+pg-02	14	shop=# INSERT INTO products (name, price, stock) VALUES ('Kolonka', 1, 1);	Kolonka
+pg-02	14	DETAIL: Key (name)=(Kolonka) already exists.	Kolonka
+pg-02	14	1 · Klaviatura · 120000	Klaviatura
+pg-02	15	column "narx" does not exist — имя колонки; а HINT предлагает не ту колонку	narx
+pg-02	15	shop=# SELECT * FROM products WHERE narx < 100000;	narx
+pg-02	15	ERROR: column "narx" does not exist	narx
+pg-02	15	LINE 1: SELECT * FROM products WHERE narx < 100000;	narx
+pg-02	15	shop=# INSERT INTO products (name, price, stock) VALUES ('Planshet2', 'arzon', 3);	Planshet · arzon
+pg-02	15	ERROR: invalid input syntax for type integer: "arzon"	arzon
+pg-02	15	LINE 1: ...roducts (name, price, stock) VALUES ('Planshet2', 'arzon', 3...	roducts · Planshet · arzon
+pg-02	15	shop=# INSERT INTO products (name, price, stock) VALUES ('Planshet2', 300000);	Planshet
+pg-02	15	LINE 1: INSERT INTO products (name, price, stock) VALUES ('Planshet2...	Planshet
+pg-02	15	Узбекский апостроф закрывает строку: syntax error at or near "yinchoq" — пишется дважды	yinchoq
+pg-02	15	shop=# INSERT INTO products (name, price, stock) VALUES ('O'yinchoq', 30000, 4);	O'yinchoq
+pg-02	15	ERROR: syntax error at or near "yinchoq"	yinchoq
+pg-02	15	LINE 1: ...ERT INTO products (name, price, stock) VALUES ('O'yinchoq', ...	ERT · O'yinchoq
+pg-02	15	shop=# INSERT INTO products (name, price, stock) VALUES ('O''yinchoq', 30000, 4) RETURNING *;	O''yinchoq
+pg-02	15	9 | O'yinchoq | 30000 | 4	O'yinchoq
+pg-02	15	Сравните имя из сообщения с \d products · ^ показывает место ошибки · апостроф внутри слова — дважды: 'O''yinchoq'	O''yinchoq
+pg-02	15	Вторая — в имени колонки: написано narx. База говорит column narx does not exist, ниже hint: perhaps you meant name. Внимание: hint угадывает и здесь ошибся, нужная колонка — price. Верьте не hint, а \d.	narx
+pg-02	15	Третья: в колонку цены написали слово arzon, база говорит invalid input syntax for type integer. Четвёртая: колонок написано три, а значений два, база говорит insert has more target columns than expressions. В обоих случаях стрелка показывает место ошибки.	arzon
+pg-02	15	Пятая, самая частая в узбекском тексте: апостроф. Апостроф в слове o'yinchoq раньше времени закрывает текст, и база спотыкается на слове yinchoq. Исправление: апостроф внутри слова пишется дважды, при сохранении он станет одним.	o'yinchoq · yinchoq
+pg-02	16	VALUES ('O'yinchoq', 30000, 4) → syntax error at or near "yinchoq". Какое исправление?	O'yinchoq · yinchoq
+pg-02	16	Написать апостроф дважды: 'O''yinchoq'	O''yinchoq
+pg-02	16	Взять имя в двойные кавычки: "O'yinchoq"	O'yinchoq
+pg-02	16	'O''yinchoq' — апостроф внутри слова дважды. При сохранении станет одним: O'yinchoq.	O''yinchoq · O'yinchoq
+pg-02	16	апостроф в тексте SQL пишется дважды: 'O''yinchoq'.	O''yinchoq
+pg-02	17	avto-ijara-server — Visual Studio Code	avto · ijara
+pg-02	17	Explorer · avto-ijara-server	avto · ijara
+pg-02	18	rowCount: 3 · rows: [{"name":"Klaviatura","price":89000},{"name":"Sichqoncha","price":75000},{"name":"Kolonka","price":50000}]	Klaviatura · Sichqoncha · Kolonka
+pg-02	19	[daily_price, req.params.id],	params
+pg-02	19	req.params.id,	params
+pg-02	20	Приклеить значение к тексту SQL: '… WHERE id = ' + req.params.id — работает, но	params
+pg-02	20	const result = await pool.query('DELETE FROM cars WHERE id = ' + req.params.id); // ← приклеено	params
+pg-02	20	В коде легко приклеить значение к тексту SQL: where id равно, плюс, req params id. В обычном запросе это работает: delete api cars один, удаляется первая машина. Проблема в том, что текст из URL становится частью SQL. Мы проверили.	params
+pg-02	21	mkdir avto-ijara-server	avto · ijara
+pg-02	21	cd avto-ijara-server	avto · ijara
+pg-02	21	На первом шаге создаёте базу car_rental и таблицу cars и добавляете три машины. На втором открываете папку сервера avto ijara, делаете npm init -y и ставите пакеты express и pg.	avto · ijara
+pg-02	21	PostgreSQL не работает — через console.error(err) будет видно ECONNREFUSED (экран 24)	ECONNREFUSED
+pg-02	21	500 Cannot destructure property 'model' of 'req.body'	destructure
+pg-02	22	{ "model": "Hyundai Elantra", "daily_price": 450000, "year": 2022 }	Elantra
+pg-02	22	{"id":5,"model":"Hyundai Elantra","daily_price":450000,"year":2022,"is_rented":null}	Elantra
+pg-02	23	Cannot destructure property 'model' of 'req.body' — тело запроса не прочитано	destructure
+pg-02	23	{"error":"Cannot destructure property 'model' of 'req.body' as it is undefined."}	destructure
+pg-02	23	POST /api/cars { "model": "Hyundai Elantra", "daily_price": 450000, "year": 2022 }	Elantra
+pg-02	23	Cannot destructure property 'model' of 'req.body' as it is undefined.	destructure
+pg-02	23	{"id":5,"model":"Hyundai Elantra",…}	Elantra
+pg-02	23	Отправляем POST, ответ пятьсот. Сообщение такое: cannot destructure property model of req.body as it is undefined. То есть req.body нет вообще: Express не прочитал тело запроса, потому что не подключена часть, которая читает JSON.	destructure
+pg-02	24	Неверный пароль · const PASSWORD = 'notogri';	notogri
+pg-02	24	const PASSWORD = 'notogri';	notogri
+pg-02	24	{"error":"SASL: SCRAM-SERVER-FIRST-MESSAGE: client password must be a string"}	SASL
+pg-02	24	Неверное имя базы — database "carrental" does not exist: пропало нижнее подчёркивание	carrental
+pg-02	24	Неверное имя базы · const DATABASE = 'carrental';	carrental
+pg-02	24	const DATABASE = 'carrental';	carrental
+pg-02	24	{"error":"database \"carrental\" does not exist"}	carrental
+pg-02	24	PostgreSQL выключен — текст ошибки пустой; console.error(err) — видно ECONNREFUSED	ECONNREFUSED
+pg-02	24	Исправление: console.error(err) → ECONNREFUSED → запустите PostgreSQL	ECONNREFUSED
+pg-02	24	AggregateError [ECONNREFUSED]:	ECONNREFUSED
+pg-02	24	code: 'ECONNREFUSED',	ECONNREFUSED
+pg-02	24	Error: connect ECONNREFUSED ::1:5432	ECONNREFUSED
+pg-02	24	Если в имени базы пропало нижнее подчёркивание: database carrental does not exist. База есть, просто её имя car подчёркивание rental. Точное имя посмотрите в терминале через \l.	carrental
+pg-02	24	Самое запутанное: если PostgreSQL не работает, ответ пятьсот, но error пустой, и в терминале пустая строка. Проверили: если дать console.error не err.message, а сам err, выйдет ECONNREFUSED, то есть в подключении отказано. Решение: запустите PostgreSQL.	ECONNREFUSED
+pg-02	27	на шаге 3 listen EADDRINUSE: address already in use :::3000	EADDRINUSE
+pg-02	28	SQL от ИИ в базе: четыре действия, два задания — Kolonka не удалена	Kolonka
+pg-02	28	Обоим одни и те же четыре действия · база — shop · products из этапа 1 (Kolonka — товар)	Kolonka
+pg-02	28	2) сделай цену Quloqchin 90 000 сум	Quloqchin
+pg-02	28	3) удали Kolonka	Kolonka
+pg-02	28	SELECT * FROM mahsulotlar WHERE narxi < 100000;	mahsulotlar · narxi
+pg-02	28	SELECT * FROM mahsulotlar WHERE nomi ILIKE '%quloqchin%';	mahsulotlar · nomi · ILIKE · quloqchin
+pg-02	28	UPDATE mahsulotlar SET narxi = 90000 WHERE nomi ILIKE '%quloqchin%';	mahsulotlar · narxi · nomi · ILIKE · quloqchin
+pg-02	28	ALTER TABLE mahsulotlar DROP COLUMN kolonka;	mahsulotlar · kolonka
+pg-02	28	INSERT INTO mahsulotlar (nomi, narxi, soni) VALUES ('Monitor', 1500000, 3);	mahsulotlar · nomi · narxi · soni
+pg-02	28	ERROR: relation "mahsulotlar" does not exist	mahsulotlar
+pg-02	28	LINE 1: SELECT * FROM mahsulotlar WHERE narxi < 100000;	mahsulotlar · narxi
+pg-02	28	«Удалить Kolonka» — оба ИИ поняли это как колонку таблицы	Kolonka
+pg-02	28	«Неясно, какую колонку удалить. Если имя колонки kolonka…»	kolonka
+pg-02	28	Задание: Kolonka — товар, удалить строку → DELETE … WHERE. ИИ: ALTER TABLE … DROP COLUMN — меняет структуру таблицы. Если колонка есть — значение пропадёт во всех строках, без вопроса (проверено: DROP COLUMN stock → ALTER TABLE).	Kolonka
+pg-02	28	В базе: в обоих Kolonka на месте, у B не добавился и Monitor	Kolonka
+pg-02	28	2 · Quloqchin 90 000	Quloqchin
+pg-02	28	3 · удалить Kolonka	Kolonka
+pg-02	28	column "kolonka" … does not exist	kolonka
+pg-02	28	Kolonka на месте	Kolonka
+pg-02	28	Kolonka на месте · Monitor нет	Kolonka
+pg-02	28	¹ A сам написал: «если настоящие имена другие, замените их» — mahsulotlar → products, nomi → name, narxi → price, soni → stock.	mahsulotlar · nomi · narxi · soni
+pg-02	28	В m4-06 ученик говорит ИИ простыми словами, а ИИ пишет SQL. Мы тоже дали настоящему ИИ, Claude Haiku, четыре действия: показать дешёвые товары, изменить цену quloqchin, удалить kolonka и добавить monitor. Левому не сказали структуру таблицы, правому сказали.	quloqchin · kolonka
+pg-02	28	Первый ИИ не знал структуру таблицы и придумал имена: mahsulotlar, nomi, narxi. А в базе products. Все пять команд дали одну ошибку: такой таблицы нет. Это настоящий вид ошибки ИИ из урока ученика: там product, здесь mahsulotlar.	mahsulotlar · nomi · narxi
+pg-02	28	Самое важное — третье действие. В нашем магазине kolonka — это товар. Оба ИИ поняли его как колонку таблицы. A написал alter table drop column, который удаляет колонку. B, хотя знал структуру таблицы, ответил: неясно, какая колонка, и дал шаблон. Задание было удалить строку, то есть delete.	kolonka
+pg-02	28	Теперь результат в базе. Имена A мы, как он сам советовал, заменили на настоящие: цена изменилась, monitor добавлен, а kolonka осталась. Ответ B запустили целиком: цена верно изменилась внутри begin и commit, но ошибка в шаблоне сломала транзакцию, и monitor тоже не добавился.	kolonka
+pg-02	29	SQL от ИИ: четыре действия, но Kolonka осталась на месте	Kolonka
+pg-02	29	Задание: дешёвые · Quloqchin 90 000 · удалить Kolonka (товар) · добавить Monitor. SQL от A, имена заменены, как советовал ИИ. В итоге Kolonka на месте. Нажмите на строку, которая не выполнила задание.shop=# SELECT * FROM products ORDER BY id; id | name | price | stock … 4 | Kolonka | 50000 | 10 ← не удалена 5 | Monitor | 1500000 | 3	Quloqchin · Kolonka
+pg-02	29	shop=# SELECT * FROM products ORDER BY id; id | name | price | stock … 4 | Kolonka | 50000 | 10 ← не удалена 5 | Monitor | 1500000 | 3	Kolonka
+pg-02	29	SELECT * FROM products WHERE name ILIKE '%quloqchin%';	ILIKE · quloqchin
+pg-02	29	UPDATE products SET price = 90000 WHERE name ILIKE '%quloqchin%';	ILIKE · quloqchin
+pg-02	29	ALTER TABLE products DROP COLUMN kolonka;	kolonka
+pg-02	29	ВерноСтрока 6: DROP COLUMN — удаляется колонка, а не товар; колонки нет → ERROR. Исправлено: DELETE FROM products WHERE name = 'Kolonka'; → DELETE 1 (проверено).	Kolonka
+pg-02	29	DELETE FROM products WHERE name = 'Kolonka';	Kolonka
+pg-02	29	shop=# DELETE FROM products WHERE name = 'Kolonka';	Kolonka
+pg-02	29	3 | Quloqchin | 90000 | 5	Quloqchin
+pg-02	31	relation "product" · column "narx" (+ HINT)	narx
+pg-02	31	syntax error at or near "yinchoq"	yinchoq
+pg-02	31	console.error(err) → ECONNREFUSED → запустите PostgreSQL	ECONNREFUSED
+pg-02	33	CRUD = INSERT · SELECT · UPDATE · DELETE; число в ответе — сколько строк затронуто; RETURNING — сама строка; без ORDER BY порядок не гарантирован (ctid)	ctid
+pg-02	33	Транзакция: autocommit · BEGIN → только в вашем сеансе → COMMIT / ROLLBACK; !# — aborted, только ROLLBACK; две таблицы — одно дело — атомарно	autocommit
+pg-02	33	# PostgreSQL-2 — памятка ментора (CRUD, транзакция, Express) ## CRUD (psql) и число в ответе INSERT INTO products (name, price, stock) VALUES (…) → INSERT 0 n · SELECT * / SELECT name, price · WHERE price < 100000 · UPDATE … SET … WHERE id = 1 → UPDATE 1 · DELETE … WHERE id = 3 → DELETE 1 Число: 1 — как ожидали · 0 — WHERE ни к чему не подошёл (не ошибка) · большое число — WHERE неверный/его нет · RETURNING — сама изменённая строка Нет ORDER BY — порядок как в файле (UPDATE пишет новую копию: ctid (0,5) → (0,6)) → ORDER BY id ## Транзакция autocommit: каждая команда сразу · BEGIN → только в вашем сеансе (сеанс B видит старое значение) → COMMIT сохраняет / ROLLBACK отменяет · приглашение: =# обычное · =*# открыта · =!# ошибка (aborted) — только ROLLBACK, и COMMIT вернёт ROLLBACK Атомарно: две таблицы — одно дело — UPDATE stock + INSERT orders в одном BEGIN … COMMIT; если CHECK отклонил — не сохранится ничего ## База охраняет Правило не записано — не охраняет (строка без имени сохраняется). NOT NULL (сначала уберите пустые строки) · DEFAULT 0 · UNIQUE (name) → duplicate key value · CHECK (stock >= 0) · \d products — всё в одном месте ## Ошибки SQL (в сообщении есть имя) relation "product" / column "narx" (и HINT ошибается) → сравнить с \d · 'arzon' → invalid input syntax for type integer · число колонок/значений → more target columns than expressions · апостроф → '' (O''yinchoq) ## Express → база Pool: при создании не подключается, подключается на первом запросе, переиспользует соединение (3 запроса — один pid) · pool.query(sql, [значения]) → result.rows / result.rowCount · res.json · GET 200 · POST 201 (RETURNING *) · PUT/DELETE 200 · rowCount 0 → 404 · catch → 500 Зачем $1: приклеенный '… WHERE id = ' + id и URL "1 OR 1=1" → удалены все строки (deleted: 3); с $1 → 500 invalid input syntax, таблица на месте ## Ошибки сервера column "price" of relation "cars" does not exist → имя колонки в коде (\d cars) · Cannot destructure property 'model' of 'req.body' → app.use(express.json()) · password authentication failed → пароль · client password must be a string → пароль пустой (process.env) · database "…" does not exist → имя · {"error":""} → console.error(err) → ECONNREFUSED → запустите PostgreSQL «Сервер работает …» — только про Express — ошибка базы на первом запросе · Порт занят: в Express 5 второй сервер тоже пишет «работает» и выходит без ошибки, отвечает старый → один терминал, Ctrl+C ## Подготовка к классу m4-06 (21 экран): практика в настоящем терминале PostgreSQL — PostgreSQL на каждом компьютере; вы добавляете: число в ответе, BEGIN … ROLLBACK на проекторе, ORDER BY, совет про апостроф и NOT NULL, HINT тоже ошибается m4-08 (9 экранов): пароль класса, Postman, один терминал; четыре отличия — текст ошибки короткий · код Gemini разный · is_rented null (нет DEFAULT) · порт занят, а «работает» ## SQL от ИИ глагол соответствует заданию: посмотреть SELECT · изменить UPDATE · удалить DELETE · добавить INSERT; ALTER / DROP — если не просили, не запускать (DROP COLUMN stock → ALTER TABLE, без вопроса, значение пропадает во всех строках) · имена по \d products (если ИИ не знает структуру, он придумывает: relation "mahsulotlar" does not exist) · число в ответе · в конце SELECT * · настоящий ИИ понял «удали Kolonka» как колонку (оба) · не копируйте ответ целиком: ошибка <…> в шаблоне ломает транзакцию, следующий INSERT тоже не выполняется ## Ваше домашнее задание (50–70 минут) shop-api: schema.sql (products NOT NULL + CHECK, orders FK) + server.js (4 endpoint, $1, 404) + README (5 запросов и ответов, продажа BEGIN…COMMIT и ошибка CHECK) → GitHub → ссылка на репозиторий в домашнее задание на платформе	ctid · autocommit · narx · arzon · O''yinchoq · destructure · ECONNREFUSED · mahsulotlar · Kolonka
+pg-02	33	Седьмое: SQL от ИИ проверяйте глаголом, именем и числом. Удаление — это delete; если alter или drop не просили, не запускайте. Настоящий ИИ понял kolonka как колонку, вы видели это своими глазами.	kolonka
+pg-02	tts:6	  Это можно увидеть. У каждой строки есть скрытая колонка ctid: её адрес в файле, страница и место. Если сделать select ctid, клавиатура — ноль запятая шесть, то есть на шестом месте. Клавиатура менялась дважды: сначала цена, потом остаток. Каждый раз база писала новую копию: на пятое, потом на шестое место. Поэтому она вышла в конце.	ctid
+pg-02	tts:10	  Обычно PostgreSQL работает в режиме autocommit: каждая команда сохраняется сразу, как только выполнена, вернуть её нельзя. Update и delete с первого этапа сохранились именно так. Поэтому delete без where в настоящей базе — катастрофа.	autocommit
+pg-02	tts:11	  Теперь попросили двенадцать колонок, на складе десять. Заказ записался, потом update хотел сделать остаток минус два. Check отклонил: new row   violates check constraint   stock nonneg. Транзакция aborted. Делаем rollback: и заказ пропал, и остаток десять. Ложного заказа не осталось.	nonneg
+pg-02	tts:15	  Вторая — в имени колонки: написано narx. База говорит column narx   does not exist  , ниже hint: perhaps you meant name. Внимание: hint угадывает и здесь ошибся, нужная колонка — price. Верьте не hint, а бэкслеш d.	narx
+pg-02	tts:15	  Третья: в колонку цены написали слово arzon, база говорит   invalid input syntax for type integer  . Четвёртая: колонок написано три, а значений два, база говорит insert   has more target columns than expressions  . В обоих случаях стрелка показывает место ошибки.	arzon
+pg-02	tts:15	  Пятая, самая частая в узбекском тексте: апостроф. Апостроф в слове o'yinchoq раньше времени закрывает текст, и база спотыкается на слове yinchoq. Исправление: апостроф внутри слова пишется дважды, при сохранении он станет одним.	o'yinchoq · yinchoq
+pg-02	tts:16	  Вы читали сообщения, проверим. Третья проверка. На экране хотят добавить товар o'yinchoq, база говорит   syntax error  , на слове yinchoq. Что случилось и какое исправление? Выберите вариант.	o'yinchoq · yinchoq
+pg-02	tts:16	  Верно. В SQL текст — внутри одинарных кавычек, апостроф внутри слова закрывает его раньше времени. Если написать его дважды, база поймёт это как один апостроф. На экране исправленный insert: товар сохранился с именем o'yinchoq. Значит, каждый апостроф в тексте SQL пишется дважды.	o'yinchoq
+pg-02	tts:18	  Rowcount говорит, сколько строк затронуто, это и есть update один из терминала или число строк в select. Проверили: в базе shop с where price меньше ста тысяч rowcount три. Update where id девяносто девять — rowcount ноль и пустой массив rows. Update ноль с первого этапа приходит именно сюда.	Rowcount · rowcount
+pg-02	tts:18	  Итог: запрос идёт с сервера в базу за четыре шага. Pool подключается, pool query отправляет запрос, из результата берётся rows или rowcount, res json возвращает ответ. На следующем экране остальные три endpoint: в них те же четыре шага, только SQL другой.	rowcount
+pg-02	tts:19	  PUT обновил цену второй машины, двести и обновлённая строка. DELETE удалил первую машину. В обоих есть where, id приходит из URL. Девяносто девятая машина: база возвращает update ноль, не ошибку. В этом образце код проверяет, ноль ли rowcount, и даёт четыреста четыре: машина не найдена. Без rowcount ответ был бы двести, то есть ложное «изменено».	rowcount
+pg-02	tts:19	  Итог: GET двести, POST двести один, PUT и DELETE двести; строка не найдена — четыреста четыре, ошибка — пятьсот. Кто решает четыреста четыре? Rowcount, то есть update ноль из терминала. Теперь самый важный вопрос: почему значения передаются через доллар один.	Rowcount
+pg-02	tts:20	  В коде легко приклеить значение к тексту SQL: where id равно, плюс, req params id. В обычном запросе это работает: delete api cars один, удаляется первая машина. Проблема в том, что текст из URL становится частью SQL. Мы проверили.	params
+pg-02	tts:21	  На первом шаге создаёте базу car rental и таблицу cars и добавляете три машины. На втором открываете папку сервера avto ijara, делаете npm init и ставите пакеты express и pg.	avto · ijara
+pg-02	tts:23	  Отправляем POST, ответ пятьсот. Сообщение такое: cannot destructure property model of req body as it is undefined. То есть req body нет вообще: Express не прочитал тело запроса, потому что не подключена часть, которая читает JSON.	destructure
+pg-02	tts:24	  Если в имени базы пропало нижнее подчёркивание: database carrental   does not exist  . База есть, просто её имя car подчёркивание rental. Точное имя посмотрите в терминале через бэкслеш l.	carrental
+pg-02	tts:24	  Самое запутанное: если PostgreSQL не работает, ответ пятьсот, но error пустой, и в терминале пустая строка. Проверили: если дать console error не err message, а сам err, выйдет ECONNREFUSED, то есть в подключении отказано. Решение: запустите PostgreSQL.	ECONNREFUSED
+pg-02	tts:28	  В m4-06 ученик говорит ИИ простыми словами, а ИИ пишет SQL. Мы тоже дали настоящему ИИ, Claude Haiku, четыре действия: показать дешёвые товары, изменить цену quloqchin, удалить kolonka и добавить monitor. Левому не сказали структуру таблицы, правому сказали.	quloqchin · kolonka
+pg-02	tts:28	  Первый ИИ не знал структуру таблицы и придумал имена: mahsulotlar, nomi, narxi. А в базе products. Все пять команд дали одну ошибку: такой таблицы нет. Это настоящий вид ошибки ИИ из урока ученика: там product, здесь mahsulotlar.	mahsulotlar · nomi · narxi
+pg-02	tts:28	  Самое важное — третье действие. В нашем магазине kolonka — это товар. Оба ИИ поняли его как колонку таблицы. A написал alter table drop column, который удаляет колонку. B, хотя знал структуру таблицы, ответил: неясно, какая колонка, и дал шаблон. Задание было удалить строку, то есть delete.	kolonka
+pg-02	tts:28	  Теперь результат в базе. Имена A мы, как он сам советовал, заменили на настоящие: цена изменилась, monitor добавлен, а kolonka осталась. Ответ B запустили целиком: цена верно изменилась внутри begin и commit, но ошибка в шаблоне сломала транзакцию, и monitor тоже не добавился.	kolonka
+pg-02	tts:29	  Пятая, последняя проверка. Это SQL первого ИИ, имена заменены на настоящие. Было дано четыре действия, а в итоге kolonka осталась на месте. Какая строка не выполнила задание удалить kolonka? Нажмите на эту строку.	kolonka
+pg-02	tts:29	  Верно. Шестая строка: alter table products drop column kolonka. Задание было удалить товар kolonka, а ИИ хотел удалить колонку kolonka. Такой колонки нет, поэтому база выдала ошибку и ничего не удалилось. А будь такая колонка, значение во всех строках пропало бы без вопроса, мы это проверили. Исправление: delete from products, where name kolonka. В базе delete один, kolonka удалена.	kolonka
+pg-02	tts:33	  Четвёртое: путь из Express в базу. Pool настраивается один раз, подключается на первом запросе и переиспользует соединение. Pool query отправляет запрос, из результата берётся rows или rowcount, res json возвращает ответ. Статусы: двести, двести один, четыреста четыре, пятьсот.	rowcount
+pg-02	tts:33	  Седьмое: SQL от ИИ проверяйте глаголом, именем и числом. Удаление — это delete; если alter или drop не просили, не запускайте. Настоящий ИИ понял kolonka как колонку, вы видели это своими глазами.	kolonka
+tgpg-01	2	Klaviatura · 120 000 сум	Klaviatura
+tgpg-01	2	Sichqoncha · 75 000 сум	Sichqoncha
+tgpg-01	2	[Kolonka · 50 000 сум] ×2	Kolonka
+tgpg-01	2	Kolonka — добавлено в корзину (2 шт.).	Kolonka
+tgpg-01	3	[Klaviatura] → [Kolonka] ×2 → телефон	Klaviatura · Kolonka
+tgpg-01	3	[Sichqoncha]	Sichqoncha
+tgpg-01	3	Sichqoncha — добавлено в корзину (1 шт.).	Sichqoncha
+tgpg-01	4	{ id: 1, name: 'Klaviatura', price: 120000, stock: 8 },	Klaviatura
+tgpg-01	4	{ id: 2, name: 'Sichqoncha', price: 75000, stock: 15 },	Sichqoncha
+tgpg-01	4	{ id: 3, name: 'Quloqchin', price: 95000, stock: 5 },	Quloqchin
+tgpg-01	4	{ id: 4, name: 'Kolonka', price: 50000, stock: 10 },	Kolonka
+tgpg-01	4	{ id: 5, name: 'Planshet', price: 300000, stock: 3 },	Planshet
+tgpg-01	4	{ id: 6, name: "O'yinchoq", price: 30000, stock: 4 },	O'yinchoq
+tgpg-01	4	процесс 1: Азиза [Kolonka] ×2 → «Заказ #1 принят!» → остаток 8	Kolonka
+tgpg-01	4	процесс 276989: Заказ #1 принят! · Kolonka stock = 8	Kolonka
+tgpg-01	4	процесс 277003 (перезапущен): Kolonka stock = 10	Kolonka
+tgpg-01	5	Ожидается: Сервер работает на порту 3000 · Telegram-бот подключён (в терминале: Server 3000-portda ishlayapti · Telegram bot ulandi)	portda · ishlayapti · ulandi
+tgpg-01	5	3. Поток бота — в Telegram: /start → /catalog → ▶ → товар → /cart → «✅ Оформить заказ» (в Telegram: Buyurtma berish) → телефон → /orders	Buyurtma · berish
+tgpg-01	5	Ожидается: «Заказ #1 принят!» (в Telegram: Buyurtma #1 qabul qilindi!) · кнопки админа	Buyurtma · qabul · qilindi
+tgpg-01	5	Ожидается: «Корзина пуста…» (в Telegram: Savat bo'sh…) · «Заказов пока нет.» (Hozircha buyurtma yo'q.) · ИТОГ: 0/3 (в терминале: NATIJA: 0/3)	Savat · bo'sh · Hozircha · buyurtma · yo'q · NATIJA
+tgpg-01	5	BOT_TOKEN не найден (в терминале: BOT_TOKEN topilmadi)	topilmadi
+tgpg-01	5	Сервер … работает и Telegram не подключился: 401: Unauthorized (в терминале: Server … ishlayapti · Telegram ulanmadi)	ishlayapti · ulanmadi
+tgpg-01	5	/orders → «только для админа» (в Telegram: faqat admin uchun)	faqat · uchun
+tgpg-01	5	EADDRINUSE :::3000	EADDRINUSE
+tgpg-01	11	1 | Klaviatura | 120000 | 7	Klaviatura
+tgpg-01	11	2 | Sichqoncha | 75000 | 15	Sichqoncha
+tgpg-01	11	3 | Quloqchin | 95000 | 5	Quloqchin
+tgpg-01	11	4 | Kolonka | 50000 | 8	Kolonka
+tgpg-01	11	5 | Planshet | 300000 | 3	Planshet
+tgpg-01	11	6 | O'yinchoq | 30000 | 4	O'yinchoq
+tgpg-01	11	Klaviatura 7 · Kolonka 8	Klaviatura · Kolonka
+tgpg-01	13	$ node sinov-typeorm.js # TypeORM	sinov
+tgpg-01	15	/start → [Sichqoncha] → [✅ Оформить заказ]	Sichqoncha
+tgpg-01	15	Заказ #1 принят! • Sichqoncha × 1 = 75 000 сум	Sichqoncha
+tgpg-01	17	4. Перезапуск — нажмите «✅ Оформить заказ» (в Telegram: Buyurtma berish); когда спросят телефон, посмотрите state; перезапустите сервер и отправьте номер	Buyurtma · berish
+tgpg-01	17	Ожидается: WAITING_PHONE · «Заказ #… принят!» (в Telegram: Buyurtma #… qabul qilindi!)	Buyurtma · qabul · qilindi
+tgpg-01	17	AI выбрал неверный тип — новая миграция: ALTER COLUMN … TYPE BIGINT; при большом id в терминале value "5123456789" is out of range for type integer, бот говорит «Не понял» (в Telegram: Tushunmadim)	Tushunmadim
+tgpg-01	17	После перезапуска «Не понял» (в Telegram: Tushunmadim)	Tushunmadim
+tgpg-01	17	После перезапуска «Корзина пуста» (в Telegram: Savat bo'sh)	Savat · bo'sh
+tgpg-01	17	Админ /orders — «только для админа» (в Telegram: faqat admin uchun)	faqat · uchun
+tgpg-01	18	Klaviatura 8 · Kolonka 10	Klaviatura · Kolonka
+tgpg-01	18	до · products Klaviatura 8, Kolonka 10 · orders 0 · cart_items 2	Klaviatura · Kolonka
+tgpg-01	18	после · products Klaviatura 8, Kolonka 10 · orders 0 · cart_items 2	Klaviatura · Kolonka
+tgpg-01	19	Planshetstock 1	Planshetstock
+tgpg-01	19	Planshetstock 0	Planshetstock
+tgpg-01	19	на складе 1 Planshet	Planshet
+tgpg-01	19	Bobur ← Заказ не оформлен: Planshet: на складе осталось только 0	Planshet
+tgpg-01	20	5 клиентов · 1 Planshet · одновременно	Planshet
+tgpg-01	20	Planshet · stock 1	Planshet
+tgpg-01	20	# 5 покупателей, 1 Planshet, одновременный checkout — 5 раундов	Planshet
+tgpg-01	21	Aziza: [✅ Оформить заказ] # 4 Planshet, на складе 3	Planshet
+tgpg-01	23	Ожидается: ✓ нет лишних продаж (продано/склад): 1/0 1/0 1/0 (в терминале: ✓ ortiqcha sotilmadi (sotildi/ombor))	ortiqcha · sotilmadi · sotildi · ombor
+tgpg-01	23	4. Отмена — как админ в /orders дважды нажмите «❌ Отменить» (в Telegram: Bekor), посмотрите остаток, commit	Bekor
+tgpg-01	23	SELECT stock FROM products WHERE name = 'Planshet';	Planshet
+tgpg-01	23	Ожидается: 1-й «Отменён», 2-й «уже отменён» · 1 (в Telegram: Bekor qilingan · allaqachon bekor qilingan)	Bekor · qilingan · allaqachon · bekor
+tgpg-01	23	✗ нет лишних продаж (например 5/0) (в терминале: ✗ ortiqcha sotilmadi)	ortiqcha · sotilmadi
+tgpg-01	26	TelegramBotNest · dars-03-done → dars-04-done · одна users (telegram_id bigint unique, ism, holat — state репозитория) · Neon (sslmode=require) · промпт Antigravity из 3 строк · synchronize: true	holat
+tgpg-01	27	Telegram не подключился: 401: Unauthorized, сервер «работает» (в терминале: Telegram ulanmadi)	ulanmadi
+tgpg-01	27	DATABASE_URL не найден. Впишите в .env URL от Neon (в терминале: DATABASE_URL topilmadi)	topilmadi
+tgpg-01	27	ошибки нет, «Здравствуйте! Как вас зовут?» (в Telegram: Salom! Ismingiz nima?)	Salom · Ismingiz · nima
+tgpg-01	29	Planshet · продано 1 / 0	Planshet
+tgpg-01	29	# Telegraf + PostgreSQL — памятка ментора (OrderBotNest, с AI) ## Проект git clone https://github.com/Azizbekcrypto/OrderBotNest.git · git checkout tgpg-start (в памяти) → tgpg-done (в базе) · npm run smoke [-- restart | race] ## Четыре этапа — один промпт, один этап 1 подключение + каталог (TypeORM, миграция, products, seed) · 2 users + state (BIGINT, WAITING_PHONE) · 3 корзина (UNIQUE, ON CONFLICT) · 4 заказ (транзакция, блокировка, отмена → склад) ## Промпт из пяти частей контекст (что за проект, как сейчас) · цель одного этапа · строгие условия (каждое проверяется) · что не трогать · что в ответе (файлы + проверка) ## Чтение ответа AI список файлов = git diff --stat · часть «вышел за рамки» и её причина · команды проверки запускайте сами — «я проверил» не доказательство ## TypeORM entity описывает · миграция создаёт · таблица migrations помнит · synchronize: false · migrationsRun: true · изменение — новая миграция ## Ловушки (все из настоящих запусков) промежуточное состояние: заказ в памяти, склад в базе → после перезапуска заказа нет, а склад уменьшен Telegram id > 2 147 483 647 → BIGINT; node-pg и TypeORM возвращают BIGINT строкой: "5123456789" === 5123456789 → false (в Mongoose number) колонка INTEGER → value "5123456789" is out of range for type integer, бот «Не понял» (Tushunmadim) сначала SELECT, потом INSERT — без UNIQUE в 19/20 попыток 2 строки → UNIQUE + INSERT … ON CONFLICT DO UPDATE (upsert Mongoose без unique index тоже 2 документа) findOneBy без блокировки → save: 1 планшет продан пятерым, CHECK молчит (0 не отрицательное) → lock: pessimistic_write или UPDATE … WHERE stock >= qty запрос после ошибки CHECK в транзакции → current transaction is aborted → проверка до UPDATE; CHECK — последний сторож дважды одновременно «Отменить» (Bekor) → склад вернулся дважды → строка заказа FOR UPDATE ## Пять проверок diff · build (tsc, nest build) · перезапуск посреди разговора · psql (\d, CHECK, bigint, SELECT) · много клиентов (npm run smoke -- race) ## Ошибки BOT_TOKEN / DATABASE_URL не найден (topilmadi) → .env · Unable to connect … database "shop" does not exist → CREATE DATABASE shop · password authentication failed → пароль · Telegram не подключился: 401 (ulanmadi) → токен (сервер работает) · 409 Conflict → вторая копия (не проверено) ## Подготовка к классу (m5-04, 20 экранов) TelegramBotNest dars-03-done → dars-04-done · Neon (sslmode=require) · промпт Antigravity из 3 строк · synchronize: true · вы добавляете: \d users (bigint), дважды /start, перезапуск, когда спрошено имя, git diff --stat ## Ваше домашнее задание (60–90 минут) /report (JOIN + GROUP BY + SUM, без CANCELLED) + предупреждение о малом остатке (после COMMIT) + пять проверок + README «Работа с AI» → GitHub → ссылка на репозиторий на платформу	Tushunmadim · Bekor · topilmadi · ulanmadi
+wh-01	6	терминал VS Code · npm run pay -- 1 imzosiz (05)	imzosiz
+wh-01	6	$ npm run pay -- 1 imzosiz	imzosiz
+wh-01	7	Klaviatura × 1	Klaviatura
+wh-01	8	На теге wh-done запишите ключ в .env, запустите сервер, сделайте заказ с телефона и оплатите через npm run pay — в панели «Оплачено» (на экране: To'landi)	To'landi
+wh-01	8	Ожидается: в панели новая строка, «Оплата» (на экране: To'lov) — «—»	To'lov
+wh-01	8	Ожидается: ← 200 {"ok":true,"duplicate":false} · в панели «Оплачено» (на экране: To'landi)	To'landi
+wh-01	8	← 401 … неверная подпись (в терминале: imzo noto'g'ri)	imzo · noto'g'ri
+wh-01	8	#… oxirgi 20 buyurtma ichida yo'q	oxirgi · buyurtma · ichida · yo'q
+wh-01	9	терминал VS Code · imzosiz	imzosiz
+wh-01	9	imzosiz	imzosiz
+wh-01	9	$ npm run pay -- 1 soxta	soxta
+wh-01	10	терминал VS Code · npm run pay -- 1 ikki (04)	ikki
+wh-01	10	$ npm run pay -- 1 ikki	ikki
+wh-01	10	терминал VS Code · npm run pay -- 2 rad (06)	rad
+wh-01	10	$ npm run pay -- 2 rad	rad
+wh-01	10	Если настоящий сервис не получил наш ответ, например оборвалась сеть, он отправит то же сообщение снова. Npm run pay, режим ikki, то есть дважды: первое — duplicate: false, второе — duplicate: true. В логе сервера: повтор, не записано. Ответ всё равно двести, иначе сервис будет пытаться снова.	ikki
+wh-01	11	Подтверждение: Второй ответ режима ikki	ikki
+wh-01	11	npm run pay -- <номер> ikki	ikki
+wh-01	11	npm run pay -- <номер> imzosiz	imzosiz
+wh-01	11	npm run pay -- <номер> soxta	soxta
+wh-01	11	Ожидается: оба ← 401, на сервере «неверная подпись» (в терминале: imzo noto'g'ri)	imzo · noto'g'ri
+wh-01	11	npm run pay -- <новый номер> rad	rad
+wh-01	11	Ожидается: ← 200, в панели «Отклонено» (на экране: Rad etildi)	Rad · etildi
+wh-01	11	Ожидается: повтор — одна строка, imzosiz/soxta нет, rad есть	imzosiz · soxta · rad
+wh-01	11	Шаги 1–2: ikki (дважды), потом imzosiz (без подписи) и soxta (чужой ключ) — duplicate: true и 401	ikki · imzosiz · soxta
+wh-01	11	Шаги 3–4: новый заказ и rad (отказ); в панели «Отклонено»; подтверждение — ответ повтора	rad
+wh-01	11	Теперь ваша очередь. Проверяете четыре режима npm run pay: ikki, imzosiz, поддельный ключ и rad. Для каждого смотрите ответ и базу. Займёт пятнадцать минут.	ikki · imzosiz · rad
+wh-01	11	На первом шаге режим ikki: во втором ответе duplicate: true. На втором imzosiz и soxta: оба четыреста один, в терминале сервера предупреждение. Откройте в базе таблицу payments и убедитесь, что число строк не изменилось.	ikki · imzosiz · soxta
+wh-01	11	На третьем шаге новый заказ и режим rad: в панели «отклонено». На четвёртом — платежи и статусы в таблице payments. В поле подтверждения скопируйте строку duplicate: true из режима ikki.	rad · ikki
+wh-01	11	и imzosiz 200	imzosiz
+wh-01	11	rad → 400 сумма не совпадает (в терминале: summa mos emas)	rad · summa · emas
+wh-01	11	В панели нет столбца «Оплата» (на экране: To'lov)	To'lov
+wh-01	13	npm run pay -- 1 imzosiz	imzosiz
+wh-01	13	payment.controller.ts · копия tartib	tartib
+wh-01	13	терминал VS Code · npm run pay -- 1 imzosiz (09)	imzosiz
+wh-01	14	payment.controller.ts · webhook() · копия tartib	tartib
+wh-01	17	Ожидается: FAIL · ✕ без подписи — 401, до записи не доходит (в терминале: imzosiz — 401, yozuvga yetmaydi)	imzosiz · yozuvga · yetmaydi
+wh-01	21	Урок ученика: подписка Pro в Maydon Jamoa, тестовый режим — ровно то сообщение, подпись, повтор и отказ, что вы сегодня делали в OrderBotNest	Maydon · Jamoa
+wh-01	21	m11-03 — 20 экранов: Maydon Jamoa, подписка Pro, тестовый режим — деньги не списываются	Maydon · Jamoa
+wh-01	21	Maydon Jamoa — Pro, 30 дней · 10 000 сум, тестовый режим · сообщение об оплате · подпись · повтор · отказ · схема потока оплаты	Maydon · Jamoa
+wh-01	21	Практика: A1 — в своём Backend POST /tolov/webhook (с агентом) · A2 — страница «Тестовая оплата» (Mashq to'lov) и три проверки	tolov · Mashq · to'lov
+wh-01	21	Итог: репозиторий m13-dars-03-done: POST /tolov/webhook, X-Imzo, TOLOV_KALITI	tolov · Imzo
+wh-01	21	maydon-jamoa	maydon · jamoa
+wh-01	21	POST /tolov/webhook	tolov
+wh-01	21	X-Imzo · TOLOV_KALITI	Imzo
+wh-01	21	Теперь подготовка к классу. Урок ученика m11-03, двадцать экранов. Пример — Maydon Jamoa: организатор игры платит за подписку Pro, тридцать дней, десять тысяч сум. Всё в тестовом режиме, карту не спрашивают, деньги не списываются.	Maydon · Jamoa
+wh-01	21	Итог: проект ученика — maydon jamoa, тег done тринадцатого модуля, третьего урока. Адрес /tolov/webhook, подпись в заголовке X-Imzo, ключ TOLOV_KALITI. Имена узбекские, правила — как вы видели сегодня. На следующем экране слова ученика.	maydon · jamoa · tolov · Imzo
+wh-01	22	На языке ученика: сообщение об оплате, подпись, ключ, повтор — и четыре кнопки страницы «Тестовая оплата» (Mashq to'lov); при нарушении порядка в проекте ученика тоже 401, но строка записана	Mashq · to'lov
+wh-01	22	Слова ученика: X-Imzo, TOLOV_KALITI, takror: true — узбекские имена ваших	Imzo · takror
+wh-01	22	сообщение об оплате · POST /tolov/webhook	tolov
+wh-01	22	подпись · X-Imzo · TOLOV_KALITI	Imzo
+wh-01	22	повторное сообщение · { takror: true }	takror
+wh-01	22	статус: tolandi / rad	tolandi · rad
+wh-01	22	Страница «Тестовая оплата» (Mashq to'lov): четыре кнопки — вместо сервиса сам Backend	Mashq · to'lov
+wh-01	22	maydon-jamoa · страница «Тестовая оплата» (Mashq to'lov) (01.11)	maydon · jamoa · Mashq · to'lov
+wh-01	22	$ curl localhost:3000/tolov-mashq?oyinchi=11	tolov · mashq · oyinchi
+wh-01	22	Maydon Jamoa — Pro, 30 дней · 10 000 сум	Maydon · Jamoa
+wh-01	22	кнопка «Оплатить» (To'lash)	To'lash
+wh-01	22	$ curl -X POST localhost:3000/tolov-mashq/yubor -d '{"tur":"tolash","oyinchi":11,"summa":10000}' # кнопка «tolash»	tolov · mashq · yubor · tur · tolash · oyinchi · summa
+wh-01	22	{"tolovRaqami":"m-1793494239802","javoblar":[{"holat":200,"tana":{"ok":true}}]}	javoblar · holat · tana
+wh-01	22	кнопка «Без подписи» (Imzosiz)	Imzosiz
+wh-01	22	$ curl -X POST localhost:3000/tolov-mashq/yubor -d '{"tur":"imzosiz","oyinchi":11,"summa":10000}' # кнопка «imzosiz»	tolov · mashq · yubor · tur · imzosiz · oyinchi · summa
+wh-01	22	{"tolovRaqami":"m-1793494243179","javoblar":[{"holat":401,"tana":{"message":"Подпись не совпадает","error":"Unauthorized","statusCode":401}}]}	javoblar · holat · tana
+wh-01	22	maydon-jamoa · tolov.controller.ts — проверка подписи после записи (копия для опыта)	maydon · jamoa · tolov
+wh-01	22	# tolov.controller.ts — проверка подписи после insert:	tolov
+wh-01	22	async webhook(@Req() sorov: RawBodyRequest<Request>, @Headers('x-imzo') imzo: string | undefined) {	sorov · imzo
+wh-01	22	const tana = (sorov.body ?? {}) as Record<string, unknown>;	tana · sorov
+wh-01	22	const tolovRaqami = typeof tana.tolovRaqami === 'string' ? tana.tolovRaqami.trim() : '';	tana
+wh-01	22	const holat = tana.holat;	holat · tana
+wh-01	22	const summa = tana.summa;	summa · tana
+wh-01	22	const oyinchiId = tana.oyinchiId;	tana
+wh-01	22	if (typeof holat !== 'string' || !HOLATLAR.includes(holat)) throw new BadRequestException('holat — tolandi или rad');	holat · HOLATLAR · tolandi · rad
+wh-01	22	if (typeof summa !== 'number' || !Number.isInteger(summa) || summa <= 0) {	summa
+wh-01	22	throw new BadRequestException("summa — положительное целое число (сум)");	summa
+wh-01	22	«Без подписи» (Imzosiz) → 401, но tolovlar в таблице строка — ошибка с экрана 13, и в проекте ученика тоже. Когда код пишет агент, ученик смотрит не на код ответа, а на таблицу .	Imzosiz · tolovlar
+wh-01	22	Слова из урока ученика: сообщение об оплате, подпись в заголовке X-Imzo, ключ TOLOV_KALITI, ответ на повтор — takror: true. То, что вы знаете, только имена узбекские. Когда ученик говорит, рядом называйте имя из OrderBotNest.	Imzo · takror
+wh-01	23	2 · И настоящая «Оплатить» (To'lash) 401	To'lash
+wh-01	23	4 · «Дважды» (Ikki marta) — две строки	Ikki
+wh-01	25	Панель — в TOLOV admin.html amount_mismatch: '⚠️ Сумма не совпадает'	TOLOV
+wh-01	25	Тест — обновите тест «сумма не совпадает» (в файле: summa mos emas) в payment.service.spec.ts; один пункт в smoke	summa · emas
+wh-01	25	SIG=$(printf '%s' "$BODY" | openssl dgst -sha256 -hmac "$PAYMENT_WEBHOOK_SECRET" | sed 's/^.*= //')	printf · openssl · dgst
+wh-01	25	Сдача — таблица README «Webhook оплаты» (в файле: To'lov webhook'i) → git push → ссылка на репозиторий на платформу	To'lov · webhook'i
+wh-01	25	# Webhook: сообщение об оплате — памятка ментора (OrderBotNest) ## Проект git fetch --tags · git checkout wh-start (= ws2-done) → wh-done (src/api/payment/, таблица payments, rawBody в main.ts, «Оплата» в панели, npm run pay) · .env: PAYMENT_WEBHOOK_SECRET=<длинная случайная строка> ## Общее понятие платёжный сервис САМ шлёт результат на сервер: POST /payments/webhook · «я оплатил» от клиента/приложения — не доказательство — доказательство только подписанное сообщение · адрес открыт в интернете ## Подпись (signature.ts) X-Signature = HMAC-SHA256(сырое тело, PAYMENT_WEBHOOK_SECRET), hex 64 · сервер пересчитывает, timingSafeEqual (длина разная — нет) · ключ пустой — все сообщения отклоняются ## Порядок (payment.controller.ts) 1 подпись → 401 · 2 поля (paymentId, orderId, status paid|failed, amount) → 400 · 3 заказ и сумма = total → 400 · 4 запись · подпись ДО ЗАПИСИ ## Сырое тело NestFactory.create(AppModule, { rawBody: true }) · req.rawBody · не из JSON.stringify(body) — настоящая оплата с пробелами получит 401 ## Повтор и отказ (payment.service.ts) INSERT … ON CONFLICT (payment_id) DO NOTHING RETURNING id — пусто → { duplicate: true }, ответ 200 · даже одновременно — одна строка · failed тоже записывается · оплаченный не опускается в «отказ» (payment_status IS DISTINCT FROM 'paid') ## Проверка npm run pay -- <номер> [ok | rad | ikki | imzosiz | soxta] (оплачено · отказ · дважды · без подписи · чужой ключ) · npm test (48) · npm run smoke -- payment (5) · psql: SELECT * FROM payments ## Четыре поломки и их признак JSON.stringify — оплата с пробелами 401 · нет rawBody — и настоящая оплата 401 · порядок — 401, но в базе paid (тесты: 3 красных) · ключ пустой — WARN при запуске, все 401 ## Четыре вопроса к webhook от AI подпись по сырым байтам · подпись до записи · повтор и одновременное сообщение — одна строка · сравнивается ли сумма с заказом (2-й AI: 1 200 сум → «Оплачено») ## Подготовка к классу (m11-03, 20 экранов) Maydon Jamoa — Pro, 30 дней · 10 000 сум, тестовый режим · POST /tolov/webhook · X-Imzo · TOLOV_KALITI · { takror: true } · статус tolandi/rad · страница «Тестовая оплата» (Mashq to'lov): Оплатить · Отклонить · Дважды · Без подписи · Payme — не в курсе ## Случаи в классе все 401 → ключ · и настоящая 401 → rawBody · 401, но строка есть → порядок · две строки → номер не уникален · 400 → текст ответа · .env в Git → ключ меняется ## Ваше домашнее задание (40–60 минут) сумма не совпадает → запись и 'amount_mismatch' · в панели «⚠️ Сумма не совпадает» · тест и smoke · README · ссылка на репозиторий на платформу	rad · ikki · imzosiz · soxta · Maydon · Jamoa · tolov · Imzo · takror · tolandi · Mashq · to'lov
+wh-01	tts:10	  Если настоящий сервис не получил наш ответ, например оборвалась сеть, он отправит то же сообщение снова. Npm run pay, режим ikki, то есть дважды: первое —   duplicate false  , второе —   duplicate true  . В логе сервера: повтор, не записано. Ответ всё равно двести, иначе сервис будет пытаться снова.	ikki
+wh-01	tts:11	  Теперь ваша очередь. Проверяете четыре режима npm run pay: ikki, imzosiz, поддельный ключ и rad. Для каждого смотрите ответ и базу. Займёт пятнадцать минут.	ikki · imzosiz · rad
+wh-01	tts:11	  На первом шаге режим ikki: во втором ответе   duplicate true  . На втором imzosiz и soxta: оба четыреста один, в терминале сервера предупреждение. Откройте в базе таблицу payments и убедитесь, что число строк не изменилось.	ikki · imzosiz · soxta
+wh-01	tts:11	  На третьем шаге новый заказ и режим rad: в панели «отклонено». На четвёртом — платежи и статусы в таблице payments. В поле подтверждения скопируйте строку   duplicate true   из режима ikki.	rad · ikki
+wh-01	tts:21	  Теперь подготовка к классу. Урок ученика m11-03, двадцать экранов. Пример — Maydon Jamoa: организатор игры платит за подписку Pro, тридцать дней, десять тысяч сум. Всё в тестовом режиме, карту не спрашивают, деньги не списываются.	Maydon · Jamoa
+wh-01	tts:21	  Итог: проект ученика — maydon jamoa, тег done тринадцатого модуля, третьего урока. Адрес tolov   webhook  , подпись в заголовке X Imzo, ключ TOLOV KALITI. Имена узбекские, правила — как вы видели сегодня. На следующем экране слова ученика.	maydon · jamoa · tolov · Imzo · TOLOV · KALITI
+wh-01	tts:22	  Слова из урока ученика: сообщение об оплате, подпись в заголовке X Imzo, ключ TOLOV KALITI, ответ на повтор — takror true. То, что вы знаете, только имена узбекские. Когда ученик говорит, рядом называйте имя из OrderBotNest.	Imzo · TOLOV · KALITI · takror
+ws1-01	2	20:19:16 — Bobur оформляет заказ в боте (/start → Klaviatura → Заказ → телефон)	Klaviatura
+ws1-01	2	[{"id":1,"status":"NEW","total":120000,"customer":"Bobur","phone":"+998907654321","items":[{"name":"Klaviatura","qty":1}],"created_at":"2026-11-04T15:19:16.857Z"}]	Klaviatura
+ws1-01	6	LOG [Live] панель подключена: MzXa4MMBOWZg86h7AAAA	MMBOWZg · AAAA
+ws1-01	7	Подтверждение: Строка «панель подключена» (в терминале: panel ulandi) в логе сервера	ulandi
+ws1-01	7	Ожидается: Mapped {/admin/orders, GET} · Сервер работает на порту 3000 (в терминале: Server 3000-portda ishlayapti)	portda · ishlayapti
+ws1-01	7	Ожидается: connect · подключено · transport: websocket · на сервере «[Live] панель подключена» (в терминале: ulangan · [Live] panel ulandi)	ulangan · ulandi
+ws1-01	7	npm run live -- notogri	notogri
+ws1-01	7	Ожидается: disconnect: io server disconnect · active=false → не подключено (в терминале: ulanmagan)	ulanmagan
+ws1-01	7	@placeholder: например (как в терминале): LOG [Live] panel ulandi: -GKZthhgExVB6fHnAAAA	ulandi
+ws1-01	7	BOT_TOKEN не найден (в терминале: BOT_TOKEN topilmadi)	topilmadi
+ws1-01	8	слушатель → yukla()	yukla
+ws1-01	9	public/admin.html: клиент socket.io с самого сервера; io({ auth: { token } }) — соединение; три состояния; пришёл order-changed — yukla()	yukla
+ws1-01	9	// Три состояния: ulangan — события приходят · ulanmoqda — соединения нет, клиент сам пытается снова ·	ulangan · ulanmoqda
+ws1-01	9	// ulanmagan — клиент не пытается (неверный токен — сервер закрыл соединение)	ulanmagan
+ws1-01	9	const HOLAT = { ulangan: 'Подключено', ulanmoqda: 'Подключается…', ulanmagan: 'Не подключено' };	HOLAT · ulangan · ulanmoqda · ulanmagan
+ws1-01	9	const el = (id) => document.getElementById(id);	el
+ws1-01	9	const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);	esc · gt · quot
+ws1-01	9	let ulanish = null;	ulanish
+ws1-01	9	el('holat').className = h;	el · holat
+ws1-01	9	el('holat').textContent = HOLAT[h];	el · holat · HOLAT
+ws1-01	9	async function yukla() {	yukla
+ws1-01	9	ulan(): io({ auth: { token } }) — токен не в адресе, а в данных соединения	ulan
+ws1-01	9	function ulan() {	ulan
+ws1-01	9	if (ulanish) ulanish.close();	ulanish
+ws1-01	9	ulanish = io({ auth: { token } });	ulanish
+ws1-01	9	holatQoy('ulanmoqda');	ulanmoqda
+ws1-01	9	ulanish.on('connect', () => holatQoy('ulangan'));	ulanish · ulangan
+ws1-01	9	// разрыв или ошибка подключения: если клиент сам пытается снова (active) — «ulanmoqda», если закрыл сервер — «ulanmagan»	ulanmoqda · ulanmagan
+ws1-01	9	ulanish.on('disconnect', () => holatQoy(ulanish.active ? 'ulanmoqda' : 'ulanmagan'));	ulanish · ulanmoqda · ulanmagan
+ws1-01	9	ulanish.on('connect_error', () => holatQoy(ulanish.active ? 'ulanmoqda' : 'ulanmagan'));	ulanish · ulanmoqda · ulanmagan
+ws1-01	9	ulanish.on('order-changed', () => yukla());	ulanish · yukla
+ws1-01	9	Слушатель: ulanish.on('order-changed', () => yukla()) — после события запросить заново	ulanish · yukla
+ws1-01	9	Итог: имя клиента приходит из Telegram — вставляется как текст через esc()	esc
+ws1-01	9	<td>${o.id}</td><td>${esc(o.customer)}</td><td>${esc(o.phone)}</td>	esc
+ws1-01	9	<td>${o.items.map((i) => `${esc(i.name)} × ${i.qty}`).join('<br>')}</td>	esc
+ws1-01	9	Функция ulan: io({ auth: { token } }). Токен не пишется в адресную строку, он уходит в данных в момент открытия соединения: gateway читает его из handshake.auth. Если connect — знак «подключено», если disconnect — в зависимости от active «подключается» или «не подключено».	ulan
+ws1-01	9	Самая важная строка: ulanish.on, order-changed, yukla. Когда приходит событие, вызывается функция yukla: GET /admin/orders, новый список. Новая строка становится жёлтой: если её id больше прежнего максимального. Список всегда из базы, а не из события.	ulanish · yukla
+ws1-01	9	Итог: панель делает три дела: подключается, слушает, запрашивает заново. И одно правило безопасности: имя клиента приходит из Telegram, внутри может быть HTML. Функция esc превращает его в текст, на странице оно не работает как код. Теперь посмотрим настоящий поток.	esc
+ws1-01	10	Klaviatura × 1	Klaviatura
+ws1-01	10	20:19:24 — Bobur оформляет заказ в боте (/start → Klaviatura → Заказ → телефон)	Klaviatura
+ws1-01	11	admin.html · ulan()	ulan
+ws1-01	11	ulanish.on('order-changed', () => yukla);	ulanish · yukla
+ws1-01	11	Верно() => yukla — функция возвращается, а не вызывается. Событие приходит, GET не уходит.	yukla
+ws1-01	11	1 | Bobur | +998907654321 | Klaviatura × 1 | 120 000 сум | Подтверждён | 20:35:45	Klaviatura
+ws1-01	11	90: ulanish.on('order-changed', () => yukla);	ulanish · yukla
+ws1-01	12	браузер: http://localhost:3000/admin → токен → «Войти» (на экране: Kirish)	Kirish
+ws1-01	12	Ожидается: знак «Подключено» (на экране: Ulangan), список	Ulangan
+ws1-01	12	телефон: боту /start → /catalog → товар → /cart → «✅ Оформить заказ» (в боте: Buyurtma berish)	Buyurtma · berish
+ws1-01	12	в боте /orders → «✅ Подтвердить» (в боте: Tasdiqlash); ваш id — в ADMIN_TELEGRAM_IDS	Tasdiqlash
+ws1-01	12	Ожидается: в панели «Подтверждён» (на экране: Tasdiqlandi)	Tasdiqlandi
+ws1-01	12	Ожидается: ИТОГ: 4/4 ✓ (в терминале: NATIJA: 4/4 ✓)	NATIJA
+ws1-01	12	@placeholder: например (как в терминале): NATIJA: 4/4 ✓	NATIJA
+ws1-01	12	В панели «Неверный токен» (на экране: Token noto'g'ri)	noto'g'ri
+ws1-01	12	Знак «Подключается…» (на экране: Ulanmoqda…) не меняется	Ulanmoqda
+ws1-01	12	/orders — «Эта команда только для админа» (в боте: Bu buyruq faqat admin uchun)	Bu · buyruq · faqat · uchun
+ws1-01	12	smoke: база не подключена — live только с PostgreSQL (в терминале: baza ulanmagan — live faqat PostgreSQL bilan)	baza · ulanmagan · faqat · bilan
+ws1-01	13	transport close · xhr poll error · ping timeout	timeout
+ws1-01	13	второе окно — токен «notogri»	notogri
+ws1-01	15	Замораживаем процесс сервера: соединение не рвётся, но и ответа нет — клиент 43 секунды стоит «подключено», потом ping timeout; причина — правило 25 + 20 секунд	timeout
+ws1-01	15	ping timeout	timeout
+ws1-01	15	Потом ping timeout — socket.io каждые 25 с шлёт ping, ждёт ответа 20 с	timeout
+ws1-01	15	20:20:39 disconnect: ping timeout · active=true → подключается	timeout
+ws1-01	15	20 s нет ответа — соединение мертво: ping timeout.	timeout
+ws1-01	15	20:20:39 ping timeout	timeout
+ws1-01	15	Теперь случай сложнее. Замораживаем процесс сервера: kill минус STOP. Соединение не рвётся, но сервер ни на что не отвечает. В жизни так бывает, когда телефон в авиарежиме, выключился Wi-Fi или сервер завис.	Fi
+ws1-01	15	Потом disconnect, ping timeout, «подключается». Правило socket.io: сервер каждые двадцать пять секунд шлёт ping и двадцать секунд ждёт ответа. Если ответа нет, соединение считается мёртвым. Поэтому максимум — сорок пять секунд. Когда сервер продолжил работу, клиент сразу подключился.	timeout
+ws1-01	16	На ноутбуке админа выключился Wi-Fi: соединение не оборвалось, но и пакеты не проходят. Когда знак панели станет «Подключается…»?	Fi
+ws1-01	16	Сразу — браузер заметит, что Wi-Fi выключен, и скажет socket.io	Fi
+ws1-01	16	До 45 секунд — ping timeout, когда ping останется без ответа	timeout
+ws1-01	16	Неотвечающая сеть — ping timeout, до 45 с (25 + 20). Не сразу.	timeout
+ws1-01	16	неотвечающую сеть определяет только ping: ping timeout — до 45 с.	timeout
+ws1-01	18	20:14:31 сообщение created {"id":1,"status":"NEW","total":120000,"phone":"+998907654321","customer":"Bobur","createdAt":"2026-11-04T15:14:31.271Z","items":[{"name":"Klaviatura","qty":1,"price":1…	Klaviatura
+ws1-01	18	20:14:33 сообщение updated {"id":1,"status":"CONFIRMED","total":120000,"phone":"+998907654321","customer":"Bobur","createdAt":"2026-11-04T15:14:31.271Z","items":[{"name":"Klaviatura","qty":1,"pr…	Klaviatura
+ws1-01	21	grep -n "esc(" public/admin.html	esc
+ws1-01	21	Ожидается: Tests: 32 passed · ИТОГ: 4/4 ✓ (в терминале: NATIJA: 4/4 ✓)	NATIJA
+ws1-01	21	панель открыта → в боте /orders → «❌ Отменить» (в боте: Bekor)	Bekor
+ws1-01	22	Урок ученика: «8 / 10» в Maydon Jamoa — телефонный вариант того, что вы сегодня сделали в панели, на socket.io	Maydon · Jamoa
+ws1-01	22	m10-02 — 20 экранов: Maydon Jamoa, «8 / 10» — два телефона, один показывает старое число	Maydon · Jamoa
+ws1-01	22	Maydon Jamoa — два телефона, на одном старое «8 / 10» · закрытая и открытая дорога · конверт oyin-ozgardi { oyinId, sabab } (без числа) · соединение с токеном · слушатель · три знака · схема реального времени · практика: maydon-jamoa + Render	Maydon · Jamoa · oyin · ozgardi · sabab · maydon · jamoa
+ws1-01	22	() => yukla без скобок (11)	yukla
+ws1-01	22	событие есть — oyin-ozgardi, приложение заново запрашивает GET /oyinlar	oyin · ozgardi · oyinlar
+ws1-01	22	Теперь подготовка к классу. Урок ученика m10-02, двадцать экранов. Пример — Maydon Jamoa: приложение записи на футбольную игру. Два телефона: один присоединяется, на другом остаётся старое восемь из десяти. Проблема, которую вы сегодня видели в панели, — на телефоне.	Maydon · Jamoa
+ws1-01	23	Дорога, конверт, знак, слушатель — вместе с термином; таблица README «Реальное время»: и в OrderBotNest, и в Maydon Jamoa пять колонок	Maydon · Jamoa
+ws1-01	23	событие (oyin-ozgardi · у нас order-changed) — внутри нет числа	oyin · ozgardi
+ws1-01	23	ulanish.on(…)	ulanish
+ws1-01	23	GET /oyinlar · у нас GET /admin/orders	oyinlar
+ws1-01	23	- Соединение — socket.io (`@nestjs/websockets`, `@nestjs/platform-socket.io`), на одном порту с HTTP. Токен проверяется, когда соединение открывается (`auth: { token }`); если неверный — сервер закрывает соединение.	websockets
+ws1-01	23	- Проверка без браузера: `npm run live` — терминальный клиент (`npm run live -- notogri` — с неверным токеном).	notogri
+ws1-01	23	В Maydon Jamoa пять причин, одно событие — oyin-ozgardi	Maydon · Jamoa · oyin · ozgardi
+ws1-01	23	maydon-jamoa · README.md · m12-dars-03-done	maydon · jamoa
+ws1-01	23	| «8 / 10» и список присоединившихся | игрок нажимает «Присоединяюсь» | `oyin-ozgardi` · sabab `qoshildi` | все подключённые приложения | «8 / 10» → «9 / 10», в списке новый игрок |	oyin · ozgardi · sabab · qoshildi
+ws1-01	23	| «8 / 10» и список присоединившихся | игрок выходит из игры (если входит следующий из очереди — то же событие) | `oyin-ozgardi` · sabab `chiqdi` | все подключённые приложения | число и список обновляются |	oyin · ozgardi · sabab · chiqdi
+ws1-01	23	| отметки «Приду» | игрок нажимает «Приду» | `oyin-ozgardi` · sabab `tasdiqladi` | все подключённые приложения | «Подтвердили приход: 7 / 9» → «8 / 9» |	oyin · ozgardi · sabab · tasdiqladi
+ws1-01	23	| «В очереди: N» | игрок записывается в очередь | `oyin-ozgardi` · sabab `navbatga-yozildi` | все подключённые приложения | «В очереди: 1» |	oyin · ozgardi · sabab · navbatga · yozildi
+ws1-01	23	| список игр | организатор объявляет игру | `oyin-ozgardi` · sabab `elon-berildi` | все подключённые приложения | в списке новая карточка |	oyin · ozgardi · sabab · elon · berildi
+ws1-01	23	`oyin-ozgardi` — `{ oyinId, sabab }`. Событие говорит, что было изменение; новое состояние приложение заново запрашивает у Backend.	oyin · ozgardi · sabab
+ws1-01	23	Backend отправляет событие, когда изменение записано в Database (если есть транзакция — после её завершения); после одного события приложение один раз запрашивает `GET /oyinlar` — экраны «Игры» и «Игра» читают этот ответ.	oyinlar
+ws1-01	23	maydon-jamoa · mobil/src/ulanish.ts	maydon · jamoa · ulanish
+ws1-01	23	ulanish.on('connect', () => {	ulanish
+ws1-01	23	holatQoy('ulangan');	ulangan
+ws1-01	23	ulanish?.on('oyin-ozgardi', () => {	ulanish · oyin · ozgardi
+ws1-01	23	Слова из урока ученика: закрытая дорога — запрос–ответ, открытая дорога — постоянное соединение, конверт — событие, знак — состояние соединения, слушатель — ulanish.on. Когда ученик говорит слово, вы рядом говорите термин: конверт, то есть событие, у нас order-changed.	ulanish
+ws1-01	23	В Maydon Jamoa в таблице пять строк: присоединился, вышел, подтвердил, записался в очередь, дал объявление. Событие одно, причин пять. Правило курса: имя события — строчными буквами через дефис, о случившемся: oyin-ozgardi, order-changed.	Maydon · Jamoa · oyin · ozgardi
+ws1-01	23	Итог и одно предупреждение. В файле ulanish.ts проекта ученика слушатель события добавляется внутри connect. При каждом переподключении добавляется ещё один. Сейчас работает, на следующем уроке по WebSocket сломаем это. В классе не исправляйте, отметьте.	ulanish
+ws1-01	24	ping timeout до 45 с	timeout
+ws1-01	26	Панель: токен в auth, у слушателя скобки, текст через esc	esc
+ws1-01	26	Панель: io({ auth: { token } }) (токен не в адресе), слушатель () => yukla() (со скобками), текст через esc()	yukla · esc
+ws1-01	26	Три состояния: «Подключено» · «Подключается…» (active=true: transport close, xhr poll error, ping timeout ≤ 45 с) · «Не подключено» (active=false: io server disconnect — токен). Когда сервер включился, клиент подключается сам	timeout
+ws1-01	26	Панель — admin.html: внутри yukla() заново запрашивается и склад, список внизу (новое событие не открывается)	yukla
+ws1-01	26	README — строка «остаток склада» в таблице «Живая панель» (в README: Jonli panel)	Jonli
+ws1-01	26	# WebSocket — памятка ментора (OrderBotNest, живая панель) ## Проект git fetch --tags · git checkout ws1-start (= cicd2-done) → ws1-done (src/api/live/, public/admin.html, scripts/live-client.js) · .env: ADMIN_PANEL_TOKEN=<слово> · npm run start:dev → http://localhost:3000/admin ## Запрос–ответ vs постоянное соединение GET /admin/orders — сервер отвечает, только когда спросили (polling — переспрашивать снова и снова) · socket.io — подключиться один раз, сервер шлёт сам; сначала polling, потом websocket; на одном порту с HTTP ## Шаблон gateway (live.gateway.ts) @WebSocketGateway() · handleConnection(client): if (!isAdminToken(client.handshake.auth?.token)) { client.disconnect(); return; } · client.data.admin = true · orderChanged(orderId, reason): this.server?.emit('order-changed', { orderId, reason }) если забыть return: клиент закрывается, но следующие строки выполняются — лог «панель подключена» врёт ## Событие — после транзакции, конверт const order = await this.orders.place(…) → this.live.orderChanged(order.id, 'new') · setStatus → 'status' · внутри только { orderId, reason }; панель заново запрашивает GET /admin/orders (Authorization: Bearer) ## Шаблон панели (admin.html) <script src="/socket.io/socket.io.js"> · ulanish = io({ auth: { token } }) · on('connect') → Подключено · on('disconnect'|'connect_error') → ulanish.active ? Подключается… : Не подключено · on('order-changed', () => yukla()) — со скобками! · esc() — текст из Telegram ## Три состояния и сообщения Подключено — connect · Подключается… (active=true) — transport close (сервер выключен), xhr poll error (сервера нет), ping timeout (≤ 45 с) · Не подключено (active=false) — io server disconnect (токен) ping: сервер каждые 25 с, ждёт ответа 20 с → 45 с ## Проверка npm run live · npm run live -- notogri · npm run live -- "" · npm run smoke -- live (4 пункта) · job smoke в CI — 9/9 ## Четыре вопроса к коду реального времени от AI библиотека (socket.io ли — как в уроке ученика) · где токен (?token= — в истории и логах) · что в событии (телефон?) · что изменилось в существующих файлах (OrderService, тесты) ## Подготовка к классу (m10-02, 20 экранов) Maydon Jamoa «8 / 10» · закрытая/открытая дорога = запрос–ответ/постоянное соединение · конверт = событие (oyin-ozgardi { oyinId, sabab }) · знак = состояние · слушатель = ulanish.on · m12-dars-02 — события нет (не ошибка), m12-dars-03 — есть · ulanish.ts: слушатель внутри connect — WebSocket-2 ## Случаи в классе мгновенно зелёный → красный: токен · жёлтый → зелёный: сервер снова включился · авиарежим: 45 с · число не изменилось: m12-dars-02 · Render спал: 1 минута · «null»: нет return ## Ваше домашнее задание (40–60 минут) GET /admin/stock (токен, тест) · остаток склада в панели — заново запрашивается после order-changed · таблица README · ссылка на репозиторий на платформу	cicd · ulanish · yukla · esc · timeout · notogri · Maydon · Jamoa · oyin · ozgardi · sabab
+ws1-01	26	Четвёртое: панель отправляет токен не в адресе, а в auth. В слушателе yukla вызывается со скобками, без скобок список не обновится. Имя клиента — через esc, как текст.	yukla · esc
+ws1-01	26	Пятое: три состояния. «Подключается», active true: сервер выключен, не отвечает, ping timeout до сорока пяти секунд. «Не подключено», active false: сервер закрыл, токен. Когда сервер включился, клиент подключается сам.	timeout
+ws1-01	tts:9	  Функция ulan: io, auth, token. Токен не пишется в адресную строку, он уходит в данных в момент открытия соединения: gateway читает его из handshake auth. Если connect — знак «подключено», если disconnect — в зависимости от active «подключается» или «не подключено».	ulan
+ws1-01	tts:9	  Самая важная строка: ulanish on,   order changed  , yukla. Когда приходит событие, вызывается функция yukla: get admin orders, новый список. Новая строка становится жёлтой: если её id больше прежнего максимального. Список всегда из базы, а не из события.	ulanish · yukla
+ws1-01	tts:9	  Итог: панель делает три дела: подключается, слушает, запрашивает заново. И одно правило безопасности: имя клиента приходит из Telegram, внутри может быть HTML. Функция esc превращает его в текст, на странице оно не работает как код. Теперь посмотрим настоящий поток.	esc
+ws1-01	tts:11	  Верно. Стрелочная функция возвращает yukla, но не вызывает: скобок нет. Событие приходит, слушатель срабатывает, get-запрос не уходит, список остаётся старым. Мы ждали в браузере пятнадцать секунд, список не изменился, а терминальный клиент видел оба события. Значит, если событие приходит, а экран не меняется, проверьте, что внутри слушателя.	yukla
+ws1-01	tts:15	  Теперь случай сложнее. Замораживаем процесс сервера: kill минус STOP. Соединение не рвётся, но сервер ни на что не отвечает. В жизни так бывает, когда телефон в авиарежиме, выключился Wi-Fi или сервер завис.	Fi
+ws1-01	tts:15	  Потом disconnect,   ping timeout  , «подключается». Правило   socket.io  : сервер каждые двадцать пять секунд шлёт ping и двадцать секунд ждёт ответа. Если ответа нет, соединение считается мёртвым. Поэтому максимум — сорок пять секунд. Когда сервер продолжил работу, клиент сразу подключился.	timeout
+ws1-01	tts:16	  Вы видели заморозку, теперь проверим. Третья проверка. На ноутбуке админа выключился Wi-Fi: соединение не оборвалось, но ничего не проходит. Когда знак панели станет «подключается»? Выберите вариант.	Fi
+ws1-01	tts:16	  Верно. Официально соединение не оборвалось, поэтому сразу никто не скажет. Сервер каждые двадцать пять секунд шлёт ping и ждёт двадцать секунд; если ответа нет —   ping timeout  , знак «подключается». Максимум — сорок пять секунд. Значит, неотвечающую сеть определяет только ping, с задержкой.	timeout
+ws1-01	tts:22	  Теперь подготовка к классу. Урок ученика m10-02, двадцать экранов. Пример — Maydon Jamoa: приложение записи на футбольную игру. Два телефона: один присоединяется, на другом остаётся старое восемь из десяти. Проблема, которую вы сегодня видели в панели, — на телефоне.	Maydon · Jamoa
+ws1-01	tts:23	  Слова из урока ученика: закрытая дорога — запрос–ответ, открытая дорога — постоянное соединение, конверт — событие, знак — состояние соединения, слушатель — ulanish on. Когда ученик говорит слово, вы рядом говорите термин: конверт, то есть событие, у нас   order changed  .	ulanish
+ws1-01	tts:23	  В Maydon Jamoa в таблице пять строк: присоединился, вышел, подтвердил, записался в очередь, дал объявление. Событие одно, причин пять. Правило курса: имя события — строчными буквами через дефис, о случившемся: oyin ozgardi,   order changed  .	Maydon · Jamoa · oyin · ozgardi
+ws1-01	tts:23	  Итог и одно предупреждение. В файле ulanish ts проекта ученика слушатель события добавляется внутри connect. При каждом переподключении добавляется ещё один. Сейчас работает, на следующем уроке по WebSocket сломаем это. В классе не исправляйте, отметьте.	ulanish
+ws1-01	tts:26	  Четвёртое: панель отправляет токен не в адресе, а в auth. В слушателе yukla вызывается со скобками, без скобок список не обновится. Имя клиента — через esc, как текст.	yukla · esc
+ws1-01	tts:26	  Пятое: три состояния. «Подключается», active true: сервер выключен, не отвечает,   ping timeout   до сорока пяти секунд. «Не подключено», active false: сервер закрыл, токен. Когда сервер включился, клиент подключается сам.	timeout
+ws2-01	1	✓ connect → yukla()	yukla
+ws2-01	3	README: «список обновляется сам» (в README: ro'yxat o'zi yangilanadi). Это утверждение — не проверенное. Проверка — поломка и запись каждой попытки в четыре колонки	ro'yxat · o'zi · yangilanadi
+ws2-01	3	Запись поломки — BUZISH.md (те же колонки, что в уроке ученика)	BUZISH
+ws2-01	3	Запись BUZISH — каждая попытка одна строка (колонки BUZISH.md из урока ученика)	BUZISH
+ws2-01	3	Проверка — это поломка. Каждая попытка — одна строка: каким способом, что сделал, что ожидал, что было, и отметка: сломалось или не сломалось. В колонку «что было» пишется не догадка, а то, что видели на экране. Файл BUZISH в уроке ученика — ровно эти колонки.	BUZISH
+ws2-01	4	Klaviatura × 1	Klaviatura
+ws2-01	4	LOG [Live] панель подключена: qpS-Amj3qpAfODi2AAAA	Amj · AAAA
+ws2-01	4	LOG [Live] панель отключена: qpS-Amj3qpAfODi2AAAA	Amj · AAAA
+ws2-01	5	BUZISH.md	BUZISH
+ws2-01	8	ws2-done: yukla() внутри connect — при первом и каждом повторном подключении список из базы; отдельные вызовы yukla() убраны. Тот же опыт: #2 жёлтая	yukla
+ws2-01	8	admin.html, ulan(): внутри connect — holatQoy и yukla() — две строки	ulan · yukla
+ws2-01	8	admin.html · ulan() · ws2-done	ulan
+ws2-01	8	ulanish.on('connect', () => {	ulanish
+ws2-01	8	holatQoy('ulangan');	ulangan
+ws2-01	8	yukla();	yukla
+ws2-01	8	// разрыв или ошибка подключения: если клиент сам пытается снова (active) — «ulanmoqda», если закрыл сервер — «ulanmagan»	ulanmoqda · ulanmagan
+ws2-01	8	ulanish.on('disconnect', () => holatQoy(ulanish.active ? 'ulanmoqda' : 'ulanmagan'));	ulanish · ulanmoqda · ulanmagan
+ws2-01	8	ulanish.on('connect_error', () => holatQoy(ulanish.active ? 'ulanmoqda' : 'ulanmagan'));	ulanish · ulanmoqda · ulanmagan
+ws2-01	8	ulanish.on('order-changed', () => yukla());	ulanish · yukla
+ws2-01	8	Отдельные вызовы yukla() убраны: список в двух местах — connect и событие	yukla
+ws2-01	8	el('kirish').addEventListener('submit', (e) => {	el · kirish
+ws2-01	8	token = el('token').value.trim();	el
+ws2-01	8	ulan();	ulan
+ws2-01	8	el('token').value = token;	el
+ws2-01	8	Исправление маленькое. Файл admin.html в папке public, функция ulan. При connect мы ставили только знак. Теперь внутри вызывается и yukla. Connect срабатывает и при первом подключении, и при каждом переподключении, значит каждый раз список приходит из базы.	ulan · yukla
+ws2-01	8	Отдельные вызовы yukla у кнопки входа и при открытии страницы убрали, иначе при открытии список запрашивался бы дважды. Теперь только два места: connect и order-changed. Работает и с неверным токеном: на мгновение connect, запрос, «токен неверный».	yukla
+ws2-01	9	Ожидается: знак «Подключено» (на экране: Ulangan), список	Ulangan
+ws2-01	9	ждите, пока знак не станет «Подключается…» (на экране: Ulanmoqda…)	Ulanmoqda
+ws2-01	9	Ожидается: Telegram: «Заказ #… принят!» (в боте: Buyurtma #… qabul qilindi!)	Buyurtma · qabul · qilindi
+ws2-01	9	Ожидается: знак «Подключено» (на экране: Ulangan), нового заказа в списке НЕТ (с F5 появится)	Ulangan
+ws2-01	9	Offline был коротким — не делайте заказ, пока знак не стал «Подключается…» (Ulanmoqda…) — экран 6: за 6 с не ломается	Ulanmoqda
+ws2-01	9	Знак не становится «Подключается…» (на экране: Ulanmoqda…)	Ulanmoqda
+ws2-01	9	и после Online «Подключается…» (на экране: Ulanmoqda…)	Ulanmoqda
+ws2-01	10	ulanish.on(…) внутри каждый раз добавляет НОВОГО слушателя, старый не удаляется	ulanish
+ws2-01	10	внутри connect — только разовое дело (yukla()); слушатель один раз, снаружи	yukla
+ws2-01	11	admin.html · ulan() · копия с ошибкой	ulan
+ws2-01	11	function ulan() {	ulan
+ws2-01	11	if (ulanish) ulanish.close();	ulanish
+ws2-01	11	ulanish = io({ auth: { token } });	ulanish
+ws2-01	11	holatQoy('ulanmoqda');	ulanmoqda
+ws2-01	11	Верноulanish.on(…) внутри connect — при каждом переподключении ещё один слушатель.	ulanish
+ws2-01	12	public/admin.html: ulanish.on('order-changed', () => yukla()); → внутрь connect, после yukla();	ulanish · yukla
+ws2-01	12	сервер: Ctrl+C → npm run start:dev (×2, каждый раз ждите значок «Подключено» — на экране: Ulangan)	Ulangan
+ws2-01	12	На первом шаге переносите строку order-changed внутрь connect, после yukla, и сохраняете. На втором заново открываете панель, F12, Network, в фильтре пишете orders. Останутся только строки GET /admin/orders.	yukla
+ws2-01	12	сервер перезапустился один раз или во второй раз вы не дождались знака «Подключено» (Ulangan)	Ulangan
+ws2-01	13	Wi-Fi магазина	Fi
+ws2-01	13	Третий способ. В настоящем магазине сервер — на чём-то вроде Render, панель — на компьютере магазина. Если в магазине пропал Wi-Fi, сервер и бот продолжают работать, клиенты заказывают, а панель без сети. Смоделировали это, поставив между ними прокси: режем прокси.	Fi
+ws2-01	14	21:41:21 connect · recovered=false · id 0BGx0Q…	BGx
+ws2-01	16	На ws2-done откройте терминальный клиент, перезапустите сервер — найдите строку GET после переподключения; запишите три попытки в свою запись BUZISH.md	BUZISH
+ws2-01	16	Ожидается: connect · подключено · GET /admin/orders → N шт., самый новый #… (в терминале: ulangan · N ta, eng yangisi #…)	ulangan · yangisi
+ws2-01	16	BUZISH.md: №	BUZISH
+ws2-01	16	git show ws2-done:BUZISH.md	BUZISH
+ws2-01	16	Открыть код · BUZISH.md (образец)	BUZISH
+ws2-01	16	Ожидается: колонки одинаковые, отметка «сломалось / не сломалось» (в файле: buzildi / buzilmadi)	buzildi · buzilmadi
+ws2-01	16	@placeholder: например (как в терминале): 14:05:31 GET /admin/orders → 7 ta, eng yangisi #7	yangisi
+ws2-01	16	Шаги 3–4: BUZISH.md — три строки, сравните с образцом в ws2-done; подтверждение — строка GET	BUZISH
+ws2-01	16	На третьем шаге в своей папке файл BUZISH: попытки из первой и второй практики и сегодняшний перезапуск. На четвёртом сравниваете с образцом в ws2-done. В поле подтверждения скопируйте строку get после переподключения.	BUZISH
+ws2-01	17	Двум AI одна жалоба в двух разных заданиях — у обоих yukla() в connect; в простом старый вызов остался, в задании на языке socket.io убран	yukla
+ws2-01	17	Простое: оба yukla() в connect и сами номер запроса; проверка — без базы	yukla
+ws2-01	17	connect → holatQoy + yukla()	yukla
+ws2-01	17	jsdom без базы · папка проверки вне проекта	jsdom
+ws2-01	17	2 файла +22 −3 · connect → yukla() · отдельный yukla() остался	yukla
+ws2-01	17	1 файл +8 −3 · connect → yukla() · отдельный yukla() убран	yukla
+ws2-01	17	1 файл +8 −1 · connect → yukla() · отдельный yukla() остался	yukla
+ws2-01	17	1 файл +13 −9 · connect → yukla() · отдельный yukla() убран	yukla
+ws2-01	17	В простом задании оба верно нашли причину: yukla внутри connect. Оба сами добавили номер запроса, чтобы поздний старый список не перекрыл новый. Слушатель ни один не перенёс внутрь connect. Но оба проверяли без настоящей базы: один с JSON-файлом, другой в jsdom.	yukla · jsdom
+ws2-01	17	В задании на языке socket.io оба снова сделали yukla в connect и убрали отдельный вызов при открытии страницы: при открытии один GET. В простом задании этот вызов остался, его вы найдёте в пятой проверке. На настоящей базе все четыре копии показали второй заказ. Теперь подробно посмотрим простое задание.	yukla
+ws2-01	20	Правило (подсчёт GET на 12-м экране): список запрашивается в connect и по событию — при открытии один GET. Это файл 2-го AI из простого задания: он добавил yukla() в connect. Страница открыта с сохранённым токеном. Какая строка отправляет лишний GET? Нажмите.	yukla
+ws2-01	20	ulanish.on('connect', () => { holatQoy('ulangan'); yukla(); });	ulanish · ulangan · yukla
+ws2-01	21	Урок ученика: агент сказал «все три крайних случая выполнил» — ученик ломает в Maydon Jamoa тремя способами, записывает и поручает исправить	Maydon · Jamoa
+ws2-01	21	Maydon Jamoa — агент «выполнил все три крайних случая» · три способа: отключить интернет · уход в фон · новая версия Backend · запись поломки · исправление в ulanish.ts	Maydon · Jamoa · ulanish
+ws2-01	21	Три проблемы: число старое · живое сообщение дважды · «Сейчас смотрят» (Hozir ko'ryapti) меньше	Hozir · ko'ryapti
+ws2-01	21	BUZISH.md + исправление mobil/src/ulanish.ts ; Backend не менялся	BUZISH · ulanish
+ws2-01	21	Теперь подготовка к классу. Урок ученика m10-05, девятнадцать экранов. В Maydon Jamoa агент сказал, что выполнил все три крайних случая. Ученик принимает это как утверждение и ломает тремя способами: отключение интернета, уход в фон и новая версия Backend.	Maydon · Jamoa
+ws2-01	22	Открыв экран игры, приложение входит в комнату; при обрыве сервер выводит его из всех комнат; переподключение само в комнату не возвращает — на втором телефоне «Сейчас смотрят: 1» (Hozir ko'ryapti)	Hozir · ko'ryapti
+ws2-01	22	Комната: открыв экран игры, приложение шлёт oyin-ochildi — сервер добавляет его в комнату игры	oyin · ochildi
+ws2-01	22	maydon-jamoa · m12-dars-05-start · настоящий Backend (05)	maydon · jamoa
+ws2-01	22	$ node ws2-sinov.js xona eski	sinov · xona · eski
+ws2-01	22	0.9s [Ali] ulangan	ulangan
+ws2-01	22	1.3s [Ali] открыт экран «Игра» → oyin-ochildi { oyinId: 1 }	oyin · ochildi
+ws2-01	22	1.3s [Ali] Сейчас смотрят: 1 (korayotganlar-ozgardi {"oyinId":1,"soni":1})	korayotganlar · ozgardi · soni
+ws2-01	22	maydon-jamoa · после новой версии (05)	maydon · jamoa
+ws2-01	22	2.3s [Ali] ulanmoqda (disconnect: transport close)	ulanmoqda
+ws2-01	22	3.1s [Ali] ulanmoqda (connect_error: xhr poll error) …	ulanmoqda
+ws2-01	22	6.1s [Ali] ulangan	ulangan
+ws2-01	22	7.2s [Vali] ulangan	ulangan
+ws2-01	22	7.2s [Vali] GET /oyinlar (при переподключении) → Mahalla maydoni: 8 / 10	oyinlar · Mahalla · maydoni
+ws2-01	22	7.5s [Vali] открыт экран «Игра» → oyin-ochildi { oyinId: 1 }	oyin · ochildi
+ws2-01	22	7.5s [Vali] Сейчас смотрят: 1 (korayotganlar-ozgardi {"oyinId":1,"soni":1})	korayotganlar · ozgardi · soni
+ws2-01	22	maydon-jamoa · mobil/src/ulanish.ts · m12-dars-05-done	maydon · jamoa · ulanish
+ws2-01	22	if (ochiqOyin !== null) ulanish?.emit('oyin-ochildi', { oyinId: ochiqOyin });	ulanish · oyin · ochildi
+ws2-01	22	3.8s [Ali] GET /oyinlar (при переподключении) → Mahalla maydoni: 8 / 10	oyinlar · Mahalla · maydoni
+ws2-01	22	4.7s [Vali] ulangan	ulangan
+ws2-01	22	4.7s [Vali] GET /oyinlar (при переподключении) → Mahalla maydoni: 8 / 10	oyinlar · Mahalla · maydoni
+ws2-01	22	5.1s [Vali] открыт экран «Игра» → oyin-ochildi { oyinId: 1 }	oyin · ochildi
+ws2-01	22	5.1s [Ali] Сейчас смотрят: 2 (korayotganlar-ozgardi {"oyinId":1,"soni":2})	korayotganlar · ozgardi · soni
+ws2-01	22	5.1s [Vali] Сейчас смотрят: 2 (korayotganlar-ozgardi {"oyinId":1,"soni":2})	korayotganlar · ozgardi · soni
+ws2-01	22	Maydon Jamoa (ученик)	Maydon · Jamoa
+ws2-01	22	Комната («Сейчас смотрят», Hozir ko'ryapti)	Hozir · ko'ryapti
+ws2-01	22	Третьей проблемы в OrderBotNest нет, потому что наша панель получает одно событие для всех. А в Maydon Jamoa при открытии экрана игры приложение шлёт oyin-ochildi, и сервер добавляет его в комнату этой игры. «Сейчас смотрят» — это число соединений в комнате.	Maydon · Jamoa · oyin · ochildi
+ws2-01	22	Исправление в проекте ученика — в файле ulanish.ts, внутри connect два дела: повторный запрос и, если игра открыта, повторный вход в комнату. А слушатель вынесен наружу. Результат: на обоих телефонах два. Backend не менялся.	ulanish
+ws2-01	23	ждите «Подключается…» (Ulanmoqda…, до минуты) → агент делает изменение → выключите авиарежим	Ulanmoqda
+ws2-01	23	«подождите до минуты» — если вернуться рано, «не сломалось» (buzilmadi)	buzilmadi
+ws2-01	23	mobil/src/ulanish.ts и экран, который им пользуется	ulanish
+ws2-01	23	исправление по строкам записи с отметкой «сломалось» (buzildi)	buzildi
+ws2-01	23	«Исправил» от агента — тоже утверждение — попытки «сломалось» (buzildi) повторяются тем же способом.	buzildi
+ws2-01	24	3 · «Сейчас смотрят» (Hozir ko'ryapti) меньше	Hozir · ko'ryapti
+ws2-01	24	4 · Все попытки «не сломалось» (buzilmadi)	buzilmadi
+ws2-01	26	Исправление: yukla() внутри connect; слушатель — снаружи	yukla
+ws2-01	26	Исправление: yukla() внутри connect — при первом и каждом переподключении список из базы; слушатель один раз, снаружи connect (внутри — повторные GET)	yukla
+ws2-01	26	✓ yukla()	yukla
+ws2-01	26	Статус — Offline (до «Подключается…», на экране: Ulanmoqda…) → админ подтверждает в боте через /orders → Online: видно ли «Подтверждён» (на экране: Tasdiqlandi)	Ulanmoqda · Tasdiqlandi
+ws2-01	26	Запись — новая строка в BUZISH.md: способ · что сделал · ожидал · было · отметка	BUZISH
+ws2-01	26	Сдача — ваше решение в README «Переподключение» (в README: Qayta ulanish), одно предложение → git push → ссылка на репозиторий на платформу	Qayta · ulanish
+ws2-01	26	# WebSocket: если соединение оборвалось — памятка ментора (OrderBotNest) ## Проект git fetch --tags · git checkout ws2-start (= ws1-done) → ws2-done (public/admin.html, scripts/live-client.js, BUZISH.md) · npm run start:dev → http://localhost:3000/admin · npm run live ## Общее понятие socket.io сам восстанавливает соединение — это НОВОЕ соединение · server.emit только подключённым сейчас · событие во время обрыва потом не придёт · список в базе → повторный запрос при каждом connect ## Запись поломки (BUZISH.md) № · Способ · Что сделал · Что ожидал · Что было · Отметка (сломалось / не сломалось) · Исправление · Повторная проверка — «что было» = то, что видели; «не сломалось» — в этой попытке, не доказательство ## Три способа сервер перезапустился (Ctrl+C → start; сообщение из очереди Telegram выполняется до подключения панели) · DevTools → Network → Offline: 6 с — не ломается (кадр приходит на Online), 60 с — ломается («Подключается…» на ~33–40 с) · оборвалась сеть (панель на другом компьютере) ## Исправление (admin.html) ulanish.on('connect', () => { holatQoy('ulangan'); yukla(); }) · отдельные yukla() убраны — список в двух местах: connect и order-changed · ulanish.on('order-changed', () => yukla()) — ОДИН РАЗ, снаружи connect ## Ловушка слушатель внутри connect → при каждом переподключении ещё один: на одно событие 1 → 2 → 3 GET (F12 → Network, фильтр orders), жёлтая отметка пропадает ## connectionStateRecovery @WebSocketGateway({ connectionStateRecovery: { maxDisconnectionDuration: 2 * 60 * 1000 } }) · короткий обрыв сети: recovered=true, пропущенное событие приходит · перезапуск сервера или клиент без событий: recovered=false · повторный запрос обязателен, восстановление — дополнение ## Четыре вопроса к исправлению от AI запрашивается ли список в connect · слушатель один, снаружи · проявилась ли ошибка в проверке (упал ли старый код) · что добавлено лишнего (номер запроса — безвреден) ## Подготовка к классу (m10-05, 19 экранов) Maydon Jamoa: агент «выполнил» — утверждение · три способа: отключить интернет · уход в фон · новая версия Backend · три проблемы: число старое · живое сообщение дважды · «Сейчас смотрят» меньше (комната — выходит при обрыве, нужен повторный вход) · исправление в ulanish.ts, Backend не меняется · m12-dars-05-start → done ## Случаи в классе число старое → нет повторного запроса · сообщение дважды → слушатель внутри connect · «Сейчас смотрят» меньше → нет возврата в комнату · всё «не сломалось» → авиарежим короткий / Expo Go · Render долго · агент «исправил» → повторить тем же способом ## Ваше домашнее задание (40–60 минут) сломать смену статуса через Offline · строка в BUZISH.md · recovered в live-client · восстановление — два случая · решение в README · ссылка на репозиторий на платформу	BUZISH · ulanish · ulangan · yukla · Maydon · Jamoa
+ws2-01	26	Четвёртое: исправление — yukla внутри connect, при каждом подключении список из базы. Слушатель один раз, снаружи connect, иначе при каждом переподключении добавляется ещё один.	yukla
+ws2-01	tts:3	  Проверка — это поломка. Каждая попытка — одна строка: каким способом, что сделал, что ожидал, что было, и отметка: сломалось или не сломалось. В колонку «что было» пишется не догадка, а то, что видели на экране. Файл BUZISH в уроке ученика — ровно эти колонки.	BUZISH
+ws2-01	tts:8	  Исправление маленькое. Файл admin html в папке public, функция ulan. При connect мы ставили только знак. Теперь внутри вызывается и yukla. Connect срабатывает и при первом подключении, и при каждом переподключении, значит каждый раз список приходит из базы.	ulan · yukla
+ws2-01	tts:8	  Отдельные вызовы yukla у кнопки входа и при открытии страницы убрали, иначе при открытии список запрашивался бы дважды. Теперь только два места: connect и   order changed  . Работает и с неверным токеном: на мгновение connect, запрос, «токен неверный».	yukla
+ws2-01	tts:11	  Верно. Эта строка внутри connect, а connect срабатывает при каждом переподключении. После двух переподключений три слушателя, на одно событие три запроса, и жёлтая отметка пропадает. Сам вызов yukla верный: повторный запрос должен быть внутри connect. Значит, on внутри connect — ловушка.	yukla
+ws2-01	tts:12	  На первом шаге переносите строку   order changed   внутрь connect, после yukla, и сохраняете. На втором заново открываете панель, F12,   Network  , в фильтре пишете orders. Останутся только строки get admin orders.	yukla
+ws2-01	tts:13	  Третий способ. В настоящем магазине сервер — на чём-то вроде Render, панель — на компьютере магазина. Если в магазине пропал Wi-Fi, сервер и бот продолжают работать, клиенты заказывают, а панель без сети. Смоделировали это, поставив между ними прокси: режем прокси.	Fi
+ws2-01	tts:16	  На третьем шаге в своей папке файл BUZISH: попытки из первой и второй практики и сегодняшний перезапуск. На четвёртом сравниваете с образцом в ws2 done. В поле подтверждения скопируйте строку get после переподключения.	BUZISH
+ws2-01	tts:17	  В простом задании оба верно нашли причину: yukla внутри connect. Оба сами добавили номер запроса, чтобы поздний старый список не перекрыл новый. Слушатель ни один не перенёс внутрь connect. Но оба проверяли без настоящей базы: один с JSON-файлом, другой в   jsdom  .	yukla · jsdom
+ws2-01	tts:17	  В задании на языке   socket.io   оба снова сделали yukla в connect и убрали отдельный вызов при открытии страницы: при открытии один GET. В простом задании этот вызов остался, его вы найдёте в пятой проверке. На настоящей базе все четыре копии показали второй заказ. Теперь подробно посмотрим простое задание.	yukla
+ws2-01	tts:21	  Теперь подготовка к классу. Урок ученика m10-05, девятнадцать экранов. В Maydon Jamoa агент сказал, что выполнил все три крайних случая. Ученик принимает это как утверждение и ломает тремя способами: отключение интернета, уход в фон и новая версия Backend.	Maydon · Jamoa
+ws2-01	tts:22	  Третьей проблемы в OrderBotNest нет, потому что наша панель получает одно событие для всех. А в Maydon Jamoa при открытии экрана игры приложение шлёт oyin ochildi, и сервер добавляет его в комнату этой игры. «Сейчас смотрят» — это число соединений в комнате.	Maydon · Jamoa · oyin · ochildi
+ws2-01	tts:22	  Исправление в проекте ученика — в файле ulanish ts, внутри connect два дела: повторный запрос и, если игра открыта, повторный вход в комнату. А слушатель вынесен наружу. Результат: на обоих телефонах два. Backend не менялся.	ulanish
+ws2-01	tts:26	  Четвёртое: исправление — yukla внутри connect, при каждом подключении список из базы. Слушатель один раз, снаружи connect, иначе при каждом переподключении добавляется ещё один.	yukla

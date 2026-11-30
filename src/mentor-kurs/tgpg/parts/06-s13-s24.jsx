@@ -233,7 +233,8 @@ LC22_FIXED.splice(2, 0, ...ts(String.raw`
           where: { id: c.product.id },
           lock: { mode: 'pessimistic_write' },
         });`).map((l) => ({ ...l, neu: true })));
-function plainLines(src) { return src.split('\n').map((l) => ({ h: `<span class="ok">${escH(l)}</span>` })); }
+const plainH = (l) => `<span class="ok">${escH(l)}</span>`;
+function plainLines(src) { return src.split('\n').map((l) => ({ h: ruHl(plainH, l, plainH(l)) })); } // F-1127-30: RU — smoke satri ruscha (ru/kod/tgpg.json)
 function Screen22(p) {
   const m = MDT[22];
   return <LineCheck {...p} kicker={m.kicker} eyebrow={m.eyebrow} title={m.title} task={m.task} q={m.q} file="order.service.ts" lines={LC22} target={1}

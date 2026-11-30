@@ -105,7 +105,7 @@ function Smoke12() {
     </div>
     <div className="z-card">
       <p className="z-h">{t("Run 41845454983 · smoke logi — lentada haqiqiy Postgres bilan", "Run 41845454983 · лог smoke — в конвейере с настоящим Postgres")}</p>
-      <div className="z-term"><span className="m">— restart: har qadam alohida jarayonda (server haqiqatan qayta ishga tushadi)</span>{'\n'}<span className="g">✓</span> telefon kutish restartdan o'tdi → «Buyurtma #1 qabul qilindi!»{'\n'}<span className="g">✓</span> savat restartdan o'tdi → «Savat:»{'\n'}<span className="g">✓</span> buyurtma restartdan o'tdi → «#1 · Aziza · 120 000 so'm · 🆕 Yangi»{'\n'}<span className="m">— race: 1 ta Planshet, 5 mijoz bir vaqtda (3 raund); keyin ikki marta bekor</span>{'\n'}<span className="g">✓</span> ortiqcha sotilmadi (sotildi/ombor): 1/0  1/0  1/0{'\n'}<span className="g">✓</span> ikki marta bir vaqtda bekor — ombor bir marta qaytdi: 0 → 1{'\n'}<span className="g">NATIJA: 5/5 ✓</span></div>
+      <div className="z-term"><span className="m">{ruL('— restart: har qadam alohida jarayonda (server haqiqatan qayta ishga tushadi)')}</span>{'\n'}<span className="g">✓</span>{ruL(" telefon kutish restartdan o'tdi → «Buyurtma #1 qabul qilindi!»")}{'\n'}<span className="g">✓</span>{ruL(" savat restartdan o'tdi → «Savat:»")}{'\n'}<span className="g">✓</span>{ruL(" buyurtma restartdan o'tdi → «#1 · Aziza · 120 000 so'm · 🆕 Yangi»")}{'\n'}<span className="m">{ruL('— race: 1 ta Planshet, 5 mijoz bir vaqtda (3 raund); keyin ikki marta bekor')}</span>{'\n'}<span className="g">✓</span>{ruL(' ortiqcha sotilmadi (sotildi/ombor): 1/0  1/0  1/0')}{'\n'}<span className="g">✓</span>{ruL(' ikki marta bir vaqtda bekor — ombor bir marta qaytdi: 0 → 1')}{'\n'}<span className="g">{ruL('NATIJA: 5/5 ✓')}</span></div>
     </div>
     <div className="z-rule">{t("Unit test — ", "Unit test — ")}<b>{t("bazasiz, tez", "без базы, быстро")}</b>{t(". Smoke — ", ". Smoke — ")}<b>{t("bazali, to'liq", "с базой, полный")}</b>{t(". Lentada ikkalasi: test → smoke.", ". В конвейере оба: test → smoke.")}</div>
   </div>;
@@ -115,7 +115,7 @@ function Screen12(p) {
   return <Lesson p={p} S={S12} scene={({ seg }) => <>
     {seg.v === 'two' && <div className="pg-two">
       <Card c={T.green} h="Unit test (Jest-2)" hl><p>{t("mock · baza yo'q · 25 test · ", "mock · базы нет · 25 тестов · ")}<b>2 s</b>{t(" — lentada bor", " — есть в конвейере")}</p></Card>
-      <Card c={C1.pg} h="Smoke (TgPg)"><p><code>npm run smoke</code>{t(" — haqiqiy Nest + Telegraf kodi, ", " — настоящий код Nest + Telegraf, ")}<b>{t("haqiqiy Postgres", "настоящий Postgres")}</b>: restart 3 + race 2 → <code>NATIJA: 5/5 ✓</code>{t(" — lentada yo'q: runner'da baza yo'q", " — в конвейере нет: на runner нет базы")}</p></Card>
+      <Card c={C1.pg} h="Smoke (TgPg)"><p><code>npm run smoke</code>{t(" — haqiqiy Nest + Telegraf kodi, ", " — настоящий код Nest + Telegraf, ")}<b>{t("haqiqiy Postgres", "настоящий Postgres")}</b>: restart 3 + race 2 → <code>{ruL('NATIJA: 5/5 ✓')}</code>{t(" — lentada yo'q: runner'da baza yo'q", " — в конвейере нет: на runner нет базы")}</p></Card>
     </div>}
     {seg.v === 'smoke' && <div style={{ display: 'grid', gap: 8 }}>
       <Code k="PKG_SMOKE" files={FILES()} active={F.pkg} ids={{ [lineN('PKG_SMOKE', /"smoke"/)]: 's' }} focus={['s']} />
@@ -151,7 +151,7 @@ const L14 = runLog('33', 'Run npm run smoke', (l) => /^\$|^env:|DATABASE_URL:|SM
 const OK41 = kod('YML_4_SMOKE_SECRET_XATO', { 41: 'x' }, 38, 41).map((l) => (l.n === 41 ? { ...l, h: l.h.replace('DATABSE_URL', '<span class="n1-act" data-act="1">DATABASE_URL</span>') } : l));
 const SecretMini = ({ broken, known, pins }) => <N1Mini><FlowMini tag={t("secret nomi → qiymat → smoke", 'имя secret → значение → smoke')}
   boxes={[[broken ? 'secrets.DATABSE_URL' : 'secrets.DATABASE_URL', t('ci.yml · 41-satr', 'ci.yml · строка 41'), broken ? 'bad' : ''], [t('qiymat', 'значение'), !broken ? '***' : known ? t("bo'sh — xato yo'q", 'пусто — ошибки нет') : '?', ''], ['npm run smoke', !broken ? '✓' : known ? '✕' : '?', broken && known ? 'bad' : '']]}
-  res={broken ? [known ? 'SMOKE XATO: DATABASE_URL topilmadi · exit code 2' : '?', 'bad'] : null} pins={pins} /></N1Mini>;
+  res={broken ? [known ? t('SMOKE XATO: DATABASE_URL topilmadi · exit code 2', 'SMOKE ОШИБКА: DATABASE_URL не найден · exit code 2') : '?', 'bad'] : null} pins={pins} /></N1Mini>;
 const S14 = mkS(14, [{ v: 'env' }, { v: 'secrets' }, { v: 'act' }, { v: 'run' }, { v: 'sum' }]);
 function Screen14(p) {
   const cards = (hl) => <div className="pg-two">
@@ -172,7 +172,7 @@ function Scene14({ b, cards }) {
     {v === 'act' && <div style={{ display: 'grid', gap: 8 }}><div onClick={act.onClick}><CodePanel file="ci.yml" lines={OK41} focus={['x']} /></div>{mini}</div>}
     {v === 'broke' && <div style={{ display: 'grid', gap: 8 }}><CodePanel file={t("ci.yml · 41-satr — harf tushib qoldi", "ci.yml · строка 41 — пропала буква")} lines={kod('YML_4_SMOKE_SECRET_XATO', { 41: 'x' }, 38, 41)} focus={['x']} />{mini}</div>}
     {v === 'run' && <div style={{ display: 'grid', gap: 8 }} className="c1-small"><CodePanel file={t("ci.yml · 41-satr — harf tushib qolgan", "ci.yml · строка 41 — пропала буква")} lines={kod('YML_4_SMOKE_SECRET_XATO', { 41: 'x' }, 38, 41)} focus={['x']} />{mini}<RunView k="33" job="smoke" ann={null} only={/npm run smoke/} open="Run npm run smoke" lines={L14} /></div>}
-    {seg.v === 'sum' && <div style={{ display: 'grid', gap: 10 }}>{cards(null)}{/* F-1120-02 (M51): xulosada ogohlantirish matni o'rniga darsning rasmi — smoke job'i secret nomi xato bo'lganda (haqiqiy run 33) */}<div className="mk-light" style={{ padding: 12 }}><BotMap loc={DB_ALL} on={[...CI_ON, 'db', 'products', 'users', 'carts', 'orders']} dbLabel={DB_SVC} jest={{ name: 'Actions', steps: [['test', 'ok'], ['smoke', 'bad']], res: 'fail', badge: 'exit code 2' }} ro={['ci.yml:41', t('<span class="n1-er">secrets.DATABSE_URL</span> — GitHub <b>indamaydi</b>, qiymat bo\'sh → «DATABASE_URL topilmadi»', '<span class="n1-er">secrets.DATABSE_URL</span> — GitHub <b>молчит</b>, значение пустое → «DATABASE_URL topilmadi»')]} max={0.85} tag={t("env — konteyner, ochiq; secrets — tashqi, logda ***", 'env — контейнер, открыто; secrets — внешнее, в логе ***')} /></div></div>}
+    {seg.v === 'sum' && <div style={{ display: 'grid', gap: 10 }}>{cards(null)}{/* F-1120-02 (M51): xulosada ogohlantirish matni o'rniga darsning rasmi — smoke job'i secret nomi xato bo'lganda (haqiqiy run 33) */}<div className="mk-light" style={{ padding: 12 }}><BotMap loc={DB_ALL} on={[...CI_ON, 'db', 'products', 'users', 'carts', 'orders']} dbLabel={DB_SVC} jest={{ name: 'Actions', steps: [['test', 'ok'], ['smoke', 'bad']], res: 'fail', badge: 'exit code 2' }} ro={['ci.yml:41', t('<span class="n1-er">secrets.DATABSE_URL</span> — GitHub <b>indamaydi</b>, qiymat bo\'sh → «DATABASE_URL topilmadi»', '<span class="n1-er">secrets.DATABSE_URL</span> — GitHub <b>молчит</b>, значение пустое → «DATABASE_URL не найден»')]} max={0.85} tag={t("env — konteyner, ochiq; secrets — tashqi, logda ***", 'env — контейнер, открыто; secrets — внешнее, в логе ***')} /></div></div>}
   </>;
 }
 

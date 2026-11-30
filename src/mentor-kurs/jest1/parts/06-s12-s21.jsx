@@ -4,7 +4,7 @@
 // ============================================================
 const ST12 = [['NEW', ['✅ Tasdiqlash', '❌ Bekor']], ['CONFIRMED', ['🚚 Yetkazildi', '❌ Bekor']], ['DELIVERED', []], ['CANCELLED', []]];
 function StatusTab({ on = [] }) {
-  return <table className="st-tab"><tbody>{ST12.map(([s, b], i) => <tr key={s} className={on.includes(i) ? 'hl' : ''}><td>{s}</td><td>{b.length ? b.map((x) => <span key={x} className="btn">{x}</span>) : <span style={{ color: T.ink3 }}>{t("tugma yo'q — undefined", "кнопок нет — undefined")}</span>}</td></tr>)}</tbody></table>;
+  return <table className="st-tab"><tbody>{ST12.map(([s, b], i) => <tr key={s} className={on.includes(i) ? 'hl' : ''}><td>{s}</td><td>{b.length ? b.map((x) => <span key={x} className="btn">{ruL(x)}</span>) : <span style={{ color: T.ink3 }}>{t("tugma yo'q — undefined", "кнопок нет — undefined")}</span>}</td></tr>)}</tbody></table>;
 }
 const T12 = out('07', 2);
 const S12 = mkS(12, [{ v: 'tab' }, { v: 'src' }, { v: 'spec' }, { v: 'tab', all: true }]);
@@ -99,7 +99,7 @@ function Edge15() {
     </div>
     <div className="z-card" style={{ borderColor: 'var(--bad)' }}>
       <p className="z-h" style={{ color: 'var(--bad)' }}>{t("npx jest keyboards — haqiqiy farq", "npx jest keyboards — настоящая разница")}</p>
-      <div className="z-term"><span className="r">✕ oxirgi sahifada ▶ yo'q</span>      Array [ "◀", "3/3", <span className="r">+ "▶"</span> ]{'\n'}<span className="r">✕ bitta sahifa — faqat 1/1</span>    Array [ "1/1", <span className="r">+ "▶"</span> ]{'\n'}<span className="g">✓ birinchi sahifada ◀ yo'q   ✓ o'rtada ikkalasi bor</span></div>
+      <div className="z-term"><span className="r">{ruL("✕ oxirgi sahifada ▶ yo'q")}</span>      Array [ "◀", "3/3", <span className="r">+ "▶"</span> ]{'\n'}<span className="r">{ruL('✕ bitta sahifa — faqat 1/1')}</span>    Array [ "1/1", <span className="r">+ "▶"</span> ]{'\n'}<span className="g">{ruL("✓ birinchi sahifada ◀ yo'q   ✓ o'rtada ikkalasi bor")}</span></div>
     </div>
   </div>;
 }
@@ -134,8 +134,8 @@ function Screen16(p) {
 // ============================================================
 const P17 = mkPractice(17, [[], [0, 1], [2, 3], []], {
   code: [
-    { step: 0, file: F.kbs, lines: kod('SPEC_KB', {}, 1, 35), copy: false },
-    { step: 1, file: F.kbs, lines: kod('SPEC_KB', {}, 37, 71), copy: false },
+    { step: 0, file: F.kbs, lines: aslN(kod('SPEC_KB', {}, 1, 35), [16, 17, 25, 26]), copy: false },
+    { step: 1, file: F.kbs, lines: aslN(kod('SPEC_KB', {}, 37, 71), [67]), copy: false },
   ],
 });
 function ScreenP17(p) { return <Practice p={p} S={P17.S} steps={P17.steps} trouble={P17.trouble} proof={P17.proof} code={P17.code} tree={FILES(F.txs, F.kbs)} />; }
@@ -153,7 +153,7 @@ function Screen18(p) {
     {seg.v !== 'intro' && <AiReply who={t("Prompt — ikkala AI'ga bir xil", "Промпт — одинаковый для обоих AI")} prompt={KOD.PROMPT1} tag={t("haqiqiy yurgizish · 04.11", "настоящий запуск · 04.11")} />}
     {seg.v === 'two' && <div className="pg-two">
       <AiReply who={t('1-AI (kuchli model)', '1-й AI (сильная модель)')} said={seg.snip ? t(<>«36 test, hammasi o'tdi» · probel: <code>norm()</code> — oddiysiga almashtiradi; «U+202F bo'lishi mumkin» — <b>AI aytdi, lekin tekshirmagan</b></>, <>«36 тестов, все прошли» · пробел: <code>norm()</code> — заменяет обычным; «может быть U+202F» — <b>AI сказал, но не проверил</b></>) : t(<>«36 test, hammasi o'tdi»</>, <>«36 тестов, все прошли»</>)} diff={KOD.AI_DIFF1} hl={seg.snip && !seg.sum} />
-      <AiReply who={t('2-AI (kuchsizroq model)', '2-й AI (модель слабее)')} said={seg.snip ? t(<>«33 test o'tdi» · etalonda <b>ko'rinmas belgining o'zi</b> (U+00A0, 33-satr) · etalon koddan: <code>{'`Jami: ${som(50000)}`'}</code></>, <>«33 теста прошли» · в эталоне <b>сам невидимый символ</b> (U+00A0, строка 33) · эталон из кода: <code>{'`Jami: ${som(50000)}`'}</code></>) : t(<>«33 test o'tdi»</>, <>«33 теста прошли»</>)} diff={KOD.AI_DIFF2} hl={seg.snip && !seg.sum} />
+      <AiReply who={t('2-AI (kuchsizroq model)', '2-й AI (модель слабее)')} said={seg.snip ? t(<>«33 test o'tdi» · etalonda <b>ko'rinmas belgining o'zi</b> (U+00A0, 33-satr) · etalon koddan: <code>{'`Jami: ${som(50000)}`'}</code></>, <>«33 теста прошли» · в эталоне <b>сам невидимый символ</b> (U+00A0, строка 33) · эталон из кода: <code>{'`Итого: ${som(50000)}`'}</code></>) : t(<>«33 test o'tdi»</>, <>«33 теста прошли»</>)} diff={KOD.AI_DIFF2} hl={seg.snip && !seg.sum} />
     </div>}
     {seg.snip && <CodePanel file="1-AI · texts.spec.ts" lines={kod('AI1_NORM', { 7: 'n' })} focus={['n']} />}
     {seg.sum && <div className="mk-rule">{t("«Hammasi yashil» — ", "«Всё зелёное» — ")}<b>{t("tekshiruv emas", "не проверка")}</b>{t(". Testning o'zini tekshiramiz.", ". Проверяем сам тест.")}</div>}
@@ -206,25 +206,28 @@ const LC20_FIXED = [
   ...["    expect(STATUS_UZ).toEqual({", "      NEW: '🆕 Yangi',", "      CONFIRMED: '✅ Tasdiqlangan',", "      DELIVERED: '🚚 Yetkazilgan',", "      CANCELLED: '❌ Bekor qilingan',", "    });"].map((s) => ({ neu: true, n: '', h: tsLine(s) })),
   ...LC20.slice(12),
 ];
-// tuzatish-lc20.txt 3-bo'limi (texts.ts hali buzilgan), qisqartirilgan
+// tuzatish-lc20.txt 3-bo'limi (texts.ts hali buzilgan), qisqartirilgan. F-1127-30: rangli satr ruHl bilan — RU da lug'atdan (html() almashtiradi)
+const spanH = (c) => (s) => `<span class="${c}">${escH(s)}</span>`;
+const spanL = (c, s) => ruHl(spanH(c), s, spanH(c)(s));
 const LC20_RUN = [
-  { n: '', h: '<span class="er">● STATUS_UZ › har bir status uchun matn bor</span>' },
-  { n: '', h: '<span class="er">-   "CANCELLED": "❌ Bekor qilingan",</span>' },
-  { n: '', h: '<span class="ok">+   "CANCELLED": "🆕 Yangi",</span>' },
+  { n: '', h: spanL('er', '● STATUS_UZ › har bir status uchun matn bor') },
+  { n: '', h: spanL('er', '-   "CANCELLED": "❌ Bekor qilingan",') },
+  { n: '', h: spanL('ok', '+   "CANCELLED": "🆕 Yangi",') },
   { n: '', h: 'Tests:       <span class="er">1 failed</span>, 35 passed, 36 total' },
 ];
 function Screen20(p) {
   const m = MDT[20];
   return <LineCheck {...p} kicker={m.kicker} eyebrow={m.eyebrow} title={m.title} task={m.task} q={m.q} file={t('src/api/telegram/texts.spec.ts · 1-AI yozgan', 'src/api/telegram/texts.spec.ts · написал 1-й AI')} lines={LC20} target={11}
-    fixed={LC20_FIXED} fixedExtra={[{ file: t("VS Code terminali · etalon qo'lda, CANCELLED «🆕 Yangi» bilan (haqiqiy)", 'терминал VS Code · эталон вручную, CANCELLED с «🆕 Yangi» (настоящий)'), lines: LC20_RUN }]}
+    fixed={LC20_FIXED} fixedExtra={[{ file: t("VS Code terminali · etalon qo'lda, CANCELLED «🆕 Yangi» bilan (haqiqiy)", 'терминал VS Code · эталон вручную, CANCELLED с «🆕 Новый» (настоящий)'), lines: LC20_RUN }]}
     ok={m.ok} okShort={<span dangerouslySetInnerHTML={html(m.okShort)} />} hint={m.hint} />;
 }
 
 // ============================================================
 //  21 · Amaliyot 3 — AI test yozadi, siz buzib tekshirasiz (prompt — jest1v2-ai/p2-prompt.txt aynan)
 // ============================================================
-const PROMPT21 = KOD.PROMPT2.split('. ').map((s, i, a) => ({ h: escH(s + (i < a.length - 1 ? '.' : '')) }));
+// F-1127-30: RU — har gap lug'atdan (ruHl); nusxa ham ruscha bo'lsin deb ScreenP21 render paytida hRu qiladi (AI'ga prompt — ruscha)
+const PROMPT21 = KOD.PROMPT2.split('. ').map((s, i, a) => { const x = s + (i < a.length - 1 ? '.' : ''); return { h: ruHl(escH, x, escH(x)) }; });
 const P21 = mkPractice(21, [[], [0, 1], [2, 3], []], {
   code: [{ step: 0, file: 'prompt.txt', lines: PROMPT21 }],
 });
-function ScreenP21(p) { return <Practice p={p} S={P21.S} steps={P21.steps} trouble={P21.trouble} proof={P21.proof} code={P21.code} tree={['prompt.txt', F.txs]} />; }
+function ScreenP21(p) { return <Practice p={p} S={P21.S} steps={P21.steps} trouble={P21.trouble} proof={P21.proof} code={P21.code.map((c) => ({ ...c, lines: c.lines.map((l) => ({ ...l, h: hRu(l.h) })) }))} tree={['prompt.txt', F.txs]} />; }

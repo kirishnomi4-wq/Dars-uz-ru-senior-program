@@ -13,7 +13,7 @@ MKCFG.root = 'avto-ijara-server';
 MKCFG.kind = (f) => /\.js$/.test(f) ? T.yellow : /\.sql$/.test(f) ? PG.pg : /\.json$/.test(f) ? T.ink2 : null;
 MKCFG.files = ['node_modules/', 'package.json', 'server.js'];
 // Mongoose jufti — bitta xira qator (M45): dvigatel .mk-pair
-const Pair = ({ code, res }) => <div className="mk-pair"><b style={{ color: PG.mongo }}>{t("Mongoose'da:", "В Mongoose:")}</b> <code>{code}</code>{res ? <> → {res}</> : null}</div>;
+const Pair = ({ code, res }) => <div className="mk-pair"><b style={{ color: PG.mongo }}>{t("Mongoose'da:", "В Mongoose:")}</b> <code>{ruL(code)}</code>{res ? <> → {res}</> : null}</div>; // F-1127-30: kod — lug'atdan (ruL)
 
 // Segment: MD'dagi ekran matni (03-matn.gen.jsx) + sahna maydonlari (extras — segment tartibida)
 const sg = (id, key, text, extra = {}) => ({ id, key, text, show: wr(text), ...extra });
@@ -57,7 +57,9 @@ EN_PHRASES.unshift(
 // Kod rang beruvchi: JS (Mongo sahnasi) va SQL/psql (qolgan hammasi). Matn — String.raw, HTML'siz.
 const escH = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const JS_KW = /^(const|let|await|new|async|return|true|false|null|require)$/;
-function jsLine(src) {
+// F-1127-30: highlighter o'zbekcha HTML qaytaradi va ruschasini RU_HTML ga yozadi (html() render paytida almashtiradi; lug'at — ru/kod/pg2.json)
+function jsLine(src) { return ruHl(jsH, src, jsH(src)); }
+function jsH(src) {
   const re = /(\/\/.*$)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|([A-Za-z_$][\w$]*)|(\d+)/g;
   let out = '', last = 0, m;
   while ((m = re.exec(src))) {
@@ -73,7 +75,8 @@ function jsLine(src) {
 }
 const js = (src, meta = {}) => src.replace(/^\n/, '').replace(/\n\s*$/, '').split('\n').map((l, i) => ({ h: jsLine(l), ...(meta[i + 1] || {}) }));
 const SQL_KW = /^(SELECT|FROM|WHERE|JOIN|LEFT|ON|AND|AS|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|DATABASE|ALTER|ADD|COLUMN|DROP|PRIMARY|KEY|REFERENCES|NOT|NULL|UNIQUE|CHECK|SERIAL|INT|TEXT|JSONB|BEGIN|COMMIT|ROLLBACK|RETURNING|DEFAULT)$/;
-function sqlLine(src) {
+function sqlLine(src) { return ruHl(sqlH, src, sqlH(src)); }
+function sqlH(src) {
   const re = /(--.*$)|('(?:[^']|'')*')|([A-Za-z_][\w]*)|(\d+)/g;
   let out = '', last = 0, m;
   while ((m = re.exec(src))) {
@@ -90,9 +93,10 @@ function sqlLine(src) {
 const sql = (src, meta = {}) => src.replace(/^\n/, '').replace(/\n\s*$/, '').split('\n').map((l, i) => ({ h: sqlLine(l), ...(meta[i + 1] || {}) }));
 // psql terminali: prompt (blog=# · postgres-# · $) alohida rangda; xato qizil, DETAIL/LINE sariq, buyruq javobi yashil
 const RESULT_OK = /^(CREATE TABLE|CREATE DATABASE|ALTER TABLE|DROP TABLE|INSERT \d+ \d+|UPDATE [1-9]\d*|DELETE \d+|BEGIN|COMMIT)\s*$/;
-function psqlLine(l) {
+function psqlLine(l) { return ruHl(psqlH, l, psqlH(l)); }
+function psqlH(l) {
   let m = /^(\w+[=\-(][*!]?# ?)(.*)$/.exec(l); // blog=# · blog-# · blog(# · tranzaksiyada blog=*# · xatoda blog=!# (pg1-out/25)
-  if (m) return `<span class="p">${escH(m[1])}</span>${/^\\/.test(m[2]) ? `<span class="m">${escH(m[2])}</span>` : sqlLine(m[2])}`;
+  if (m) return `<span class="p">${escH(m[1])}</span>${/^\\/.test(m[2]) ? `<span class="m">${escH(m[2])}</span>` : sqlH(m[2])}`;
   m = /^(\$ )(.*)$/.exec(l);
   if (m) return `<span class="p">$ </span><span class="m">${escH(m[2])}</span>`;
   if (/ERROR:|FATAL:|psql: error|XATO:|not recognized|command not found/.test(l)) return `<span class="er">${escH(l)}</span>`;
@@ -101,7 +105,7 @@ function psqlLine(l) {
   if (RESULT_OK.test(l)) return `<span class="ok">${escH(l)}</span>`;
   if (/^(Password for user|Type "help"|psql \()/.test(l)) return `<span class="cm">${escH(l)}</span>`;
   if (/^\s*--/.test(l)) return `<span class="cm">${escH(l)}</span>`;
-  if (/^\s*(SELECT|FROM|JOIN|LEFT|WHERE|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|BEGIN|COMMIT|\(|\)|id |user_id|izoh|username|nomi|stock|product_id|xaridor|\('|  \(')/.test(l) && !/\|/.test(l)) return sqlLine(l);
+  if (/^\s*(SELECT|FROM|JOIN|LEFT|WHERE|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|BEGIN|COMMIT|\(|\)|id |user_id|izoh|username|nomi|stock|product_id|xaridor|\('|  \(')/.test(l) && !/\|/.test(l)) return sqlH(l);
   return escH(l);
 }
 const psql = (src, meta = {}) => src.replace(/^\n/, '').replace(/\n\s*$/, '').split('\n').map((l, i) => ({ h: psqlLine(l), ...(meta[i + 1] || {}) }));
@@ -133,7 +137,7 @@ function PostmanCard({ m, url, body, st, res, hl }) {
   return <div className={`pg-pm${hl ? ' hl' : ''}`}>
     <div className="top"><span className="lg">Postman</span><span className="m" style={{ background: METHOD_C[m] }}>{m}</span><span className="u">{url}</span><span className="tg">{t("haqiqiy javob", "настоящий ответ")}</span></div>
     {body && <pre className="b">{body}</pre>}
-    <div className="r"><span className={`st s${c}`}>{st}</span><pre>{res}</pre></div>
+    <div className="r"><span className={`st s${c}`}>{st}</span><pre>{ruL(res)}</pre></div>{/* F-1127-30: javobdagi xabar (O'chirildi, Mashina topilmadi) — server.js dagi bilan bir xil ruscha */}
   </div>;
 }
 const Doc = ({ children, odd, er }) => <pre className={`pg-doc${odd ? ' odd' : ''}${er ? ' er' : ''}`}>{children}</pre>;

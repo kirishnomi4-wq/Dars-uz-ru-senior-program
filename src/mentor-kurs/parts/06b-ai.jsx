@@ -5,9 +5,11 @@
 //  Raqam va xabarlar o'sha papkadagi 04-sorovlar.txt va 03-start.log dan (M10); o'ylab topilmagan.
 // ============================================================
 const AI_FILES = [...ALL_FILES, 'src/customers/customers.module.ts', 'src/customers/customers.controller.ts', 'src/customers/customers.service.ts'];
-// AI'ga berilgan topshiriq o'zbekcha edi — ruscha darsda ham aynan shu matn ko'rsatiladi (tarjima qilinmaydi)
+// AI'ga berilgan topshiriq o'zbekcha edi; RU darsda tarjimasi «(перевод с узбекского)» yorlig'i bilan (F-1127-30, M24-8)
 const AI_PROMPT_A = "Loyihamga mijozlar bo'limini qo'shib ber. Mashinani ijaraga oladigan mijozlar ro'yxatini ko'rish, bittasini id bo'yicha olish va yangi mijoz qo'shish kerak. Mijozda ism, telefon va yosh bo'lsin. Yoshi 18 dan kichik bo'lsa, qo'shmasin.";
 const AI_PROMPT_B = ["NestJS'da customers moduli yarat.", 'CLI bilan: module · controller --no-spec · service --no-spec', "Service: findAll, findOne (NotFoundException), create; yosh < 18 → BadRequestException, tekshiruv Service'da", "Controller: GET, GET :id (ParseIntPipe), POST — faqat Service'ni chaqiradi", "Module ro'yxatlarda, AppModule imports'ida; npm run build xatosiz"];
+const AI_PROMPT_A_RU = 'Добавь в мой проект раздел клиентов. Нужно смотреть список клиентов, которые арендуют машины, получать одного по id и добавлять нового клиента. У клиента должны быть имя, телефон и возраст. Если возраст меньше 18, не добавлять.';
+const AI_PROMPT_B_RU = ['Создай в NestJS модуль customers.', 'Через CLI: module · controller --no-spec · service --no-spec', 'Service: findAll, findOne (NotFoundException), create; возраст < 18 → BadRequestException, проверка в Service', 'Controller: GET, GET :id (ParseIntPipe), POST — только вызывает Service', 'Module в списках, в imports у AppModule; npm run build без ошибок'];
 const AI_LOG = [
   { h: `<span class="p">$</span> npm run start:dev` },
   { h: `[Nest] LOG [InstanceLoader] <span class="ok">CustomersModule dependencies initialized</span>` },
@@ -53,12 +55,12 @@ function ScreenAI6(p) {
   return <Lesson p={p} S={S_AI} scene={({ beat }) => (<>
     {beat === 0 && <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
       <div className="mk-light" style={{ padding: 14 }}>
-        <div className="mk-tag">{t("A · oddiy topshiriq", 'A · простое задание (дано на узбекском)')}</div>
-        <div style={{ fontSize: 14.5, lineHeight: 1.5 }}>«{AI_PROMPT_A}»</div>
+        <div className="mk-tag">{t("A · oddiy topshiriq", 'A · простое задание (перевод с узбекского)')}</div>
+        <div style={{ fontSize: 14.5, lineHeight: 1.5 }}>«{t(AI_PROMPT_A, AI_PROMPT_A_RU)}»</div>
       </div>
       <div className="mk-light" style={{ padding: 14 }}>
-        <div className="mk-tag">{t('B · Nest tilidagi topshiriq', 'B · задание на языке Nest (дано на узбекском)')}</div>
-        <div style={{ display: 'grid', gap: 4, fontSize: 14, lineHeight: 1.45 }}>{AI_PROMPT_B.map((x, i) => <div key={i}>{i ? '· ' : ''}{x}</div>)}</div>
+        <div className="mk-tag">{t('B · Nest tilidagi topshiriq', 'B · задание на языке Nest (перевод с узбекского)')}</div>
+        <div style={{ display: 'grid', gap: 4, fontSize: 14, lineHeight: 1.45 }}>{t(AI_PROMPT_B, AI_PROMPT_B_RU).map((x, i) => <div key={i}>{i ? '· ' : ''}{x}</div>)}</div>
       </div>
     </div>}
     {beat === 1 && <>

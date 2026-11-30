@@ -14,7 +14,7 @@ import { useAudio, useSfx, useNextLessonAccess } from '@lesson/runtime';
 const UZ = "[O'zbekcha tallaffuz] ";
 const RU_MARK = '[Русское произношение] ';
 
-// UZ-RU (F-1030-38). Ikki yo'l:
+// UZ-RU (F-1030-38). Uch yo'l:
 // 1) t(uz, ru) — sahna va dvigateldagi yozuv uchun; faqat render ichida chaqiriladi (modul darajasida EMAS).
 // 2) Ekran ma'lumotlari (S, kod satrlari, qadamlar, uyga vazifa) o'zbekcha holicha qoladi; ruschasi parts/08-ru.jsx da
 //    ru(obj, {…}) bilan ro'yxatga olinadi. setLang('ru') ildizda bir marta ishlaydi: o'zbekcha nusxa saqlanadi va
@@ -26,6 +26,36 @@ const t = (uz, ru) => (LANG === 'ru' && ru != null ? ru : uz);
 const RU_OF = new Map();
 const UZ_OF = new Map();
 const ru = (obj, tr) => { RU_OF.set(obj, tr); return obj; };
+// 3) F-1127-30 (M24.3): kod oynasi, terminal va dastur yozuvlari (bot, panel, xato matni) — satr-lug'at. Dars o'z lug'atini
+//    09-ru.gen.jsx da ruKod({ line: {uz: ru}, frag: [[uz, ru]] }) bilan beradi (manba ru/kod/<dars>.json).
+//    ruT(s) — ruscha satr yoki null: butun satr aniq → vaqt belgisisiz (12:34:56[.789] …) → satr ichidagi bo'laklar (uzunidan qisqasiga).
+//    ruL(s) — render paytida (JSX matni). Highlighter o'z HTML'ini manbasi bilan ruHl(fn, src, h) orqali qayd qiladi; html()
+//    render paytida (LANG = ru) ruschasini hisoblaydi (hRu) — modul darajasida hisoblangan kod/terminal satrlari ham almashadi.
+//    Ma'lumot o'zbekcha qoladi: regex, kalit, satr raqami unga qarab ishlaydi.
+const RU_LINE = new Map();
+let RU_FRAG = [];
+const RU_SRC = new Map();
+const RU_HTML = new Map();
+function ruKod(dict) {
+  Object.keys(dict.line || {}).forEach((k) => { RU_LINE.set(k, dict.line[k]); });
+  RU_FRAG = RU_FRAG.concat(dict.frag || []).sort((a, b) => b[0].length - a[0].length);
+  RU_HTML.clear();
+}
+function ruT(s) {
+  if (typeof s !== 'string' || !s) return null;
+  if (RU_LINE.has(s)) return RU_LINE.get(s);
+  const m = /^(\d\d:\d\d:\d\d(?:\.\d+)? )(.*)$/.exec(s);
+  if (m && RU_LINE.has(m[2])) return m[1] + RU_LINE.get(m[2]);
+  const o = RU_FRAG.reduce((a, p) => (a.indexOf(p[0]) >= 0 ? a.split(p[0]).join(p[1]) : a), s);
+  return o !== s ? o : null;
+}
+function ruL(s) { if (LANG !== 'ru') return s; const r = ruT(s); return r == null ? s : r; }
+function ruHl(fn, src, h) { if (typeof h === 'string') RU_SRC.set(h, [fn, src]); return h; }
+function hRu(h) {
+  if (LANG !== 'ru' || typeof h !== 'string' || !RU_SRC.has(h)) return h;
+  if (!RU_HTML.has(h)) { const [fn, src] = RU_SRC.get(h); const r = ruT(src); RU_HTML.set(h, r != null && r !== src ? fn(r) : h); }
+  return RU_HTML.get(h);
+}
 const isPlain = (x) => x && typeof x === 'object' && !React.isValidElement(x);
 const snap = (x) => (Array.isArray(x) ? x.map(snap) : isPlain(x) ? Object.keys(x).reduce((o, k) => { o[k] = snap(x[k]); return o; }, {}) : x); // reduce — .oz.jsx Chrome 70 ga mos
 function ruMerge(b, r) {
@@ -383,7 +413,7 @@ function useCss() {
 // ============================================================
 //  DVIGATEL — segment-qadam, sahna qobig'i, umumiy komponentlar
 // ============================================================
-const html = (s) => ({ __html: s });
+const html = (s) => ({ __html: hRu(s) }); // F-1127-30: RU da highlighter HTML ruschasi (RU_HTML)
 // F-1102-22 (M40): chap panel gapining uzunligi — CSS `.mk-key[data-len]` shu bilan o'lchamni moslaydi (teglarsiz belgi soni)
 const lenTag = (s) => {
   if (typeof s !== 'string') return undefined;
@@ -418,7 +448,8 @@ const voice = (t) => {
   EN_PHRASES.forEach((re) => { out = out.replace(re, (m) => { keep.push(m); return `\u0000${keep.length - 1}\u0000`; }); });
   return (LANG === 'ru' ? RU_MARK : UZ) + out.replace(/\u0000(\d+)\u0000/g, (_, i) => `[English pronunciation] ${keep[i]} [end]`);
 };
-const HELP_ROW = ['Hech biri emas', "Skrinshot + xato matnini mentor-kurs Telegram guruhiga yuboring; darsni to'xtatmang, keyingi ekranga o'ting"];
+// F-1127-30: render paytida (t modul darajasida RU'da o'zbekcha qolardi)
+const HELP_ROW = () => [t('Hech biri emas', 'Ничего не подошло'), t("Skrinshot + xato matnini mentor-kurs Telegram guruhiga yuboring; darsni to'xtatmang, keyingi ekranga o'ting", 'Скриншот и текст ошибки отправьте в Telegram-группу курса для менторов; урок не останавливайте, переходите к следующему экрану')];
 const vis = (at, beat) => at == null || at <= beat;
 
 // useAudio(segments) → currentId. Qadam faqat oldinga o'sadi. `ask` segmenti: ovoz savol beradi va
@@ -581,7 +612,7 @@ function CodePanel({ file, lines, beat = 99, focus = [], numbers = true, style, 
           const hl = anyFocus && l.id && focus.includes(l.id);
           const mk = marks[i] || '';
           const cls = `mk-ln${v ? ' in' : ''}${hl ? ' hl' : (anyFocus && v && !l.keep ? ' dim' : '')}${l.gone ? ' gone' : ''}${l.neu ? ' new' : ''}${onLine ? ' clk' : ''}${mk ? ' ' + mk : ''}`;
-          return <div key={i} className={cls} data-at={l.at} onClick={onLine ? () => onLine(i, l) : undefined}>{numbers && <span className="n">{l.n != null ? l.n : i + 1}</span>}<span dangerouslySetInnerHTML={html(l.h)} /></div>;
+          return <div key={i} className={cls} data-at={l.at} onClick={onLine ? () => onLine(i, l) : undefined}>{numbers && <span className="n">{l.n != null ? l.n : i + 1}</span>}<span dangerouslySetInnerHTML={l.asl ? { __html: l.h } : html(l.h)} /></div>;
         })}
       </div>
     </div>
@@ -782,7 +813,9 @@ function CopyBtn({ text }) {
   const [ok, setOk] = useState(false);
   return <button className="mk-copy" onClick={() => { try { navigator.clipboard.writeText(text); setOk(true); setTimeout(() => setOk(false), 1200); } catch (e) {} }}>{ok ? t('nusxalandi', 'скопировано') : t('nusxalash', 'копировать')}</button>;
 }
-const plain = (lines) => lines.map((l) => l.h.replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\\`/g, '`').replace(/\\\$/g, '$')).join('\n');
+// F-1127-30: RU da ruscha nusxa — hRu bosilgan paytda LANG ga qarab (o'zbekchada o'zgarmaydi). `asl: true` qator —
+// mentor haqiqiy loyihaga yozadigan qiymat (test kutgan so'm, tugma matni): ekranda ham, nusxada ham asl holida (CodePanel bilan bir xil)
+const plain = (lines) => lines.map((l) => (l.asl ? l.h : hRu(l.h)).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/\\`/g, '`').replace(/\\\$/g, '$')).join('\n');
 // «Boshqacha chiqdimi?» oynasi (F-1102-12): sahifa ustida, orqa fon xiralashadi; ✕ / tashqarini bosish / Esc — yopadi
 function TroubleModal({ rows, onClose }) {
   useEffect(() => {
@@ -810,15 +843,16 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
   const { seg, beat } = b;
   const [checked, setChecked] = useState(p.stored && p.stored.checked ? p.stored.checked : []);
   const [proofVal, setProofVal] = useState(p.stored && p.stored.proof ? p.stored.proof : '');
-  const [openFile, setOpenFile] = useState(null);
+  // F-1127-30 (3A): ochiq namuna — fayl va qadam; bitta faylga bir necha qadam namunasi tushsa, har tugma o'z qadamini ochadi
+  const [open, setOpen] = useState(null);
   const [tOpen, setTOpen] = useState(false); // F-1031-03: «Boshqacha chiqdimi?» jadvali yopiq, bosilganda ochiladi
   const proofOk = !proof || proof.check(proofVal.trim());
   const report = (n, pv) => p.onAnswer({ type: 'practice', checked: n, proof: pv, proofOk: !proof || proof.check(pv.trim()), done: n.length === steps.length && (!proof || proof.check(pv.trim())) });
   const toggle = (i) => { const n = checked.includes(i) ? checked.filter((x) => x !== i) : [...checked, i]; setChecked(n); report(n, proofVal); };
   const onProof = (v) => { setProofVal(v); report(checked, v); };
   const allDone = checked.length === steps.length && proofOk;
-  const rows = trouble ? [...trouble, HELP_ROW] : [HELP_ROW];
-  const cur = code && openFile ? code.find((c) => c.file === openFile) : null;
+  const rows = trouble ? [...trouble, HELP_ROW()] : [HELP_ROW()];
+  const cur = code && open ? ((open.step != null && code.find((c) => c.step === open.step)) || code.find((c) => c.file === open.file)) : null;
   return (
     <Stage kicker={S.kicker} idx={p.idx} total={p.total} audio={b.audio} onBack={p.onBack} onNext={p.onNext} onRestart={p.onRestart} nextReady={b.done && allDone} nextDisabled={!(b.done && allDone)} lockHint={!allDone ? (proof ? t("Katakchalar va isbotni to'ldiring", 'Отметьте пункты и заполните подтверждение') : t('Katakchalarni belgilang', 'Отметьте пункты')) : t("Ustoz gapirib bo'lgach ochiladi", 'Откроется, когда учитель договорит')}>
       <div className="mk-body">
@@ -839,11 +873,11 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
           {cur ? (<>
             {/* F-1031-05: qaytish tugmasi oynadan tashqarida, katta — kod ko'rilgach qadamlarga qaytish ko'rinib tursin */}
             <div className="mk-codebar">
-              <button className="mk-btn" onClick={() => setOpenFile(null)}>{t('← Qadamlarga qaytish', '← Назад к шагам')}</button>
+              <button className="mk-btn" onClick={() => setOpen(null)}>{t('← Qadamlarga qaytish', '← Назад к шагам')}</button>
               <span className="what">{cur.copy === false ? t('Kod namunasi', 'Образец кода') : t('Kod', 'Код')} · <b>{baseName(cur.file)}</b></span>
               <span className="end">{cur.copy === false ? <span className="mk-tag" style={{ margin: 0, color: T.accent }}>{t("namuna — o'zingiz yozing, nusxalash yo'q", 'образец — напишите сами, без копирования')}</span> : <CopyBtn text={plain(cur.lines)} />}</span>
             </div>
-            <Ide files={tree || code.map((c) => c.file)} clickable={code.map((c) => c.file)} active={cur.file} onOpen={setOpenFile}>
+            <Ide files={tree || code.map((c) => c.file)} clickable={code.map((c) => c.file)} active={cur.file} onOpen={(f) => setOpen({ file: f })}>
               <CodePanel file={cur.file} lines={cur.lines} style={{ fontSize: 12.5 }} />
             </Ide>
           </>) : (<>
@@ -857,7 +891,7 @@ function Practice({ p, S, steps, trouble, code, proof, tree }) {
                     {s.cmds.map((cm) => <div key={cm} className="cmd"><code>{cm}</code><CopyBtn text={cm} /></div>)}
                     {/* 04.11: «Kodni ochish» va «Kutilgan» bitta qatorda (sig'masa o'tadi) — 1280×720 da qadamlar sig'sin */}
                     <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 12px', margin: c ? '4px 0 2px' : 0 }}>
-                      {c && <button className="mk-btn soft sm" style={{ borderColor: T.ink, color: T.ink }} onClick={() => setOpenFile(c.file)}>{t('Kodni ochish', 'Открыть код')} · {baseName(c.file)}{c.copy === false ? t(' (namuna)', ' (образец)') : ''}</button>}
+                      {c && <button className="mk-btn soft sm" style={{ borderColor: T.ink, color: T.ink }} onClick={() => setOpen({ file: c.file, step: c.step })}>{t('Kodni ochish', 'Открыть код')} · {baseName(c.file)}{c.copy === false ? t(' (namuna)', ' (образец)') : ''}</button>}
                       <div className="exp">{t('Kutilgan:', 'Ожидается:')} {s.exp}</div>
                     </div>
                   </div>
@@ -2161,7 +2195,9 @@ EN_PHRASES.unshift(
 // Kod rang beruvchi: JS (Mongo sahnasi) va SQL/psql (qolgan hammasi). Matn — String.raw, HTML'siz.
 const escH = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const JS_KW = /^(const|let|await|new|async|return|true|false|null|require)$/;
-function jsLine(src) {
+// F-1127-30: highlighter o'zbekcha HTML qaytaradi va ruschasini RU_HTML ga yozadi (html() render paytida almashtiradi; lug'at — ru/kod/pg1.json)
+function jsLine(src) { return ruHl(jsH, src, jsH(src)); }
+function jsH(src) {
   const re = /(\/\/.*$)|('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|([A-Za-z_$][\w$]*)|(\d+)/g;
   let out = '', last = 0, m;
   while ((m = re.exec(src))) {
@@ -2177,7 +2213,8 @@ function jsLine(src) {
 }
 const js = (src, meta = {}) => src.replace(/^\n/, '').replace(/\n\s*$/, '').split('\n').map((l, i) => ({ h: jsLine(l), ...(meta[i + 1] || {}) }));
 const SQL_KW = /^(SELECT|FROM|WHERE|JOIN|LEFT|ON|AND|AS|INSERT|INTO|VALUES|UPDATE|SET|DELETE|CREATE|TABLE|DATABASE|ALTER|ADD|COLUMN|DROP|PRIMARY|KEY|REFERENCES|NOT|NULL|UNIQUE|CHECK|SERIAL|INT|TEXT|JSONB|BEGIN|COMMIT|ROLLBACK|RETURNING|DEFAULT)$/;
-function sqlLine(src) {
+function sqlLine(src) { return ruHl(sqlH, src, sqlH(src)); }
+function sqlH(src) {
   const re = /(--.*$)|('(?:[^']|'')*')|([A-Za-z_][\w]*)|(\d+)/g;
   let out = '', last = 0, m;
   while ((m = re.exec(src))) {
@@ -2194,9 +2231,10 @@ function sqlLine(src) {
 const sql = (src, meta = {}) => src.replace(/^\n/, '').replace(/\n\s*$/, '').split('\n').map((l, i) => ({ h: sqlLine(l), ...(meta[i + 1] || {}) }));
 // psql terminali: prompt (blog=# · postgres-# · $) alohida rangda; xato qizil, DETAIL/LINE sariq, buyruq javobi yashil
 const RESULT_OK = /^(CREATE TABLE|CREATE DATABASE|ALTER TABLE|DROP TABLE|INSERT \d+ \d+|UPDATE [1-9]\d*|DELETE \d+|BEGIN|COMMIT)\s*$/;
-function psqlLine(l) {
+function psqlLine(l) { return ruHl(psqlH, l, psqlH(l)); }
+function psqlH(l) {
   let m = /^(\w+[=\-(][*!]?# ?)(.*)$/.exec(l); // blog=# · blog-# · blog(# · tranzaksiyada blog=*# · xatoda blog=!# (pg1-out/25)
-  if (m) return `<span class="p">${escH(m[1])}</span>${/^\\/.test(m[2]) ? `<span class="m">${escH(m[2])}</span>` : sqlLine(m[2])}`;
+  if (m) return `<span class="p">${escH(m[1])}</span>${/^\\/.test(m[2]) ? `<span class="m">${escH(m[2])}</span>` : sqlH(m[2])}`;
   m = /^(\$ )(.*)$/.exec(l);
   if (m) return `<span class="p">$ </span><span class="m">${escH(m[2])}</span>`;
   if (/ERROR:|FATAL:|psql: error|XATO:|not recognized|command not found/.test(l)) return `<span class="er">${escH(l)}</span>`;
@@ -2205,7 +2243,7 @@ function psqlLine(l) {
   if (RESULT_OK.test(l)) return `<span class="ok">${escH(l)}</span>`;
   if (/^(Password for user|Type "help"|psql \()/.test(l)) return `<span class="cm">${escH(l)}</span>`;
   if (/^\s*--/.test(l)) return `<span class="cm">${escH(l)}</span>`;
-  if (/^\s*(SELECT|FROM|JOIN|LEFT|WHERE|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|BEGIN|COMMIT|\(|\)|id |user_id|izoh|username|nomi|stock|product_id|xaridor|\('|  \(')/.test(l) && !/\|/.test(l)) return sqlLine(l);
+  if (/^\s*(SELECT|FROM|JOIN|LEFT|WHERE|INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|BEGIN|COMMIT|\(|\)|id |user_id|izoh|username|nomi|stock|product_id|xaridor|\('|  \(')/.test(l) && !/\|/.test(l)) return sqlH(l);
   return escH(l);
 }
 const psql = (src, meta = {}) => src.replace(/^\n/, '').replace(/\n\s*$/, '').split('\n').map((l, i) => ({ h: psqlLine(l), ...(meta[i + 1] || {}) }));
@@ -2881,7 +2919,7 @@ const LC16_FIXED = [
   { h: sqlLine('SELECT users.username, posts.izoh'), n: 1 },
   { h: sqlLine('FROM posts'), n: 2 },
   { h: sqlLine('JOIN users ON users.id = posts.id;'), n: 3, gone: true },
-  { h: sqlLine('JOIN users ON users.id = posts.user_id;') + '  <span class="cm">-- tashqi kalit</span>', n: 3, neu: true },
+  { h: sqlLine('JOIN users ON users.id = posts.user_id;  -- tashqi kalit'), n: 3, neu: true }, // F-1127-30: izoh satr ichida — ruschasi lug'atda (HTML avvalgidek)
 ];
 // Noto'g'ri natija — topshiriq matni ichida (bosiladigan kod satrlari orasida emas: jadval qatori «xato satr» deb bosilmasin)
 const WRONG16_TXT = String.raw`
@@ -2927,7 +2965,7 @@ function ScreenP3(p) { return <Practice p={p} S={P3} steps={P3_STEPS} trouble={P
 //  Matn MD generatoridan tashqarida (MD'da «## AI-1», «## AI-2» — hujjat), RU shu faylning oxirida ru() bilan.
 // ============================================================
 SPOKEN.push(['on delete cascade', 'ON DELETE CASCADE'], ['receiver id', 'receiver_id'], ['sender id', 'sender_id'], ['schema sql', 'schema.sql']);
-// Topshiriqlar AI'ga o'zbekcha berilgan — ruscha darsda ham aynan shu matn (tarjima qilinmaydi)
+// Topshiriqlar AI'ga o'zbekcha berilgan; ruscha darsda tarjimasi (F-1127-30: ruL, lug'at — ru/kod/pg1.json), yorliqda «перевод с узбекского»
 const AIP_A = "Oddiy chat ilovasi yasamoqchiman. Qaysi baza yaxshi: PostgreSQL yoki MongoDB? Jadvallarini ham yozib ber.";
 const AIP_B = ["Chat ilovasi uchun baza tanla. Avval to'rt savolga bittadan jumla bilan javob ber:", "1) ma'lumotlar bir-biriga bog'langanmi? 2) shakli qat'iymi? 3) xato pul yoki buyurtmaga zarar qiladimi? 4) ma'lumot juda katta hajmdami va tezlik muhimmi?", "Keyin tanlov va bir jumla sabab. PostgreSQL bo'lsa — users va messages uchun CREATE TABLE, MongoDB bo'lsa — Mongoose sxemasi."];
 // B ning 4 javobi — aynan (ai-pg1/B-mezon/javob.md); side — o'quvchi darsidagi qaror ko'rsatkichi bo'yicha
@@ -2969,12 +3007,12 @@ function ScreenAI(p) {
     {beat === 0 && <>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
         <div className="mk-light" style={{ padding: 14 }}>
-          <div className="mk-tag">{t('A · oddiy topshiriq', 'A · простое задание (дано на узбекском)')}</div>
-          <div style={{ fontSize: 14.5, lineHeight: 1.5 }}>«{AIP_A}»</div>
+          <div className="mk-tag">{t('A · oddiy topshiriq', 'A · простое задание (перевод с узбекского)')}</div>
+          <div style={{ fontSize: 14.5, lineHeight: 1.5 }}>«{ruL(AIP_A)}»</div>
         </div>
         <div className="mk-light" style={{ padding: 14 }}>
-          <div className="mk-tag">{t('B · 4 mezon bilan', 'B · с 4 критериями (дано на узбекском)')}</div>
-          <div style={{ display: 'grid', gap: 4, fontSize: 14, lineHeight: 1.45 }}>{AIP_B.map((x, i) => <div key={i}>{x}</div>)}</div>
+          <div className="mk-tag">{t('B · 4 mezon bilan', 'B · с 4 критериями (перевод с узбекского)')}</div>
+          <div style={{ display: 'grid', gap: 4, fontSize: 14, lineHeight: 1.45 }}>{AIP_B.map((x, i) => <div key={i}>{ruL(x)}</div>)}</div>
         </div>
       </div>
       <div className="mk-light" style={{ padding: 14, borderLeft: `4px solid ${T.blue}` }}>
@@ -2985,13 +3023,13 @@ function ScreenAI(p) {
     {(beat === 1 || beat === 2) && <>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.35fr', gap: 12 }}>
         <div className="mk-light" style={{ padding: 14 }}>
-          <div className="mk-tag">{t('A · javob (aynan)', 'A · ответ (дословно, на узбекском)')}</div>
-          <div style={{ fontSize: 14, lineHeight: 1.5 }}><b style={{ color: T.accent }}>Tavsiya: PostgreSQL.</b> «…Postgres bunday bog'lanishlarni JOIN va tashqi kalitlar bilan aniq saqlaydi… MongoDB ham ishlaydi, lekin u xabarlarning sxemasi tez-tez o'zgaradigan… loyihalarda qulayroq.»</div>
+          <div className="mk-tag">{t('A · javob (aynan)', 'A · ответ (перевод с узбекского)')}</div>
+          <div style={{ fontSize: 14, lineHeight: 1.5 }}>{t(<><b style={{ color: T.accent }}>Tavsiya: PostgreSQL.</b> «…Postgres bunday bog'lanishlarni JOIN va tashqi kalitlar bilan aniq saqlaydi… MongoDB ham ishlaydi, lekin u xabarlarning sxemasi tez-tez o'zgaradigan… loyihalarda qulayroq.»</>, <><b style={{ color: T.accent }}>Совет: PostgreSQL.</b> «…Postgres точно хранит такие связи через JOIN и внешние ключи… MongoDB тоже подойдёт, но она удобнее в проектах, где схема сообщений часто… меняется.»</>)}</div>
         </div>
         <div className="mk-light" style={{ padding: 14 }}>
-          <div className="mk-tag">{t('B · 4 mezon (aynan) → Tanlov: PostgreSQL', 'B · 4 критерия (дословно, на узбекском) → Выбор: PostgreSQL')}</div>
+          <div className="mk-tag">{t('B · 4 mezon (aynan) → Tanlov: PostgreSQL', 'B · 4 критерия (перевод с узбекского) → Выбор: PostgreSQL')}</div>
           <div style={{ display: 'grid', gap: 6 }}>{AIP_B4.map((x, i) => <div key={i} style={{ display: 'grid', gridTemplateColumns: '18px 1fr auto', gap: 8, alignItems: 'baseline', fontSize: 13.5, lineHeight: 1.4 }}>
-            <b>{i + 1}</b><span>{x.a}</span>
+            <b>{i + 1}</b><span>{ruL(x.a)}</span>
             <b style={{ font: `700 12px/1.3 ${MONO}`, whiteSpace: 'nowrap', color: x.side === 'sql' ? T.accent : x.side === 'arg' ? T.blue : T.ink3 }}>{x.side === 'sql' ? '→ SQL' : x.side === 'arg' ? t('bahsli', 'спорно') : '—'}</b>
           </div>)}</div>
         </div>
@@ -3621,7 +3659,7 @@ export default function PgIntroMentorLesson({ studentName, lang = 'uz', onFinish
 
 // ============================================================
 //  RU — AVTO: feedback/F-1029-02-mentor-kurs/dev/ru-qur.py (manba: ru/pg1-*.json, ru/pg1-sahna.js). M24: UZ bo'laklarga tegilmaydi.
-//  Uslub: «Вы», dasturlash atamalari inglizcha; kod va haqiqiy chiqishlar — loyihadagidek. QO'LDA TAHRIRLANMAYDI.
+//  Uslub: «Вы», dasturlash atamalari inglizcha; kod izohi va dastur yozuvlari — ru/kod/<dars>.json (ruKod, F-1127-30). QO'LDA TAHRIRLANMAYDI.
 // ============================================================
 
 // --- sahna (ru/pg1-sahna.js) ---
@@ -3630,13 +3668,11 @@ var RU_S = {
   S1: { plan: ['Сравнение с Mongo', 'Установка и подключение', 'Таблица и связь', 'JOIN', 'Надёжность: последний телефон', 'Совет ИИ', 'Как вести урок ученика'] },
 };
 ru(DICT4, [
-  [null, 'база (database) — \\l'], [null, 'таблица (table) posts'], [null, 'строка (row)'], ['поле (field)', 'колонка (column) — с типом: INT, TEXT'],
+  ['база', 'база (database) — \\l'], [null, 'таблица (table) posts'], [null, 'строка (row)'], ['поле (field)', 'колонка (column) — с типом: INT, TEXT'],
   [null, null], [null, 'REFERENCES users(id) — внешний ключ'], [null, null],
   ['Schema — в коде', 'CREATE TABLE — в базе'], [null, null], [null, null],
 ]);
-// Kod izohlari: bitta ru() — ikkinchi ru() birinchisini bosib ketadi (RU_OF Map)
-const ruCm = (L, pairs) => { const r = {}; pairs.forEach(([re, txt]) => { const i = L.findIndex((l) => re.test(l.h)); if (i >= 0) r[i] = { h: `<span class="cm">${txt}</span>` }; }); ru(L, r); };
-ruCm(BLOG3_JS, [[/1-tajriba/, '// опыт 1: пост с id пользователя, которого нет в базе'], [/2-tajriba/, '// опыт 2: в обход схемы Mongoose, прямо в коллекцию']]);
+// Kod izohlari, terminal yozuvlari, AI'ga topshiriq — F-1127-30: ru/kod/pg1.json (ruKod, highlighter ruHl)
 ru(P1_STEPS, [
   { t: 'Установка — Windows: postgresql.org → EDB installer 18 (Server · pgAdmin 4 · Command Line Tools; пароль; порт 5432) · Mac: postgresapp.com → Applications → Initialize', exp: 'установщик завершился / в Postgres.app «Running»' },
   { t: 'PATH — Windows: C:\\Program Files\\PostgreSQL\\18\\bin → Path, новый терминал · Mac: официальная команда, новый терминал' },
@@ -3654,7 +3690,6 @@ ru(P1_TROUBLE, [
 ]);
 ru(P1_PROOF, { label: 'Подтверждение: результат SELECT version(); — начиная со слова PostgreSQL', placeholder: 'вставьте сюда строку результата', wrong: 'Результат начинается со слова «PostgreSQL» и номера версии — скопируйте всю строку из терминала' });
 // --- 06: ekran 15–18 ---
-ru(LC16_FIXED, { 3: { h: sqlLine('JOIN users ON users.id = posts.user_id;') + '  <span class="cm">-- внешний ключ</span>' } });
 ru(P2_STEPS, [
   { t: 'База', exp: 'CREATE DATABASE · приглашение blog=#' }, null,
   { exp: 'CREATE TABLE · 2 таблицы' }, { t: 'Данные' },
@@ -3681,7 +3716,6 @@ ru(P3_TROUBLE, [
 ]);
 ru(P3_PROOF, { label: 'Подтверждение: число строк в результате LEFT JOIN', placeholder: 'напишите число под результатом', wrong: 'Под результатом LEFT JOIN в скобках написано число строк — sardor тоже считается' });
 // --- 07: ekran 22–23 ---
-(() => { const i = TX21.findIndex((l) => /Variantni/.test(l.h)); if (i >= 0) ru(TX21, { [i]: { h: TX21[i].h.replace(/← .*$/, "← что база ответила на COMMIT? Выберите вариант") } }); })();
 ru(P4_STEPS, [
   { t: 'Таблица' }, { t: 'Окно 1 — без COMMIT', exp: 'stock 0 · UPDATE 1 · транзакция пусть останется открытой' },
   { t: 'Окно 2', exp: 'ответа нет — ждёт' }, { t: 'Окно 1 — COMMIT', exp: 'окно 1: COMMIT · окно 2: (0 rows) и последняя строка' },
@@ -3707,7 +3741,7 @@ ru(MAP03, [
 ru(TIME03, [[null, 'вступление, два типа и форма'], [null, 'сильные стороны: JOIN, последний телефон, чат'], [null, 'указатель решения, почему PostgreSQL, AI'], [null, 'сопоставление, миф, финал, практика'], [null, 'итог']]);
 ru(DICT25, [
   ['таблица — «Похоже на таблицу Excel», в каждой строке одни и те же колонки'],
-  ['документ — «Как разные бумаги в папке», { }'],
+  ['документ — «Как разные бумаги в папке», { }', null, 's2, карточки'],
   ['связать две таблицы через id', 'JOIN … ON …, внешний ключ'],
   ['последний телефон — «SQL в один миг продаёт только одному», «контроль SQL»', 'условный UPDATE + блокировка строки; транзакция', 's6, карточки'],
   ['указатель решения — 4 вопроса: связаны ли данные, строгая ли форма, дорого ли обходится ошибка, нужно ли огромно-просто-быстро', 'критерии выбора базы'],
@@ -3736,9 +3770,9 @@ ru(SUM28, [
 ]);
 ru(HOMEWORK28, [
   { t: 'Репозиторий и идея: blog-db (или своё название) · README.md — идея одной фразой + ответы на 4 вопроса указателя решения (связаны ли, строгая ли форма, дорога ли ошибка, нужно ли огромно-просто-быстро) + выбор и причина' },
-  { t: 'schema.sql: 2 связанные таблицы — PRIMARY KEY, хотя бы один NOT NULL, один UNIQUE, REFERENCES → в \\d таблица строка Foreign-key', c: [null, 'psql -U postgres -d <baza> -f schema.sql'] },
-  { t: 'data.sql: в каждую таблицу 3+ строки, одна строка без пары (как sardor)' },
-  { t: 'queries.sql: JOIN и LEFT JOIN — в LEFT JOIN строк на одну больше, чем в JOIN' },
+  { t: 'schema.sql: 2 связанные таблицы — PRIMARY KEY, хотя бы один NOT NULL, один UNIQUE, REFERENCES → в \\d таблица строка Foreign-key', c: ['psql -U postgres -c "CREATE DATABASE <база>;"', 'psql -U postgres -d <база> -f schema.sql'] },
+  { t: 'data.sql: в каждую таблицу 3+ строки, одна строка без пары (как sardor)', c: ['psql -U postgres -d <база> -f data.sql'] },
+  { t: 'queries.sql: JOIN и LEFT JOIN — в LEFT JOIN строк на одну больше, чем в JOIN', c: ['psql -U postgres -d <база> -f queries.sql'] },
   { t: 'Сломайте нарочно: INSERT с несуществующим id → «violates foreign key constraint» → запишите строку DETAIL в README' },
   { t: 'Выложите на GitHub и вставьте ссылку на репозиторий в своё домашнее задание на платформе' },
 ]);
@@ -3770,7 +3804,7 @@ Windows: postgresql.org/download/windows → EDB installer 18 · Server + pgAdmi
 Mac: postgresapp.com → Applications → Initialize · PATH: sudo mkdir -p /etc/paths.d && echo /Applications/Postgres.app/Contents/Versions/latest/bin | sudo tee /etc/paths.d/postgresapp · без пароля
 Homebrew: role "postgres" does not exist → createuser -s postgres
 ## psql
-psql -U postgres · -d <baza> · -c "<запрос>" · -f файл.sql · \\l базы · \\c blog переход · \\dt таблицы · \\d posts структура · \\q выход
+psql -U postgres · -d <база> · -c "<запрос>" · -f файл.sql · \\l базы · \\c blog переход · \\dt таблицы · \\d posts структура · \\q выход
 SQL — с точкой с запятой; postgres-# — ждёт продолжения; =*# — транзакция открыта; =!# — ошибка в транзакции
 ## Таблицы и правила
 CREATE DATABASE blog; · CREATE TABLE users (id SERIAL PRIMARY KEY, username TEXT NOT NULL UNIQUE); · CREATE TABLE posts (id SERIAL PRIMARY KEY, user_id INT NOT NULL REFERENCES users(id), izoh TEXT NOT NULL);
@@ -4560,3 +4594,5 @@ function yakRu(passed, segs) {
   ru(S26, { ...head(27), ...((typeof RU_S !== 'undefined' && RU_S.S26) || {}) });
   ru(FINAL, RU_MDT[28].final);
 })();
+// --- kod va dastur yozuvlari (ru/kod/pg1.json) ---
+ruKod({"line": {"blog=# SELECT users.username, posts.izoh": "blog=# SELECT users.username, posts.izoh", " username |         izoh": " username |         izoh", " ali      | Birinchi post": " ali      | Birinchi post", " ali      | Bugun Nest o'rgandim": " ali      | Bugun Nest o'rgandim", " vali     | Salom hammaga": " vali     | Salom hammaga", "blog=# INSERT INTO users (username, shahar) VALUES ('sardor', 'Toshkent');": "blog=# INSERT INTO users (username, shahar) VALUES ('sardor', 'Toshkent');", "ERROR:  column \"shahar\" of relation \"users\" does not exist": "ERROR:  column \"shahar\" of relation \"users\" does not exist", "  izoh: String": "  izoh: String", "    \"izoh\": \"Birinchi post\", \"__v\": 0 } ]": "    \"izoh\": \"Birinchi post\", \"__v\": 0 } ]", "    izoh: String,": "    izoh: String,", "// 1-tajriba: bazada yo'q foydalanuvchining id'si bilan post": "// опыт 1: пост с id пользователя, которого нет в базе", "  izoh: \"Muallifi yo'q post\",": "  izoh: \"Muallifi yo'q post\",", "// 2-tajriba: Mongoose sxemasini chetlab, kolleksiyaning o'ziga": "// опыт 2: в обход схемы Mongoose, прямо в коллекцию", "  .insertOne({ muallif: 'vali', matn: 'Salom', like: 5 });": "  .insertOne({ muallif: 'vali', matn: 'Salom', like: 5 });", "… { \"author\": { \"username\": \"ali\" }, \"izoh\": \"Birinchi post\" },": "… { \"author\": { \"username\": \"ali\" }, \"izoh\": \"Birinchi post\" },", "  { \"_id\": \"6ae62798721f5b830b67472b\", \"author\": null, \"izoh\": \"Muallifi yo'q post\", \"__v\": 0 } ]": "  { \"_id\": \"6ae62798721f5b830b67472b\", \"author\": null, \"izoh\": \"Muallifi yo'q post\", \"__v\": 0 } ]", "  izoh TEXT NOT NULL": "  izoh TEXT NOT NULL", "blog(#   izoh TEXT NOT NULL": "blog(#   izoh TEXT NOT NULL", " izoh    | text    | not null |": " izoh    | text    | not null |", "blog=# INSERT INTO posts (user_id, izoh) VALUES (1, 'Birinchi post'), (1, 'Bugun Nest o''rgandim'), (2, 'Salom hammaga');": "blog=# INSERT INTO posts (user_id, izoh) VALUES (1, 'Birinchi post'), (1, 'Bugun Nest o''rgandim'), (2, 'Salom hammaga');", " id | user_id |         izoh": " id | user_id |         izoh", "  1 |       1 | Birinchi post": "  1 |       1 | Birinchi post", "  2 |       1 | Bugun Nest o'rgandim": "  2 |       1 | Bugun Nest o'rgandim", "  3 |       2 | Salom hammaga": "  3 |       2 | Salom hammaga", "blog=# INSERT INTO posts (user_id, izoh) VALUES (99, 'Muallifi yo''q post');": "blog=# INSERT INTO posts (user_id, izoh) VALUES (99, 'Muallifi yo''q post');", "SELECT users.username, posts.izoh": "SELECT users.username, posts.izoh", "blog(#   nomi TEXT NOT NULL,": "blog(#   nomi TEXT NOT NULL,", "blog=# INSERT INTO products (nomi, stock) VALUES ('Telefon', 1);": "blog=# INSERT INTO products (nomi, stock) VALUES ('Telefon', 1);", "DETAIL:  Failing row contains (1, Telefon, -1).": "DETAIL:  Failing row contains (1, Telefon, -1).", "blog(#   xaridor TEXT NOT NULL": "blog(#   xaridor TEXT NOT NULL", "blog=*# INSERT INTO orders (product_id, xaridor) VALUES (1, 'vali');": "blog=*# INSERT INTO orders (product_id, xaridor) VALUES (1, 'vali');", " id | product_id | xaridor": " id | product_id | xaridor", "blog=# INSERT INTO products (nomi, stock, extra) VALUES": "blog=# INSERT INTO products (nomi, stock, extra) VALUES", "blog-#   ('Futbolka', 12, '{\"rang\": \"qora\", \"olcham\": \"M\"}'),": "blog-#   ('Futbolka', 12, '{\"rang\": \"qora\", \"olcham\": \"M\"}'),", "blog-#   ('Quloqchin', 5, '{\"rang\": \"oq\", \"bluetooth\": true}');": "blog-#   ('Quloqchin', 5, '{\"rang\": \"oq\", \"bluetooth\": true}');", "blog=# SELECT nomi, extra FROM products;": "blog=# SELECT nomi, extra FROM products;", "   nomi    |               extra": "   nomi    |               extra", " Telefon   |": " Telefon   |", " Futbolka  | {\"rang\": \"qora\", \"olcham\": \"M\"}": " Futbolka  | {\"rang\": \"qora\", \"olcham\": \"M\"}", " Quloqchin | {\"rang\": \"oq\", \"bluetooth\": true}": " Quloqchin | {\"rang\": \"oq\", \"bluetooth\": true}", "blog=# SELECT nomi, extra->>'rang' AS rang FROM products WHERE extra->>'rang' = 'qora';": "blog=# SELECT nomi, extra->>'rang' AS rang FROM products WHERE extra->>'rang' = 'qora';", "   nomi   | rang": "   nomi   | rang", " Futbolka | qora": " Futbolka | qora", "?        ← baza COMMIT'ga nima deb javob berdi? Variantni tanlang": "?        ← что база ответила на COMMIT? Выберите вариант", "JOIN users ON users.id = posts.user_id;  -- tashqi kalit": "JOIN users ON users.id = posts.user_id;  -- внешний ключ", "Oddiy chat ilovasi yasamoqchiman. Qaysi baza yaxshi: PostgreSQL yoki MongoDB? Jadvallarini ham yozib ber.": "Хочу сделать простой чат. Какая база лучше: PostgreSQL или MongoDB? Напиши и таблицы.", "Chat ilovasi uchun baza tanla. Avval to'rt savolga bittadan jumla bilan javob ber:": "Выбери базу для чата. Сначала ответь на четыре вопроса, на каждый одним предложением:", "1) ma'lumotlar bir-biriga bog'langanmi? 2) shakli qat'iymi? 3) xato pul yoki buyurtmaga zarar qiladimi? 4) ma'lumot juda katta hajmdami va tezlik muhimmi?": "1) связаны ли данные между собой? 2) строгая ли у них форма? 3) вредит ли ошибка деньгам или заказам? 4) очень ли большой объём данных и важна ли скорость?", "Keyin tanlov va bir jumla sabab. PostgreSQL bo'lsa — users va messages uchun CREATE TABLE, MongoDB bo'lsa — Mongoose sxemasi.": "Потом выбор и причина одним предложением. Если PostgreSQL — CREATE TABLE для users и messages, если MongoDB — схема Mongoose.", "Ha, bog'langan: har bir xabar yuboruvchi va qabul qiluvchi foydalanuvchiga tegishli.": "Да, связаны: каждое сообщение принадлежит пользователю-отправителю и пользователю-получателю.", "Ha, shakl qat'iy: barcha foydalanuvchilar va barcha xabarlar bir xil maydonlarga ega.": "Да, форма строгая: у всех пользователей и у всех сообщений одни и те же поля.", "Yo'q, to'g'ridan-to'g'ri pul yoki buyurtmaga zarar yetmaydi…": "Нет, напрямую деньгам или заказам вреда нет…", "Hajm oshishi mumkin, ammo indekslar bilan PostgreSQL bunday yuklamani yaxshi ko'taradi.": "Объём может вырасти, но с индексами PostgreSQL хорошо выдерживает такую нагрузку."}, "frag": []});

@@ -34,8 +34,8 @@ function Screen17(p) {
       <div style={{ '--c': C1.ai }}><h4>{t("5-bosqich · AI tuzatadi, siz qabul qilasiz", "Этап 5 · исправляет AI, вы принимаете")}</h4><p>{t("bitta shikoyat, ikki topshiriq → to'rt tuzatish → haqiqiy bazada va brauzerda sinov", "одна жалоба, два задания → четыре исправления → проверка на настоящей базе и в браузере")}</p></div>
     </div>}
     {seg.v === 'prompt' && <div className="pg-two" style={{ marginTop: 10 }}>
-      <AiReply who={t("1-topshiriq · oddiy", "1-е задание · простое")} prompt={KOD.PROMPT1} tag={t("haqiqiy yurgizish · 04.11", "настоящий запуск · 04.11")} />
-      <AiReply who={t("2-topshiriq · socket.io tilida", "2-е задание · на языке socket.io")} prompt={P2_WS2} tag={t("haqiqiy yurgizish · 26.11", "настоящий запуск · 26.11")} hl />
+      <AiReply who={t("1-topshiriq · oddiy", "1-е задание · простое")} prompt={KOD.PROMPT1} tag={t("haqiqiy yurgizish · 04.11", "настоящий запуск · 04.11 · перевод с узбекского")} />
+      <AiReply who={t("2-topshiriq · socket.io tilida", "2-е задание · на языке socket.io")} prompt={P2_WS2} tag={t("haqiqiy yurgizish · 26.11", "настоящий запуск · 26.11 · перевод с узбекского")} hl />
     </div>}
     {seg.v === 'cards' && <Cmp17 />}
     {seg.v === 'quote' && <div className="mk-light" style={{ padding: 12 }}><table className="c1-res"><thead><tr><th />
@@ -81,11 +81,11 @@ const S20 = mkS(20, [{ v: 'cards' }, { v: 'cards', three: true }, { v: 'blok' },
 function Screen20(p) {
   return <Lesson p={p} S={S20} scene={({ seg }) => <>
     {seg.v === 'cards' && <div className="pg-two">
-      <Card c={T.blue} h={t("O'quvchi · m10-05 (19 ekran)", "Ученик · m10-05 (19 экранов)")} hl><p><b>Maydon Jamoa</b>{t(" — agent «uchala chekka holatni bajardim» · uch usul: internetni uzish · fonga olish · Backend'ning yangi versiyasi · buzish yozuvi · tuzatish ", " — агент «выполнил все три крайних случая» · три способа: отключить интернет · уход в фон · новая версия Backend · запись поломки · исправление в ")}<code>ulanish.ts</code>{t(" da", "")}</p>{seg.three && <p style={{ marginTop: 6 }}><b>{t("Uch muammo:", "Три проблемы:")}</b>{t(" son eski · jonli xabar ikki marta · «Hozir ko'ryapti» kam", " число старое · живое сообщение дважды · «Hozir ko'ryapti» меньше")}</p>}</Card>
+      <Card c={T.blue} h={t("O'quvchi · m10-05 (19 ekran)", "Ученик · m10-05 (19 экранов)")} hl><p><b>Maydon Jamoa</b>{t(" — agent «uchala chekka holatni bajardim» · uch usul: internetni uzish · fonga olish · Backend'ning yangi versiyasi · buzish yozuvi · tuzatish ", " — агент «выполнил все три крайних случая» · три способа: отключить интернет · уход в фон · новая версия Backend · запись поломки · исправление в ")}<code>ulanish.ts</code>{t(" da", "")}</p>{seg.three && <p style={{ marginTop: 6 }}><b>{t("Uch muammo:", "Три проблемы:")}</b>{t(" son eski · jonli xabar ikki marta · «Hozir ko'ryapti» kam", " число старое · живое сообщение дважды · «Сейчас смотрят» (Hozir ko'ryapti) меньше")}</p>}</Card>
       <Card c={T.accent} h={t("Siz · bugun", "Вы · сегодня")}><p>{t("OrderBotNest: da'vo · uch usul · ", "OrderBotNest: утверждение · три способа · ")}<code>connect</code>{t(" da qayta so'rash · takror tinglovchi · tiklash · AI", " : повторный запрос · повторный слушатель · восстановление · AI")}</p></Card>
     </div>}
     {seg.v === 'blok' && <table className="pg-dict"><tbody>{BLOK20.map(([a, b, c]) => <tr key={a}><td><b>{a}</b></td><td>{b}</td><td>{c}</td></tr>)}</tbody></table>}
-    {seg.v === 'teg' && <div className="pg-two"><Card c={T.ink3} h="m12-dars-05-start"><p>kod = <code>m12-dars-04-done</code>{t(" — agent «bajardim» degan holat; tinglovchi ", " — состояние, когда агент сказал «выполнил»; слушатель внутри ")}<code>connect</code>{t(" ichida", " ")}</p></Card><Card c={T.green} h="m12-dars-05-done"><p><code>BUZISH.md</code>{t(" + tuzatish ", " + исправление ")}<code>mobil/src/ulanish.ts</code>{t(" da; Backend o'zgarmagan", " ; Backend не менялся")}</p></Card></div>}
+    {seg.v === 'teg' && <div className="pg-two"><Card c={T.ink3} h="m12-dars-05-start"><p>{t('kod', 'код')} = <code>m12-dars-04-done</code>{t(" — agent «bajardim» degan holat; tinglovchi ", " — состояние, когда агент сказал «выполнил»; слушатель внутри ")}<code>connect</code>{t(" ichida", " ")}</p></Card><Card c={T.green} h="m12-dars-05-done"><p><code>BUZISH.md</code>{t(" + tuzatish ", " + исправление ")}<code>mobil/src/ulanish.ts</code>{t(" da; Backend o'zgarmagan", " ; Backend не менялся")}</p></Card></div>}
   </>} />;
 }
 
@@ -119,8 +119,8 @@ const S22 = mkS(22, [{ v: 'a1' }, { v: 'fly' }, { v: 'render' }, { v: 'a2' }]);
 function Screen22(p) {
   return <Lesson p={p} S={S22} scene={({ seg }) => <>
     {(seg.v === 'a1' || seg.v === 'render') && <div className="pg-three">{A1_22.map(([h, tx], i) => <Card key={h} c={seg.v === 'render' && i === 2 ? T.accent : T.blue} h={`${i + 1} · ${h}`} hl={seg.v === 'render' && i === 2} dim={seg.v === 'render' && i !== 2}><p>{tx}</p></Card>)}</div>}
-    {seg.v === 'fly' && <div className="pg-two"><Card c={T.blue} h={t("O'quvchi · uchish rejimi", "Ученик · режим полёта")}><p>{t("«bir daqiqagacha kuting» — erta qaytsa «buzilmadi»", "«подождите до минуты» — если вернуться рано, «buzilmadi»")}</p></Card><Card c={T.accent} h={t("Siz · Offline (6-ekran)", "Вы · Offline (экран 6)")} hl><p>{t("6 s — buzilmadi · 60 s — buzildi: ping 25 + 20 s", "6 s — не сломалось · 60 s — сломалось: ping 25 + 20 s")}</p></Card></div>}
-    {seg.v === 'a2' && <div style={{ display: 'grid', gap: 8 }}><div className="pg-three">{A2_22.map(([h, tx]) => <Card key={h} c={C1.ai} h={h}><p>{tx}</p></Card>)}</div><div className="mk-rule">{t("Agentning «tuzatdim»i ham ", "«Исправил» от агента — тоже ")}<b>{t("da'vo", "утверждение")}</b>{t(" — «buzildi» urinishlari xuddi shu usul bilan qaytariladi.", " — попытки «buzildi» повторяются тем же способом.")}</div></div>}
+    {seg.v === 'fly' && <div className="pg-two"><Card c={T.blue} h={t("O'quvchi · uchish rejimi", "Ученик · режим полёта")}><p>{t("«bir daqiqagacha kuting» — erta qaytsa «buzilmadi»", "«подождите до минуты» — если вернуться рано, «не сломалось» (buzilmadi)")}</p></Card><Card c={T.accent} h={t("Siz · Offline (6-ekran)", "Вы · Offline (экран 6)")} hl><p>{t("6 s — buzilmadi · 60 s — buzildi: ping 25 + 20 s", "6 s — не сломалось · 60 s — сломалось: ping 25 + 20 s")}</p></Card></div>}
+    {seg.v === 'a2' && <div style={{ display: 'grid', gap: 8 }}><div className="pg-three">{A2_22.map(([h, tx]) => <Card key={h} c={C1.ai} h={h}><p>{tx}</p></Card>)}</div><div className="mk-rule">{t("Agentning «tuzatdim»i ham ", "«Исправил» от агента — тоже ")}<b>{t("da'vo", "утверждение")}</b>{t(" — «buzildi» urinishlari xuddi shu usul bilan qaytariladi.", " — попытки «сломалось» (buzildi) повторяются тем же способом.")}</div></div>}
   </>} />;
 }
 

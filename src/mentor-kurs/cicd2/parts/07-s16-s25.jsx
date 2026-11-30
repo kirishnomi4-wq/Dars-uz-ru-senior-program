@@ -38,8 +38,8 @@ function Screen17(p) {
       <div style={{ '--c': C1.ai }}><h4>{t("5-bosqich · AI yozadi, siz qabul qilasiz", "Этап 5 · пишет AI, вы принимаете")}</h4><p>{t("bitta vazifa, ikki topshiriq → to'rt workflow → haqiqiy lentada sinov", "одна задача, два задания → четыре workflow → проверка в настоящем конвейере")}</p></div>
     </div>}
     {seg.v === 'prompt' && <div className="pg-two">
-      <AiReply who={t("1-topshiriq · oddiy", "1-е задание · простое")} prompt={KOD.PROMPT1} tag={t("haqiqiy yurgizish · 04.11", "настоящий запуск · 04.11")} />
-      <AiReply who={t("2-topshiriq · CI tilida", "2-е задание · на языке CI")} prompt={P2_CI2} tag={t("haqiqiy yurgizish · 26.11", "настоящий запуск · 26.11")} hl />
+      <AiReply who={t("1-topshiriq · oddiy", "1-е задание · простое")} prompt={KOD.PROMPT1} tag={t("haqiqiy yurgizish · 04.11", "настоящий запуск · 04.11 · перевод с узбекского")} />
+      <AiReply who={t("2-topshiriq · CI tilida", "2-е задание · на языке CI")} prompt={P2_CI2} tag={t("haqiqiy yurgizish · 26.11", "настоящий запуск · 26.11 · перевод с узбекского")} hl />
     </div>}
     {seg.v === 'cards' && <div className="mk-light" style={{ padding: 12 }}><table className="c1-res"><thead><tr><th />
       <th>{t("1-topshiriq · oddiy", "1-е задание · простое")}</th><th>{t("2-topshiriq · CI tilida", "2-е задание · на языке CI")}</th></tr></thead>
@@ -61,7 +61,7 @@ function Screen18(p) {
   return <Lesson p={p} S={S18} scene={({ seg }) => <>
     {seg.v === 'two' && <div className="pg-two">
       <div className="c1-mach bad"><h4>{t("CI/CD-1: AI noldan yozdi", "CI/CD-1: AI написал с нуля")}</h4><div className="r"><span>{t("tayanch", "основа")}</span><code>{t("yo'q", "нет")}</code></div><div className="r"><span>node-version</span><code>{t("22 (odatiy)", "22 (по умолчанию)")}</code></div><div className="r"><span>run</span><code>✗ npm ci</code></div></div>
-      <div className="c1-mach ok hl"><h4>{t("CI/CD-2: AI sizning faylingizni o'zgartirdi", "CI/CD-2: AI изменил ваш файл")}</h4><div className="r"><span>{t("tayanch", "основа")}</span><code>ci.yml (node 24)</code></div><div className="r"><span>{t("qo'shdi", "добавил")}</span><code>services + smoke</code></div><div className="r"><span>run</span><code>✓ NATIJA: 5/5</code></div></div>
+      <div className="c1-mach ok hl"><h4>{t("CI/CD-2: AI sizning faylingizni o'zgartirdi", "CI/CD-2: AI изменил ваш файл")}</h4><div className="r"><span>{t("tayanch", "основа")}</span><code>ci.yml (node 24)</code></div><div className="r"><span>{t("qo'shdi", "добавил")}</span><code>services + smoke</code></div><div className="r"><span>run</span><code>{t('✓ NATIJA: 5/5', '✓ ИТОГ: 5/5')}</code></div></div>
     </div>}
     {seg.v === 'env' && <div style={{ display: 'grid', gap: 8 }}><Yml k="YML_AI1" title={t("ci.yml · 1-AI — env faqat smoke qadamida", "ci.yml · 1-й AI — env только в шаге smoke")} from={AI1_ENV - 2} to={AI1_ENV} ids={{ [AI1_ENV]: 'e' }} focus={['e']} /><Yml k="YML_AI2" title={t("ci.yml · 2-AI — env job darajasida", "ci.yml · 2-й AI — env на уровне job")} from={AI2_ENV - 1} to={AI2_ENV + 1} ids={{ [AI2_ENV]: 'e' }} focus={['e']} /></div>}
     {seg.v === 'cm' && <div style={{ display: 'grid', gap: 8 }}><CodePanel file={t("ci.yml · 1-AI izohlari", "ci.yml · пояснения 1-го AI")} lines={AI1_CM.map((l) => ({ h: yamlLine(l.t.trim()), n: l.n }))} focus={[]} /><div className="n2-warn">{t("1-AI o'zi sezdi: smoke ichida yana ", "1-й AI сам заметил: внутри smoke снова ")}<code>nest build</code> — build <b>{t("ikki marta", "дважды")}</b>{t(". Siz hal qilasiz: ", ". Решаете вы: ")}<code>npm run build</code>{t(" qadami qoladimi.", " шаг остаётся?")}</div></div>}
@@ -85,11 +85,12 @@ function Screen19(p) {
 // ============================================================
 //  20 · Amaliyot 3 — smoke job, PR, merge, badge (prompt — MD 20-ekrandan aynan)
 // ============================================================
-const PROMPT20 = KOD.PROMPT2.split('. ').map((s, i, a) => ({ h: escH(s + (i < a.length - 1 ? '.' : '')) }));
+// F-1127-30: chizish paytida (ruL) — RU'da prompt ruscha, «nusxalash» ham ruschasini oladi
+const PROMPT20 = () => ruL(KOD.PROMPT2).split('. ').map((s, i, a) => ({ h: escH(s + (i < a.length - 1 ? '.' : '')) }));
 const P20 = mkPractice(20, [[], [0, 1], [2, 3], []], {
-  code: [{ step: 1, file: 'prompt.txt', lines: PROMPT20 }, { step: 2, file: F.ci, lines: kod('YML_3_SMOKE_SERVICES'), copy: false }, { step: 3, file: F.readme, lines: kod('README_BADGE') }],
+  code: [{ step: 1, file: 'prompt.txt', lines: PROMPT20() }, { step: 2, file: F.ci, lines: kod('YML_3_SMOKE_SERVICES'), copy: false }, { step: 3, file: F.readme, lines: kod('README_BADGE') }],
 });
-function ScreenP20(p) { return <Practice p={p} S={P20.S} steps={P20.steps} trouble={P20.trouble} proof={P20.proof} code={P20.code} tree={['prompt.txt', F.ci, F.readme]} />; }
+function ScreenP20(p) { return <Practice p={p} S={P20.S} steps={P20.steps} trouble={P20.trouble} proof={P20.proof} code={[{ ...P20.code[0], lines: PROMPT20() }, ...P20.code.slice(1)]} tree={['prompt.txt', F.ci, F.readme]} />; }
 
 // ============================================================
 //  21 · m4c-03 xaritasi: o'quvchi so'zlari (GithubActionsLesson.jsx — SCREEN_META 23)

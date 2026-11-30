@@ -35,7 +35,7 @@ ru(HOMEWORK25, [
   { t: 'Тесты — в texts.spec.ts: texts.orderPlaced, texts.orderLine, texts.statusChanged, texts.customerStatus; правило цены: заказ, где price и product.price разные' },
   { t: 'Четыре поломки — формат som · i.price ?? i.product.price → i.product.price · текст STATUS_UZ · одно место на ваш выбор; после каждой npm test и git checkout' },
   { t: 'Раздел README «Тесты»: поломка → имя покрасневшего теста (4 строки); если писали с AI — какое условие AI не выполнил и как вы это поймали' },
-  { t: 'Сдача — git push → ссылка на репозиторий в домашнее задание на платформе' },
+  { t: 'Сдача — git push → ссылка на репозиторий в домашнее задание на платформе', c: ['git add . && git commit -m "тесты texts"', null] },
 ]);
 RU_S.SPOKEN = [['бэкслеш u ноль ноль а ноль', ESC], ['ноль ноль а ноль', '00a0'], ['ноль ноль два ноль', '0020'], ['texts spec ts', 'texts.spec.ts'], ['keyboards spec ts', 'keyboards.spec.ts'], ['texts ts', 'texts.ts'], ['spec ts', '.spec.ts'], ['test ts', '.test.ts'],
   ['to strict equal', 'toStrictEqual'], ['to be undefined', 'toBeUndefined'], ['to be truthy', 'toBeTruthy'], ['to equal', 'toEqual'], ['to be', 'toBe'], ['to locale string', 'toLocaleString'], ['Object is', 'Object.is'], ['console log', 'console.log'], ['no tests found', 'No tests found'],
@@ -66,14 +66,14 @@ git fetch --tags · git checkout jest1-start (тестов нет) → jest1-don
 ## Где Jest ищет (package.json → jest)
 rootDir: "src" · testRegex: ".*\\\\.spec\\\\.ts$" · transform: ts-jest → файл внутри src/, рядом с проверяемым файлом, имя .spec.ts · иначе: No tests found, exiting with code 1
 ## Шаблон теста
-describe('som', () => { it("120000 ni so'mda yozadi", () => { expect(som(120000)).toBe("120${ESC}000 so'm"); }); });
+describe('som', () => { it("пишет 120000 в сумах", () => { expect(som(120000)).toBe("120${ESC}000 сум"); }); });
 ## Чтение FAIL
 ● describe › it → Expected (эталон) / Received (что вернула функция) → строка > и ^ → at … (texts.spec.ts:5:25)
 ## Выглядит одинаково, но FAIL
 toLocaleString('ru-RU') разделяет тысячи символом U+00A0 (неразрывный пробел) → в эталоне ${ESC} пишется явно, а не сам символ
 массив и объект: toBe → «serializes to the same string» → toEqual · Telegraf добавляет кнопке hide: false → выделите нужную часть
 ## Ложные тесты
-нет expect (console.log) → всегда PASS · эталон из кода: \`Jami: \${som(100000)}\` → PASS, даже если som сломана · toBeTruthy → PASS, даже если текст изменился
+нет expect (console.log) → всегда PASS · эталон из кода: \`Итого: \${som(100000)}\` → PASS, даже если som сломана · toBeTruthy → PASS, даже если текст изменился
 ## Статусы и граница
 каждый статус — один it · на каждое условие граница: первая, последняя, единственная страница · разница < и <= только на границе
 ## Приём теста от AI

@@ -96,7 +96,7 @@ function Each5() {
       <table className="z-tbl j2-5"><tbody>
         <tr><th>{t("kirish", "ввод")}</th><th>{t("test nomi", "имя теста")}</th><th className="c">{t("kutilgan", "ожидалось")}</th><th className="c">isPhone</th><th className="c">test</th></tr>
         {ROWS5.map((r, i) => r[0] === 'g' ? <tr key={i} className="grp"><td colSpan={5}>{t(r[1], r[2])}</td></tr>
-          : <tr key={i} className={r[5] ? '' : 'bad'}><td>{r[1]}</td><td>{r[2]}</td><td className="c">{r[3]}</td><td className="c">{r[5] ? r[4] : <b>{r[4]}</b>}</td><td className={'c ' + (r[5] ? 'p' : 'f')}>{r[5] ? '✓' : '✕'}</td></tr>)}
+          : <tr key={i} className={r[5] ? '' : 'bad'}><td>{r[1]}</td><td>{ruL(r[2])}</td><td className="c">{r[3]}</td><td className="c">{r[5] ? r[4] : <b>{r[4]}</b>}</td><td className={'c ' + (r[5] ? 'p' : 'f')}>{r[5] ? '✓' : '✕'}</td></tr>)}
       </tbody></table>
       <span className="z-mut">Tests: 1 failed, 6 passed, 7 total</span>
     </div>
@@ -175,8 +175,8 @@ function Flow8({ hl }) {
     <div className="fl-grid">
       <div className="fl-box" style={{ '--c': T.blue }}><small>place(user, cart)</small><b>{t("funksiya chaqirildi", "функция вызвана")}</b></div>
       <div className="fl-tests">
-        <div className="fl-row"><span className="fl-ar">→</span><div className={`fl-box${hl === 'sync' ? ' hl' : ''}`} style={{ '--c': JC.err }}><small>{t("25–26-satr · darhol, funksiyaning o'zida", "строки 25–26 · сразу, в самой функции")}</small><b>throw «Telefon raqami yo'q» · «Savat bo'sh»</b></div><div className="fl-v bad">{t("sinxron xato", "синхронная ошибка")}</div></div>
-        <div className="fl-row"><span className="fl-ar">→</span><div className={`fl-box${hl === 'async' ? ' hl' : ''}`} style={{ '--c': JC.edge }}><small>{t("27-satr: transaction(async …) → 37-satr", "строка 27: transaction(async …) → строка 37")}</small><b>throw «Kolonka: omborda faqat 1 ta qoldi»</b></div><div className="fl-v bad">{t("promise xatosi", "ошибка promise")}</div></div>
+        <div className="fl-row"><span className="fl-ar">→</span><div className={`fl-box${hl === 'sync' ? ' hl' : ''}`} style={{ '--c': JC.err }}><small>{t("25–26-satr · darhol, funksiyaning o'zida", "строки 25–26 · сразу, в самой функции")}</small><b>{t("throw «Telefon raqami yo'q» · «Savat bo'sh»", 'throw «Нет телефона» · «Корзина пуста»')}</b></div><div className="fl-v bad">{t("sinxron xato", "синхронная ошибка")}</div></div>
+        <div className="fl-row"><span className="fl-ar">→</span><div className={`fl-box${hl === 'async' ? ' hl' : ''}`} style={{ '--c': JC.edge }}><small>{t("27-satr: transaction(async …) → 37-satr", "строка 27: transaction(async …) → строка 37")}</small><b>{t('throw «Kolonka: omborda faqat 1 ta qoldi»', 'throw «Kolonka: на складе осталось только 1»')}</b></div><div className="fl-v bad">{t("promise xatosi", "ошибка promise")}</div></div>
       </div>
     </div>
   </div>;

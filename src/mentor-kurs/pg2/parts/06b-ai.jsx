@@ -6,7 +6,7 @@
 //  Matn MD generatoridan tashqarida (MD'da «## AI-1», «## AI-2» — hujjat), RU shu faylning oxirida ru() bilan.
 // ============================================================
 SPOKEN.push(['drop column kolonka', 'DROP COLUMN kolonka'], ['drop column', 'DROP COLUMN']);
-// Topshiriqlar AI'ga o'zbekcha berilgan — ruscha darsda ham aynan shu matn (tarjima qilinmaydi)
+// Topshiriqlar AI'ga o'zbekcha berilgan; ruscha darsda tarjimasi (F-1127-30: ruL, lug'at — ru/kod/pg2.json), yorliqda «перевод с узбекского»
 const AIQ_TASKS = ["1) 100 000 so'mdan arzon mahsulotlarni ko'rsat", '2) Quloqchin narxini 90 000 so\'m qil', "3) Kolonkani o'chir", "4) yangi mahsulot qo'sh: Monitor, 1 500 000 so'm, 3 dona"];
 const AIQ_A_SQL = sql(String.raw`
 SELECT * FROM mahsulotlar WHERE narxi < 100000;
@@ -58,17 +58,17 @@ function ScreenAI(p) {
     {beat === 0 && <>
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
         <div className="mk-light" style={{ padding: 14 }}>
-          <div className="mk-tag">{t('A · oddiy so\'z bilan (tuzilish aytilmagan)', 'A · простыми словами (дано на узбекском, без структуры)')}</div>
-          <div style={{ fontSize: 14, lineHeight: 1.5 }}>«Do'konim bazasida mahsulotlar bor. PostgreSQL uchun SQL yozib ber:»</div>
+          <div className="mk-tag">{t('A · oddiy so\'z bilan (tuzilish aytilmagan)', 'A · простыми словами (без структуры; перевод с узбекского)')}</div>
+          <div style={{ fontSize: 14, lineHeight: 1.5 }}>{t("«Do'konim bazasida mahsulotlar bor. PostgreSQL uchun SQL yozib ber:»", '«В базе моего магазина есть товары. Напиши SQL для PostgreSQL:»')}</div>
         </div>
         <div className="mk-light" style={{ padding: 14 }}>
-          <div className="mk-tag">{t('B · jadval tuzilishi bilan', 'B · со структурой таблицы (дано на узбекском)')}</div>
-          <div style={{ fontSize: 14, lineHeight: 1.5 }}>«PostgreSQL, shop bazasi. Jadval: <code>products (id SERIAL PRIMARY KEY, name TEXT, price INTEGER, stock INTEGER)</code>… Har UPDATE va DELETE'da WHERE bo'lsin; avval SELECT bilan tekshirib olinadigan qilib yoz.»</div>
+          <div className="mk-tag">{t('B · jadval tuzilishi bilan', 'B · со структурой таблицы (перевод с узбекского)')}</div>
+          <div style={{ fontSize: 14, lineHeight: 1.5 }}>{t(<>«PostgreSQL, shop bazasi. Jadval: <code>products (id SERIAL PRIMARY KEY, name TEXT, price INTEGER, stock INTEGER)</code>… Har UPDATE va DELETE'da WHERE bo'lsin; avval SELECT bilan tekshirib olinadigan qilib yoz.»</>, <>«PostgreSQL, база shop. Таблица: <code>products (id SERIAL PRIMARY KEY, name TEXT, price INTEGER, stock INTEGER)</code>… В каждом UPDATE и DELETE пусть будет WHERE; пиши так, чтобы сначала можно было проверить через SELECT.»</>)}</div>
         </div>
       </div>
       <div className="mk-light" style={{ padding: 14 }}>
         <div className="mk-tag">{t("Ikkalasiga bir xil to'rt amal · baza — 1-bosqichdagi shop · products (Kolonka — mahsulot)", 'Обоим одни и те же четыре действия · база — shop · products из этапа 1 (Kolonka — товар)')}</div>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 16px', fontSize: 14 }}>{AIQ_TASKS.map((x) => <div key={x}>{x}</div>)}</div>
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '4px 16px', fontSize: 14 }}>{AIQ_TASKS.map((x) => <div key={x}>{ruL(x)}</div>)}</div>
       </div>
     </>}
     {beat === 1 && <>
@@ -77,14 +77,14 @@ function ScreenAI(p) {
     </>}
     {beat === 2 && <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
       <div style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
-        <div className="mk-tag" style={{ margin: 0 }}>{t('A · 3-amal (aynan)', 'A · действие 3 (дословно)')}</div>
+        <div className="mk-tag" style={{ margin: 0 }}>{t('A · 3-amal (aynan)', 'A · действие 3 (перевод с узбекского)')}</div>
         <CodePanel file="sql" numbers={false} lines={sql("ALTER TABLE mahsulotlar DROP COLUMN kolonka;")} />
-        <div style={{ fontSize: 13.5, color: T.ink2 }}>«Qaysi ustun o'chirilishi aniq emas. Agar ustun nomi <code>kolonka</code> bo'lsa…»</div>
+        <div style={{ fontSize: 13.5, color: T.ink2 }}>{t(<>«Qaysi ustun o'chirilishi aniq emas. Agar ustun nomi <code>kolonka</code> bo'lsa…»</>, <>«Неясно, какую колонку удалить. Если имя колонки <code>kolonka</code>…»</>)}</div>
       </div>
       <div style={{ display: 'grid', gap: 8, alignContent: 'start' }}>
-        <div className="mk-tag" style={{ margin: 0 }}>{t('B · 3-amal (aynan)', 'B · действие 3 (дословно)')}</div>
+        <div className="mk-tag" style={{ margin: 0 }}>{t('B · 3-amal (aynan)', 'B · действие 3 (перевод с узбекского)')}</div>
         <CodePanel file="sql" numbers={false} lines={AIQ_B_3} />
-        <div style={{ fontSize: 13.5, color: T.ink2 }}>«Qaysi kolonka ekani aniq emas. Jadvalda faqat id, name, price, stock bor…»</div>
+        <div style={{ fontSize: 13.5, color: T.ink2 }}>{t("«Qaysi kolonka ekani aniq emas. Jadvalda faqat id, name, price, stock bor…»", '«Неясно, какая это колонка. В таблице есть только id, name, price, stock…»')}</div>
       </div>
       <div className="mk-light" style={{ gridColumn: '1 / -1', padding: 12, fontSize: 14, lineHeight: 1.5 }}>{t(<><b>Topshiriq:</b> Kolonka — mahsulot, qatorni o'chirish → <code>DELETE … WHERE</code>. <b style={{ color: T.accent }}>AI:</b> <code>ALTER TABLE … DROP COLUMN</code> — jadval tuzilishini o'zgartiradi. Ustun bo'lsa — hamma qatordagi qiymat o'chadi, so'roqsiz (sinab ko'rildi: <code>DROP COLUMN stock</code> → <code>ALTER TABLE</code>).</>, <><b>Задание:</b> Kolonka — товар, удалить строку → <code>DELETE … WHERE</code>. <b style={{ color: T.accent }}>ИИ:</b> <code>ALTER TABLE … DROP COLUMN</code> — меняет структуру таблицы. Если колонка есть — значение пропадёт во всех строках, без вопроса (проверено: <code>DROP COLUMN stock</code> → <code>ALTER TABLE</code>).</>)}</div>
     </div>}

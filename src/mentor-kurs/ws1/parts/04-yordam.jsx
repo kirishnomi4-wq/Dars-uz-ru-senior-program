@@ -69,7 +69,9 @@ EN_PHRASES.unshift(/io server disconnect/gi, /transport close/gi, /xhr poll erro
 
 const escH = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const TS_KW = /^(import|from|export|class|implements|private|readonly|public|async|await|function|return|const|let|new|if|throw|for|of|true|false|null|undefined|typeof|as|number|string|in|unknown|type|require)$/;
-function tsLine(src) {
+// F-1127-30: highlighter o'zbekcha HTML qaytaradi va ruschasini RU_HTML ga yozadi (html() render paytida almashtiradi)
+function tsLine(src) { return ruHl(tsH, src, tsH(src)); }
+function tsH(src) {
   const re = /(\/\/.*$|\/\*.*?\*\/|<!--.*?-->)|(`(?:[^`\\]|\\.)*`?|'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*")|(@\w+)|(<\/?[a-zA-Z][\w-]*)|([A-Za-z_$][\w$]*)|(\d+(?:\.\d+)?)/g;
   let out = '', last = 0, m;
   while ((m = re.exec(src))) {
@@ -85,17 +87,20 @@ function tsLine(src) {
   }
   return out + escH(src.slice(last));
 }
-const mdLine = (src) => /^#/.test(src) ? `<span class="k">${escH(src)}</span>` : /^\|/.test(src) ? escH(src) : `<span class="cm">${escH(src)}</span>`;
+const mdH = (src) => /^#/.test(src) ? `<span class="k">${escH(src)}</span>` : /^\|/.test(src) ? escH(src) : `<span class="cm">${escH(src)}</span>`;
+const mdLine = (src) => ruHl(mdH, src, mdH(src));
 // Terminal: server logi va npm run live — ulangan yashil, uzilish/xato qizil, ulanmoqda sariq, hodisa ko'k
-function liveLine(l) {
-  const m = /^(\$ )(.*)$/.exec(l);
+function liveLine(l) { return ruHl((r) => liveH(l, r), l, liveH(l, l)); }
+// rang asl (o'zbekcha) satrdan aniqlanadi, ko'rsatiladigan matn — L
+function liveH(l, L) {
+  const m = /^(\$ )(.*)$/.exec(L);
   if (m) return `<span class="p">$ </span><span class="m">${escH(m[2])}</span>`;
-  if (/order-changed|xabar (snapshot|created|updated|order\/)/.test(l)) return `<span class="ev">${escH(l)}</span>`;
-  if (/connect · ulangan|transport: websocket|\[Live\] panel ulandi|NATIJA: \d+\/\d+ ✓|^\s*✓|O'ZGARDI|Tests:\s+\d+ passed|PASS |\bopen$/.test(l)) return `<span class="ok">${escH(l)}</span>`;
-  if (/io server disconnect|close \d{4}|Cannot GET|"statusCode":404|^401$|O'ZGARMADI|SERVER XATO|✕|✗/.test(l)) return `<span class="er">${escH(l)}</span>`;
-  if (/ulanmoqda|xhr poll error|transport close|ping timeout|transport: polling|— server/.test(l)) return `<span class="wn">${escH(l)}</span>`;
-  if (/^\s*#|^LOG \[|^\d\d:\d\d:\d\d — |bot →|bot \(/.test(l)) return `<span class="cm">${escH(l)}</span>`;
-  return escH(l);
+  if (/order-changed|xabar (snapshot|created|updated|order\/)/.test(l)) return `<span class="ev">${escH(L)}</span>`;
+  if (/connect · ulangan|transport: websocket|\[Live\] panel ulandi|NATIJA: \d+\/\d+ ✓|^\s*✓|O'ZGARDI|Tests:\s+\d+ passed|PASS |\bopen$/.test(l)) return `<span class="ok">${escH(L)}</span>`;
+  if (/io server disconnect|close \d{4}|Cannot GET|"statusCode":404|^401$|O'ZGARMADI|SERVER XATO|✕|✗/.test(l)) return `<span class="er">${escH(L)}</span>`;
+  if (/ulanmoqda|xhr poll error|transport close|ping timeout|transport: polling|— server/.test(l)) return `<span class="wn">${escH(L)}</span>`;
+  if (/^\s*#|^LOG \[|^\d\d:\d\d:\d\d — |bot →|bot \(/.test(l)) return `<span class="cm">${escH(L)}</span>`;
+  return escH(L);
 }
 const outLines = (k) => KOD.OUT[k].split('\n').filter((l) => l.trim() !== '');
 const outRange = (k, reA, reB, keep = () => true) => { const L = outLines(k); let a = reA ? L.findIndex((l) => reA.test(l)) : 0; if (a < 0) a = 0; let b = reB ? L.findIndex((l, i) => i > a && reB.test(l)) : L.length; if (b < 0) b = L.length; return L.slice(a, b).filter(keep).map((l) => ({ h: liveLine(l) })); };
@@ -111,6 +116,8 @@ const kod = (k, ids = {}, from, to, edit = {}) => { const hl = hlOf(KOD[k].file)
   if (edit[l.n] === false) return [{ ...base, gone: true }];
   return [{ ...base, gone: true }, { h: hl(edit[l.n]), n: l.n, neu: true, ...(ids[l.n] ? { id: ids[l.n] } : {}) }];
 }); };
+// F-1127-30: amaliyotdagi nusxalanadigan kod — RU da ko'rsatish va nusxa (plain) ruscha satrlardan (h — render paytida, getter)
+const ruLines = (L) => L.map((l) => ({ ...l, h: hRu(l.h) }));
 const rngIds = (a, b, id) => Object.fromEntries(Array.from({ length: b - a + 1 }, (_, i) => [a + i, id]));
 const Code = ({ k, ids, from, to, edit, focus, beat, files, active, fresh, style, title }) => <Ide files={compact(files || FILES(), active || KOD[k].file)} active={active || KOD[k].file} fresh={fresh} style={style}>
   <CodePanel file={title || baseName(KOD[k].file)} lines={kod(k, ids, from, to, edit)} focus={focus} beat={beat} />
@@ -119,7 +126,7 @@ const Code = ({ k, ids, from, to, edit, focus, beat, files, active, fresh, style
 function AiReply({ who, prompt, said, hl, tag = t('namuna — sizning AI\'ingiz boshqacha yozadi', "образец — ваш AI напишет иначе") }) {
   return <div className={`ai-card${hl ? ' hl' : ''}`}>
     <div className="bar"><span className="lg">AI</span><span className="tt">{who}</span><span className="tg">{tag}</span></div>
-    {prompt && <pre className="pr">{prompt}</pre>}
+    {prompt && <pre className="pr">{ruL(prompt)}</pre>}
     {said && <div className="sd">{said}</div>}
   </div>;
 }
@@ -142,16 +149,17 @@ function MC(p, n, more) {
 
 // Brauzerdagi panel — HAQIQIY bosqichlardan (KOD.PANEL: headless Chrome, 10-panel.txt). Maket: ko'rinish chizilgan, har qator va belgi haqiqiy.
 const PCOLS = ['#', 'Mijoz', 'Telefon', 'Mahsulotlar', 'Jami', 'Holat', 'Vaqt'];
+const PCOLS_RU = ['#', 'Клиент', 'Телефон', 'Товары', 'Сумма', 'Статус', 'Время'];
 const pstage = (k) => KOD.PANEL.find((x) => x.k === k);
 function PanelView({ k, note, small }) {
   const st = pstage(k); if (!st) return null;
   const cls = st.belgi === 'Ulangan' ? 'ulangan' : st.belgi === 'Ulanmagan' ? 'ulanmagan' : 'ulanmoqda';
   return <div className={`c1-br${small ? ' sm' : ''}`}>
     <div className="bar"><span className="dots"><i /><i /><i /></span><span className="url">localhost:3000/admin</span><span className="src">{t("haqiqiy brauzer · ", "настоящий браузер · ")}{st.t}</span></div>
-    <div className="hd"><b>Buyurtmalar — jonli panel</b><span className={`belgi ${cls}`}>{st.belgi}</span></div>
+    <div className="hd"><b>{t('Buyurtmalar — jonli panel', 'Заказы — живая панель')}</b><span className={`belgi ${cls}`}>{ruL(st.belgi)}</span></div>
     {note && <div className="note">{note}</div>}
-    <table><thead><tr>{PCOLS.map((c) => <th key={c}>{c}</th>)}</tr></thead>
-      <tbody>{st.rows.map((r, i) => r.msg ? <tr key={i}><td colSpan={7}>{r.msg}</td></tr> : <tr key={i} className={r.yangi ? 'yangi' : ''}>{r.cells.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody></table>
+    <table><thead><tr>{PCOLS.map((c, j) => <th key={c}>{t(c, PCOLS_RU[j])}</th>)}</tr></thead>
+      <tbody>{st.rows.map((r, i) => r.msg ? <tr key={i}><td colSpan={7}>{ruL(r.msg)}</td></tr> : <tr key={i} className={r.yangi ? 'yangi' : ''}>{r.cells.map((c, j) => <td key={j}>{ruL(c)}</td>)}</tr>)}</tbody></table>
   </div>;
 }
 // Oqim: bot → tranzaksiya → hodisa → panel → GET → baza

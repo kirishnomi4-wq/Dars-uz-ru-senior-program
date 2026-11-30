@@ -107,7 +107,7 @@ function Time15() {
   return <div className="z">
     <div className="z-card">
       <p className="z-h">{t("npm run live · server muzlatildi (kill -STOP) — haqiqiy vaqtlar", "npm run live · сервер заморожен (kill -STOP) — настоящее время")}</p>
-      <svg className="z-svg" viewBox="0 0 780 250" role="img" aria-label="muzlash vaqt o'qi">
+      <svg className="z-svg" viewBox="0 0 780 250" role="img" aria-label={t("muzlash vaqt o'qi", 'ось времени заморозки')}>
         <rect x="152" y="26" width="444" height="196" fill="#FEF3C7" opacity=".55" />
         <text x="374" y="20" textAnchor="middle" fontSize="13" fontWeight="700" fill="#92400E">{gap} s{t(" — klient hech narsa bilmaydi", " — клиент ничего не знает")}</text>
         <line x1="90" y1="222" x2="760" y2="222" stroke="#9CA3AF" />
@@ -142,7 +142,7 @@ function Time15() {
 }
 const S15 = mkS(15, [{ v: 'frz' }, { v: 'wait' }, { v: 'ping' }, { v: 'sum' }]);
 function Screen15(p) {
-  const line = <div className="c1-flow"><div style={{ '--c': C1.live }}><b>{FRZ}</b><small>{t("muzlatildi (kill -STOP)", "заморожен (kill -STOP)")}</small></div><span className="ar">→</span><div style={{ '--c': T.ink3 }}><b>+{secs(FRZ, PTO)} s</b><small>{t("javob yo'q — belgi «Ulangan»", "ответа нет — знак «Ulangan»")}</small></div><span className="ar">→</span><div style={{ '--c': T.accent }}><b>{PTO}</b><small>ping timeout</small></div><span className="ar">→</span><div style={{ '--c': T.green }}><b>{CONT}</b><small>{t("davom — darhol ulandi", "продолжение — сразу подключился")}</small></div></div>;
+  const line = <div className="c1-flow"><div style={{ '--c': C1.live }}><b>{FRZ}</b><small>{t("muzlatildi (kill -STOP)", "заморожен (kill -STOP)")}</small></div><span className="ar">→</span><div style={{ '--c': T.ink3 }}><b>+{secs(FRZ, PTO)} s</b><small>{t("javob yo'q — belgi «Ulangan»", "ответа нет — знак «Подключено»")}</small></div><span className="ar">→</span><div style={{ '--c': T.accent }}><b>{PTO}</b><small>ping timeout</small></div><span className="ar">→</span><div style={{ '--c': T.green }}><b>{CONT}</b><small>{t("davom — darhol ulandi", "продолжение — сразу подключился")}</small></div></div>;
   return <Lesson p={p} S={S15} scene={({ seg }) => <>
     {seg.v === 'frz' && <Term title="npm run live" lines={T15.slice(0, 3)} />}
     {seg.v === 'wait' && <div style={{ display: 'grid', gap: 10 }}><Term title="npm run live" lines={T15.slice(0, 3)} />{line}</div>}
