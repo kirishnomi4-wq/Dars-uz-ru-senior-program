@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Sayt</title>
+<!--
+  Sinov darsi 3 «AI bilan 20 daqiqada saytim» — KO'RISH SAHIFASI (QR / link shu yerga ochiladi; F-1130-01).
+  Ma'lumot # dan keyin (base64url JSON: { m, n, g, r, t, p }) — serverga bormaydi. Qolip va rasmlar — ../saytQolip.js (dars bilan bitta manba).
+  Har maydon tekshiriladi va matn sifatida qo'yiladi (dataTozala + HTML-escape): link orqali skript kiritib bo'lmaydi.
+  Saytda: /sayt.html (SAYT_MANZIL + '/sayt.html#…').
+-->
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { background: #FFFFFF; min-height: 100vh; }
+  .cc-xato { box-sizing: border-box; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 32px 24px; text-align: center; font-family: Arial, sans-serif; color: #1D2433; background: #F6F4EF; }
+  .cc-xato-b { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: #FFE7DF; }
+  .cc-xato h1 { margin: 0; font-size: 22px; line-height: 1.3; }
+  .cc-xato p { margin: 0; max-width: 320px; font-size: 15px; line-height: 1.5; color: #5B6576; }
+</style>
+</head>
+<body>
+<noscript><div class="cc-xato"><h1>Saytni ochish uchun brauzerda JavaScript yoqilgan bo'lishi kerak.</h1></div></noscript>
+<script type="module">
+  import { linkOqi, dataTozala, dataKodi, rasmlarniQoy } from '../saytQolip.js';
+  const xato = () => {
+    document.title = 'Link buzilgan';
+    document.body.innerHTML = '<div class="cc-xato"><div class="cc-xato-b"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3.17-3.17a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3.17 3.17a4 4 0 0 0 5.66 5.66l1-1" fill="none" stroke="#FF4F28" stroke-width="2.2" stroke-linecap="round"/><path d="M4 4l16 16" stroke="#FF4F28" stroke-width="2.2" stroke-linecap="round"/></svg></div>'
+      + '<h1>Link buzilgan yoki to\'liq ko\'chirilmagan.</h1><p>Saytni yasagan o\'quvchidan linkni qaytadan so\'rang yoki QR kodni qayta skanerlang.</p><p lang="ru">Ссылка повреждена или скопирована не полностью. Попросите ссылку заново или снова отсканируйте QR-код.</p></div>';
+  };
+  const ochish = () => {
+    const d = dataTozala(linkOqi(location.hash));
+    if (!d) { xato(); return; }
+    const ru = d.l === 'ru';
+    document.documentElement.lang = ru ? 'ru' : 'uz';
+    const kod = dataKodi(d);
+    // Sayt — qolip (matn qochirilgan); pastda kichik izoh (bosilmaydi, sayt ustiga tushmaydi)
+    document.body.innerHTML = rasmlarniQoy(kod) + '<p style="font: 12px Arial, sans-serif; color: #8A93A3; text-align: center; margin: 4px 0 22px;">' + (ru ? 'Этот сайт сделан на пробном уроке CoddyCamp.' : 'Bu sayt CoddyCamp sinov darsida yasalgan.') + '</p>';
+    document.title = d.n;
+  };
+  ochish();
+  // Sayt ichidagi «#more» tugmasi — link (#ma'lumot) o'chmasin: o'tish va belgilash shu yerda (:target o'rnida)
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a) return;
+    e.preventDefault();
+    const t = document.querySelector(a.getAttribute('href'));
+    if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); t.style.outline = '3px solid var(--main)'; }
+  });
+  window.addEventListener('hashchange', ochish);
+</script>
+</body>
+</html>

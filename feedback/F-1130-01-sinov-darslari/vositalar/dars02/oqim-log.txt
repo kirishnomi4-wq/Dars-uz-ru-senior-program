@@ -1,0 +1,40 @@
+OK   s0 birinchi natija o'yin xabaridan: «Birinchi natijangiz: 30 ochko. Musobaqad»
+OK   s0 coin = 1 (s0-oyin)
+OK   s0 kod oynasi: 7 sozlama qatori sariq
+OK   s0m birinchi natija o'yin xabaridan: «Birinchi natijangiz: 30 ochko. Musobaqad»
+OK   s0m coin = 1 (s0-oyin)
+OK   s0m kod oynasi: 7 sozlama qatori sariq
+OK   s2 xato qator sababi
+OK   s2 26: 114 → 470 piksel
+OK   s2 18: 114 → 223 piksel
+OK   s2 xulosa chiqdi
+OK   s2 coin = 1 (s2-sakrash)
+OK   s2 o'yin sozlamasi sakrash = 18
+OK   s2m xato qator sababi
+OK   s2m 26: 114 → 470 piksel
+OK   s2m 18: 114 → 223 piksel
+OK   s2m xulosa chiqdi
+OK   s2m coin = 1 (s2-sakrash)
+OK   s2m o'yin sozlamasi sakrash = 18
+OK   s3 nom: qo'shtirnoq olib tashlandi
+OK   s3 o'yin sozlamalari saqlandi
+OK   s3 coin = 5 (s2-sakrash + 4 karta): 5
+OK   s3 xulosa (5/5)
+OK   s3 kod oynasida 315-qator yangi rang bilan
+OK   s4 ikkinchi urinishda coin yo'q
+OK   s4 birinchi urinishda to'g'ri — coin 1
+OK   s5 javobdan keyin keyingi tajriba yorlig'i yonadi
+OK   s5 coin = 4: 4
+OK   s5 xulosa (4/4)
+OK   s6 ikki urinish yozildi: {"rejim":"tugadi","urinishlar":[30,30]}
+OK   s6 coin = 1 (s6-rekord)
+OK   s9 xulosa haqiqiy son bilan
+OK   s9m xulosa haqiqiy son bilan
+OK   s13 coin = 1 (s13-telefon)
+OK   s13m coin = 1 (s13-telefon)
+OK   s13 link formati: https://coddycamp-sinov.vercel.app/oyin.html#eyJ2IjoxLCJsIjo… (141 belgi)
+OK   korish tel: sarlavha = o'yin nomi
+OK   korish yotiq: sarlavha = o'yin nomi
+OK   korish: buzuq link — xabar ko'rinadi
+
+38/38 tekshiruv · sahifa xatolari: 0

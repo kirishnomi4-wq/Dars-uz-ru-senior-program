@@ -1,0 +1,26 @@
+{
+  "nn": "03",
+  "nom": "AI bilan 20 daqiqada saytim",
+  "fayl": "feedback/F-1130-01-sinov-darslari/03-Saytim-v3.md",
+  "ekranlar": 14,
+  "lint_toza": true,
+  "xulosa": "14 ekran ASOS 4-jadval tartibida, jami 90 daqiqa; har ekranda Maket, «Harakat → Vizual o'zgarish» va Coin qatori bor. Ip: g'oya (qalam eskizi) → noaniq/aniq prompt (16 holatli namuna javob) → o'z prompti (ustoz proyektorda haqiqiy Gemini'ga beradi, bola natijani 4 savol bilan tekshiradi) → 39 qatorli sayt qolipida 4 joy (sarlavha, rang, tugma, rasm) va jonli telefon → QR/link. 5 mavzu, 30 ta chizilgan SVG rasm, 6 rang; qolip, qator raqamlari, tekshiruvlar, 16 namuna holati va link uzunligi (220 / eng ko'pi 547) node bilan sinaldi (75/75, 16/16). lint:til — 0 error, 3 warn (havolaYasa/havolaOqi kod nomlari). Viktorina 3/3/3/3, faktlar faqat ASOS 7.",
+  "savollar": [
+    "D3-1 · 6-ekran kod oynasi: A (tavsiya) — dars ichidagi kichik kod oynasi (HtmlCompiler'dan faqat highlight), kod + topshiriqlar + telefon bir ekranda; B — HtmlCompiler to'liq oynasi, telefon oyna yopilgach yangilanadi.",
+    "D3-2 · 12-ekran: 3 sayt proyektorga qanday chiqadi? A (tavsiya) — o'quvchi o'z kompyuterida «⛶ Katta ekranda» ochadi (ekran ulash bo'lsa — proyektorga); B — ustoz QR'ni telefonida skanerlab, telefonni proyektorga chiqaradi; C — ustoz tanlovlarni proyektor kompyuterida qayta kiritadi.",
+    "D3-3 · 6-ekran qolipi: A (tavsiya) — mavzu va «kim uchun» gapi g'oyadan, sarlavha/rang/tugma/rasm qolip qiymatida (bola nom va rangni o'zi yozadi); B — hammasi g'oyadan to'ladi, «sarlavha» topshirig'i gapga almashadi."
+  ],
+  "coin_vazifalar": ["s2-goya", "s3-prompt", "s4-savol", "s5-tekshir", "s6-sarlavha", "s6-rang", "s6-tugma", "s6-rasm", "s7-savol", "s8-telefon", "s10-vodiy", "s11-bekat", "s12-viktorina"],
+  "shubhalar": [
+    "10-ekran «Kremniy vodiysi»: ASOS 7 bo'yicha Facebook Garvard yotoqxonasida boshlangan — bu AQSH sharqiy qirg'og'i. Shuning uchun xarita butun AQSH sxemasi: vodiyda Apple va Google, shimoli-sharqda «Garvard». Faqat g'arbiy qirg'oq xaritasi bo'lsa, Facebook pini noto'g'ri joyga tushadi.",
+    "5-ekran: ustoz 2 o'quvchining promptini o'z ekranida qayta yig'adi (tanlovlarni rangli so'zlarda belgilab). Sinfda Gemini javobi kelmasa, «Proyektorda sayt yo'q» yo'li bor, lekin s5-tekshir coin'i berilmaydi.",
+    "Coin: s4/s7 faqat birinchi urinishdagi to'g'ri javobga, s8 — o'z-o'zini belgilash («Telefonimda ochildi» yoki «Linkni nusxalash»): dars telefonda ochilganini bila olmaydi.",
+    "0-ekran «u» deb belgilangan, lekin bola telefondagi saytni bosadi va javobni taxmin qiladi (ASOS 2.3). Taxmin proyektordagi haqiqiy Gemini javobidan oldin beriladi."
+  ],
+  "asosga_taklif": [
+    "Uchala darsda va SinovAsos matnlarida «havola» o'rniga «link» (MATN_KORPUS §LINK-MENU; til-lint havola-link). Kod nomlari (havolaYasa/havolaOqi) qolaveradi.",
+    "4-bo'lim 3-dars 6-ekrani: «qolipda mavzu va «kim uchun» gapi tanlovdan; nom va rangni bola kodga o'zi yozadi» — D3-3 javobiga qarab aniqlashtirish.",
+    "7-bo'lim yoki 4-bo'lim 10-ekrani: «xarita — butun AQSH sxemasi (Facebook — Garvard, sharqiy qirg'oq)» deb yozilsin. Yoki Facebook'ning Kaliforniyaga ko'chgani manbasi bilan qo'shilsin.",
+    "6-bo'lim KursYoli: tashqaridan bekatni yondiradigan prop (masalan, belgi='sayt') — 3-dars 11-ekrani shuni ishlatadi."
+  ]
+}

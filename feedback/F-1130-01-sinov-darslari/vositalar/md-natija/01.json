@@ -1,0 +1,45 @@
+{
+  "nn": "01",
+  "nom": "AI'ni o'zim o'rgataman",
+  "fayl": "feedback/F-1130-01-sinov-darslari/01-AiOrgat-v3.md",
+  "ekranlar": 15,
+  "lint_toza": true,
+  "xulosa": "15 ekran ASOS 4-bo'lim tartibida, har ekranda Maket va «Harakat → Vizual o'zgarish», kamera va chizish rejimlari uchun alohida matn (ruxsat yo'q, kamera yo'q/band, AI yuklanmadi holatlari bilan). 2-ekran: 8 ta o'rgatuvchi + 3 ta sinov Telegram xabari, so'z sanagich natijalari node'da tekshirildi (to'g'ri saralashda 80/80/80; bitta xabar o'tkazilsa 8 tadan 6 tasida AI adashadi, juftda 26/28). 3–7-ekranlarda har foiz bolaning o'z misollaridan hisoblanadi (MobileNet + o'z KNN'i, foiz = eng o'xshash 10 ta suratdan nechtasi). Viktorina 12 savol, to'g'ri javob o'rni ABCD×3, ikki ballik test (✔ B va C) va 2 ta takrorlash oynasi. Coin — 14 vazifa, yakun — SinovYakun 3 qatori bolaning haqiqiy sonlari bilan.",
+  "savollar": [
+    "S01-1: model ajratadigan narsalar nomi — A (tavsiya) «tur» («turli» o'rniga «har xil») · B «class»",
+    "S01-2: 2-ekran algoritmi — A (tavsiya) so'z sanagich (har so'z ko'proq uchragan savatga ovoz beradi; bitta gap bilan aynan tushuntiriladi, 6/8 o'tkazish AI'ni adashtiradi) · B naive Bayes (ASOS'dagi; shu xabarlarda 2/8, 51–58%)",
+    "S01-3: «Mening AI'im» kartasida kamera suratlari — A (tavsiya) yo'q, chizilgan belgilar va sonlar (kadrga yuz tushishi mumkin) · B har turdan bitta kichik surat"
+  ],
+  "coin_vazifalar": [
+    "s0-kirish",
+    "s2-saralash",
+    "s2-adashtir",
+    "s3-misollar",
+    "s4-tanidi",
+    "s5-savol",
+    "s6-aldash",
+    "s6-yangi-tur",
+    "s7-oyin",
+    "s8-savol",
+    "s10-ilovalar",
+    "s10-maosh",
+    "s12-viktorina",
+    "s13-karta"
+  ],
+  "shubhalar": [
+    "MobileNet vaznlari paketda tfhub.dev'dan (Kaggle'ga yo'naltiradi) yuklanadi — maktab tarmog'ida yopiq bo'lishi mumkin; vaznlarni QA saytiga qo'yib modelUrl bilan yuklash kod bosqichida sinalishi kerak (aks holda hamma chizish rejimiga tushadi).",
+    "Chizish rejimi: o'z KNN'i (24×24 bounding-box belgilari, har shaklga 6 ta chizma) tanish sifati hali sinalmagan; 4-tur ASOS'dagi «Hech narsa» o'rniga «Boshqa» (bo'sh chizma ma'nosiz) — kod bosqichida o'lchanadi.",
+    "6-ekran 2- va 3-kartalari (boshqa qo'l, uzoqlashish) natijasi bolaning haqiqiy tajribasiga bog'liq — ikkala shoxi yozilgan; 1- va 4-kartalar har doim «adashdi». 2-ekranda 8 tadan 2 xabar (6, 7) AI'ni adashtirmaydi — sabab qatori boshqasini tanlashga yo'naltiradi.",
+    "7-ekranga SinfDoskasi (kalit 'oyin') qo'shdim — ASOS jadvalida yo'q, lekin 2-bo'lim 9-band («bitta musobaqa + viktorina») va 0a (`kalit` prop) shunga ishora qiladi.",
+    "`s10-maosh` coin'i MaoshTaxmin «Tekshirish» hodisasini bersagina ishlaydi; bermasa vazifalar 13 ta."
+  ],
+  "asosga_taklif": [
+    "4-bo'lim 10-ekran nomi «AI qayerda yashaydi?» — MATN_KORPUS §JIDDIY (jonlantirish «yashaydi» taqiq); MD'da «Telefoningizda AI qayerda ishlaydi?».",
+    "4-bo'lim 2-ekran: «naive Bayes» o'rniga so'z sanagich (S01-2 javobiga qarab).",
+    "4-bo'lim 3, 6, 13-ekran va Texnika: «sinf» o'rniga «tur» (sinf — sinfxona, «Sinf doskasi»).",
+    "1-dars jadvaliga: 7-ekran o'yini — musobaqa, natija `SinfDoskasi` (kalit 'oyin').",
+    "3-bo'lim texnik qoidalariga: MobileNet vaznlari QA saytida (self-host), CDN'dan faqat tfjs@4.22.0 va mobilenet@2.1.1.",
+    "13-ekran: PNG kompyuterda qoladi — telefonga olib ketish uchun `korish/ai.html` + QR (karta sonlari linkda, rasm yo'q) qo'shish mumkin; hozir MD'da «kartani telefoningiz bilan suratga oling».",
+    "6-bo'lim: MaoshTaxmin va boshqa bosiladigan komponentlar tugash hodisasini (`onTugadi`) bersa, darslar coin vazifasini sanay oladi."
+  ]
+}

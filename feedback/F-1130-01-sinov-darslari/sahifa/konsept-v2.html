@@ -1,0 +1,382 @@
+<title>Sinov darslari reja</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: konsept-tasdiq sahifasi, CoddyCamp rahbari uchun
+   IDEA CoddyCamp slaydlari palitrasi; har dars — o'z ekrani maketi + 90 daqiqalik tasma
+   PICTURE uchta 90 daqiqalik tasma (to'q sariq = bola o'zi qiladi) va har darsning asosiy ekrani maketi
+   COLOUR shaftoli #fcc6aa, to'q sariq #f2552c, to'q ko'k #17233a, oq
+   TYPE Poppins 700 + Inter
+   LAYOUT tepada xulosa va tasmalar; har dars: maket chapda, ekranlar jadvali o'ngda; telefonda ustma-ust */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121a2b);--ink:light-dark(#17233a,#eef1f6);--muted:light-dark(#5b6678,#a9b2c3);--peach:light-dark(#fcc6aa,#3a2a2a);--org:#f2552c;--orgsoft:light-dark(#ffe3d6,#4a2a20);--grey:light-dark(#d4d9e1,#3a4459);--card:light-dark(#fff7f2,#1a2438);--line:light-dark(#ecdcd2,#2c3850)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Poppins,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+h2{font-size:clamp(26px,3.2vw,34px);font-weight:700}
+h3{font-size:19px;font-weight:700}
+p{margin:0 0 10px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--peach);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 3rem)}
+.lead{font-size:clamp(17px,1.6vw,20px);max-width:66ch;margin-top:14px}
+.lead b{color:var(--org)}
+.fig{background:var(--bg);border-radius:14px;padding:clamp(16px,2.4vw,28px);margin-top:24px}
+.row{display:grid;grid-template-columns:13em minmax(0,1fr) 5.4em;gap:12px;align-items:center;margin-bottom:14px}
+.rn{font-weight:600;font-size:15px}
+.rn a{color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
+.rv{font-size:14px;text-align:right;white-space:nowrap;font-weight:600}
+.tl{display:flex;height:30px;border-radius:6px;overflow:hidden;gap:2px}
+.tl span{background:var(--grey)}
+.tl span.b{background:var(--org)}
+.key{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.key b{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:6px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:15px}
+.rule b{display:block;font-family:Poppins,sans-serif;margin-bottom:4px}
+.lesson{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;margin-top:18px;align-items:start}
+.lhead{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline}
+.lno{font:700 15px Poppins,sans-serif;color:var(--org)}
+.why{background:var(--orgsoft);border-radius:10px;padding:10px 14px;font-size:15px;margin-top:14px}
+.scr{width:100%;border-collapse:collapse;font-size:14.5px}
+.scr td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:top}
+.scr td:first-child{color:var(--muted);width:2em;font-variant-numeric:tabular-nums}
+.scr td:last-child{text-align:right;white-space:nowrap;width:4.2em;font-variant-numeric:tabular-nums}
+.scr b{font-weight:600}
+.scr tr.b td:last-child{color:var(--org);font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--grey);margin-right:6px;vertical-align:1px}
+.b .dot{background:var(--org)}
+.mk{border-radius:14px;overflow:hidden;background:#f4f1ec;border:1px solid #e3dcd3;box-shadow:0 14px 30px -18px rgba(23,35,58,.45);color:#17233a;font-family:Inter,sans-serif}
+.mkbar{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:#fff;border-bottom:1px solid #ebe4da;font-size:12px}
+.mkbar b{font-family:Poppins,sans-serif;font-size:13px}
+.mkbar i{font-style:normal;color:#8a93a3}
+.mkbody{padding:12px;display:grid;gap:10px}
+.mkcap{font-size:13px;color:var(--muted);margin-top:8px}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:10px}
+.cam{background:#17233a;border-radius:10px;position:relative;min-height:190px;overflow:hidden}
+.cam svg{position:absolute;inset:0;width:100%;height:100%}
+.rec{position:absolute;left:10px;top:9px;color:#fff;font-size:11px;display:flex;gap:6px;align-items:center}
+.rec::before{content:"";width:8px;height:8px;border-radius:50%;background:#ff4d4d}
+.cls{display:grid;gap:7px}
+.cl{background:#fff;border:1px solid #e6dfd5;border-radius:9px;padding:7px 9px;display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;font-size:12.5px}
+.cl small{display:block;color:#7b8494;font-size:11px}
+.cl span.k{background:#f2552c;color:#fff;border-radius:6px;padding:4px 7px;font-size:11px;font-weight:600;white-space:nowrap}
+.pr{display:grid;gap:5px;background:#fff;border-radius:9px;padding:9px;border:1px solid #e6dfd5}
+.pr div{display:grid;grid-template-columns:5.2em minmax(0,1fr) 2.6em;gap:6px;align-items:center;font-size:12px}
+.pr i{display:block;height:9px;border-radius:5px;background:#e4dfd8;position:relative;overflow:hidden}
+.pr i::after{content:"";position:absolute;inset:0;width:var(--w);background:var(--c,#b9c0cc);border-radius:5px}
+.pr em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+.code{background:#17233a;color:#d8dee9;border-radius:10px;padding:10px 0;font:12px/1.75 'JetBrains Mono',monospace;overflow:hidden}
+.code div{padding:0 10px;white-space:pre;overflow:hidden;text-overflow:clip}
+.code .n{color:#6b7891;display:inline-block;width:1.8em}
+.code .hl{background:rgba(242,85,44,.28);box-shadow:inset 3px 0 #f2552c}
+.code .k{color:#ff9e7a}.code .v{color:#ffd166}.code .s{color:#9be29b}
+.slider{display:flex;align-items:center;gap:8px;font-size:12px;background:#fff;border:1px solid #e6dfd5;border-radius:9px;padding:7px 9px}
+.slider i{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,#f2552c 0 66%,#e4dfd8 66%);position:relative}
+.slider i::after{content:"";position:absolute;left:66%;top:50%;width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #f2552c;transform:translate(-50%,-50%)}
+.game{border-radius:10px;overflow:hidden;position:relative;min-height:200px;background:linear-gradient(#8fd3ff,#d9f2ff)}
+.game svg{position:absolute;inset:0;width:100%;height:100%}
+.phone{width:min(200px,100%);margin:0 auto;border:7px solid #17233a;border-radius:26px;overflow:hidden;background:#fff}
+.site-h{background:#0f7a4a;color:#fff;padding:16px 12px 14px}
+.site-h b{display:block;font:800 17px Poppins,sans-serif;line-height:1.15}
+.site-h small{font-size:11px;opacity:.9}
+.site-btn{display:inline-block;margin-top:9px;background:#ffd166;color:#17233a;border-radius:7px;padding:5px 9px;font-size:11px;font-weight:700}
+.site-c{padding:9px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.site-c div{background:#eef6f1;border-radius:7px;padding:6px 4px;font-size:9.5px;text-align:center;line-height:1.25}
+.site-c div b{display:block;font-size:13px;color:#0f7a4a}
+.tasks{display:grid;gap:6px}
+.task{background:#fff;border:1px solid #e6dfd5;border-radius:9px;padding:7px 9px;font-size:12.5px;display:flex;gap:8px;align-items:center}
+.task i{flex:none;width:16px;height:16px;border-radius:4px;border:2px solid #c7ccd5}
+.task.ok i{background:#0f9d58;border-color:#0f9d58}
+.task.on{border-color:#f2552c;box-shadow:0 0 0 2px rgba(242,85,44,.18)}
+.shop{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.prz{background:#fff;border:1px solid #e6dfd5;border-radius:10px;padding:8px;font-size:11.5px;text-align:center}
+.prz svg{width:100%;height:52px;display:block;margin-bottom:4px}
+.prz b{display:block;font-size:12px}
+.prz em{font-style:normal;color:#c2410c;font-weight:700;white-space:nowrap}
+.prz.on{border-color:#f2552c;box-shadow:0 0 0 2px rgba(242,85,44,.2)}
+.say{background:#fff;border-radius:10px;border:1px solid #e6dfd5;padding:9px 11px;font-size:12.5px;display:flex;gap:9px;align-items:center}
+.coin{flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe082,#f5b400 60%,#c98a00);border:2px solid #b07800}
+.cc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:28px;margin-top:18px;align-items:start}
+ul{margin:0;padding-left:20px}
+li{margin-bottom:6px}
+.tech{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.q{border-top:1px solid var(--line);padding-block:18px;display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:8px 14px}
+.q .id{font:800 20px Poppins,sans-serif;color:var(--org)}
+.q h3{font-size:18px;margin-bottom:4px}
+.q .qw{font-size:14px;color:var(--muted);margin-bottom:10px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:var(--bg)}
+.opt:hover{border-color:var(--org)}
+.opt input{margin-top:4px;accent-color:var(--org);width:18px;height:18px;flex:none}
+.opt.on{border-color:var(--org);background:var(--orgsoft)}
+.tag{font-size:12px;font-weight:600;color:#fff;background:var(--org);border-radius:4px;padding:1px 6px;margin-left:6px;white-space:nowrap}
+textarea{width:100%;font:16px Inter,sans-serif;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--bg);color:var(--ink);margin-top:8px;min-height:44px}
+.send{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding-block:14px calc(14px + env(safe-area-inset-bottom,0px));padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+button{font:600 16px Poppins,sans-serif;background:var(--org);color:#fff;border:0;border-radius:10px;padding:12px 22px;min-height:44px;cursor:pointer}
+button:focus-visible,.opt:focus-within{outline:3px solid color-mix(in srgb,var(--org) 50%,transparent);outline-offset:2px}
+#holat{font-size:14px;color:var(--muted)}
+#natija{display:none;width:100%}
+details{margin-top:10px}
+summary{cursor:pointer;font:600 17px Poppins,sans-serif;padding-block:8px}
+.shot{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px}
+.shot img{display:block;width:100%;border-radius:6px}
+.alt{background:var(--card)}
+@media(min-width:961px){.lesson>div:first-child,.cc>div:first-child{position:sticky;top:16px}}
+@media(max-width:960px){.lesson,.cc,.rules,.tech{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 5em}.rn{grid-column:1/-1}.q{grid-template-columns:minmax(0,1fr)}.shop{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<section class="band top"><div class="wrap">
+<h1>3 ta sinov darsi: qanday ko'ryapman</h1>
+<p class="lead">Har dars 90 daqiqa va mustaqil: bola bittasiga kelsa ham, uchalasiga kelsa ham ishlaydi. Bola <b>66–71 daqiqa davomida o'zi ishlaydi</b>, oxirida o'zi yasagan narsani telefonida olib ketadi. CoddyCamp haqidagi gaplar ham har darsda bor (coin, sovg'alar, tadbirlar, kurs yo'li), lekin slayd emas, bosib ko'riladigan ekran sifatida.</p>
+<div class="fig">
+ <div id="tasma"></div>
+ <div class="key"><span><b style="background:var(--org)"></b>Bola o'zi qiladi</span><span><b style="background:var(--grey)"></b>Ustoz gapiradi yoki ko'rsatadi</span><span>Bo'lak uzunligi — daqiqa. Pastdagi jadvallar xuddi shu ma'lumotdan chizilgan.</span></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Uchala dars uchun umumiy qoidalar</h2>
+<div class="rules">
+ <div class="rule"><b>1-daqiqadan o'zi qiladi</b>Dars slayd bilan emas, bosiladigan narsa bilan boshlanadi: kamera, o'yin yoki sayt.</div>
+ <div class="rule"><b>Uyga natija</b>AI kartasi, o'z o'yini yoki sayti telefonida ochiladi. Bola ota-onasiga ko'rsatadi.</div>
+ <div class="rule"><b>CoddyCamp — o'yin kabi</b>Coin do'koni, maosh taxmini, kompaniyalar xaritasi: bola bosadi, taxmin qiladi, javobni ko'radi.</div>
+ <div class="rule"><b>Foundation'ni takrorlamaydi</b>AI o'rgatish, o'yin sozlamalari va sayt Foundation darslarida yo'q. Kursga yozilgan bola eskisini qayta o'tirmaydi.</div>
+ <div class="rule"><b>Ustoz — haqiqiy odam</b>«Alex Johnson» o'rniga ekranda 3 ta savol bor: ustoz o'zi haqida o'zi gapiradi.</div>
+ <div class="rule"><b>O'zbekcha va ruscha</b>Har ekranda «По-русски» tugmasi. Kompyuter va telefonda tekshiriladi.</div>
+</div>
+</div></section>
+
+<section class="band alt" id="d1"><div class="wrap">
+<div class="lhead"><span class="lno">1-sinov darsi · AI</span><h2>AI'ni o'zim o'rgataman</h2></div>
+<div class="lesson">
+ <div>
+  <div class="mk" aria-label="Maket: AI o'rgatish ekrani">
+   <div class="mkbar"><b>AI'ni o'zim o'rgataman</b><i>5 / 15 · O'rgatish va sinash</i></div>
+   <div class="mkbody">
+    <div class="two">
+     <div class="cam"><span class="rec">Kamera</span>
+      <svg viewBox="0 0 200 190" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c7a6"/><stop offset="1" stop-color="#e0a27c"/></linearGradient></defs><rect x="0" y="0" width="200" height="190" fill="#1f2d47"/><circle cx="160" cy="40" r="60" fill="#25365a"/><g fill="url(#sk)"><rect x="70" y="95" width="62" height="70" rx="22"/><rect x="72" y="40" width="13" height="66" rx="6.5"/><rect x="87" y="30" width="13" height="74" rx="6.5"/><rect x="102" y="33" width="13" height="72" rx="6.5"/><rect x="117" y="44" width="12" height="62" rx="6"/><rect x="50" y="106" width="42" height="15" rx="7.5" transform="rotate(-42 88 113)"/></g><rect x="60" y="22" width="84" height="150" rx="10" fill="none" stroke="#f2552c" stroke-width="2.5" stroke-dasharray="7 5"/></svg>
+     </div>
+     <div class="cls">
+      <div class="cl"><svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="#8d99ae"/></svg><span>Tosh<small>28 ta surat</small></span><span class="k">Bosib turing</span></div>
+      <div class="cl"><svg viewBox="0 0 26 26"><path d="M8 22 13 13 9 3M18 22 13 13 18 3" stroke="#3a86ff" stroke-width="3.2" fill="none" stroke-linecap="round"/></svg><span>Qaychi<small>31 ta surat</small></span><span class="k">Bosib turing</span></div>
+      <div class="cl"><svg viewBox="0 0 26 26"><rect x="5" y="3" width="16" height="20" rx="2" fill="#fff" stroke="#f2552c" stroke-width="2"/><path d="M8 9h10M8 13h10M8 17h7" stroke="#f2552c" stroke-width="1.6"/></svg><span>Qog'oz<small>25 ta surat</small></span><span class="k">Bosib turing</span></div>
+     </div>
+    </div>
+    <div class="pr"><div><span>Tosh</span><i style="--w:7%"></i><em>7%</em></div><div><span>Qaychi</span><i style="--w:4%"></i><em>4%</em></div><div><b>Qog'oz</b><i style="--w:89%;--c:#f2552c"></i><em><b>89%</b></em></div></div>
+   </div>
+  </div>
+  <p class="mkcap">5-ekran. Bola ishorani kameraga ko'rsatadi, AI har soniyada taxmin qiladi. Kamera bo'lmasa, ishora o'rniga sichqoncha bilan doira, uchburchak va yulduz chiziladi.</p>
+  <div class="why"><b>Nega bola qoladi:</b> AI'ni o'z qo'li bilan o'rgatadi, aldab ko'radi, keyin o'sha AI bilan kompyuterga qarshi o'ynaydi. Uyga «Mening AI'im» kartasini olib ketadi.</div>
+ </div>
+ <div><table class="scr" id="t1"></table></div>
+</div>
+</div></section>
+
+<section class="band" id="d2"><div class="wrap">
+<div class="lhead"><span class="lno">2-sinov darsi · O'yin</span><h2>O'yinimni o'zim o'zgartiraman</h2></div>
+<div class="lesson">
+ <div>
+  <div class="mk" aria-label="Maket: o'yin kodi va o'yin">
+   <div class="mkbar"><b>O'yinimni o'zim o'zgartiraman</b><i>4 / 15 · Sozlamalar ovchisi</i></div>
+   <div class="mkbody">
+    <div class="two">
+     <div class="code">
+      <div><span class="n">1</span><span class="k">const</span> gameName = <span class="s">"Tanga ovchisi"</span>;</div>
+      <div><span class="n">2</span><span class="k">const</span> heroColor = <span class="s">"#f2552c"</span>;</div>
+      <div class="hl"><span class="n">3</span><span class="k">const</span> jumpPower = <span class="v">24</span>;</div>
+      <div><span class="n">4</span><span class="k">const</span> speed = <span class="v">5</span>;</div>
+      <div><span class="n">5</span><span class="k">const</span> coinValue = <span class="v">10</span>;</div>
+      <div><span class="n">6</span></div>
+      <div><span class="n">7</span><span class="k">function</span> jump() {</div>
+      <div><span class="n">8</span>  hero.vy = -jumpPower;</div>
+      <div><span class="n">9</span>}</div>
+     </div>
+     <div class="game">
+      <svg viewBox="0 0 200 200" preserveAspectRatio="xMidYMax slice"><circle cx="165" cy="35" r="16" fill="#fff6c9"/><g fill="#fff"><ellipse cx="45" cy="40" rx="22" ry="9"/><ellipse cx="62" cy="34" rx="15" ry="9"/></g><rect x="0" y="160" width="200" height="40" fill="#5bbf5b"/><rect x="0" y="160" width="200" height="7" fill="#3f9d3f"/><path d="M40 150 Q85 30 130 150" fill="none" stroke="#17233a" stroke-width="1.6" stroke-dasharray="4 4" opacity=".5"/><g fill="#ffd166" stroke="#c98a00" stroke-width="2"><circle cx="85" cy="70" r="7"/><circle cx="108" cy="82" r="7"/><circle cx="150" cy="140" r="7"/></g><g transform="translate(74 52)"><rect x="0" y="0" width="22" height="22" rx="6" fill="#f2552c"/><circle cx="8" cy="9" r="2.6" fill="#fff"/><circle cx="15" cy="9" r="2.6" fill="#fff"/><circle cx="8.6" cy="9.4" r="1.2" fill="#17233a"/><circle cx="15.6" cy="9.4" r="1.2" fill="#17233a"/></g><rect x="8" y="8" width="66" height="20" rx="6" fill="#17233a" opacity=".85"/><text x="14" y="22" font-size="11" fill="#fff" font-family="Inter">Ochko: 340</text></svg>
+     </div>
+    </div>
+    <div class="slider"><b>jumpPower</b><i></i><span>12 → <b>24</b></span></div>
+   </div>
+  </div>
+  <p class="mkcap">4-ekran. Bola kodda sakrash qatorini topadi, sonni o'zgartiradi, qahramon darhol ikki barobar baland sakraydi. Jami 5 sozlama: nom, rang, tezlik, sakrash, tanga qiymati.</p>
+  <div class="why"><b>Nega bola qoladi:</b> tayyor o'yin uning o'yiniga aylanadi: nomi, rangi, qoidalari. Telefonida QR orqali ochiladi va do'stlariga yuboradi. Kursda shu o'yinning har qatorini tushunishini biladi.</div>
+ </div>
+ <div><table class="scr" id="t2"></table></div>
+</div>
+</div></section>
+
+<section class="band alt" id="d3"><div class="wrap">
+<div class="lhead"><span class="lno">3-sinov darsi · Sayt</span><h2>AI bilan 20 daqiqada saytim</h2></div>
+<div class="lesson">
+ <div>
+  <div class="mk" aria-label="Maket: sayt yasash ekrani">
+   <div class="mkbar"><b>AI bilan 20 daqiqada saytim</b><i>7 / 14 · Saytim</i></div>
+   <div class="mkbody">
+    <div class="two">
+     <div style="display:grid;gap:8px;align-content:start">
+      <div class="tasks">
+       <div class="task ok"><i></i>Sarlavhani o'zgartiring</div>
+       <div class="task ok"><i></i>Asosiy rangni tanlang</div>
+       <div class="task on"><i></i>Tugma matnini yozing</div>
+       <div class="task"><i></i>Rasm qo'shing</div>
+      </div>
+      <div class="code">
+       <div><span class="n">12</span>&lt;h1&gt;Chilonzor Lions&lt;/h1&gt;</div>
+       <div class="hl"><span class="n">13</span>&lt;a class="btn"&gt;<span class="s">Jamoaga qo'shilish</span>&lt;/a&gt;</div>
+      </div>
+     </div>
+     <div class="phone">
+      <div class="site-h"><b>Chilonzor Lions</b><small>Har shanba 10:00 da maktab stadionida</small><br><span class="site-btn">Jamoaga qo'shilish</span></div>
+      <div class="site-c"><div><b>14</b>o'yinchi</div><div><b>9</b>g'alaba</div><div><b>2</b>kubok</div></div>
+     </div>
+    </div>
+   </div>
+  </div>
+  <p class="mkcap">7-ekran. Bola o'zi tanlagan mavzu bo'yicha sayt kodini o'zgartiradi, o'ngda telefon ko'rinishi darhol yangilanadi. Mavzular: futbol jamoasi, sevimli o'yin, kichik biznes, musiqa, o'z sinfi.</p>
+  <div class="why"><b>Nega bola qoladi:</b> aniq prompt yozishni o'rganadi va AI qanday ishlashini ko'radi. O'z sayti telefonida ochiladi. Kremniy vodiysidagi kompaniyalar ham garajdan boshlanganini biladi.</div>
+ </div>
+ <div><table class="scr" id="t3"></table></div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<div class="lhead"><span class="lno">Har darsda · 8 daqiqa</span><h2>CoddyCamp bloki</h2></div>
+<div class="cc">
+ <div>
+  <div class="mk" aria-label="Maket: coin do'koni">
+   <div class="mkbar"><b>Coin do'koni</b><i>CoddyCamp</i></div>
+   <div class="mkbody">
+    <div class="shop">
+     <div class="prz on"><svg viewBox="0 0 80 52"><rect x="14" y="6" width="52" height="34" rx="3" fill="#2b3445"/><rect x="18" y="10" width="44" height="26" fill="#7fb3ff"/><path d="M6 42h68l-5 6H11z" fill="#c9ced8"/></svg><b>MacBook Air 13</b><em>500 000</em></div>
+     <div class="prz"><svg viewBox="0 0 80 52"><rect x="28" y="3" width="24" height="46" rx="5" fill="#3a3a44"/><rect x="31" y="7" width="18" height="38" rx="2" fill="#a98bff"/></svg><b>iPhone 14 Pro</b><em>600 000</em></div>
+     <div class="prz"><svg viewBox="0 0 80 52"><rect x="16" y="6" width="48" height="40" rx="4" fill="#4b5563"/><rect x="20" y="10" width="40" height="32" rx="2" fill="#8ee0c2"/></svg><b>MatePad SE</b><em>200 000</em></div>
+     <div class="prz"><svg viewBox="0 0 80 52"><rect x="14" y="6" width="52" height="34" rx="3" fill="#374151"/><rect x="18" y="10" width="44" height="26" fill="#ffd27f"/><path d="M6 42h68l-5 6H11z" fill="#9aa1ad"/></svg><b>Lenovo IdeaPad 1</b><em>250 000</em></div>
+    </div>
+    <div class="say"><span class="coin"></span><span>MacBook Air uchun <b>500 000 coin</b> kerak. Coin darsda eng faol o'quvchilarga beriladi. Sovg'alar «Ochiq eshiklar kuni»da topshiriladi.</span></div>
+   </div>
+  </div>
+  <p class="mkcap">Narxlar Figma'dagi eski slayddan olingan, hozirgi narxlarni tasdiqlash kerak (S2-savol).</p>
+ </div>
+ <div>
+  <h3 style="margin-bottom:10px">Blok tarkibi (4 ekran bo'lagi)</h3>
+  <ul>
+   <li><b>Ustoz bilan tanishuv.</b> Ekranda 3 ta savol: qayerda ishlaydi yoki o'qiydi, nima yasagan, nega IT'ni tanlagan. Ustoz o'zi gapiradi.</li>
+   <li><b>CoddyCamp'da dars qanday o'tadi.</b> Har dars savol bilan boshlanadi va tayyor ish bilan tugaydi, tugmalarni bola o'zi bosadi, oxirida musobaqa.</li>
+   <li><b>Coin do'koni.</b> Bola sovg'ani bosadi, uning narxi va coin qanday olinishi chiqadi.</li>
+   <li><b>Tadbirlar.</b> Haftada 3 xil tadbir, INHA'dagi Kids Hackathon (100 dan ortiq o'quvchi), bitiruv kechasi. Suratlar Figma'dan, har darsda boshqasi.</li>
+  </ul>
+  <h3 style="margin:18px 0 10px">Har darsning o'z «IT olami» qismi</h3>
+  <ul>
+   <li><b>1-dars:</b> «AI qayerda yashaydi?» Telefon maketida 6 ilova: bola bosadi va AI'ni topadi (yuz bilan qulf, kamera, tarjimon, tavsiyalar). Keyin AI muhandisi maoshini taxmin qiladi.</li>
+   <li><b>2-dars:</b> «Bu o'yinni nechta odam yasagan?» Flappy Bird va Minecraft'ni bittadan odam boshlagan, GTA V ustida 1000 dan ortiq odam ishlagan. Keyin o'yin dasturchisi maoshi.</li>
+   <li><b>3-dars:</b> Kremniy vodiysi xaritasi: Apple garajda (1976), Google garajda (1998), Facebook talabalar yotoqxonasida (2004) boshlangan. Startap nima, maoshlar: O'zbekiston va AQSH.</li>
+  </ul>
+ </div>
+</div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+<h2>Texnik tomoni</h2>
+<div class="tech">
+ <div class="rule"><b>Qayerda</b>Kod: <code>src/sinov/</code>, uchta yangi fayl. Foundation darslari va umumiy fayllar o'zgarmaydi. Ko'rish: ochiq QA sayti <code>coddycamp-sinov.vercel.app</code>. LMS'ga faqat ruxsatingiz bilan.</div>
+ <div class="rule"><b>QR kod</b>Bolaning o'yin sozlamalari yoki sayt matni havolaning o'ziga yoziladi. Server ham, akkaunt ham kerak emas. Bolaga «ism-familiya va telefon raqam yozmang» deb aytiladi.</div>
+ <div class="rule"><b>Kamera (1-dars)</b>AI brauzerning o'zida ishlaydi (Google'ning ochiq TensorFlow.js kutubxonasi). Suratlar hech qayerga yuborilmaydi, sahifa yopilsa o'chadi. Brauzer ruxsat so'raganda ustoz «Ruxsat berish»ni bosadi.</div>
+ <div class="rule"><b>Gemini (3-dars)</b>Ustoz o'z akkauntidan proyektorda yozadi. Bolaning ekranida o'sha turdagi sayt qolipi chiqadi va bola uni kodda o'zgartiradi. Ekranda halol yoziladi: bu qolip, AI javobi emas.</div>
+</div>
+</div></section>
+
+<section class="band"><div class="wrap">
+<h2>Tasdiq va 5 savol</h2>
+<p style="color:var(--muted)">Har dars uchun «Ha» yoki «O'zgartirish» belgilang (izohda nima o'zgarishini yozing). Oxirida «Javobni nusxalash»ni bosib, chatga tashlang. Tasdiqdan keyin avval uchala darsning to'liq matnini yozaman, keyin kodini quraman.</p>
+<form id="f"></form>
+<details><summary>Eski 3 sinov darsi (Figma) — tahlil</summary>
+ <p style="margin-top:8px">47 slayddan 5 tasida bola o'zi ishlaydi: monkeytype, typeracer, bitta <code>console.log</code>, Kahoot. Bola uyga hech narsa olib ketmaydi. Ustoz slaydi namuna holida («Alex Johnson»), slaydlar uch darsda takrorlanadi, o'zbekcha sahifada ruscha matn bor, «Apple AQSH hukumatidan ko'proq pulga ega» degan gap 2011-yildagi holat.</p>
+ <div class="shot"><img src="eski-1.jpg" alt="Eski sinov darslari, 1–8-slaydlar"></div>
+ <div class="shot"><img src="eski-2.jpg" alt="Eski sinov darslari, 9–16-slaydlar"></div>
+ <div class="shot"><img src="eski-3.jpg" alt="Eski sinov darslari, oxirgi slaydlar"></div>
+</details>
+</div></section>
+
+<div class="send"><button type="button" id="nus">Javobni nusxalash</button><span id="holat">Hali hech narsa tanlanmagan.</span><textarea id="natija" readonly aria-label="Javob matni"></textarea></div>
+
+<script>
+{
+const D=[
+{id:'t1',n:"1 · AI'ni o'zim o'rgataman",h:'#d1',s:[
+['Kirish',"Kamera ochiladi, bola qo'lini ko'rsatadi. AI: «Bu nima? Bilmayman.» Va'da: 20 daqiqadan keyin taniydi.",3,1],
+['Reja','4 qadam: AI qanday o\'rganadi, o\'rgatamiz, aldaymiz, AI bilan o\'ynaymiz.',2,0],
+["AI misoldan o'rganadi","8 ta Telegram xabarini «spam» va «oddiy» savatiga saralaydi. AI 9-xabarni o'zi taxmin qiladi. Bitta xabar ataylab noto'g'ri saralanadi — AI ham adashadi.",7,1],
+["Ma'lumot yig'ish","Tosh, qaychi, qog'oz ishoralari: tugmani bosib turadi, har biriga 20 tadan ortiq surat yig'iladi.",10,1],
+["O'rgatish va sinash","«O'rgatish» tugmasi, keyin jonli taxmin foizlari. Topshiriq: 3 ishorani ketma-ket to'g'ri toptirish.",8,1],
+['1-savol',"«AI qog'ozni tosh deyapti. Nima qilasiz?»",2,1],
+["AI'ni aldang","4 sinov: qo'lni chetga olish, boshqa qo'l, uzoqlashish, kitob ko'rsatish. Keyin «Hech narsa» sinfi qo'shiladi va AI to'g'rilanadi.",8,1],
+["Tosh-qaychi-qog'oz","O'z AI'i bilan kompyuterga qarshi o'yin: 3-2-1, AI ishorani o'qiydi, 5 ochkogacha.",10,1],
+['2-savol','«AI nega kitobni qog\'oz dedi?»',2,1],
+['CoddyCamp','Ustoz bilan tanishuv, dars qanday o\'tadi, coin do\'koni, tadbirlar.',8,0],
+['AI qayerda yashaydi?','Telefon maketida 6 ilovani bosib, AI\'ni topadi. AI muhandisi maoshini taxmin qiladi.',8,1],
+["Kurs yo'li","Foundation, keyin AI Startup va Demo Day. Hakaton suratlari.",5,0],
+['Viktorina','6 savol, har bola o\'z ekranida. Ustoz proyektorda eng yaxshi 3 natijani yozadi.',8,1],
+["«Mening AI'im» kartasi","Nechta surat, qaysi ishora eng qiyin bo'ldi. Rasm qilib saqlanadi va ota-onaga ko'rsatiladi.",5,1],
+['Yakun','Bugun nima qildim (3 qator), boshqa 2 ta sinov darsi, kursga yozilish.',4,0]]},
+{id:'t2',n:"2 · O'yinimni o'zgartiraman",h:'#d2',s:[
+['Kirish',"«Tanga ovchisi» darhol ochiladi, bola 1 daqiqa o'ynaydi. «Bu o'yin 166 qator kod. Bugun u sizniki bo'ladi.»",4,1],
+['Reja','4 qadam: sozlamalar, buzib ko\'ramiz, rekord, uyga olib ketamiz.',2,0],
+["Birinchi o'zgarish","Koddagi bitta son: 12 o'rniga 24. Qahramon ikki barobar baland sakraydi. Kod — buyruqlar ro'yxati.",6,1],
+['Sozlamalar ovchisi','5 sozlama: kodda qatorni topadi, qiymatni o\'zgartiradi, o\'yinda ko\'radi. O\'yin nomi, qahramon rangi, tezlik, sakrash, tanga qiymati.',14,1],
+['1-savol','«Qaysi qator qahramonni tezlashtiradi?»',2,1],
+["Buzib ko'ramiz","4 ta g'alati o'zgarish: avval taxmin, keyin ishga tushirish. Qahramon uchib ketadi yoki orqaga yuradi. Xulosa: kompyuter aytilganini aniq bajaradi.",8,1],
+['Rekord',"O'z o'yinida 2 urinish, eng yaxshi natija. Ustoz proyektordagi «Sinf doskasi»ga eng yaxshi 3 natijani yozadi.",12,1],
+['2-savol','«Tanga qiymati 0 bo\'lsa nima bo\'ladi?»',2,1],
+['CoddyCamp','Ustoz bilan tanishuv, dars qanday o\'tadi, coin do\'koni, tadbirlar.',8,0],
+["O'yin sanoati","«Bu o'yinni nechta odam yasagan?» — 3 karta, taxmin qiladi. Unity, Roblox Studio. O'yin dasturchisi maoshi.",8,1],
+['Hakaton va tadbirlar','INHA\'dagi Kids Hackathon, haftada 3 tadbir, bitiruv kechasi.',4,0],
+["Kurs yo'li","Foundation'da shu o'yinning har qatorini tushunasiz, Demo Day'da o'z o'yiningizni ota-onalarga ko'rsatasiz.",4,0],
+['Viktorina','6 savol, har bola o\'z ekranida.',7,1],
+["O'yinim telefonda","QR kod: telefonda o'z nomli o'yini ochiladi. Ota-onasi o'ynab ko'radi.",6,1],
+['Yakun','Bugun nima qildim, boshqa 2 ta sinov darsi, kursga yozilish.',3,0]]},
+{id:'t3',n:'3 · AI bilan saytim',h:'#d3',s:[
+['Kirish',"Ustoz proyektorda Gemini'ga bitta gap yozadi, 30 soniyada sayt chiqadi. «Bugun siz ham o'zingiznikini qilasiz.»",5,0],
+['Reja','4 qadam: g\'oya, prompt, sayt, telefonda.',2,0],
+["G'oya","5 mavzudan bittasini tanlaydi va 3 savolga javob beradi: nomi, kim uchun, asosiy rang.",7,1],
+['Noaniq va aniq prompt','«Sayt qil» va to\'liq prompt yonma-yon. Bola qism qo\'shadi: kim uchun, nima, qanday ko\'rinishda. Har qism natijani qanday o\'zgartirishi darhol ko\'rinadi.',8,1],
+['1-savol','«Qaysi prompt yaxshiroq sayt beradi va nega?»',2,1],
+['O\'z promptim','Tanlovlaridan o\'z promptini yig\'adi. Ustoz 2 ta promptni proyektorda Gemini\'ga beradi.',6,1],
+['Saytim','Sayt qolipi kodida 4 topshiriq: sarlavha, rang, tugma matni, rasm. O\'ngda telefon ko\'rinishi darhol yangilanadi.',18,1],
+['2-savol','«Tugma rangi qaysi qatorda?»',2,1],
+['Saytim telefonda','QR kod: sayt bolaning telefonida ochiladi.',6,1],
+['CoddyCamp','Ustoz bilan tanishuv, dars qanday o\'tadi, coin do\'koni, tadbirlar.',8,0],
+['Kremniy vodiysi','Xaritada 3 kompaniya: qayerda va qanday boshlangan. Startap nima. Maoshlar: O\'zbekiston va AQSH.',8,1],
+["Demo Day va kurs yo'li","CoddyCamp o'quvchilari startapini ota-onalar oldida himoya qiladi. Foundation, AI Startup, Demo Day.",5,0],
+['Eng yaxshi sayt va viktorina','Ustoz 3 ta saytni proyektorda ko\'rsatadi, sinf ovoz beradi. Keyin 6 savol.',9,1],
+['Yakun','Bugun nima qildim, boshqa 2 ta sinov darsi, kursga yozilish.',4,0]]}];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('tasma').innerHTML=D.map(d=>{const t=d.s.reduce((a,x)=>a+x[2],0),b=d.s.filter(x=>x[3]).reduce((a,x)=>a+x[2],0);return `<div class="row"><span class="rn"><a href="${d.h}">${esc(d.n)}</a></span><span class="tl">${d.s.map(x=>`<span class="${x[3]?'b':''}" style="flex:${x[2]}" title="${esc(x[0])} — ${x[2]} daqiqa"></span>`).join('')}</span><span class="rv">${b} / ${t} daq</span></div>`}).join('');
+D.forEach(d=>{document.getElementById(d.id).innerHTML='<tbody>'+d.s.map((x,i)=>`<tr class="${x[3]?'b':''}"><td>${i+1}</td><td><span class="dot"></span><b>${esc(x[0])}${/[?!»]$/.test(x[0])?'':'.'}</b> ${esc(x[1])}</td><td>${x[2]} daq</td></tr>`).join('')+'</tbody>';});
+const Q=[
+{id:'D1',t:"1-dars «AI'ni o'zim o'rgataman» — shu reja bo'yicha quraymi?",w:'Maket va 15 ekran yuqorida.',o:[['Ha','Shu reja bo\'yicha',1],["O'zgartirish",'Izohda yozaman',0]]},
+{id:'D2',t:"2-dars «O'yinimni o'zim o'zgartiraman» — shu reja bo'yicha quraymi?",w:'Maket va 15 ekran yuqorida.',o:[['Ha','Shu reja bo\'yicha',1],["O'zgartirish",'Izohda yozaman',0]]},
+{id:'D3',t:"3-dars «AI bilan 20 daqiqada saytim» — shu reja bo'yicha quraymi?",w:'Maket va 14 ekran yuqorida.',o:[['Ha','Shu reja bo\'yicha',1],["O'zgartirish",'Izohda yozaman',0]]},
+{id:'S1',t:'Coin qanday olinadi?',w:"Eski slaydda faqat «eng faol o'quvchilarga coin beriladi» deyilgan. O'ylab topib yozmayman.",o:[['A',"Shunday qoladi: «darsda eng faol o'quvchilarga»",1],['B','Aniq qoidalarni izohda yozaman (masalan, uyga vazifa, tadbir, hakaton)',0]]},
+{id:'S2',t:"Sovg'a narxlari hozir ham shundaymi?",w:"Figma: MacBook Air 13 — 500 000 · iPhone 14 Pro — 600 000 · Huawei MatePad SE — 200 000 · Lenovo IdeaPad 1 — 250 000 coin. Foundation'dagi «Coin nima» kartasida narx yo'q.",o:[['A','Ha, shu narxlar',0],['B','Yangi ro\'yxatni izohda yozaman',0],['C',"Narxsiz: faqat sovg'a turlari",0]]},
+{id:'S3',t:'CoddyCamp suratlari',w:"Hakaton, tadbirlar, bitiruv kechasi, sovg'alar — Figma'dagi eski slaydlarda bor.",o:[['A',"Figma'dan olaman",1],['B','Yangi suratlarni o\'zim beraman',0]]},
+{id:'S4',t:'Musobaqa qanday o\'tadi?',w:"Ochiq havolada hamma bolalarni bitta podiumga yig'ib bo'lmaydi: jonli ball LMS serverida ishlaydi.",o:[['A',"Har bola o'z ekranida, ustoz proyektordagi «Sinf doskasi»ga eng yaxshi 3 natijani yozadi",1],['B',"Sinov darsi LMS'da ochiladi — jonli podium ishlaydi, lekin bolaga akkaunt kerak",0]]},
+{id:'S5',t:'Maoshlar',w:"Figma: O'zbekiston — junior $400–700, middle $800–2500, senior $2500–6000. AQSH — $5000–14000, $8000–17000, $25000–64000.",o:[['A','Shu raqamlar, «taxminan» belgisi bilan',1],['B','Yangi raqamlarni izohda yozaman',0],['C','Maosh qismi bo\'lmasin',0]]}];
+const f=document.getElementById('f');
+f.innerHTML=Q.map(q=>`<div class="q"><div class="id">${q.id}</div><div><h3>${esc(q.t)}</h3><p class="qw">${esc(q.w)}</p><div class="opts">${q.o.map(o=>`<label class="opt"><input type="radio" name="${q.id}" value="${esc(o[0])}"><span><b>${esc(o[0])}</b> — ${esc(o[1])}${o[2]?'<span class="tag">tavsiya</span>':''}</span></label>`).join('')}</div><textarea id="iz-${q.id}" rows="1" placeholder="Izoh (ixtiyoriy)"></textarea></div></div>`).join('');
+const holat=document.getElementById('holat');
+const sanash=()=>{const n=Q.filter(q=>f.querySelector(`input[name=${q.id}]:checked`)).length;holat.textContent=n?`${n} / ${Q.length} ta javob tanlandi.`:'Hali hech narsa tanlanmagan.';};
+f.addEventListener('change',e=>{if(e.target.type==='radio'){f.querySelectorAll(`input[name=${e.target.name}]`).forEach(i=>i.closest('.opt').classList.toggle('on',i.checked));sanash();}});
+f.addEventListener('submit',e=>e.preventDefault());
+document.getElementById('nus').addEventListener('click',async()=>{
+ const t='Sinov darslari — javob:\n'+Q.map(q=>{const c=f.querySelector(`input[name=${q.id}]:checked`);const iz=document.getElementById('iz-'+q.id).value.trim();return `${q.id}: ${c?c.value:'—'}${iz?' ('+iz+')':''}`;}).join('\n');
+ const ta=document.getElementById('natija');ta.value=t;
+ try{await navigator.clipboard.writeText(t);holat.textContent='Nusxalandi — chatga qo\'ying.';ta.style.display='none';}
+ catch(_){ta.style.display='block';ta.rows=Q.length+1;ta.select();holat.textContent='Avtomatik nusxalanmadi — matnni belgilab nusxalang.';}
+});
+}
+</script>

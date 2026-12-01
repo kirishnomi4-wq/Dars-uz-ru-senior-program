@@ -1,0 +1,27 @@
+src/sinov/SinovAsos.jsx — QOTIRILDI 30.11 15:46 (bosh seans suratlarni ko'rdi: blok 4 bo'lagi, galereya, kurs yo'li, maosh, doska, QR, yakun). md5 e7c892f75681…
+Tahrir YO'Q — faqat import. Kamchilik topilsa: hisobotda yozing (bosh seans tuzatadi).
+
+Import:  import { … } from './SinovAsos.jsx';   uslub: <style> ichida ${sinovAsosCss(T)}
+
+Komponentlar
+- CoinHamyon({ soni, til, ixcham, className })                 — sarlavha chip'i
+- useCoin(lessonId) → { soni, qosh(id) → true|false, bormi(id), tozala(), vazifalar }   (localStorage ccSinovCoin:<lessonId>)
+- CoddyCampBlok({ til, toplam: 'hakaton'|'tadbir'|'bitiruv', vazifalar, boshlash, onTugadi, onBolak })
+- Tadbirlar({ til, toplam, hammasi })
+- KursYoli({ til, faol: 0–5 | 'foundation'|'sayt'|'react'|'bot'|'startap'|'bitiruv', onTanla(i, id), children })
+- MaoshTaxmin({ til, taxmin, onTugadi({ taxmin, ichida }) })
+- SinfDoskasi({ til, lessonId, kalit, natijaOrin })             — kalit: bir darsda bir nechta doska
+- QrKod({ matn, til, className }) · QrKarta({ havola, til, sarlavha, izoh })
+- SinovYakun({ til, lessonId, bugun: [3 qator], vazifalar, children })
+- Tanga({ className })
+
+Funksiyalar
+- havolaYasa(sahifa, data) → { havola, uzunlik, qr, ogohlantirish }   (SAYT_MANZIL + '/' + sahifa + '#' + base64url(JSON); HAVOLA_CHEGARA = 600)
+- havolaOqi(manba?) → obyekt | null   (buzuq hash — null)
+- qrMatritsa(matn)
+
+Ma'lumot: RASM, SOVGALAR, MAOSH, KOMPANIYALAR, OYINLAR, SINOV_DARSLAR, BEKATLAR, SAYT_MANZIL, HAVOLA_CHEGARA
+Darvoza: 12/13 — preview-keys (ccSinovCoin:, ccSinovDoska: previewMode.js ro'yxatida yo'q) — QABUL QILINGAN ISTISNO: sinov darslari LMS preview'ga chiqmaydi, src/live tegilmaydi. Darslaringizda ham shu bitta darvoza shu sabab bilan yiqilishi mumkin — boshqa darvozalar toza bo'lsin.
+Demo va ishlatish namunasi: feedback/F-1130-01-sinov-darslari/vositalar/asos/demo.jsx
+
+15:50 — hakaton-01…12.jpg yuqori o'lchamda qayta olindi (174 → ≈400 px; nomlar va nisbat o'zgarmadi, kod tegilmadi). Asl suratlar: rasm/figma-asl/hakaton-katta/.

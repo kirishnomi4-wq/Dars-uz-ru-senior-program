@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-11-26T10:49:06.455Z",
-  "count": 206,
+  "generated_at": "2026-11-30T19:44:44.085Z",
+  "count": 209,
   "lessons": [
     {
       "lesson_id": "agent-arch-06-04-v18",
@@ -6414,6 +6414,30 @@
           "title_ru": "Правильно собрали процесс создания Skill"
         }
       ]
+    },
+    {
+      "lesson_id": "sinov-01-ai-v1",
+      "title_uz": "AI'ni o'zim o'rgataman",
+      "title_ru": null,
+      "version": "v1",
+      "source": "src/sinov/AiOrgatSinov.jsx",
+      "achievements": []
+    },
+    {
+      "lesson_id": "sinov-02-oyin-v1",
+      "title_uz": "O'yinimni o'zim o'zgartiraman",
+      "title_ru": "Меняю свою игру сам",
+      "version": "v1",
+      "source": "src/sinov/OyinimSinov.jsx",
+      "achievements": []
+    },
+    {
+      "lesson_id": "sinov-03-sayt-v1",
+      "title_uz": "AI bilan 20 daqiqada saytim",
+      "title_ru": "Мой сайт с ИИ за 20 минут",
+      "version": "v1",
+      "source": "src/sinov/SaytimSinov.jsx",
+      "achievements": []
     }
   ]
 }

@@ -1,0 +1,27 @@
+{
+  "nn": "02",
+  "nom": "O'yinimni o'zim o'zgartiraman",
+  "fayl": "feedback/F-1130-01-sinov-darslari/02-Oyinim-v3.md",
+  "ekranlar": 15,
+  "lint_toza": true,
+  "xulosa": "15 ekran ASOS 4-bo'lim tartibida (90 daqiqa), har ekranda Maket, «Harakat → Vizual o'zgarish» va Coin qatori bor; viktorina 3/3/3/3, sarlavhalar ≤53 belgi. Har kod qatori va qator raqami haqiqiy o'yin faylidan (450 qator): sozlamalar 20–26-qatorlarda, qahramon rangi 315-qatorda (o'yinni chizadigan qismda), o'yin nomi 371-qatorda. O'yinning haqiqiy kodi node'da bajarildi: sakrash balandliklari, gravity 0, minus tezlik, ulkan qahramon, 100 jon, coinValue 0 oqibatlari raqamlari bilan MD'ga yozildi. lint:til — 0 error, 4 warn (havolaYasa/havolaOqi kod nomlari). Telefonda sakrash ekranga tegish bilan ishlaydi (canvas pointerdown, 446-qator).",
+  "savollar": [
+    "D02-1 · Rekord (6-ekran) qaysi sozlamalarda o'ynaladi? A (tavsiya): hamma bir xil qoidada (tezlik 4, sakrash 13, tanga 10), nom va rang o'quvchiniki — natijalar Sinf doskasida solishtiriladi. B: har kim o'z sozlamalari bilan (ASOS matni) — coinValue 100 bo'lsa 10 barobar ko'p ochko, jumpPower 18 bilan toshdan o'tish osonroq (29/31 va 16/31).",
+    "D02-2 · «Buzib ko'ramiz»ning 4-o'zgarishi. A (tavsiya): startLives = 100 (yuzta jon belgisi tepani to'ldirib, ochkoni yopadi). B: ASOS'dagidek coinValue = 0 — lekin 2-savol aynan shu, takrorga aylanadi.",
+    "D02-3 · Qahramon rangi. A (tavsiya): faqat tana (315-qator), och chiziq va oyoqlar to'q sariq qoladi va ekranda shu haqda bir qator. B: tana, och chiziq va oyoq (312, 315, 317) birga o'zgaradi."
+  ],
+  "coin_vazifalar": ["s0-oyin", "s2-sakrash", "s3-nom", "s3-rang", "s3-tezlik", "s3-tanga", "s4-savol", "s5-gravity", "s5-tezlik", "s5-katta", "s5-jon", "s6-rekord", "s7-savol", "s9-taxmin", "s12-viktorina", "s13-telefon"],
+  "shubhalar": [
+    "Sakrash kuchi ikki barobar bo'lsa, balandlik to'rt barobar bo'ladi (13 → 26: 114 → 470 piksel, qahramon ekrandan chiqib ketadi). Shuning uchun 2-ekran «ikki barobar baland» maqsadi bilan tanlov qilib qurildi: 15 · 18 ✔ · 26. Ko'pchilik 26 ni tanlab, «2 × 2 = 4» sababini ko'radi. 13 yoshli bola uchun bu tushunarlimi — ko'rikda tekshirish kerak.",
+    "Nom va rang sozlamalar ichida emas: ular o'yinni chizadigan qismda (371 va 315-qatorlar). Kod oynasi o'sha joyga o'zi suriladi va rang kvadratchalari yordam beradi, lekin 14 daqiqalik 3-ekran og'ir chiqishi mumkin (5 karta × qator topish).",
+    "13-ekrandagi «Ha, ochildi» — o'quvchining o'z javobi, dars buni tekshira olmaydi. Telefoni yo'q yoki internet bo'lmagan bola uchun yagona yo'l — linkni nusxalab Telegram'da o'ziga yuborish."
+  ],
+  "asosga_taklif": [
+    "4-bo'lim 2-dars 0-ekran: «Bu o'yin — 166 qator kod» → «450 qator». 166 qator — faqat o'yin qoidalari qismi (16–181), darsda esa butun fayl ko'rinadi: rang va nom chizish qismida (315, 371).",
+    "4-bo'lim 2-dars 2-ekran: «12 → 24: ikki barobar baland» — haqiqiy qiymat 13, ikki barobar balandlik 13 → 18 da (114 → 222 piksel); 13 → 26 to'rt barobar beradi.",
+    "4-bo'lim 2-dars 4-ekran savoli «Qaysi qator qahramonni tezlashtiradi?» → «Qaysi qatordagi son o'yinni boshidanoq tezroq qiladi?»: startSpeed qahramonni emas, tosh va tangalarni suradi (qahramon joyida turadi).",
+    "4-bo'lim 2-dars 10-ekran: matn 8-ekrandagi CoddyCampBlok bilan takrorlanmasin — 10-ekranda faqat «hakaton» va «bitiruv» to'plamlari (8-ekranda «tadbir»).",
+    "6-bo'lim QrKod: matnda «havola» emas, «link» (korpus §LINK-MENU, til-lint havola-link); funksiya nomlari (havolaYasa/havolaOqi) qolaveradi.",
+    "6-bo'lim SinfDoskasi: bitta darsda ikki doska kerak (rekord va viktorina) — komponentga `kalit` prop."
+  ]
+}

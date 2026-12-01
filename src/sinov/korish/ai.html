@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mening AI'im — CoddyCamp sinov darsi</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<!--
+  1-sinov darsi «AI'ni o'zim o'rgataman» — «Mening AI'im» kartasining telefon sahifasi (F-1130-01).
+  Ma'lumot linkning «#» qismida: base64url(JSON, UTF-8) — SinovAsos.jsx havolaYasa/havolaOqi bilan bir xil format; serverga bormaydi.
+  Linkda faqat sonlar va AI nomi bor (surat yo'q). Maydonlar: v · r ('k' kamera | 'c' chizish) · n (AI nomi) · t ([[tur, son], …]) ·
+  q ([tur, son, 's' soniya | 'u' urinish]) · a ([adashdi, jami]) · o ([siz, kompyuter]) · x (AI xatosi) · d (sana).
+  Matn DOM'ga faqat textContent bilan yoziladi (HTML sifatida emas).
+-->
+<style>
+  :root { --fon: #F6F4EF; --karta1: #223764; --karta2: #16233F; --oltin: #E7C66A; --siyoh: #0E0E10; --kul: #5A5A60; --aksent: #FF4F28; --teri: #F1C6A0; --teriChet: #8A5A3C; --teriSoya: #D9A27A; --yeng: #3B5BA9; --yengChet: #25407F; --qalam: #1A2436; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { min-height: 100dvh; background: var(--fon); font-family: 'Manrope', system-ui, sans-serif; color: var(--siyoh); -webkit-font-smoothing: antialiased; display: flex; flex-direction: column; align-items: center; padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom)); gap: 14px; }
+  .bosh { width: 100%; max-width: 420px; display: flex; align-items: center; justify-content: space-between; }
+  .bosh b { font-size: 15px; font-weight: 800; }
+  .bosh span { font-size: 12px; font-weight: 700; color: var(--kul); }
+  .karta { position: relative; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 14px; padding: 22px 20px 18px; border-radius: 28px; background: linear-gradient(150deg, var(--karta1), var(--karta2)); color: #FFFFFF; box-shadow: 0 26px 40px -24px rgba(22, 35, 63, 0.9), inset 0 0 0 3px var(--oltin); }
+  .kb { display: flex; align-items: center; gap: 12px; }
+  .ai { display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; border-radius: 14px; background: rgba(255, 255, 255, 0.12); color: var(--oltin); }
+  .ai svg { width: 26px; height: 26px; }
+  .kb h1 { margin: 0; font-size: 26px; font-weight: 800; line-height: 1.1; }
+  .nom { display: block; font-size: 17px; font-weight: 700; color: var(--oltin); }
+  .y { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.65); }
+  .turlar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; }
+  .tur { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 14px; background: rgba(255, 255, 255, 0.08); text-align: center; }
+  .tur i { display: flex; align-items: center; justify-content: center; width: 52px; height: 52px; border-radius: 50%; background: #FFFFFF; }
+  .tur svg { width: 40px; height: 40px; }
+  .tur b { font-size: 13px; font-weight: 800; line-height: 1.2; }
+  .tur small { font-size: 11.5px; color: rgba(255, 255, 255, 0.72); }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+  li { position: relative; padding-left: 16px; font-size: 14.5px; font-weight: 600; line-height: 1.4; }
+  li::before { content: ''; position: absolute; left: 0; top: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--oltin); }
+  .pas { display: flex; flex-direction: column; gap: 2px; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.18); }
+  .pas b { font-size: 16px; font-weight: 800; }
+  .pas span { font-size: 12px; color: rgba(255, 255, 255, 0.72); }
+  .tugma { width: 100%; max-width: 420px; min-height: 50px; border: 0; border-radius: 14px; background: var(--aksent); color: #FFFFFF; font: 800 16px 'Manrope', sans-serif; cursor: pointer; box-shadow: 0 12px 22px -12px rgba(255, 79, 40, 0.8); }
+  .tugma:active { transform: translateY(1px); }
+  .izoh { width: 100%; max-width: 420px; margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--kul); text-align: center; }
+  .xato { width: 100%; max-width: 420px; margin-top: 18vh; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 26px 22px; border-radius: 22px; background: #FFFFFF; box-shadow: 0 16px 30px -22px rgba(58, 53, 48, 0.6); text-align: center; }
+  .xato svg { width: 54px; height: 54px; color: var(--aksent); }
+  .xato h1 { margin: 0; font-size: 20px; font-weight: 800; }
+  .xato p { margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--kul); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="bosh"><b>CoddyCamp</b><span data-t="pas">Sinov darsi · AI'ni o'zim o'rgataman</span></div>
+  <main id="karta" class="karta" hidden>
+    <div class="kb"><span class="ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17L12 6l6 11z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="6" r="3" fill="currentColor"/><circle cx="6" cy="17" r="3" fill="currentColor"/><circle cx="18" cy="17" r="3" fill="currentColor"/></svg></span>
+      <div><h1 data-t="sar">Mening AI'im</h1><span id="nom" class="nom" hidden></span></div></div>
+    <span class="y" data-t="tur">Biladigan turlari</span>
+    <div id="turlar" class="turlar"></div>
+    <ul id="qatorlar"></ul>
+    <div class="pas"><b>CoddyCamp</b><span data-t="pas">Sinov darsi · AI'ni o'zim o'rgataman</span></div>
+  </main>
+  <button id="saqla" class="tugma" type="button" data-t="saq" hidden>Rasm qilib saqlash</button>
+  <p id="izoh" class="izoh" data-t="izoh" hidden>Bu kartani AI'ni o'zingiz o'rgatib yasadingiz. Ota-onangizga ko'rsating.</p>
+  <section id="xato" class="xato" hidden>
+    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 13v14" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="34" r="2.4" fill="currentColor"/></svg>
+    <h1>Link buzilgan yoki to'liq emas</h1>
+    <p>Darsdagi QR kodni telefon kamerasi bilan qayta skanerlang — karta shu yerda ochiladi.</p>
+    <p lang="ru">Ссылка повреждена или неполная. Снова отсканируйте QR-код с урока камерой телефона.</p>
+  </section>
+<script>
+(function () {
+  'use strict';
+  // --- link: «#» dan keyingi qism → JSON (SinovAsos.jsx havolaOqi bilan bir xil) ---
+  function oqi() {
+    try {
+      var h = (location.hash || '').replace(/^#/, '').trim();
+      if (!h || !/^[A-Za-z0-9_-]+$/.test(h)) return null;
+      var s = h.replace(/-/g, '+').replace(/_/g, '/');
+      var bin = atob(s + '==='.slice((s.length + 3) % 4));
+      var b = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+      var v = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(b));
+      return v && typeof v === 'object' && !Array.isArray(v) ? v : null;
+    } catch (e) { return null; }
+  }
+  // Til — linkdagi `l` (RU darsdan: 'ru'; F-1130-04). Matnlar shu lug'atdan
+  var d0 = oqi(), RU = !!(d0 && d0.l === 'ru');
+  var NOM = RU ? { tosh: 'Камень', qaychi: 'Ножницы', qogoz: 'Бумага', hech: 'Ничего', doira: 'Круг', uchburchak: 'Треугольник', yulduz: 'Звезда', boshqa: 'Другое' } : { tosh: 'Tosh', qaychi: 'Qaychi', qogoz: "Qog'oz", hech: 'Hech narsa', doira: 'Doira', uchburchak: 'Uchburchak', yulduz: 'Yulduz', boshqa: 'Boshqa' };
+  var T = RU ? { pas: 'Пробный урок · Я сам обучаю ИИ', sar: 'Мой ИИ', tur: 'Какие виды знает', TUR: 'КАКИЕ ВИДЫ ЗНАЕТ', saq: 'Сохранить картинкой', izoh: 'Эту карточку вы сделали, сами обучив ИИ. Покажите родителям.', ok: '✓ Сохранено: mening-ai.png', ch: 'рисунков', su: 'снимков' }
+    : { pas: "Sinov darsi · AI'ni o'zim o'rgataman", sar: "Mening AI'im", tur: 'Biladigan turlari', TUR: 'BILADIGAN TURLARI', saq: 'Rasm qilib saqlash', izoh: "Bu kartani AI'ni o'zingiz o'rgatib yasadingiz. Ota-onangizga ko'rsating.", ok: '✓ Saqlandi: mening-ai.png', ch: 'chizma', su: 'surat' };
+  if (RU) { document.documentElement.lang = 'ru'; document.querySelectorAll('[data-t]').forEach(function (e) { e.textContent = T[e.getAttribute('data-t')]; }); }
+  var ruKop = function (n, f) { var m = Math.abs(n) % 100, k = m % 10; return m > 10 && m < 20 ? f[2] : k === 1 ? f[0] : k >= 2 && k <= 4 ? f[1] : f[2]; };
+  var sonBirlik = function (n) { return RU ? n + ' ' + ruKop(n, birlik === T.ch ? ['рисунок', 'рисунка', 'рисунков'] : ['снимок', 'снимка', 'снимков']) : n + ' ta ' + birlik; };
+  // Belgilar — darsdagi QolBelgi bilan bir xil chizma (SVG)
+  var ST = 'fill="#F1C6A0" stroke="#8A5A3C" stroke-width="1.6" stroke-linejoin="round"', CH = 'stroke="#D9A27A" stroke-width="1.2" fill="none" stroke-linecap="round"';
+  var YENG = '<rect x="21" y="52" width="22" height="12" rx="3" fill="#3B5BA9" stroke="#25407F" stroke-width="1.5"/><path d="M23 55h18" stroke="#25407F" stroke-width="1.2" opacity="0.6"/>';
+  var BELGI = {
+    tosh: YENG + '<path d="M18 30c0-6 3-9 7-9h15c5 0 8 3 8 8v13c0 6-4 10-10 10H27c-5 0-9-4-9-9z" ' + ST + '/><path d="M24 21v9M31 20.5v9M38 21v9" ' + CH + '/><path d="M18 33c4-2 9-2 14 0 3 1 6 1 8 0" ' + CH + '/><path d="M16 34c0-3 2-5 5-5h11c2 0 3 1.5 3 3s-1 3-3 3H22" ' + ST + '/>',
+    qaychi: YENG + '<path d="M24 34l-6-22c-.6-2.4.6-4.4 2.6-5s4 .6 4.7 2.8L31 30" ' + ST + '/><path d="M31 31l3.5-23c.4-2.4 2.3-3.8 4.4-3.5s3.4 2.2 3 4.6L39 33" ' + ST + '/><path d="M19 33c0-3 2-5 5-5h15c5 0 8 3 8 8v6c0 6-4 10-10 10H28c-5 0-9-4-9-9z" ' + ST + '/><path d="M33 33.5h10M33 39h10" ' + CH + '/><path d="M17 38c0-3 2-5 5-5h9c2 0 3 1.4 3 3s-1 3-3 3h-8" ' + ST + '/>',
+    qogoz: YENG + '<path d="M17 38l-5-11c-1-2.4 0-4.2 1.8-4.9s3.6.2 4.6 2.4l4.6 8.5" ' + ST + '/><path d="M22 36V12c0-2.4 1.5-4 3.4-4s3.4 1.6 3.4 4v19" ' + ST + '/><path d="M28.8 30V8.5c0-2.4 1.5-4 3.4-4s3.4 1.6 3.4 4V30" ' + ST + '/><path d="M35.6 30.5V11c0-2.4 1.5-4 3.4-4s3.4 1.6 3.4 4v21" ' + ST + '/><path d="M42.4 32V17c0-2.2 1.4-3.6 3.2-3.6s3.2 1.4 3.2 3.6v20" ' + ST + '/><path d="M21 33c0-1 1-2 2-2h24c1 0 2 1 2 3v6c0 7-5 12-12 12h-4c-7 0-12-5-12-12z" ' + ST + '/><path d="M29 30.5h6M36 31h6" ' + CH + '/>',
+    hech: '<g fill="none" stroke="#9AA1AD" stroke-width="2.4" stroke-linecap="round"><path d="M14 22v-8h8M42 14h8v8M50 42v8h-8M22 50h-8v-8"/><path d="M27 32h10" stroke-dasharray="2 4"/></g>',
+    doira: '<circle cx="32" cy="32" r="19" fill="none" stroke="#1A2436" stroke-width="4"/>',
+    uchburchak: '<path d="M32 11L53 50H11z" fill="none" stroke="#1A2436" stroke-width="4" stroke-linejoin="round"/>',
+    yulduz: '<path d="M32 9l6.3 14.4 15.7 1.4-11.9 10.4 3.5 15.4L32 42.6 18.4 50.6l3.5-15.4L10 24.8l15.7-1.4z" fill="none" stroke="#1A2436" stroke-width="3.6" stroke-linejoin="round"/>',
+    boshqa: '<g fill="none" stroke="#1A2436" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="14" width="20" height="20" rx="1"/><path d="M36 48l7-14 7 14M38.5 43h9"/><path d="M12 48h16"/></g>'
+  };
+  var son = function (x) { var n = Math.round(Number(x)); return isFinite(n) && n >= 0 && n < 100000 ? n : 0; };
+  var matn = function (x, max) { return String(x == null ? '' : x).replace(/[\u0000-\u001f<>"]/g, '').slice(0, max || 20); };
+  var d = d0;
+  var turlar = d && Array.isArray(d.t) ? d.t.filter(function (x) { return Array.isArray(x) && NOM[x[0]]; }).slice(0, 4) : [];
+  if (!d || !turlar.length) { document.getElementById('xato').hidden = false; return; }
+  var birlik = d.r === 'c' ? T.ch : T.su;
+  var el = function (t, cls, txt) { var e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  var nom = matn(d.n).trim();
+  if (nom) { var ne = document.getElementById('nom'); ne.textContent = nom; ne.hidden = false; }
+  var tb = document.getElementById('turlar');
+  var jami = 0;
+  turlar.forEach(function (x) {
+    var n = son(x[1]); jami += n;
+    var t = el('div', 'tur'), i = el('i');
+    i.innerHTML = '<svg viewBox="0 0 64 64" aria-hidden="true">' + BELGI[x[0]] + '</svg>';
+    t.appendChild(i); t.appendChild(el('b', null, NOM[x[0]])); t.appendChild(el('small', null, sonBirlik(n)));
+    tb.appendChild(t);
+  });
+  var q = [];
+  q.push(RU ? 'Всего: ' + sonBirlik(jami) : 'Jami: ' + jami + ' ta ' + birlik);
+  if (Array.isArray(d.q) && NOM[d.q[0]]) q.push(RU ? (d.q[2] === 'u' ? 'Самая трудная фигура: ' + NOM[d.q[0]] + ' — узнал с попытки ' + son(d.q[1]) : 'Самый трудный жест: ' + NOM[d.q[0]] + ' — ИИ узнал его за ' + son(d.q[1]) + ' с')
+    : d.q[2] === 'u' ? 'Eng qiyin shakl: ' + NOM[d.q[0]] + ' — ' + son(d.q[1]) + ' urinishda tanidi' : 'Eng qiyin ishora: ' + NOM[d.q[0]] + ' — AI uni ' + son(d.q[1]) + ' soniyada tanidi');
+  if (Array.isArray(d.a)) q.push(RU ? 'Проверка обманом: ошибся в ' + son(d.a[0]) + ' из ' + son(d.a[1]) : 'Aldash sinovi: ' + son(d.a[1]) + ' tadan ' + son(d.a[0]) + ' tasida adashdi');
+  if (Array.isArray(d.o)) q.push((RU ? 'Против компьютера: ' : 'Kompyuterga qarshi: ') + son(d.o[0]) + ':' + son(d.o[1]) + (son(d.x) ? (RU ? ' · ошибок ИИ: ' : ' · AI xatosi: ') + son(d.x) : ''));
+  if (d.d) q.push((RU ? 'Дата: ' : 'Sana: ') + matn(d.d, 10));
+  var ul = document.getElementById('qatorlar');
+  q.forEach(function (t) { ul.appendChild(el('li', null, t)); });
+  document.getElementById('karta').hidden = false;
+  document.getElementById('izoh').hidden = false;
+  var tugma = document.getElementById('saqla');
+  tugma.hidden = false;
+  // «Rasm qilib saqlash» — karta kanvasga chiziladi (1080 × 1350), PNG yuklab olinadi; telefonda bo'lmasa — yangi oynada ochiladi
+  tugma.addEventListener('click', function () {
+    var W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    var ym = function (x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    var gr = g.createLinearGradient(0, 0, W, H); gr.addColorStop(0, '#223764'); gr.addColorStop(1, '#16233F');
+    g.fillStyle = gr; ym(0, 0, W, H, 64); g.fill();
+    g.strokeStyle = '#E7C66A'; g.lineWidth = 10; ym(22, 22, W - 44, H - 44, 48); g.stroke();
+    var sh = function (o, w) { return (w || 700) + ' ' + o + 'px Manrope, system-ui, sans-serif'; };
+    g.fillStyle = '#FFFFFF'; g.font = sh(78, 800); g.fillText(T.sar, 96, 190);
+    if (nom) { g.fillStyle = '#E7C66A'; g.font = sh(52, 700); g.fillText(nom, 96, 262, W - 192); }
+    g.fillStyle = 'rgba(255,255,255,0.65)'; g.font = sh(30, 800); g.fillText(T.TUR, 96, 350);
+    var kw = (W - 192 - 3 * 24) / 4;
+    var yuk = turlar.map(function (x) { return new Promise(function (ok) { var im = new Image(); im.onload = function () { ok(im); }; im.onerror = function () { ok(null); }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="128" height="128">' + BELGI[x[0]] + '</svg>'); }); });
+    Promise.all(yuk).then(function (rasm) {
+      turlar.forEach(function (x, i) {
+        var X = 96 + i * (kw + 24), Y = 380;
+        g.fillStyle = 'rgba(255,255,255,0.1)'; ym(X, Y, kw, 300, 28); g.fill();
+        g.fillStyle = '#FFFFFF'; ym(X + (kw - 150) / 2, Y + 24, 150, 150, 75); g.fill();
+        if (rasm[i]) g.drawImage(rasm[i], X + (kw - 120) / 2, Y + 39, 120, 120);
+        g.textAlign = 'center'; g.fillStyle = '#FFFFFF'; g.font = sh(36, 800); g.fillText(NOM[x[0]], X + kw / 2, Y + 222, kw - 16);
+        g.fillStyle = 'rgba(255,255,255,0.7)'; g.font = sh(28, 600); g.fillText(sonBirlik(son(x[1])), X + kw / 2, Y + 266); g.textAlign = 'left';
+      });
+      g.font = sh(38, 600);
+      q.forEach(function (t, i) { var y = 790 + i * 82; g.fillStyle = '#E7C66A'; g.beginPath(); g.arc(112, y - 13, 9, 0, Math.PI * 2); g.fill(); g.fillStyle = '#FFFFFF'; g.fillText(t, 140, y, W - 236); });
+      g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(96, H - 190, W - 192, 2);
+      g.fillStyle = '#FFFFFF'; g.font = sh(44, 800); g.fillText('CoddyCamp', 96, H - 110);
+      g.fillStyle = 'rgba(255,255,255,0.7)'; g.font = sh(28, 600); g.fillText(T.pas, 96, H - 66);
+      c.toBlob(function (b) {
+        if (!b) return;
+        var url = URL.createObjectURL(b), a = document.createElement('a');
+        a.href = url; a.download = 'mening-ai.png'; document.body.appendChild(a); a.click(); a.remove();
+        tugma.textContent = T.ok;
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+      }, 'image/png');
+    });
+  });
+})();
+  // Link (#…) o'zgarsa — sahifa yangi ma'lumot bilan qayta o'qiladi (30.11, bosh seans)
+  window.addEventListener('hashchange', function () { location.reload(); });
+</script>
+</body>
+</html>
