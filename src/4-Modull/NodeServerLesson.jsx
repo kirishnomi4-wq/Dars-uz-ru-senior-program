@@ -5,7 +5,7 @@ const MENTOR_IMG = 'https://go.coddycamp.uz/uploads/media_library/c7b711619071c9
 // BACKEND MODULI (4-MODUL) · 3-DARS — NODE.JS: BIRINCHI SERVER — PLATFORM STANDARD v16 (AUDIOSIZ)
 // Mavzu: server nima (doim ishlaydigan dastur, so'rov→javob), Node.js (JS serverda — bir til ikki dunyo),
 //        npm (tayyor paketlar to'plami — npm install express), Express (mashhur 5 qatorli server),
-//        endpoint (eshik: GET /hello), NestJS (ko'prik: bitta ustunlik + bitta gap — kodsiz, B1 qarori 2026-08-20),
+//        endpoint (eshik: GET /hello), NestJS — faqat yakun ekranida bitta gap (F-1201-01; oldin s8 ko'prik-ekran, B1 qarori 2026-08-20),
 //        lokalda yurgizish (node server.js → localhost:3000).
 // Ko'prik: React darsida fetch('server') qildingiz — bugun o'sha JAVOB BERUVCHI serverni o'zingiz quryapsiz.
 //          PEAN restorani: Node = oshxona, Express = ofitsiant, endpoint = xizmat oynasi.
@@ -957,33 +957,38 @@ const Screen7 = ({ screen, storedAnswer, onAnswer, onNext, onPrev }) => {
   );
 };
 
-// ===== SCREEN 8 — NEST (ko'prik-ekran: bitta ustunlik + bitta gap — B1 qarori, F-0820-158) =====
+// ===== SCREEN 8 — BUGUNGI SO'ZLAR (F-1201-01, lead mentor: NestJS bu bosqichda keraksiz — keyingi modul mavzusi; o'rniga lug'at) =====
+// Ekran o'rni va id (s8) saqlanadi — keyingi ballik ekranlar indeksi (Q_LABELS, jonli kalitlar) siljimaydi.
+// endpoint ataylab yo'q: keyingi s9 testi aynan shu so'z haqida.
+const SOZLAR = [
+  { k: 'Node.js', m: { uz: "JavaScript'ni brauzerdan tashqarida — kompyuterda va serverda ishga tushiradi.", ru: 'Запускает JavaScript вне браузера — на компьютере и на сервере.' } },
+  { k: 'npm', m: { uz: "Tayyor paketlarni bitta buyruq bilan o'rnatadi: npm install express.", ru: 'Ставит готовые пакеты одной командой: npm install express.' } },
+  { k: { uz: 'Paket', ru: 'Пакет' }, m: { uz: "Boshqalar yozib qo'ygan tayyor kod — uni noldan yozmaysiz.", ru: 'Готовый код, который уже написали другие, — не пишете его с нуля.' } },
+  { k: 'Express', m: { uz: "Server yozishni osonlashtiradigan paket: server bir necha qatorda yoziladi.", ru: 'Пакет, который упрощает сервер: сервер пишется в несколько строк.' } }
+];
 const Screen8 = ({ screen, storedAnswer, onAnswer, onNext, onPrev }) => {
-  const [opened, setOpened] = useState(!!storedAnswer);
-  const done = opened;
-  const open = () => setOpened(true);
+  const [ochiq, setOchiq] = useState(() => new Set(storedAnswer ? SOZLAR.map((_, i) => i) : []));
+  const done = ochiq.size === SOZLAR.length;
+  const och = (i) => setOchiq(o => { const n = new Set(o); n.add(i); return n; });
   useEffect(() => { if (done && storedAnswer === undefined) onAnswer(screen, { correct: true, picked: true }); }, [done]);
-  const audio = useAudio([{ id: 's8', text: `Loyiha kattalashsa, Express yetadimi? Birinchi server uchun u ayni kerakli. Loyiha kattalashganda esa tartib kerak bo'ladi — buning uchun NestJS bor. Kartani bosib, uning bitta asosiy ustunligini ko'ring.`, trigger: 'on_mount', waits_for: null }]);
+  const audio = useAudio([{ id: 's8', text: `Hozirgacha to'rtta yangi so'z keldi. Har kartani bosing — vazifasini bir gapda eslang.`, trigger: 'on_mount', waits_for: null }]);
   return (
-    <Stage eyebrow="NestJS" screen={screen} audioState={audio} navContent={<><NavBack onPrev={onPrev} /><NavNext optionalLive disabled={!done} label={done ? tr({ uz: 'Davom etish', ru: 'Продолжить' }) : tr({ uz: 'NestJS kartasini oching', ru: 'Откройте карту NestJS' })} onClick={onNext} /></>}>
+    <Stage eyebrow={tr({ uz: "Bugungi so'zlar", ru: 'Слова урока' })} screen={screen} audioState={audio} navContent={<><NavBack onPrev={onPrev} /><NavNext optionalLive disabled={!done} label={done ? tr({ uz: 'Davom etish', ru: 'Продолжить' }) : tr({ uz: `${ochiq.size}/${SOZLAR.length} kartani oching`, ru: `Откройте карточки: ${ochiq.size}/${SOZLAR.length}` })} onClick={onNext} /></>}>
       <div className="screen" style={{ gap: 'clamp(10px,1.6vw,16px)' }}>
-        <div className="head"><h2 className="title h-title fade-up">{tr({ uz: <>Loyiha kattalashsa — <span className="italic" style={{ color: T.accent }}>Express yetadimi</span>?</>, ru: <>А если проект вырастет — <span className="italic" style={{ color: T.accent }}>хватит ли Express</span>?</> })}</h2></div>
-        <Mentor>{tr({ uz: <>Express oson va tez — birinchi server uchun ayni kerakli. Loyiha <b style={{ color: T.ink }}>kattalashganda</b> esa tartib kerak bo'ladi — buning uchun <b style={{ color: T.accent }}>NestJS</b> bor. Kartani bosib, uning bitta asosiy ustunligini ko'ring.</>, ru: <>Express прост и быстр — для первого сервера то, что нужно. Когда проект <b style={{ color: T.ink }}>вырастает</b>, нужен порядок — для этого есть <b style={{ color: T.accent }}>NestJS</b>. Нажмите на карту и посмотрите его главный плюс.</> })}</Mentor>
-        <Zoomable off={!opened}>
-        <div className="split">
-          <Col>
-            <div className="fade-up delay-1" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <div className="cmp-card"><p className="cmp-h">Express</p><p className="small" style={{ color: T.ink2, margin: 0 }}>{tr({ uz: 'Kichik, tez, oddiy. Birinchi qadam uchun ayni kerakli.', ru: 'Маленький, быстрый, простой. Для первого шага — то, что нужно.' })}</p></div>
-              <div className={`cmp-card hot cmp-tap ${opened ? 'on' : 'tap-hint'}`} role="button" tabIndex={0} onClick={open} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } }}><p className="cmp-h" style={{ color: T.accent }}>NestJS ★</p><p className="small" style={{ color: T.ink2, margin: 0 }}>{tr({ uz: 'Tartibli va kuchli. Katta loyihalar uchun.', ru: 'Организованный и мощный. Для больших проектов.' })}</p></div>
-            </div>
-          </Col>
-          <Col>
-            {opened ? <div className="sk-info fade-step"><span className="sk-tagbig"><span className="sk-wordbadge">{tr({ uz: 'Tartib (modullar)', ru: 'Порядок (модули)' })}</span></span><p className="body" style={{ color: T.ink, margin: '10px 0 0' }}>{tr({ uz: "Kod papkalar va modullarga ajraladi — katta loyihada ham adashmaysiz.", ru: 'Код делится на папки и модули — не запутаетесь даже в большом проекте.' })}</p></div>
-              : null}
-            {/* F-0926-06 (159/1, HP3): «Bugun — Express … keyin tanishasiz» olindi — mentor aytadi, va'da faqat kirish/yakunda */}
-          </Col>
+        <div className="head"><h2 className="title h-title fade-up">{tr({ uz: <>To'rt so'z — <span className="italic" style={{ color: T.accent }}>to'rt vazifa</span>.</>, ru: <>Четыре слова — <span className="italic" style={{ color: T.accent }}>четыре задачи</span>.</> })}</h2></div>
+        <Mentor>{tr({ uz: <>Hozirgacha to'rtta yangi so'z keldi. Har kartani bosing — vazifasini bir gapda eslang.</>, ru: <>Пока пришло четыре новых слова. Нажмите на каждую карточку — вспомните её задачу одной фразой.</> })}</Mentor>
+        <div className="soz-grid fade-up delay-1">
+          {SOZLAR.map((x, i) => {
+            const on = ochiq.has(i);
+            const birinchi = SOZLAR.findIndex((_, k) => !ochiq.has(k));
+            return (
+              <div key={i} className={`cmp-card cmp-tap soz-k ${on ? 'on' : ''} ${!on && i === birinchi ? 'tap-hint' : ''}`} role="button" tabIndex={0} aria-pressed={on} onClick={() => och(i)} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); och(i); } }}>
+                <p className="cmp-h mono">{tr(x.k)}</p>
+                {on ? <p className="small fade-step" style={{ color: T.ink, margin: 0 }}>{tr(x.m)}</p> : <p className="small" style={{ color: T.ink3, margin: 0 }}>{tr({ uz: 'Nima qiladi? →', ru: 'Что делает? →' })}</p>}
+              </div>
+            );
+          })}
         </div>
-        </Zoomable>
       </div>
     </Stage>
   );
@@ -1324,7 +1329,7 @@ const Screen16 = ({ screen, answers, achievements, onReset, onPrev, onFinish }) 
     { uz: "Server — doim ishlaydigan dastur: so'rov → javob", ru: 'Сервер — программа, работающая всегда: запрос → ответ' },
     { uz: "Node.js — JavaScript serverda ham ishlaydi", ru: 'Node.js — JavaScript работает и на сервере' },
     { uz: "npm — tayyor paketlar to'plami (npm install)", ru: 'npm — набор готовых пакетов (npm install)' },
-    { uz: "Express — serverni osonlashtiruvchi paket; endpoint = app.get('/manzil')", ru: "Express — пакет, упрощающий сервер; endpoint = app.get('/адрес')" },
+    { uz: "Express — serverni osonlashtiruvchi paket; endpoint = app.get('/manzil'). Katta loyihalar uchun NestJS — 6-Modulda.", ru: "Express — пакет, упрощающий сервер; endpoint = app.get('/адрес'). Для больших проектов — NestJS, в 6-м модуле." },
     { uz: "node server.js → localhost:3000 da yoqiladi", ru: 'node server.js → включается на localhost:3000' }
   ];
   const correct = SCORED_IDX.filter(i => answers[i]?.correct).length;
@@ -1578,13 +1583,13 @@ const NODE_FLASHCARDS = [
   { front: { uz: "express paketini qaysi buyruq bilan o'rnatasiz?", ru: 'Какой командой Вы устанавливаете пакет express?' }, back: "npm install express", note: { uz: "npm — tayyor paketlar to'plami", ru: 'npm — набор готовых пакетов' } },
   { front: { uz: "O'rnatgan paketlaringiz ro'yxati qaysi faylda turadi?", ru: 'В каком файле лежит список установленных пакетов?' }, back: "package.json", note: { uz: "nima ishlatganingiz shu yerda ko'rinadi", ru: 'здесь видно, чем Вы пользуетесь' } },
   { front: { uz: "Serverni bir necha qatorda yozishga qaysi paket yordam beradi?", ru: 'Какой пакет помогает написать сервер в несколько строк?' }, back: "Express", note: { uz: "boshlash uchun eng oson yo'l", ru: 'самый простой способ начать' } },
-  { front: { uz: "Yirik loyihalarda Express o'rniga qaysi paket ishlatiladi?", ru: 'Какой пакет берут вместо Express в крупных проектах?' }, back: "NestJS", note: { uz: "Express ustiga qurilgan, tartibliroq", ru: 'построен поверх Express, более организован' } },
+  { front: { uz: "localhost:3000 dagi 3000 nima?", ru: 'Что такое 3000 в localhost:3000?' }, back: "Port", note: { uz: "server so'rov kutadigan raqam; bitta kompyuterda har server o'z portida", ru: 'номер, на котором сервер ждёт запросы; на одном компьютере у каждого сервера свой порт' } }, // F-1201-01: NestJS o'rniga (lead mentor lug'ati: port)
   { front: { uz: "Serverning /hello kabi aniq manzili qanday ataladi?", ru: 'Как называется точный адрес сервера, например /hello?' }, back: "Endpoint", note: { uz: "har eshik bitta ishni qiladi", ru: 'каждая дверь делает одно дело' } },
   { front: { uz: "Kodda yangi eshikni (endpoint) qaysi qator ochadi?", ru: 'Какая строка в коде открывает новую дверь (endpoint)?' }, back: "app.get('/hello', ...)", note: { uz: "manzil + javob beruvchi funksiya", ru: 'адрес + функция, которая отвечает' } },
   { front: { uz: "Mijozga javob matnini qaysi buyruq yuboradi?", ru: 'Какая команда отправляет клиенту текст ответа?' }, back: "res.send('Salom')", note: { uz: "res — javob, send — yubor", ru: 'res — ответ, send — отправь' } },
   { front: { uz: "Serverni yoqib, portda so'rov kutishni qaysi qator buyuradi?", ru: 'Какая строка включает сервер и заставляет ждать запросы на порту?' }, back: "app.listen(3000)", note: { uz: "eshikdagi OCHIQ tablosi yonadi", ru: 'на двери загорается табло ОТКРЫТО' } },
   { front: { uz: "Yozgan serveringizni qaysi buyruq bilan ishga tushirasiz?", ru: 'Какой командой Вы запускаете написанный сервер?' }, back: "node server.js", note: { uz: "keyin brauzerda localhost:3000 ni oching", ru: 'потом откройте в браузере localhost:3000' } },
-  { front: { uz: "Brauzer serverga ulana olmasa, qanday xato yozuvi chiqadi?", ru: 'Какая ошибка появляется, если браузер не может подключиться к серверу?' }, back: "ECONNREFUSED", note: { uz: "server o'chiq: ko'pincha app.listen yo'q", ru: 'сервер выключен: чаще всего нет app.listen' } },
+  { front: { uz: "Brauzerda «ECONNREFUSED» chiqdi. Bu nimani bildiradi?", ru: 'В браузере «ECONNREFUSED». Что это значит?' }, back: { uz: "Server o'chiq", ru: 'Сервер выключен' }, note: { uz: "terminalda node server.js ni qayta yurgizing; app.listen borligini tekshiring", ru: 'снова запустите node server.js в терминале; проверьте, что есть app.listen' } }, // F-1201-01: nom yodlatilmaydi — ma'nosi so'raladi
 ];
 const ScreenFlashcards = ({ screen, storedAnswer, onAnswer, onNext, onPrev }) => {
   useEffect(() => { if (storedAnswer === undefined) onAnswer(screen, { correct: true, picked: true }); }, []); // eslint-disable-line
@@ -1706,7 +1711,7 @@ const QUIZ_BANK = [
   { q: { uz: "`app.listen(3000)` nima qiladi?", ru: "Что делает `app.listen(3000)`?" }, opts: [{ uz: "Serverni yoqib, so'rov kutadi", ru: "Включает сервер и ждёт запросы" }, { uz: "Yangi bo'sh fayl yaratadi", ru: "Создаёт новый пустой файл" }, { uz: "Barcha ma'lumotni o'chiradi", ru: "Удаляет все данные" }, { uz: "Brauzer oynasini yopadi", ru: "Закрывает окно браузера" }], correct: 0 },
   { q: { uz: "`localhost:3000` nima?", ru: "Что такое `localhost:3000`?" }, opts: [{ uz: "Uzoqdagi tashqi sayt", ru: "Удалённый внешний сайт" }, { uz: "Ma'lumot saqlovchi baza", ru: "База для хранения данных" }, { uz: "O'z kompyuteringizdagi server", ru: "Сервер на вашем компьютере" }, { uz: "Wi-Fi routerning nomi", ru: "Имя Wi-Fi роутера" }], correct: 2 },
   { q: { uz: "`ECONNREFUSED` xatosi nega chiqadi?", ru: 'Почему появляется ошибка `ECONNREFUSED`?' }, opts: [{ uz: "Server o'chiq (do'kon yopiq)", ru: 'Сервер выключен (магазин закрыт)' }, { uz: "Kod juda uzun yozilgan", ru: 'Код написан слишком длинно' }, { uz: "Rasm hajmi juda katta", ru: 'Картинка слишком большая' }, { uz: "Internet juda sekin ishlaydi", ru: 'Интернет работает слишком медленно' }], correct: 0 },
-  { q: { uz: "`NestJS` Express'dan nimasi bilan farq qiladi?", ru: "Чем `NestJS` отличается от Express?" }, opts: [{ uz: "U umuman ishlamaydi", ru: "Он вообще не работает" }, { uz: "Tartibli, katta loyihaga", ru: "Упорядочен, для больших проектов" }, { uz: "Faqat HTML kod yozadi", ru: "Пишет только HTML" }, { uz: "Serverni sekinlatadi", ru: "Замедляет сервер" }], correct: 1 },
+  { q: { uz: "`node server.js` buyrug'i nima qiladi?", ru: "Что делает команда `node server.js`?" }, opts: [{ uz: "Paketni o'chirib tashlaydi", ru: "Удаляет пакет" }, { uz: "Serverni ishga tushiradi", ru: "Запускает сервер" }, { uz: "Sahifani chiroyli qiladi", ru: "Делает страницу красивой" }, { uz: "Yangi baza yaratadi", ru: "Создаёт новую базу" }], correct: 1 }, // F-1201-01: NestJS savoli o'rniga — to'g'ri javob o'rni (1) saqlandi
   { q: { uz: "Server kodi tartibi qanday?", ru: "Каков порядок кода сервера?" }, opts: [{ uz: "Yoq → eshik → yarat → chaqir", ru: "Включить → вход → создать → подключить" }, { uz: "Eshik → yoq → chaqir → yarat", ru: "Вход → включить → подключить → создать" }, { uz: "Yarat → yoq → chaqir → eshik", ru: "Создать → включить → подключить → вход" }, { uz: "Chaqir → yarat → eshik → yoq", ru: "Подключить → создать → вход → включить" }], correct: 3 },
   { q: { uz: "`package.json` nima?", ru: 'Что такое `package.json`?' }, opts: [{ uz: "Serverni yoqadigan kod qatori", ru: 'Строка кода, включающая сервер' }, { uz: "Endpoint ning manzili", ru: 'Адрес endpoint' }, { uz: "O'rnatilgan paketlar ro'yxati", ru: 'Список установленных пакетов' }, { uz: "Brauzer sozlama fayli", ru: 'Файл настроек браузера' }], correct: 2 },
 ];
@@ -2597,6 +2602,11 @@ export default function NodeServerLesson({ lang: langProp, onFinished, liveToken
         .cmp-tap:hover { transform: translateY(-1px); }
         .cmp-tap.on { background: ${T.accentSoft}; }
         .cmp-h { font-family: 'Manrope'; font-weight: 800; font-size: 14px; color: ${T.ink}; margin: 0 0 5px; }
+        .soz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px,1.6vw,14px); }
+        .soz-k { min-height: clamp(110px,13vw,150px); padding: clamp(16px,2vw,22px); display: flex; flex-direction: column; gap: 8px; }
+        .soz-k .cmp-h { font-size: clamp(18px,2.1vw,24px); margin: 0; }
+        .soz-k .small { font-size: clamp(14px,1.5vw,16px); line-height: 1.5; }
+        @media (max-width: 640px) { .soz-grid { grid-template-columns: 1fr; } .soz-k { min-height: 0; } }
         .pick-row { display: flex; align-items: center; gap: 11px; width: 100%; text-align: left; background: ${T.paper}; border: none; border-radius: 11px; padding: 11px 14px; cursor: pointer; transition: all 0.18s; box-shadow: 0 5px 14px -6px rgba(${T.shadowBase},0.14); }
         .pick-row:hover { box-shadow: 0 9px 20px -6px rgba(${T.shadowBase},0.2); }
         .pick-row.on { background: ${T.accentSoft}; box-shadow: 0 8px 18px -6px rgba(255,79,40,0.25), inset 0 0 0 1.5px ${T.accent}; }

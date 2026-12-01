@@ -740,8 +740,57 @@ const QadamTugma = ({ b }) => {
     </div>
   );
 };
+// F-1201-01 (lead mentor): «Xato chiqdimi?» va «Tayyor kod» — QadamTugma kabi o'rtada oyna; sahifa uzaymaydi (m4-08 bilan bir xil)
+const YordamTugma = ({ sarlavha, children, keng }) => {
+  const [ochiq, setOchiq] = useState(false);
+  const btnRef = useRef(null);
+  const yopRef = useRef(null);
+  const yop = () => { setOchiq(false); setTimeout(() => btnRef.current && btnRef.current.focus(), 0); };
+  useEffect(() => {
+    if (!ochiq) return;
+    const onKey = (e) => { if (e.key === 'Escape') yop(); };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    yopRef.current && yopRef.current.focus();
+    return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', onKey); };
+  }, [ochiq]);
+  return (
+    <div className="am-karta am-qt">
+      <button ref={btnRef} type="button" className="am-qt-btn" aria-haspopup="dialog" aria-expanded={ochiq} onClick={() => setOchiq(true)}>
+        <span>{sarlavha}</span><span className="am-qt-ic" aria-hidden="true">▾</span>
+      </button>
+      {ochiq && createPortal(<>
+        <div className="zoom-backdrop" onClick={yop} />
+        <div className={`am-tt-oyna${keng ? ' pk-oyna' : ''}`} role="dialog" aria-modal="true" aria-label={typeof sarlavha === 'string' ? sarlavha : undefined}>
+          <div className="am-tt-oyna-h"><span className="am-tayyor-h">{sarlavha}</span><button ref={yopRef} type="button" className="am-tt-yop" onClick={yop} aria-label={tr({ uz: 'Yopish', ru: 'Закрыть' })}>✕</button></div>
+          {children}
+        </div>
+      </>, (btnRef.current && btnRef.current.closest('.lesson-root')) || document.body)}
+    </div>
+  );
+};
+// Terminalda eng ko'p chiqadigan xatolar: xato matni → nima qilinadi (yodlatilmaydi — ro'yxatdan topiladi)
+const XATOLAR = [
+  { x: 'password authentication failed', y: { uz: "`.env` dagi `DB_PASSWORD` noto'g'ri. U `psql -U postgres` ga kirgan parolingiz bilan bir xil bo'lsin.", ru: '`DB_PASSWORD` в `.env` неверный. Он должен совпадать с паролем, с которым входите в `psql -U postgres`.' } },
+  { x: 'database "stoyanka" does not exist', y: { uz: "Baza hali yo'q: 1-amaliyotdagi `CREATE DATABASE stoyanka;` ni bajaring.", ru: 'Базы ещё нет: выполните `CREATE DATABASE stoyanka;` из практики 1.' } },
+  { x: 'listen EADDRINUSE: address already in use :::3000', y: { uz: "3000-port band — eski server (masalan, AvtoIjara) boshqa terminalda ishlayapti. O'sha terminalda `Ctrl+C`, keyin qayta `node server.js`.", ru: 'Порт 3000 занят — старый сервер (например, AvtoIjara) работает в другом терминале. Там нажмите `Ctrl+C`, потом снова `node server.js`.' } },
+  { x: 'MODULE_TYPELESS_PACKAGE_JSON', y: { uz: "package.json'da `\"type\": \"module\"` yo'q — `npm pkg set type=module` bajarilmagan. Terminalda yozing, serverni qayta ishga tushiring. Eski Node'da shu holat «Cannot use import statement outside a module» xatosi bo'lib chiqadi.", ru: 'В package.json нет `\"type\": \"module\"` — `npm pkg set type=module` не выполнен. Введите в терминале и перезапустите сервер. В старом Node это же выглядит как ошибка «Cannot use import statement outside a module».' } },
+  { x: 'client password must be a string', y: { uz: "Server `.env` ni o'qimadi: `server.js` ning birinchi qatori `import 'dotenv/config';` bo'lsin, `.env` esa `server.js` bilan bitta papkada tursin.", ru: 'Сервер не прочитал `.env`: первая строка `server.js` — `import \'dotenv/config\';`, а `.env` лежит в одной папке с `server.js`.' } }
+];
+const XatoRoyxat = () => (
+  <ul className="am-xato">{XATOLAR.map((e, i) => <li key={i}><code className="am-xato-x">{e.x}</code><span>{fmtCode(tr(e.y))}</span></li>)}</ul>
+);
+// Parol kodga yozilmaydi: .env (faqat sizning kompyuteringizda) + .gitignore (GitHub'ga ketmaydi)
+const ENV_FAYL = '# .env\nDB_USER=postgres\nDB_PASSWORD=your_password\nDB_NAME=stoyanka';
+const GITIGNORE_FAYL = '# .gitignore\n.env\nnode_modules';
+const EnvKarta = () => (
+  <div className="am-karta env-k">
+    <p className="flow-label">{tr({ uz: 'Parol — kodda emas, .env faylda', ru: 'Пароль — не в коде, а в файле .env' })}</p>
+    <div className="env-k-q"><pre className="am-masalan">{ENV_FAYL}</pre><pre className="am-masalan">{GITIGNORE_FAYL}</pre></div>
+  </div>
+);
 const TAYYOR = [
-  { uz: "Ikki papka: `avto-stoyanka-server` (`npm init -y`, `npm install express pg cors`) va `avto-stoyanka` (`npm create vite@latest avto-stoyanka`, React).", ru: 'Две папки: `avto-stoyanka-server` (`npm init -y`, `npm install express pg cors`) и `avto-stoyanka` (`npm create vite@latest avto-stoyanka`, React).' },
+  { uz: "Ikki papka: `avto-stoyanka-server` (`npm init -y`, `npm pkg set type=module`, `npm install express pg cors dotenv`) va `avto-stoyanka` (`npm create vite@latest avto-stoyanka`, React).", ru: 'Две папки: `avto-stoyanka-server` (`npm init -y`, `npm pkg set type=module`, `npm install express pg cors dotenv`) и `avto-stoyanka` (`npm create vite@latest avto-stoyanka`, React).' },
   { uz: "PostgreSQL ishlayotganini tekshiring: `psql -U postgres` ochiladimi?", ru: 'Проверьте, что PostgreSQL работает: открывается `psql -U postgres`?' },
   { uz: "Boshqa oynada gemini.google.com'ni oching.", ru: 'В другом окне откройте gemini.google.com.' }
 ];
@@ -889,15 +938,92 @@ const ScreenBaza = ({ screen, onNext, onPrev }) => {
 
 // ===== a2 — Gemini: server (GET joylar, POST kirish, PUT chiqish, GET tushum); panelda bosib, SQL'ni ko'rish =====
 const a2Prompt = () => tr({
-  uz: "Node.js + Express loyiham (avto-stoyanka-server): express, pg va cors o'rnatilgan. PostgreSQL'da stoyanka bazasi: spots (id, label, is_busy) va sessions (id, spot_id → spots.id, plate, entered_at, left_at, fee).\nserver.js yoz (Pool, express.json, cors, port 3000):\n1. GET /api/spots — hamma spots, id tartibida.\n2. POST /api/enter — body: { spot_id, plate }. Joy is_busy = true bo'lsin va sessiyalarga yangi qator qo'shilsin.\n3. PUT /api/exit/:spot_id — joy is_busy = false; shu joyning ochiq sessiyasiga (left_at IS NULL) left_at = now() va fee = 10000 yozilsin.\n4. GET /api/revenue — bugungi tolov yig'indisi (SUM).\nQiymatlar faqat $1, $2 bilan. Xato bo'lsa status 500. Har bo'limga qisqa izoh yoz. Faylni to'liq yoz.",
-  ru: 'Мой проект Node.js + Express (avto-stoyanka-server): установлены express, pg и cors. В PostgreSQL база stoyanka: spots (id, label, is_busy) и sessions (id, spot_id → spots.id, plate, entered_at, left_at, fee).\nНапиши server.js (Pool, express.json, cors, порт 3000):\n1. GET /api/spots — все места по порядку id.\n2. POST /api/enter — body: { spot_id, plate }. Место is_busy = true и новая строка в sessions.\n3. PUT /api/exit/:spot_id — место is_busy = false; в открытую сессию этого места (left_at IS NULL) записать left_at = now() и fee = 10000.\n4. GET /api/revenue — сумма tolov за сегодня (SUM).\nЗначения — только через $1, $2. При ошибке статус 500. К каждому разделу — короткий комментарий. Файл напиши целиком.'
+  uz: "Node.js + Express loyiham (avto-stoyanka-server): express, pg, cors va dotenv o'rnatilgan, package.json'da \"type\": \"module\". PostgreSQL'da stoyanka bazasi: spots (id, label, is_busy) va sessions (id, spot_id → spots.id, plate, entered_at, left_at, fee). Ulanish ma'lumotlari .env faylda: DB_USER, DB_PASSWORD, DB_NAME.\nserver.js yoz (birinchi qator import 'dotenv/config'; Pool — user, password, database process.env dan, parol kodda yozilmasin; express.json, cors, port 3000):\n1. GET /api/spots — hamma spots, id tartibida.\n2. POST /api/enter — body: { spot_id, plate }. Joy is_busy = true bo'lsin va sessiyalarga yangi qator qo'shilsin.\n3. PUT /api/exit/:spot_id — joy is_busy = false; shu joyning ochiq sessiyasiga (left_at IS NULL) left_at = now() va fee = 10000 yozilsin.\n4. GET /api/revenue — bugungi to'lovlar (fee) yig'indisi, javob: { total: son }.\nQiymatlar faqat $1, $2 bilan. Xato bo'lsa status 500. app.listen xato bersa (port band) — xatoni konsolga chiqar. import ishlat, require emas. Har bo'limga qisqa izoh yoz. Faylni to'liq yoz.",
+  ru: 'Мой проект Node.js + Express (avto-stoyanka-server): установлены express, pg, cors и dotenv, в package.json "type": "module". В PostgreSQL база stoyanka: spots (id, label, is_busy) и sessions (id, spot_id → spots.id, plate, entered_at, left_at, fee). Данные подключения — в файле .env: DB_USER, DB_PASSWORD, DB_NAME.\nНапиши server.js (первая строка import \'dotenv/config\'; Pool — user, password, database из process.env, пароль в коде не пиши; express.json, cors, порт 3000):\n1. GET /api/spots — все места по порядку id.\n2. POST /api/enter — body: { spot_id, plate }. Место is_busy = true и новая строка в sessions.\n3. PUT /api/exit/:spot_id — место is_busy = false; в открытую сессию этого места (left_at IS NULL) записать left_at = now() и fee = 10000.\n4. GET /api/revenue — сумма оплат (fee) за сегодня, ответ: { total: число }.\nЗначения — только через $1, $2. При ошибке статус 500. Если app.listen вернёт ошибку (порт занят) — выведи её в консоль. Используй import, не require. К каждому разделу — короткий комментарий. Файл напиши целиком.'
 });
 const A2_QADAM = [
   { uz: "Chapda bo'sh joyni bosing (kirish), keyin band joyni (chiqish) — kod oynasida ikkala SQL'ni ko'ring.", ru: 'Слева нажмите свободное место (въезд), потом занятое (выезд) — в окне кода оба SQL.' },
-  { uz: "«Promptni nusxalash» → gemini.google.com; javobni `server.js` ga qo'ying, parolni yozing, `Ctrl+S`.", ru: '«Скопировать промпт» → gemini.google.com; ответ вставьте в `server.js`, впишите пароль, `Ctrl+S`.' },
+  { uz: "`avto-stoyanka-server` papkasida `.env` va `.gitignore` fayllarini yarating — kartadagidek. `your_password` o'rniga psql'ga kiradigan parolingizni yozing.", ru: 'В папке `avto-stoyanka-server` создайте файлы `.env` и `.gitignore` — как на карточке. Вместо `your_password` — пароль, с которым входите в psql.' },
+  { uz: "«Promptni nusxalash» → gemini.google.com; javobni `server.js` ga qo'ying, `Ctrl+S`. Ulgurmasangiz — «Tayyor kod».", ru: '«Скопировать промпт» → gemini.google.com; ответ вставьте в `server.js`, `Ctrl+S`. Не успеваете — «Готовый код».' },
   { uz: "`node server.js`; brauzerda localhost:3000/api/spots — 8 ta joy chiqdimi?", ru: '`node server.js`; в браузере localhost:3000/api/spots — видны 8 мест?' },
   { uz: "Postman'da POST /api/enter va PUT /api/exit/2 ni yuboring, keyin /api/revenue ni oching.", ru: 'В Postman отправьте POST /api/enter и PUT /api/exit/2, потом откройте /api/revenue.' }
 ];
+// Ulgurmaganlar uchun tayyor server (lead mentor: «tayyor server yoki tayyor baza»; baza — a1 dagi SQL nusxasi)
+const stServerKod = () => `import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import pg from 'pg';
+
+// ${tr({ uz: "Baza: ulanish ma'lumotlari .env faylidan", ru: 'База: данные подключения из файла .env' })}
+const pool = new pg.Pool({
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+});
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+
+// GET /api/spots — ${tr({ uz: 'hamma joylar', ru: 'все места' })}
+app.get('/api/spots', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT * FROM spots ORDER BY id');
+    res.json(result.rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// POST /api/enter — ${tr({ uz: 'mashina kirdi: joy band, yangi sessiya', ru: 'машина въехала: место занято, новая сессия' })}
+app.post('/api/enter', async (req, res) => {
+  try {
+    const { spot_id, plate } = req.body;
+    await pool.query('UPDATE spots SET is_busy = true WHERE id = $1', [spot_id]);
+    const result = await pool.query(
+      'INSERT INTO sessions (spot_id, plate) VALUES ($1, $2) RETURNING *',
+      [spot_id, plate]
+    );
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// PUT /api/exit/:spot_id — ${tr({ uz: "mashina chiqdi: joy bo'sh, to'lov yoziladi", ru: 'машина выехала: место свободно, пишется оплата' })}
+app.put('/api/exit/:spot_id', async (req, res) => {
+  try {
+    const id = req.params.spot_id;
+    await pool.query('UPDATE spots SET is_busy = false WHERE id = $1', [id]);
+    const result = await pool.query(
+      'UPDATE sessions SET left_at = now(), fee = 10000 WHERE spot_id = $1 AND left_at IS NULL RETURNING *',
+      [id]
+    );
+    if (result.rows.length === 0) return res.status(404).json({ error: 'topilmadi' });
+    res.json(result.rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// GET /api/revenue — ${tr({ uz: 'bugungi tushum', ru: 'выручка за сегодня' })}
+app.get('/api/revenue', async (req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT COALESCE(SUM(fee), 0) AS total FROM sessions WHERE left_at::date = CURRENT_DATE'
+    );
+    res.json({ total: Number(result.rows[0].total) });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// ${tr({ uz: "Port band bo'lsa — xatoni ko'rsatadi (Express 5 o'zi jim qoladi)", ru: 'Если порт занят — показывает ошибку (Express 5 сам молчит)' })}
+app.listen(3000, (err) => {
+  if (err) return console.error(err.message);
+  console.log('Server: http://localhost:3000');
+});
+`;
 const ScreenStServer = ({ screen, onNext, onPrev }) => {
   const [spots, setSpots] = useState(() => mkSpots());
   const [tushum, setTushum] = useState(0);
@@ -922,7 +1048,15 @@ const ScreenStServer = ({ screen, onNext, onPrev }) => {
           </Col>
           <Col>
             <PromptKarta matn={a2Prompt()} /> {/* F-1015-385: yig'iq prompt */}
-            <QadamTugma b={A2_QADAM} />
+            <div className="am-yrow uch">
+              <QadamTugma b={A2_QADAM} />
+              <YordamTugma sarlavha={tr({ uz: 'Xato chiqdimi?', ru: 'Ошибка?' })}><XatoRoyxat /></YordamTugma>
+              <YordamTugma keng sarlavha={tr({ uz: 'Tayyor kod', ru: 'Готовый код' })}>
+                <p className="env-k-izoh">{fmtCode(tr({ uz: "Ulgurmayapsizmi yoki Gemini ishlamayaptimi — butun faylni nusxalab `server.js` ga qo'ying va panelga (3-amaliyot) o'ting. Keyin o'qib chiqing: har bo'limning izohi bor.", ru: 'Не успеваете или Gemini не работает — скопируйте файл целиком в `server.js` и переходите к панели (практика 3). Потом прочитайте: у каждого раздела есть комментарий.' }))}</p>
+                <KodNusxa yorliq={{ uz: 'server.js', ru: 'server.js' }} kod={stServerKod()} />
+              </YordamTugma>
+            </div>
+            <EnvKarta />
           </Col>
         </Split>
       </div>
@@ -932,8 +1066,8 @@ const ScreenStServer = ({ screen, onNext, onPrev }) => {
 
 // ===== a3 — Gemini: qorovul paneli (front) — fetch, kirgizish formasi, chiqarish, tushum =====
 const a3Prompt = () => tr({
-  uz: "Vite + React loyiham (avto-stoyanka) uchun qorovul paneli qur. Server: http://localhost:3000.\n1. Sahifa ochilganda GET /api/spots va GET /api/revenue ni fetch qilsin.\n2. Joylar to'ri: har joy katta kartochka — bo'sh bo'lsa yashil «BO'SH», band bo'lsa qizil «BAND» va mashina raqami.\n3. Bo'sh joy bosilsa — mashina raqami yoziladigan kichik forma; «Kirgizish» POST /api/enter ga { spot_id, plate } yuborsin.\n4. Band joy bosilsa — «Chiqarish» tugmasi; PUT /api/exit/:spot_id.\n5. Har amaldan keyin spots va tushum qayta yuklansin. Tepada: bo'sh va band soni, bugungi tushum.\nQorovul uchun: katta yozuv, kam matn, rang bilan tushunarli. Har bo'limga qisqa izoh yoz. Barcha fayllarni to'liq yoz.",
-  ru: 'Сделай панель охранника для моего проекта Vite + React (avto-stoyanka). Сервер: http://localhost:3000.\n1. При открытии страницы делает fetch GET /api/spots и GET /api/revenue.\n2. Сетка мест: каждое место — крупная карточка; свободное — зелёное «СВОБОДНО», занятое — красное «ЗАНЯТО» и госномер.\n3. По нажатию на свободное место — маленькая форма для госномера; «Впустить» отправляет { spot_id, plate } на POST /api/enter.\n4. По нажатию на занятое — кнопка «Выпустить»; PUT /api/exit/:spot_id.\n5. После каждого действия места и выручка загружаются заново. Вверху: число свободных и занятых, выручка за сегодня.\nДля охранника: крупный текст, мало слов, понятно по цвету. К каждому разделу — короткий комментарий. Все файлы напиши целиком.'
+  uz: "Vite + React loyiham (avto-stoyanka) uchun qorovul paneli qur. Server: http://localhost:3000.\n1. Sahifa ochilganda GET /api/spots va GET /api/revenue ni fetch qilsin (revenue javobi: { total: son }).\n2. Joylar to'ri: har joy katta kartochka — bo'sh bo'lsa yashil «BO'SH», band bo'lsa qizil «BAND» va mashina raqami.\n3. Bo'sh joy bosilsa — mashina raqami yoziladigan kichik forma; «Kirgizish» POST /api/enter ga { spot_id, plate } yuborsin.\n4. Band joy bosilsa — «Chiqarish» tugmasi; PUT /api/exit/:spot_id.\n5. Har amaldan keyin spots va tushum qayta yuklansin. Tepada: bo'sh va band soni, bugungi tushum.\nQorovul uchun: katta yozuv, kam matn, rang bilan tushunarli. Har bo'limga qisqa izoh yoz. Barcha fayllarni to'liq yoz.",
+  ru: 'Сделай панель охранника для моего проекта Vite + React (avto-stoyanka). Сервер: http://localhost:3000.\n1. При открытии страницы делает fetch GET /api/spots и GET /api/revenue (ответ revenue: { total: число }).\n2. Сетка мест: каждое место — крупная карточка; свободное — зелёное «СВОБОДНО», занятое — красное «ЗАНЯТО» и госномер.\n3. По нажатию на свободное место — маленькая форма для госномера; «Впустить» отправляет { spot_id, plate } на POST /api/enter.\n4. По нажатию на занятое — кнопка «Выпустить»; PUT /api/exit/:spot_id.\n5. После каждого действия места и выручка загружаются заново. Вверху: число свободных и занятых, выручка за сегодня.\nДля охранника: крупный текст, мало слов, понятно по цвету. К каждому разделу — короткий комментарий. Все файлы напиши целиком.'
 });
 const A3_QADAM = [
   { uz: "Chapdagi panelda mashina kirgizing va chiqaring — qorovul ko'radigan hamma narsa shu.", ru: 'На панели слева впустите и выпустите машину — это всё, что видит охранник.' },
@@ -2683,6 +2817,17 @@ export default function FullstackProjectDayLesson({ lang: langProp, onFinished, 
         .pk-kor:focus-visible { outline: 2px solid ${T.accent}; outline-offset: 2px; }
         .pk-bosh { margin: 0; font: 500 13px 'JetBrains Mono', monospace; color: ${T.ink2}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .am-tt-oyna.pk-oyna { width: min(680px,94vw); }
+        .am-yrow { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px,1.4vw,12px); }
+        .am-yrow > .am-karta { margin: 0; }
+        .am-yrow.uch { grid-template-columns: 1fr 1fr 1fr; }
+        .am-yrow .am-qt-btn { padding: 14px clamp(10px,1.4vw,16px); font-size: 13.5px; white-space: nowrap; }
+        @media (max-width: 640px) { .am-yrow, .am-yrow.uch { grid-template-columns: 1fr; } }
+        .am-xato { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+        .am-xato li { display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.5; color: ${T.ink2}; }
+        .am-xato-x { align-self: flex-start; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; background: ${T.dangerSoft}; color: ${T.danger}; border-radius: 6px; padding: 2px 8px; word-break: break-word; }
+        .env-k-q { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; margin-top: 8px; }
+        @media (max-width: 640px) { .env-k-q { grid-template-columns: 1fr; } }
+        .env-k-izoh { margin: 10px 0 0; font-size: 13.5px; line-height: 1.5; color: ${T.ink2}; }
         .pk-oyna .am-masalan { margin: 0; }
         .pk-ich { align-self: flex-end; }
         .am-tt-oyna-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; }

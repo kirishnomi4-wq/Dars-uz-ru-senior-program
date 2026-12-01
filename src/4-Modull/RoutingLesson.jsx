@@ -2131,6 +2131,13 @@ const ScreenPodium = ({ screen, answers, onNext, onPrev }) => {
 };
 
 // ===== SCREEN 16 — YAKUN =====
+// F-1201-01 (lead mentor): CRUD jadvali dars oxirida bitta karta — s5 dagi to'rt method bir joyda, qaytib qaraladi
+const CRUD_KARTA = [
+  { m: 'GET', c: 'Read', t: { uz: "olish", ru: 'получить' }, ex: 'GET /games' },
+  { m: 'POST', c: 'Create', t: { uz: "qo'shish", ru: 'добавить' }, ex: 'POST /games' },
+  { m: 'PUT', c: 'Update', t: { uz: 'yangilash', ru: 'обновить' }, ex: 'PUT /games/3' },
+  { m: 'DELETE', c: 'Delete', t: { uz: "o'chirish", ru: 'удалить' }, ex: 'DELETE /games/3' }
+];
 const Screen16 = ({ screen, answers, achievements, onReset, onPrev, onFinish }) => {
   // F-0803-08: uyga vazifa kapsulasi — bosilganda topshiriq kartasi ochiladi
   const [hwOpen, setHwOpen] = useState(false);
@@ -2172,6 +2179,9 @@ const Screen16 = ({ screen, answers, achievements, onReset, onPrev, onFinish }) 
         </div>
         {arena && <QuizArena live={(isMentorL && arenaSolo) ? { mode: 'self' } : (_live || { mode: 'self' })} startSolo={arenaSolo} onClose={() => setArena(false)} />}
         <div className="card fade-up d3"><div className="card-lbl" style={{ color: T.success }}><span className="tick" style={{ width: 16, height: 16, borderRadius: '50%', background: T.success, color: '#fff', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', fontSize: 10 }}>✓</span> {tr({ uz: 'Endi siz bilasiz', ru: 'Теперь вы знаете' })}</div><ul className="recap">{RECAP.map((r, i) => (<li key={i} style={{ animationDelay: `${0.3 + i * 0.07}s` }}><span className="ck">✓</span><span>{r}</span></li>))}</ul></div>
+        <div className="card fade-up d3 crud-k"><div className="card-lbl">{tr({ uz: 'CRUD · to\'rt method', ru: 'CRUD · четыре метода' })}</div>
+          <ul>{CRUD_KARTA.map(x => <li key={x.m}><span className="crud-m" style={{ background: METHODS[x.m] }}>{x.m}</span><b>{x.c}</b><span>{tr(x.t)}</span><code className="mono">{x.ex}</code></li>)}</ul>
+        </div>
         <div className="hw-big-wrap fade-up d4">
           <button className={`hw-big ${hwCharge ? 'charging' : ''}`} onClick={fireHw}>
             <span className="hw-sky" aria-hidden="true">
@@ -2480,6 +2490,12 @@ export default function RoutingLesson({ lang: langProp, onFinished, liveToken })
         .card { background: ${T.paper}; border-radius: 16px; padding: 18px 20px; box-shadow: 0 8px 22px -6px rgba(${T.shadowBase},0.14); }
         .card-lbl { display: flex; align-items: center; gap: 8px; font-family: 'Manrope'; font-weight: 700; font-size: 13px; margin-bottom: 11px; }
         .recap { display: flex; flex-direction: column; gap: 8px; list-style: none; } .recap li { display: flex; align-items: flex-start; gap: 10px; font-size: clamp(13px,1.6vw,15px); color: ${T.ink}; animation: fade-in-up 0.4s ease-out forwards; opacity: 0; } .recap .ck { color: ${T.success}; font-weight: 700; flex-shrink: 0; background: none; padding: 0; }
+        .crud-k ul { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+        .crud-k li { display: grid; grid-template-columns: 74px 64px 120px minmax(0,1fr); gap: 10px; align-items: center; font-size: 14px; color: ${T.ink2}; }
+        .crud-k li b { color: ${T.ink}; font-size: 13.5px; }
+        .crud-m { color: #fff; font: 800 11.5px 'JetBrains Mono', monospace; border-radius: 6px; padding: 3px 0; text-align: center; }
+        .crud-k code { font-size: 12.5px; color: ${T.ink2}; }
+        @media (max-width: 520px) { .crud-k li { grid-template-columns: 68px 58px minmax(0,1fr); } .crud-k code { display: none; } }
         /* F-0803-08 — UYGA VAZIFA KAPSULASI (PmLesson2 etaloni): yakun sahifasida
            «Endi siz bilasiz» dan KEYIN turadi, bosilganda topshiriq kartasi ochiladi. */
         .hw-big-wrap { position: relative; align-self: center; width: min(560px, 100%); }

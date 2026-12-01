@@ -628,6 +628,9 @@ const DataTable = ({ cols, rows, hiRow, hiCol, onCol, onRow, fkCols }) => (
   </div>
 );
 
+// F-1201-01 (lead mentor): PK/FK atamalari dars oxirida (s15) beriladi — undan oldin nishon oddiy so'z bilan
+const pkYorliq = () => tr({ uz: 'raqam', ru: 'номер' });
+const fkYorliq = () => tr({ uz: "bog'lovchi", ru: 'связь' });
 // Sxema jadval-kartochkasi (bog'lanish va yakuniy ekranda)
 const TableCard = ({ title, cols, onField, activeField, doneFields, accent }) => (
   <div className={`tcard ${accent ? 'accent' : ''}`}>
@@ -638,8 +641,8 @@ const TableCard = ({ title, cols, onField, activeField, doneFields, accent }) =>
       const cls = ['tcard-row', c.pk ? 'pk' : '', c.fk ? 'fk' : '', onField ? 'click' : '', activeField === id ? 'active' : '', done ? 'done' : ''].filter(Boolean).join(' ');
       return (
         <div key={c.k} className={cls} onClick={onField ? () => onField(id, c) : undefined}>
-          {c.pk && <span className="tc-badge pk">PK</span>}
-          {c.fk && <span className="tc-badge fk">FK</span>}
+          {c.pk && <span className="tc-badge pk">{pkYorliq()}</span>}
+          {c.fk && <span className="tc-badge fk">{fkYorliq()}</span>}
           <span className="tc-k">{c.k}</span>
         </div>
       );
@@ -1028,7 +1031,7 @@ const ScreenColDrag = ({ screen, storedAnswer, onAnswer, onNext, onPrev }) => {
           {pool.length > 0 && <div className="cdrag-pool fade-up delay-1">
             {pool.map(c => (
               <div key={c.k} className={`cdrag-chip ${c.fk ? 'fk' : ''} ${state.wrong === c.k ? 'shake' : ''} ${drag === c.k ? 'dragging' : ''}`} draggable onDragStart={() => setDrag(c.k)} onDragEnd={() => setDrag(null)}>
-                <span className="cdrag-grip" aria-hidden="true">⠿</span><span className="mono">{c.k}</span>{c.fk && <><span className="tc-badge fk">FK</span><span className="tc-fork" title={tr({ uz: 'vilka', ru: 'вилка' })} aria-hidden="true">⌁</span></>}
+                <span className="cdrag-grip" aria-hidden="true">⠿</span><span className="mono">{c.k}</span>{c.fk && <><span className="tc-badge fk">{fkYorliq()}</span><span className="tc-fork" title={tr({ uz: 'vilka', ru: 'вилка' })} aria-hidden="true">⌁</span></>}
               </div>
             ))}
           </div>}
@@ -1039,8 +1042,8 @@ const ScreenColDrag = ({ screen, storedAnswer, onAnswer, onNext, onPrev }) => {
                 <div key={tbl} className={`cdrag-zone ${drag ? 'hot' : ''}`} onDragOver={e => e.preventDefault()} onDrop={() => { if (drag) { tryPlace(drag, tbl); setDrag(null); } }}>
                   <div className="cdrag-zone-h">{tbl}</div>
                   <div className="cdrag-zone-body">
-                    <div className="cdrag-fixed"><span className="tc-badge pk">PK</span><span className="mono">id</span><span className="tc-plug" title={tr({ uz: 'rozetka', ru: 'розетка' })} aria-hidden="true">◎</span></div>
-                    {inside.map(c => <div key={c.k} className="cdrag-placed settle"><span className="mono">{c.k}</span>{c.fk && <span className="tc-badge fk">FK</span>}</div>)}
+                    <div className="cdrag-fixed"><span className="tc-badge pk">{pkYorliq()}</span><span className="mono">id</span><span className="tc-plug" title={tr({ uz: 'rozetka', ru: 'розетка' })} aria-hidden="true">◎</span></div>
+                    {inside.map(c => <div key={c.k} className="cdrag-placed settle"><span className="mono">{c.k}</span>{c.fk && <span className="tc-badge fk">{fkYorliq()}</span>}</div>)}
                   </div>
                 </div>
               );
@@ -1048,7 +1051,7 @@ const ScreenColDrag = ({ screen, storedAnswer, onAnswer, onNext, onPrev }) => {
           </div>
         </div>
         </Zoomable>
-        {done && <div className="frame-success fade-step"><p className="body" style={{ margin: 0, color: T.ink }}>{tr({ uz: <>Juda yaxshi! Har ustun o'z jadvalida. Diqqat: <span className="mono">post_id</span> — bog'lovchi (FK) ustun, u boshqa jadvalga ishora qiladi.</>, ru: <>Отлично! Каждый столбец в своей таблице. Внимание: <span className="mono">post_id</span> — связующий столбец (FK), он указывает на другую таблицу.</> })}</p></div>}
+        {done && <div className="frame-success fade-step"><p className="body" style={{ margin: 0, color: T.ink }}>{tr({ uz: <>Juda yaxshi! Har ustun o'z jadvalida. Diqqat: <span className="mono">post_id</span> — bog'lovchi ustun, u boshqa jadvalga ishora qiladi.</>, ru: <>Отлично! Каждый столбец в своей таблице. Внимание: <span className="mono">post_id</span> — связующий столбец, он указывает на другую таблицу.</> })}</p></div>}
       </div>
     </Stage>
   );
@@ -1087,7 +1090,7 @@ const Screen7 = ({ screen, storedAnswer, onAnswer, onNext, onPrev }) => {
                 <p className="small" style={{ margin: '8px 0 0', color: T.ink2 }}>{tr({ uz: 'Demak post egasini topdik — raqam orqali ulanish!', ru: 'Вот мы и нашли владельца поста — соединение через число!' })}</p>
               </div>
             ) : null /* F-0926-06: bo'sh-holat ramkasi olindi — chorlov mentorda (159/3) */}
-            {done && <div className="frame-success fade-step"><p className="body" style={{ margin: 0, color: T.ink }}>{tr({ uz: <>Bu <b>bog'lovchi ustun</b> (foreign key): <span className="mono">user_id</span> — <b>vilka</b> (⌁), <span className="mono">users.id</span> — <b>rozetka</b> (◎). Vilka faqat o'z rozetkasiga kiradi: <span className="mono">user_id</span> aynan <span className="mono">users.id</span> ga ulanadi. Ismni qayta-qayta yozish shart emas — bitta raqam yetadi.</>, ru: <>Это <b>связующий столбец</b> (foreign key): <span className="mono">user_id</span> — <b>вилка</b> (⌁), <span className="mono">users.id</span> — <b>розетка</b> (◎). Вилка входит только в свою розетку: <span className="mono">user_id</span> подключается именно к <span className="mono">users.id</span>. Не нужно каждый раз переписывать имя — хватает одного числа.</> })}</p></div>}
+            {done && <div className="frame-success fade-step"><p className="body" style={{ margin: 0, color: T.ink }}>{tr({ uz: <>Bu <b>bog'lovchi ustun</b>: <span className="mono">user_id</span> — <b>vilka</b> (⌁), <span className="mono">users.id</span> — <b>rozetka</b> (◎). Vilka faqat o'z rozetkasiga kiradi: <span className="mono">user_id</span> aynan <span className="mono">users.id</span> ga ulanadi. Ismni qayta-qayta yozish shart emas — bitta raqam yetadi.</>, ru: <>Это <b>связующий столбец</b>: <span className="mono">user_id</span> — <b>вилка</b> (⌁), <span className="mono">users.id</span> — <b>розетка</b> (◎). Вилка входит только в свою розетку: <span className="mono">user_id</span> подключается именно к <span className="mono">users.id</span>. Не нужно каждый раз переписывать имя — хватает одного числа.</> })}</p></div>}
           </Col>
         </div>
         </Zoomable>
@@ -1183,7 +1186,7 @@ const Screen10 = ({ screen, storedAnswer, onAnswer, onNext, onPrev }) => {
     <Stage eyebrow={tr({ uz: 'Real sxema', ru: 'Реальная схема' })} screen={screen} audioState={audio} navContent={<><NavBack onPrev={onPrev} /><NavNext optionalLive disabled={!done} label={done ? tr({ uz: 'Davom etish', ru: 'Продолжить' }) : tr({ uz: "Bog'lanishlarni ko'ring", ru: 'Посмотрите связи' })} onClick={onNext} /></>}>
       <div className="screen" style={{ gap: 'clamp(10px,1.6vw,16px)' }}>
         <div className="head"><h2 className="title h-title fade-up">{tr({ uz: <>Mana butun Instagram'ning <span className="italic" style={{ color: T.accent }}>ma'lumot xaritasi</span></>, ru: <>Вот <span className="italic" style={{ color: T.accent }}>карта данных</span> всего Instagram</> })}</h2></div>
-        <Mentor>{tr({ uz: <>Real ilovada hamma jadvallar bir-biriga bog'langan — bu <b style={{ color: T.ink }}>sxema</b> (xarita). Bog'lanishlarni bosib, har birini ko'ring. Yana bir tur ham bor: <span className="mono">likes</span> — bunda bitta foydalanuvchi ko'p postni, bitta postni ko'p foydalanuvchi yoqtiradi (<b style={{ color: T.ink }}>ko'pga-ko'p</b>).</>, ru: <>В настоящем приложении все таблицы связаны друг с другом — это <b style={{ color: T.ink }}>схема</b> (карта). Нажимайте на связи и рассматривайте каждую. Есть и ещё один вид: <span className="mono">likes</span> — один пользователь лайкает много постов, а один пост лайкают многие (<b style={{ color: T.ink }}>многие-ко-многим</b>).</> })}</Mentor>
+        <Mentor>{tr({ uz: <>Real ilovada hamma jadvallar bir-biriga bog'langan — bu <b style={{ color: T.ink }}>sxema</b> (xarita). Bog'lanishlarni bosib, har birini ko'ring.</>, ru: <>В настоящем приложении все таблицы связаны друг с другом — это <b style={{ color: T.ink }}>схема</b> (карта). Нажимайте на связи и рассматривайте каждую.</> })}</Mentor>
         <Zoomable>
         <div className="split">
           <Col>
@@ -1522,7 +1525,7 @@ const Screen15 = ({ screen, storedAnswer, onAnswer, onNext, onPrev }) => {
     <Stage eyebrow={tr({ uz: 'Yakuniy · sxema chizish', ru: 'Финал · рисуем схему' })} screen={screen} audioState={audio} navContent={<><NavBack onPrev={onPrev} /><NavNext disabled={!allDone} label={allDone ? tr({ uz: 'Davom etish', ru: 'Продолжить' }) : `${doneRels.size}/3 ${tr({ uz: "bog'lanish", ru: 'связей' })}`} onClick={onNext} /></>}>
       <div className="screen" style={{ gap: 'clamp(8px,1.4vw,14px)' }}>
         <div className="head"><h2 className="title h-title fade-up">{tr({ uz: <>Oxirgi qadam: ilova sxemasini <span className="italic" style={{ color: T.accent }}>o'zingiz ulang</span>.</>, ru: <>Последний шаг: <span className="italic" style={{ color: T.accent }}>соедините сами</span> схему приложения.</> })}</h2></div>
-        <Mentor>{tr({ uz: <>Mana 3 jadval. Ularni 3 ta bog'lanish bilan ulang: avval <b style={{ color: T.accent }}>FK</b> (bog'lovchi) ustunni bosing, keyin u ulanishi kerak bo'lgan jadvalning <b style={{ color: T.blue }}>id</b> (PK) ustunini bosing. To'g'ri ulasangiz — chiziq paydo bo'ladi.</>, ru: <>Вот 3 таблицы. Соедините их 3 связями: сначала нажмите на столбец <b style={{ color: T.accent }}>FK</b> (связующий), потом — на столбец <b style={{ color: T.blue }}>id</b> (PK) той таблицы, к которой он должен подключиться. Если верно — появится линия.</> })}</Mentor>
+        <Mentor>{tr({ uz: <>Endi dasturchilar tilida: bog'lovchi ustun — <b style={{ color: T.accent }}>FK</b>, jadvalning o'z raqami (<span className="mono">id</span>) — <b style={{ color: T.blue }}>PK</b>. Mana 3 jadval. Ularni 3 ta bog'lanish bilan ulang: avval <b style={{ color: T.accent }}>FK</b> ustunni bosing, keyin u ulanishi kerak bo'lgan jadvalning <b style={{ color: T.blue }}>id</b> ustunini bosing. To'g'ri ulasangiz — chiziq paydo bo'ladi.</>, ru: <>Теперь на языке разработчиков: связующий столбец — <b style={{ color: T.accent }}>FK</b>, собственный номер таблицы (<span className="mono">id</span>) — <b style={{ color: T.blue }}>PK</b>. Вот 3 таблицы. Соедините их 3 связями: сначала нажмите на столбец <b style={{ color: T.accent }}>FK</b>, потом — на столбец <b style={{ color: T.blue }}>id</b> той таблицы, к которой он должен подключиться. Если верно — появится линия.</> })}</Mentor>
         {/* F-0926-06: holat-teglari va xabarlar kanvas YONIDA (159/6 — kanvas pastki chiziqdan tushardi);
             sarlavhadagi «N/3» sanog'i olindi — tugma sanaydi (H2); kutilayotgan teg javob-jadvalni aytmaydi (S6 kengaytmasi) */}
         <div className="schema-row">
@@ -1778,7 +1781,7 @@ const Confetti = () => {
 };
 
 // Podium savol yorliqlari (SCORED_IDX indekslariga mos)
-const Q_LABELS = { 4: "1 — JSON", 6: { uz: "2 — Qator", ru: '2 — Строка' }, 11: { uz: "3 — Bog'lanish", ru: '3 — Связь' }, 14: "4 — FK", 17: { uz: "5 — Sxema", ru: '5 — Схема' }, 18: { uz: "6 — FK topish", ru: '6 — Найти FK' } };
+const Q_LABELS = { 4: "1 — JSON", 6: { uz: "2 — Qator", ru: '2 — Строка' }, 11: { uz: "3 — Bog'lanish", ru: '3 — Связь' }, 14: { uz: "4 — Bog'lovchi", ru: '4 — Связь' }, 17: { uz: "5 — Sxema", ru: '5 — Схема' }, 18: { uz: "6 — FK topish", ru: '6 — Найти FK' } };
 const QUIZ_MS = 15000;
 // Kapsula ichida suzuvchi tokenlar — darsning "DNK"si (JSON / jadval / id / FK)
 const QZ_BG_SHAPES = [

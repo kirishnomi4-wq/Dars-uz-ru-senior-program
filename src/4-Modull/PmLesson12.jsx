@@ -1290,7 +1290,7 @@ const Screen8 = ({ screen, storedAnswer, onAnswer, onNext, onPrev }) => {
       <div className="screen" style={{ gap: 'clamp(8px,1.2vw,12px)' }}>
         <div className="head"><h2 className="title h-title fade-up">{tr({ uz: <>Uch qatoringizga <span className="italic" style={{ color: T.accent }}>qaror</span> chiqaring.</>, ru: <>Примите <span className="italic" style={{ color: T.accent }}>решение</span> по своим трём строкам.</> })}</h2></div>
         <Mentor>{own
-          ? tr({ uz: "O'tgan darsda ilova eslab qoladigan uchta narsani o'zingiz tanlagandingiz — endi ularga qaror chiqaramiz.", ru: 'На прошлом уроке вы сами выбрали три вещи, которые запоминает приложение, — теперь примем по ним решение.' })
+          ? tr({ uz: "«Ilova nimani eslab qolsin?» darsida uchta narsani o'zingiz tanlagandingiz — endi ularga qaror chiqaramiz.", ru: 'На уроке «Что приложению запомнить?» вы сами выбрали три вещи — теперь примем по ним решение.' })
           : tr({ uz: 'Boshlash uchun jurnal ilovasining uchta qatorini olamiz.', ru: 'Для начала возьмём три строки приложения-журнала.' })}</Mentor>
         {/* 80a: havoda uch doira — yozilgani yashil, joriysi pulsda, kelgusi punktir */}
         <div className="stps fade-up">

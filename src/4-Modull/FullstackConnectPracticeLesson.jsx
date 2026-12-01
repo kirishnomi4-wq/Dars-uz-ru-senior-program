@@ -918,13 +918,6 @@ const ScreenUlash = ({ screen, onNext, onPrev }) => {
         <Mentor>{tr({ uz: <>Ulanish — bitta qator: <span className="mono">fetch</span> endi faylni emas, server manzilini so'raydi. Almashtirib ko'ring — birinchi urinishda brauzer so'rovni to'sib qo'yadi. Bu normal: har dasturchi ko'radigan birinchi xato.</>, ru: <>Подключение — одна строка: <span className="mono">fetch</span> теперь запрашивает не файл, а адрес сервера. Замените — с первого раза браузер заблокирует запрос. Это нормально: первая ошибка, которую видит каждый разработчик.</> })}</Mentor>
         <Split>
           <Col>
-            <div className="rj-oyna">
-              <div className="rj-bar"><span className="bb-dots"><i /><i /><i /></span><span className="rj-fayl">Terminal</span></div>
-              <div className="rj-body">
-                <TLine cmd="node server.js" /><TLine out={tr({ uz: 'Server :3000 da ishlayapti', ru: 'Сервер работает на :3000' })} />
-                <TLine cmd="npm run dev" /><TLine out="➜ Local: http://localhost:5173/" />
-              </div>
-            </div>
             <div className="am-chips"><button type="button" className={`am-chip ${qadam === 0 ? 'on' : ''}`} aria-pressed={qadam === 0} onClick={() => setQadam(0)}>fetch('/cars.json')</button><button type="button" className={`am-chip ${qadam === 1 ? 'on' : ''}`} aria-pressed={qadam === 1} onClick={() => setQadam(1)}>{`fetch('${API}')`}</button></div>
             {qadam === 0 ? <AvtoSite cars={CARS} cols={2} /> : <><AvtoSite state="error" cols={2} /><Konsol error>{`Access to fetch at '${API}' from origin 'http://localhost:5173' has been blocked by CORS policy`}</Konsol></>}
             {qadam === 0 && <p className="am-satr">{tr({ uz: "Hozir sayt eski fayldan o'qiydi — bazadagi Chevrolet Spark yo'q.", ru: 'Сейчас сайт читает старый файл — Chevrolet Spark из базы нет.' })}</p>}
@@ -932,6 +925,23 @@ const ScreenUlash = ({ screen, onNext, onPrev }) => {
           <Col>
             <KodNusxa yorliq={{ uz: 'Yangi qator · Home.jsx', ru: 'Новая строка · Home.jsx' }} kod={`fetch('${API}')`} />
             <QadamTugma b={A1_QADAM} /> {/* F-1015-387: «VS Code'da» qadamlari — oynada */}
+            {/* F-1201-01 (lead mentor): ikki dastur — ikki ALOHIDA terminal; bitta oynada ikki buyruq chalg'itardi */}
+            <p className="flow-label">{tr({ uz: 'Ikki terminal — ikkalasi ochiq tursin', ru: 'Два терминала — оба остаются открытыми' })}</p>
+            <div className="ikki-term">
+              <div className="rj-oyna">
+                <div className="rj-bar"><span className="bb-dots"><i /><i /><i /></span><span className="rj-fayl">{tr({ uz: '1-terminal · server', ru: 'Терминал 1 · сервер' })}</span></div>
+                <div className="rj-body">
+                  <TLine cmd="cd avto-ijara-server" /><TLine cmd="node server.js" /><TLine out={tr({ uz: 'Server :3000 da ishlayapti', ru: 'Сервер работает на :3000' })} />
+                </div>
+              </div>
+              <div className="rj-oyna">
+                <div className="rj-bar"><span className="bb-dots"><i /><i /><i /></span><span className="rj-fayl">{tr({ uz: '2-terminal · sayt', ru: 'Терминал 2 · сайт' })}</span></div>
+                <div className="rj-body">
+                  <TLine cmd="cd avto-ijara" /><TLine cmd="npm run dev" /><TLine out="➜ Local: http://localhost:5173/" />
+                </div>
+              </div>
+            </div>
+            <p className="am-satr">{fmtCode(tr({ uz: "VS Code'da yangi terminal: `+` tugmasi. Bittasini yopsangiz — o'sha dastur to'xtaydi.", ru: 'Новый терминал в VS Code: кнопка `+`. Закроете один — эта программа остановится.' }))}</p>
           </Col>
         </Split>
       </div>
@@ -1334,7 +1344,7 @@ const QUIZ_BANK = [
   { q: { uz: "`app.use(cors())` qayerga yoziladi?", ru: 'Куда пишется `app.use(cors())`?' }, opts: [{ uz: 'Front (sayt) kodiga', ru: 'В код фронта (сайта)' }, { uz: 'CSS fayliga', ru: 'В CSS-файл' }, { uz: "Bazaga to'g'ridan-to'g'ri", ru: 'Прямо в базу данных' }, { uz: 'Server (back) kodiga', ru: 'В код сервера (бэка)' }], correct: 3 },
   { q: { uz: "CORS xatosini ko'rsangiz, nima qilasiz?", ru: "Видите ошибку CORS — что делаете?" }, opts: [{ uz: "Saytni qaytadan yozaman", ru: "Перепишу сайт заново" }, { uz: "Serverga cors() qo'shaman", ru: "Добавлю cors() на сервер" }, { uz: "Internetni tekshiraman", ru: "Проверю интернет" }, { uz: "Brauzerni almashtiraman", ru: "Сменю браузер" }], correct: 1 },
   { q: { uz: "CORS xatosi nega chiqadi?", ru: "Почему возникает ошибка CORS?" }, opts: [{ uz: "Baza to'lib qolgani uchun", ru: "Потому что база переполнена" }, { uz: "Internet aloqasi yo'qligidan", ru: "Из-за отсутствия интернета" }, { uz: "Kodda imlo xatosi borligidan", ru: "Из-за опечатки в коде" }, { uz: "Brauzer boshqa portni to'sadi", ru: "Браузер блокирует другой порт" }], correct: 3 },
-  { q: { uz: "`res.json()` nima qiladi?", ru: "Что делает `res.json()`?" }, opts: [{ uz: "So'rovni butunlay bekor qiladi", ru: "Полностью отменяет запрос" }, { uz: "Yangi server ochib beradi", ru: "Открывает новый сервер" }, { uz: "Javobni massivga aylantiradi", ru: "Превращает ответ в массив" }, { uz: "CSS faylini o'qiydi", ru: "Читает CSS-файл" }], correct: 2 },
+  { q: { uz: "Sayt kodidagi `.then(res => res.json())` nima qiladi?", ru: "Что делает `.then(res => res.json())` в коде сайта?" }, opts: [{ uz: "So'rovni butunlay bekor qiladi", ru: "Полностью отменяет запрос" }, { uz: "Yangi server ochib beradi", ru: "Открывает новый сервер" }, { uz: "Kelgan javobni o'qib, ma'lumotga aylantiradi", ru: "Читает пришедший ответ и превращает в данные" }, { uz: "CSS faylini o'qiydi", ru: "Читает CSS-файл" }], correct: 2 }, // F-1201-01: serverdagi res.json() bilan adashmasin — savol sayt kodiga bog'landi
   { q: { uz: "Javob kelguncha sahifada nima ko'rsatiladi?", ru: "Что показывает страница, пока нет ответа?" }, opts: [{ uz: "«Yuklanmoqda» yozuvi", ru: "Надпись «Загрузка»" }, { uz: "Bo'sh oq ekran", ru: "Пустой белый экран" }, { uz: "Qizil xato xabari", ru: "Красное сообщение об ошибке" }, { uz: "Boshqa sayt", ru: "Другой сайт" }], correct: 0 },
   { q: { uz: "Sahifani yangilaganda yangi mashina nega yo'qolmaydi?", ru: 'Почему новая машина не пропадает при обновлении страницы?' }, opts: [{ uz: 'Brauzer eslab qoladi', ru: 'Браузер её запоминает' }, { uz: 'U bazada saqlangan', ru: 'Она сохранена в базе' }, { uz: 'Tasodifan qoladi', ru: 'Остаётся случайно' }, { uz: 'CSS saqlab qoladi', ru: 'Её сохраняет CSS' }], correct: 1 },
   { q: { uz: "`GET` bazada nimani o'zgartiradi?", ru: "Что `GET` меняет в базе?" }, opts: [{ uz: "Hamma qatorni o'chiradi", ru: "Удаляет все строки" }, { uz: "Hech narsani — faqat o'qiydi", ru: "Ничего — только читает" }, { uz: "Jadvalga yangi qator qo'shadi", ru: "Добавляет новую строку" }, { uz: "Jadval nomini yangilaydi", ru: "Меняет имя таблицы" }], correct: 1 },
@@ -3000,6 +3010,9 @@ export default function FullstackConnectPracticeLesson({ lang: langProp, onFinis
         .bb-dots i:first-child { background: #ff5f57; } .bb-dots i:nth-child(2) { background: #febc2e; } .bb-dots i:nth-child(3) { background: #28c840; }
         .am-qoida-m { margin: 0; font-family: 'Source Serif 4', serif; font-weight: 600; font-size: clamp(18px,2.4vw,22px); line-height: 1.3; color: ${T.ink}; }
         .am-satr { margin: 0; font-size: 14px; color: ${T.ink2}; }
+        .ikki-term { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px,1.4vw,12px); }
+        .ikki-term .rj-body { font-size: clamp(11px,1.2vw,12.5px); }
+        @media (max-width: 640px) { .ikki-term { grid-template-columns: 1fr; } }
         .rj-qator { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .rj-qator .am-input { flex: 1 1 150px; width: auto; min-width: 0; padding: 8px 10px; }
         .rj-qator .dk-narx-in { flex: 0 0 104px; }

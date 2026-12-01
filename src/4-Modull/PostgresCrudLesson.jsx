@@ -749,6 +749,19 @@ const Screen1 = ({ screen, onNext, onPrev }) => {
   );
 };
 
+// F-1201-01 (lead mentor): ustun turlari bir martada beriladi — qaytib qaraladigan kichik shpargalka (BOOLEAN — amaliyotlarda: is_rented, is_busy)
+const TURLAR = [
+  { t: 'TEXT', m: { uz: 'matn', ru: 'текст' }, x: "'Klaviatura'" },
+  { t: 'INTEGER', m: { uz: 'butun son', ru: 'целое число' }, x: '120000' },
+  { t: 'SERIAL PRIMARY KEY', m: { uz: "avtomatik raqam (id)", ru: 'автоматический номер (id)' }, x: '1, 2, 3…' },
+  { t: 'BOOLEAN', m: { uz: "ha / yo'q", ru: 'да / нет' }, x: 'true / false' }
+];
+const TurlarKarta = () => (
+  <div className="tur-k fade-step">
+    <p className="flow-label">{tr({ uz: 'Ustun turlari · shpargalka', ru: 'Типы столбцов · шпаргалка' })}</p>
+    <ul>{TURLAR.map(x => <li key={x.t}><code className="mono">{x.t}</code><span>{tr(x.m)}</span><span className="mono tur-x">{x.x}</span></li>)}</ul>
+  </div>
+);
 // ===== SCREEN 2 — BAZA & JADVAL (CREATE TABLE) =====
 const Screen2 = ({ screen, storedAnswer, onAnswer, onNext, onPrev }) => {
   const audio = useAudio([{ id: 's2', text: "Ma'lumotni saqlash uchun avval jadval kerak. products jadvali ustunlardan — name, price, stock — va qatorlardan iborat. Har ustunni bosib ko'ring, keyin jadvalni yarating.", trigger: 'on_mount', waits_for: null }]);
@@ -784,7 +797,8 @@ const Screen2 = ({ screen, storedAnswer, onAnswer, onNext, onPrev }) => {
               ? <>{/* F-0926-06: bo'sh-holat ramkasi olindi — chorlov mentor gapida va tugmada (159/3) */}
                 <button className="btn fade-up delay-1" style={{ alignSelf: 'flex-start' }} onClick={() => setRan(true)}>{tr({ uz: '▶ Jadvalni yaratish', ru: '▶ Создать таблицу' })}</button></>
               : <><DataTable cols={PCOLS} rows={[]} />
-                <SqlStatus>{tr({ uz: <>Jadval tayyor! Ustunlar bor, lekin hali <b>0 qator</b>. Endi mahsulot qo'shamiz.</>, ru: <>Таблица готова! Столбцы есть, но пока <b>0 строк</b>. Теперь добавим товары.</> })}</SqlStatus></>}
+                <SqlStatus>{tr({ uz: <>Jadval tayyor! Ustunlar bor, lekin hali <b>0 qator</b>. Endi mahsulot qo'shamiz.</>, ru: <>Таблица готова! Столбцы есть, но пока <b>0 строк</b>. Теперь добавим товары.</> })}</SqlStatus>
+                <TurlarKarta /></>}
           </Col>
         </div>
         </Zoomable>
@@ -2209,7 +2223,7 @@ function ScreenLivePractice({ title, task, checklist, screen, storedAnswer, onAn
 const ScreenCrudPractice = (props) => (
   <ScreenLivePractice {...props}
     title={{ uz: "O'z do'koningizni boshqaring", ru: 'Управляйте собственным магазином' }}
-    task={{ uz: "VS Code yoki psql'da AI bilan birga O'Z do'koningiz uchun jadval yarating va uni CRUD amallari bilan boshqaring — AI SQL yozadi, siz tekshirib bajarasiz.", ru: 'В VS Code или psql вместе с ИИ создайте таблицу для СВОЕГО магазина и управляйте ею командами CRUD — ИИ пишет SQL, вы проверяете и выполняете.' }}
+    task={{ uz: "VS Code yoki psql'da AI bilan birga O'Z do'koningiz uchun jadval yarating va uni CRUD amallari bilan boshqaring — AI SQL yozadi, siz tekshirib bajarasiz. psql o'rnatilmagan bo'lsa — brauzerda onecompiler.com/postgresql: u yerda har «Run» butun SQL'ni boshidan bajaradi, shuning uchun CREATE TABLE va INSERT oynada qolsin.", ru: 'В VS Code или psql вместе с ИИ создайте таблицу для СВОЕГО магазина и управляйте ею командами CRUD — ИИ пишет SQL, вы проверяете и выполняете. Нет psql — в браузере onecompiler.com/postgresql: там каждый «Run» выполняет весь SQL заново, поэтому CREATE TABLE и INSERT оставьте в окне.' }} // F-1201-01: brauzer-SQL (lead mentor; foydalanuvchi 01.12: 18+ bo'lsa ham muammo yo'q)
     checklist={[
       { uz: "AI'dan so'rang: `CREATE TABLE` bilan o'z jadvalingizni yarating (masalan: kitoblar, kiyimlar)", ru: 'Попросите ИИ: создайте свою таблицу через `CREATE TABLE` (например: книги, одежда)' },
       { uz: "`INSERT INTO ... VALUES` bilan 3 ta mahsulot qo'shing", ru: 'Добавьте 3 товара через `INSERT INTO ... VALUES`' },
@@ -2559,6 +2573,11 @@ export default function PostgresCrudLesson({ lang: langProp, onFinished, liveTok
         .sk-info { background: ${T.paper}; border-radius: 12px; padding: 15px 17px; box-shadow: 0 8px 20px -6px rgba(${T.shadowBase},0.16); animation: fade-step 0.3s; }
         .sk-tagbig { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
         .sk-wordbadge { font-family: 'Manrope'; font-weight: 700; font-size: 13px; color: ${T.accent}; background: ${T.accentSoft}; padding: 4px 10px; border-radius: 6px; }
+        .tur-k { background: ${T.paper}; border-radius: 12px; padding: 12px 14px; box-shadow: 0 5px 14px -6px rgba(${T.shadowBase},0.14); }
+        .tur-k ul { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+        .tur-k li { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(0,1fr) minmax(0,0.9fr); gap: 8px; align-items: baseline; font-size: 13.5px; color: ${T.ink2}; }
+        .tur-k code { color: ${T.blue}; font-weight: 700; font-size: 12.5px; }
+        .tur-x { color: ${T.ink3}; font-size: 12.5px; }
         .hint { background: ${T.bg}; border: 1px solid ${T.line}; border-radius: 12px; padding: 14px 16px; font-size: clamp(13px,1.5vw,14px); color: ${T.ink2}; }
 
         /* === AI CARD === */

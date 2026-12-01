@@ -297,8 +297,9 @@ const MODULES = [
       { key: 'm4-05', n: 5,  type: 'Kod',     emoji: '📮', title: 'Routing: server so\'rovni qanday topadi',      sub: 'method + path, 404, /:id', comp: RoutingLesson },
       { key: 'm4-06', n: 6,  type: 'Kod',     emoji: '🐘', title: 'PostgreSQL so\'rovlar — CRUD + AI bilan',        sub: 'SELECT, INSERT, UPDATE, DELETE', comp: PostgresCrudLesson },
       { key: 'm4-07', n: 7,  type: 'PM',      emoji: '🔐', title: 'Sinfdoshingiz sahifangizni ochsa, nimani ko\'radi?', sub: 'nima ochiq, nima yopiq — ishonch mahsulot qiymati', comp: PmLesson12 },
-      { key: 'm4-08', n: 8,  type: 'Proyekt', emoji: '🚗', title: 'Praktika: Backend CRUD — AvtoIjara',        sub: 'AvtoIjara — Express + PostgreSQL', comp: BackendCrudPracticeLesson },
-      { key: 'm4-09', n: 9,  type: 'Kod',     emoji: '📡', title: 'API va Postman — front backend bilan qanday gaplashadi',            sub: 'so\'rov va javob, status kodlari', comp: ApiPostmanLesson },
+      // F-1201-01 (lead mentor): API va Postman CRUD amaliyotidan OLDIN — amaliyot Postman, req.body, 201 ni ishlatadi. Kalitlar o'zgarmaydi.
+      { key: 'm4-09', n: 8,  type: 'Kod',     emoji: '📡', title: 'API va Postman — front backend bilan qanday gaplashadi',            sub: 'so\'rov va javob, status kodlari', comp: ApiPostmanLesson },
+      { key: 'm4-08', n: 9,  type: 'Proyekt', emoji: '🚗', title: 'Praktika: Backend CRUD — AvtoIjara',        sub: 'AvtoIjara — Express + PostgreSQL', comp: BackendCrudPracticeLesson },
       { key: 'm4-10', n: 10, type: 'Proyekt', emoji: '🌉', title: 'Praktika: Fullstack ulash — AvtoIjara',  sub: 'fetch, CORS — front ↔ back', comp: FullstackConnectPracticeLesson },
       { key: 'm4-11', n: 11, type: 'Kod',     emoji: '🔑', title: 'Autentifikatsiya va .env — login, JWT, maxfiy kalitlar',      sub: 'JWT token, login, himoyalangan route', comp: AuthEnvLesson },
       { key: 'm4-12', n: 12, type: 'PM',      emoji: '🗂️', title: 'Ilova nimani yozib qoladi?',      sub: 'e\'londan sxemagacha — uch ustun', comp: PmLesson13 },

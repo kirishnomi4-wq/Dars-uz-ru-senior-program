@@ -4,7 +4,7 @@ const MENTOR_IMG = 'https://go.coddycamp.uz/uploads/media_library/c7b711619071c9
 
 // ============================================================
 // MA'LUMOT VA BACKEND MODULI · PRAKTIKA 1 — BACKEND CRUD: AVTOIJARA (Express + PostgreSQL) — PLATFORM STANDARD v16 (AUDIOSIZ)
-// O'RNI: 4-Modul oxiri, "Auth va .env" darsidan KEYIN. Birinchi fullstack praktika.
+// O'RNI: 4-Modul, "API va Postman" darsidan KEYIN (F-1201-01: 8↔9 almashdi). Birinchi backend praktika; .env shu yerda birinchi marta (a2).
 //        O'quvchi biladi: JSON/jadval/sxema, SQL vs NoSQL, Express server, routing (METHOD+PATH), SQL CRUD, API/Postman.
 //        Hali bilmaydi: Express'ni PostgreSQL'ga ULASH (pool.query) — bu praktika shu bo'shliqni yopadi.
 // Mavzu: AvtoIjara backend — cars jadvali + Express orqali CRUD. Front (Modul 3) keyingi praktikada ulanadi.
@@ -800,8 +800,58 @@ const QadamTugma = ({ b }) => {
     </div>
   );
 };
+// F-1201-01 (lead mentor, G): «Xato chiqdimi?» va «Tayyor kod» — QadamTugma kabi o'rtada oyna; sahifa uzaymaydi
+const YordamTugma = ({ sarlavha, children, keng }) => {
+  const [ochiq, setOchiq] = useState(false);
+  const btnRef = useRef(null);
+  const yopRef = useRef(null);
+  const yop = () => { setOchiq(false); setTimeout(() => btnRef.current && btnRef.current.focus(), 0); };
+  useEffect(() => {
+    if (!ochiq) return;
+    const onKey = (e) => { if (e.key === 'Escape') yop(); };
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    yopRef.current && yopRef.current.focus();
+    return () => { document.body.style.overflow = ''; window.removeEventListener('keydown', onKey); };
+  }, [ochiq]);
+  return (
+    <div className="am-karta am-qt">
+      <button ref={btnRef} type="button" className="am-qt-btn" aria-haspopup="dialog" aria-expanded={ochiq} onClick={() => setOchiq(true)}>
+        <span>{sarlavha}</span><span className="am-qt-ic" aria-hidden="true">▾</span>
+      </button>
+      {ochiq && createPortal(<>
+        <div className="zoom-backdrop" onClick={yop} />
+        <div className={`am-tt-oyna${keng ? ' pk-oyna' : ''}`} role="dialog" aria-modal="true" aria-label={typeof sarlavha === 'string' ? sarlavha : undefined}>
+          <div className="am-tt-oyna-h"><span className="am-tayyor-h">{sarlavha}</span><button ref={yopRef} type="button" className="am-tt-yop" onClick={yop} aria-label={tr({ uz: 'Yopish', ru: 'Закрыть' })}>✕</button></div>
+          {children}
+        </div>
+      </>, (btnRef.current && btnRef.current.closest('.lesson-root')) || document.body)}
+    </div>
+  );
+};
+// Terminalda eng ko'p chiqadigan xatolar: xato matni → nima qilinadi (yodlatilmaydi — ro'yxatdan topiladi)
+const XATOLAR = [
+  { x: 'password authentication failed', y: { uz: "`.env` dagi `DB_PASSWORD` noto'g'ri. U `psql -U postgres` ga kirgan parolingiz bilan bir xil bo'lsin.", ru: '`DB_PASSWORD` в `.env` неверный. Он должен совпадать с паролем, с которым входите в `psql -U postgres`.' } },
+  { x: 'database "car_rental" does not exist', y: { uz: "Baza hali yo'q: 1-amaliyotdagi `CREATE DATABASE car_rental;` ni bajaring.", ru: 'Базы ещё нет: выполните `CREATE DATABASE car_rental;` из практики 1.' } },
+  { x: 'column "year" of relation "cars" does not exist', y: { uz: "1-amaliyotda `year` ustunini tanlamagansiz, POST esa uni yuboradi. psql'da: `ALTER TABLE cars ADD COLUMN year INTEGER;`", ru: 'В практике 1 Вы не выбрали колонку `year`, а POST её отправляет. В psql: `ALTER TABLE cars ADD COLUMN year INTEGER;`' } },
+  { x: 'listen EADDRINUSE: address already in use :::3000', y: { uz: "3000-port band — server allaqachon boshqa terminalda ishlayapti. O'sha terminalda `Ctrl+C`, keyin qayta `node server.js`.", ru: 'Порт 3000 занят — сервер уже запущен в другом терминале. Там нажмите `Ctrl+C`, потом снова `node server.js`.' } },
+  { x: 'MODULE_TYPELESS_PACKAGE_JSON', y: { uz: "package.json'da `\"type\": \"module\"` yo'q — `npm pkg set type=module` bajarilmagan. Terminalda yozing, serverni qayta ishga tushiring. Eski Node'da shu holat «Cannot use import statement outside a module» xatosi bo'lib chiqadi.", ru: 'В package.json нет `\"type\": \"module\"` — `npm pkg set type=module` не выполнен. Введите в терминале и перезапустите сервер. В старом Node это же выглядит как ошибка «Cannot use import statement outside a module».' } },
+  { x: 'client password must be a string', y: { uz: "Server `.env` ni o'qimadi: `server.js` ning birinchi qatori `import 'dotenv/config';` bo'lsin, `.env` esa `server.js` bilan bitta papkada tursin.", ru: 'Сервер не прочитал `.env`: первая строка `server.js` — `import \'dotenv/config\';`, а `.env` лежит в одной папке с `server.js`.' } }
+];
+const XatoRoyxat = () => (
+  <ul className="am-xato">{XATOLAR.map((e, i) => <li key={i}><code className="am-xato-x">{e.x}</code><span>{fmtCode(tr(e.y))}</span></li>)}</ul>
+);
+// Parol kodga yozilmaydi: .env (faqat sizning kompyuteringizda) + .gitignore (GitHub'ga ketmaydi)
+const ENV_FAYL = '# .env\nDB_USER=postgres\nDB_PASSWORD=your_password\nDB_NAME=car_rental';
+const GITIGNORE_FAYL = '# .gitignore\n.env\nnode_modules';
+const EnvKarta = () => (
+  <div className="am-karta env-k">
+    <p className="flow-label">{tr({ uz: 'Parol — kodda emas, .env faylda', ru: 'Пароль — не в коде, а в файле .env' })}</p>
+    <div className="env-k-q"><pre className="am-masalan">{ENV_FAYL}</pre><pre className="am-masalan">{GITIGNORE_FAYL}</pre></div>
+  </div>
+);
 const TAYYOR = [
-  { uz: "Ish stolida `avto-ijara-server` papkasini yarating, VS Code'da oching. Terminalda: `npm init -y` va `npm install express pg`.", ru: 'Создайте на рабочем столе папку `avto-ijara-server`, откройте в VS Code. В терминале: `npm init -y` и `npm install express pg`.' },
+  { uz: "Ish stolida `avto-ijara-server` papkasini yarating, VS Code'da oching. Terminalda: `npm init -y`, `npm pkg set type=module` va `npm install express pg dotenv`.", ru: 'Создайте на рабочем столе папку `avto-ijara-server`, откройте в VS Code. В терминале: `npm init -y`, `npm pkg set type=module` и `npm install express pg dotenv`.' },
   { uz: "PostgreSQL ishlayotganini tekshiring: terminalda `psql -U postgres` ochiladimi? (SQL darsidagidek)", ru: 'Проверьте, что PostgreSQL работает: в терминале открывается `psql -U postgres`? (как на уроке SQL)' },
   { uz: "Boshqa oynada gemini.google.com'ni oching.", ru: 'В другом окне откройте gemini.google.com.' }
 ];
@@ -1025,27 +1075,114 @@ const PostmanOyna = ({ sorvlar, pm }) => (
 
 // ----- a2 · Server va o'qish (GET) -----
 const SORV_GET = [{ m: 'GET', url: '/api/cars', sql: "pool.query('SELECT * FROM cars')" }];
+// F-1201-01: parol endi kodda emas — .env + dotenv (lead mentor: «GitHub'ga yuklansa ochilib qoladi»); import — 225-qonun
 const a2Prompt = () => tr({
-  uz: "Node.js + Express loyiham (avto-ijara-server) bor, express va pg o'rnatilgan. PostgreSQL'da car_rental bazasida cars jadvali bor.\nserver.js yoz:\n1. pg'dan Pool bilan bazaga ulan (user, password, database: car_rental — tepada o'zgaruvchilarda, parolni o'zim yozaman).\n2. GET /api/cars — SELECT * FROM cars, natijani res.json bilan qaytar. Xato bo'lsa status 500 va xato matni.\nPort 3000. Har bo'limga qisqa izoh yoz. Faylni to'liq yoz.",
-  ru: 'У меня есть проект Node.js + Express (avto-ijara-server), установлены express и pg. В PostgreSQL в базе car_rental есть таблица cars.\nНапиши server.js:\n1. Подключись к базе через Pool из pg (user, password, database: car_rental — в переменных вверху, пароль впишу сам).\n2. GET /api/cars — SELECT * FROM cars, верни результат через res.json. При ошибке — статус 500 и текст ошибки.\nПорт 3000. К каждому разделу — короткий комментарий. Файл напиши целиком.'
+  uz: "Node.js + Express loyiham (avto-ijara-server) bor: express, pg va dotenv o'rnatilgan, package.json'da \"type\": \"module\". PostgreSQL'da car_rental bazasida cars jadvali bor. Ulanish ma'lumotlari .env faylda: DB_USER, DB_PASSWORD, DB_NAME.\nserver.js yoz:\n1. Birinchi qator: import 'dotenv/config'. pg'dan Pool bilan bazaga ulan — user, password, database qiymatlarini process.env dan ol. Parolning o'zi kodda yozilmasin.\n2. GET /api/cars — SELECT * FROM cars, natijani res.json bilan qaytar. Xato bo'lsa status 500 va xato matni.\nPort 3000; app.listen xato bersa (port band) — xatoni konsolga chiqar. import ishlat, require emas. Har bo'limga qisqa izoh yoz. Faylni to'liq yoz.",
+  ru: 'У меня есть проект Node.js + Express (avto-ijara-server): установлены express, pg и dotenv, в package.json "type": "module". В PostgreSQL в базе car_rental есть таблица cars. Данные подключения — в файле .env: DB_USER, DB_PASSWORD, DB_NAME.\nНапиши server.js:\n1. Первая строка: import \'dotenv/config\'. Подключись к базе через Pool из pg — user, password, database бери из process.env. Сам пароль в коде не пиши.\n2. GET /api/cars — SELECT * FROM cars, верни результат через res.json. При ошибке — статус 500 и текст ошибки.\nПорт 3000; если app.listen вернёт ошибку (порт занят) — выведи её в консоль. Используй import, не require. К каждому разделу — короткий комментарий. Файл напиши целиком.'
 });
 const A2_QADAM = [
   { uz: "Chapda GET'ni yuboring — javob jadvaldagi qatorlarning o'zi.", ru: 'Слева отправьте GET — ответ совпадает со строками таблицы.' },
-  { uz: "«Promptni nusxalash» → gemini.google.com; javobni `server.js` ga qo'ying, parolni yozing, `Ctrl+S`.", ru: '«Скопировать промпт» → gemini.google.com; ответ вставьте в `server.js`, впишите пароль, `Ctrl+S`.' },
-  { uz: "Terminalda `node server.js` — server ishga tushdi.", ru: 'В терминале `node server.js` — сервер запущен.' },
+  { uz: "Loyiha papkasida `.env` faylini yarating va kartadagi uch qatorni yozing. `your_password` o'rniga psql'ga kiradigan parolingizni yozing.", ru: 'В папке проекта создайте файл `.env` и запишите три строки с карточки. Вместо `your_password` — пароль, с которым входите в psql.' },
+  { uz: "`.gitignore` faylini yarating: ichiga `.env` va `node_modules`.", ru: 'Создайте файл `.gitignore`: внутри `.env` и `node_modules`.' },
+  { uz: "«Promptni nusxalash» → gemini.google.com; javobni `server.js` ga qo'ying, `Ctrl+S`.", ru: '«Скопировать промпт» → gemini.google.com; ответ вставьте в `server.js`, `Ctrl+S`.' },
+  { uz: "Terminalda `node server.js` — server ishga tushdi. Xato chiqsa — «Xato chiqdimi?».", ru: 'В терминале `node server.js` — сервер запущен. Если ошибка — «Ошибка?».' },
   { uz: "«Tekshiring» ro'yxatini o'ting.", ru: 'Пройдите список «Проверьте».' }
 ];
 const A2_TEKSHIR = [
   { uz: "`node server.js` xatosiz ishga tushdimi?", ru: '`node server.js` запустился без ошибок?' },
-  { uz: "Brauzerda localhost:3000/api/cars — 3 ta mashina chiqdimi?", ru: 'В браузере localhost:3000/api/cars — видны 3 машины?' }
+  { uz: "Brauzerda localhost:3000/api/cars — 3 ta mashina chiqdimi?", ru: 'В браузере localhost:3000/api/cars — видны 3 машины?' },
+  { uz: "`server.js` da parolning o'zi yo'qmi — faqat `process.env.DB_PASSWORD`?", ru: 'В `server.js` нет самого пароля — только `process.env.DB_PASSWORD`?' }
 ];
+// Gemini javob bermasa yoki kod ishlamasa — tayyor fayl (lead mentor: «Gemini'siz ishlaydigan tayyor kod»)
+const SERVER_BOSH = () => `import 'dotenv/config';
+import express from 'express';
+import pg from 'pg';
+
+// ${tr({ uz: "Baza: ulanish ma'lumotlari .env faylidan", ru: 'База: данные подключения из файла .env' })}
+const pool = new pg.Pool({
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+});
+
+const app = express();
+app.use(express.json());
+`;
+const SERVER_GET = () => `
+// GET /api/cars — ${tr({ uz: 'hamma mashinalar', ru: 'все машины' })}
+app.get('/api/cars', async (req, res) => {
+  try {
+    const result = await pool.query('SELECT * FROM cars ORDER BY id');
+    res.json(result.rows);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+`;
+const SERVER_YOZ = () => `
+// POST /api/cars — ${tr({ uz: 'yangi mashina', ru: 'новая машина' })}
+app.post('/api/cars', async (req, res) => {
+  try {
+    const { model, daily_price, year } = req.body;
+    const result = await pool.query(
+      'INSERT INTO cars (model, daily_price, year) VALUES ($1, $2, $3) RETURNING *',
+      [model, daily_price, year]
+    );
+    res.status(201).json(result.rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// PUT /api/cars/:id — ${tr({ uz: 'narxni yangilash', ru: 'обновить цену' })}
+app.put('/api/cars/:id', async (req, res) => {
+  try {
+    const result = await pool.query(
+      'UPDATE cars SET daily_price = $1 WHERE id = $2 RETURNING *',
+      [req.body.daily_price, req.params.id]
+    );
+    if (result.rows.length === 0) return res.status(404).json({ error: 'topilmadi' });
+    res.json(result.rows[0]);
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// DELETE /api/cars/:id — ${tr({ uz: "o'chirish", ru: 'удалить' })}
+app.delete('/api/cars/:id', async (req, res) => {
+  try {
+    const result = await pool.query('DELETE FROM cars WHERE id = $1', [req.params.id]);
+    if (result.rowCount === 0) return res.status(404).json({ error: 'topilmadi' });
+    res.json({ status: "o'chirildi" });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+`;
+const SERVER_OXIR = () => `
+// ${tr({ uz: "Port band bo'lsa — xatoni ko'rsatadi (Express 5 o'zi jim qoladi)", ru: 'Если порт занят — показывает ошибку (Express 5 сам молчит)' })}
+app.listen(3000, (err) => {
+  if (err) return console.error(err.message);
+  console.log('Server: http://localhost:3000');
+});
+`;
+const YordamQator = ({ kod, qadam }) => (
+  <div className={`am-yrow${qadam ? ' uch' : ''}`}>
+    {qadam && <QadamTugma b={qadam} />}
+    <YordamTugma sarlavha={tr({ uz: 'Xato chiqdimi?', ru: 'Ошибка?' })}><XatoRoyxat /></YordamTugma>
+    <YordamTugma keng sarlavha={tr({ uz: 'Tayyor kod', ru: 'Готовый код' })}>
+      <p className="env-k-izoh">{fmtCode(tr({ uz: "Gemini ishlamasa yoki vaqt tugayotgan bo'lsa — butun faylni nusxalab `server.js` ga qo'ying. Keyin o'qib chiqing: har bo'limning izohi bor.", ru: 'Если Gemini не работает или время уходит — скопируйте файл целиком в `server.js`. Потом прочитайте: у каждого раздела есть комментарий.' }))}</p>
+      <KodNusxa yorliq={{ uz: 'server.js', ru: 'server.js' }} kod={kod} />
+    </YordamTugma>
+  </div>
+);
 const ScreenServer = ({ screen, onNext, onPrev }) => {
   const pm = usePostman(SORV_GET, BK_BOSH);
   return (
     <Stage mentorYigil eyebrow={tr({ uz: 'Amaliyot 2 · Gemini', ru: 'Практика 2 · Gemini' })} screen={screen} navContent={<><NavBack onPrev={onPrev} /><NavNext optionalLive onClick={onNext} /></>}>
       <div className="screen" style={{ gap: 'clamp(12px,2vw,18px)' }}>
         <div className="head"><h2 className="title h-title fade-up">{tr({ uz: <>Server va <span className="italic" style={{ color: T.accent }}>o'qish</span>.</>, ru: <>Сервер и <span className="italic" style={{ color: T.accent }}>чтение</span>.</> })}</h2></div>
-        <Mentor>{tr({ uz: <>Server bazaga <span className="mono">Pool</span> orqali ulanadi. Birinchi endpoint — <span className="mono">GET /api/cars</span>: ichida <span className="mono">pool.query</span> SQL'ni bazaga olib boradi va qatorlarni qaytaradi.</>, ru: <>Сервер подключается к базе через <span className="mono">Pool</span>. Первый endpoint — <span className="mono">GET /api/cars</span>: внутри <span className="mono">pool.query</span> несёт SQL в базу и возвращает строки.</> })}</Mentor>
+        <Mentor>{tr({ uz: <>Server bazaga <span className="mono">Pool</span> orqali ulanadi. Birinchi endpoint — <span className="mono">GET /api/cars</span>: ichida <span className="mono">pool.query</span> SQL'ni bazaga olib boradi va qatorlarni qaytaradi. Baza paroli kodga yozilmaydi: u <span className="mono">.env</span> faylda turadi — kod GitHub'ga chiqsa ham parol sizda qoladi.</>, ru: <>Сервер подключается к базе через <span className="mono">Pool</span>. Первый endpoint — <span className="mono">GET /api/cars</span>: внутри <span className="mono">pool.query</span> несёт SQL в базу и возвращает строки. Пароль базы — не в коде, а в <span className="mono">.env</span>: код уйдёт на GitHub, пароль останется у Вас.</> })}</Mentor>
         <Split>
           <Col>
             <p className="flow-label">{tr({ uz: "Postman · so'rov yuboring", ru: 'Postman · отправьте запрос' })}</p>
@@ -1055,8 +1192,9 @@ const ScreenServer = ({ screen, onNext, onPrev }) => {
           </Col>
           <Col>
             <PromptKarta matn={a2Prompt()} />
-            <QadamTugma b={A2_QADAM} />
+            <YordamQator qadam={A2_QADAM} kod={SERVER_BOSH() + SERVER_GET() + SERVER_OXIR()} />
             <KodOyna oxirgi={pm.oxirgi} nur={pm.nur} qatorlar={[<span key="n" className="sk-izoh">// cars: {pm.rows.length} {tr({ uz: 'qator', ru: 'строк' })}</span>]} />
+            <EnvKarta />
           </Col>
         </Split>
       </div>
@@ -1101,7 +1239,7 @@ const ScreenYozish = ({ screen, onNext, onPrev }) => {
           </Col>
           <Col>
             <PromptKarta matn={a3Prompt()} />
-            <QadamTugma b={A3_QADAM} />
+            <YordamQator qadam={A3_QADAM} kod={SERVER_BOSH() + SERVER_GET() + SERVER_YOZ() + SERVER_OXIR()} />
             <KodOyna oxirgi={pm.oxirgi} nur={pm.nur} qatorlar={[<span key="n" className="sk-izoh">// cars: {pm.rows.length} {tr({ uz: 'qator', ru: 'строк' })}</span>]} />
           </Col>
         </Split>
@@ -2794,6 +2932,17 @@ export default function BackendCrudPracticeLesson({ lang: langProp, onFinished, 
         .pk-kor:focus-visible { outline: 2px solid ${T.accent}; outline-offset: 2px; }
         .pk-bosh { margin: 0; font: 500 13px 'JetBrains Mono', monospace; color: ${T.ink2}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .am-tt-oyna.pk-oyna { width: min(680px,94vw); }
+        .am-yrow { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px,1.4vw,12px); }
+        .am-yrow > .am-karta { margin: 0; }
+        .am-yrow.uch { grid-template-columns: 1fr 1fr 1fr; }
+        .am-yrow .am-qt-btn { padding: 14px clamp(10px,1.4vw,16px); font-size: 13.5px; white-space: nowrap; }
+        @media (max-width: 640px) { .am-yrow, .am-yrow.uch { grid-template-columns: 1fr; } }
+        .am-xato { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+        .am-xato li { display: flex; flex-direction: column; gap: 4px; font-size: 14px; line-height: 1.5; color: ${T.ink2}; }
+        .am-xato-x { align-self: flex-start; font-family: 'JetBrains Mono', monospace; font-size: 12.5px; background: ${T.dangerSoft}; color: ${T.danger}; border-radius: 6px; padding: 2px 8px; word-break: break-word; }
+        .env-k-q { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; margin-top: 8px; }
+        @media (max-width: 640px) { .env-k-q { grid-template-columns: 1fr; } }
+        .env-k-izoh { margin: 10px 0 0; font-size: 13.5px; line-height: 1.5; color: ${T.ink2}; }
         .pk-oyna .am-masalan { margin: 0; }
         .pk-ich { align-self: flex-end; }
         .db-kesik { color: ${T.ink2}; font-style: italic; }

@@ -1649,8 +1649,8 @@ function Flashcards({ cards }) {
 }
 // 🃏 SQL vs NoSQL FLASHCARD KARTALARI (front=savol, back=qisqa javob)
 const DB_FLASHCARDS = [
-  { front: { uz: "Ma'lumotni ustunli jadvalda saqlaydigan bazalar turi qaysi?", ru: 'Какой тип баз хранит данные в таблице со столбцами?' }, back: "SQL", note: { uz: 'ustunli jadval: PostgreSQL, MySQL', ru: 'таблица со столбцами: PostgreSQL, MySQL' } },
-  { front: { uz: "Ma'lumotni erkin { } hujjatda saqlaydigan tur qaysi?", ru: 'Какой тип хранит данные в свободном документе { }?' }, back: "NoSQL", note: { uz: "{ } hujjat: MongoDB, Firebase", ru: '{ } документ: MongoDB, Firebase' } },
+  { front: { uz: "Ma'lumotni ustunli jadvalda saqlaydigan bazalar turi qaysi?", ru: 'Какой тип баз хранит данные в таблице со столбцами?' }, back: { uz: "SQL — relyatsion", ru: 'SQL — реляционные' }, note: { uz: "jadvallar bir-biriga bog'lanadi: PostgreSQL, MySQL", ru: 'таблицы связаны друг с другом: PostgreSQL, MySQL' } }, // F-1201-01: lead mentor lug'ati — relyatsion, hujjat
+  { front: { uz: "Ma'lumotni erkin { } hujjatda saqlaydigan tur qaysi?", ru: 'Какой тип хранит данные в свободном документе { }?' }, back: { uz: "NoSQL — hujjatli", ru: 'NoSQL — документные' }, note: { uz: "har yozuv — alohida { } hujjat: MongoDB, Firebase", ru: 'каждая запись — отдельный документ { }: MongoDB, Firebase' } },
   { front: { uz: "Biz o'z loyihalarimizga qaysi SQL bazani tanlaymiz?", ru: 'Какую SQL-базу мы выбираем для своих проектов?' }, back: "PostgreSQL 🐘", note: { uz: "bog'langan, ishonchli va bepul", ru: 'связанная, надёжная и бесплатная' } },
   { front: { uz: "Eng mashhur NoSQL bazasi qaysi?", ru: 'Какая NoSQL-база самая известная?' }, back: "MongoDB", note: { uz: "har yozuvni { } hujjat qilib saqlaydi", ru: 'хранит каждую запись как документ { }' } },
   { front: { uz: "SQL jadvalidagi bitta yozuv nima deb ataladi?", ru: 'Как называется одна запись в SQL-таблице?' }, back: { uz: "Qator", ru: 'Строка' }, note: { uz: "har qatorda bir xil ustunlar bor", ru: 'в каждой строке одни и те же столбцы' } },
