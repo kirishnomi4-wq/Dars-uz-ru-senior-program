@@ -840,13 +840,13 @@ Qonun: `MENTOR_DARS_ETALON.md` M1–M42 · Haqiqiy chiqishlar: `manba/pg2-out/` 
 
 ## 28 · Sinfga tayyorgarlik: m4-06 va m4-08 xaritasi  ← `Lesson`
 - Kicker: `7-bosqich · sinfga tayyorgarlik` · Eyebrow: `m4-06 · m4-08` · Sarlavha: **Ikki o'quvchi darsi: nimani ko'radi, siz nimani qo'shasiz, nimaga tayyor turasiz**
-- Sahna: ikki karta (m4-06 · 21 ekran · tugmalar + haqiqiy psql amaliyoti; m4-08 · 9 ekran · jadval qo'lda, Gemini server, Postman) → 3-segmentda «Siz qo'shasiz» ro'yxati va «To'rt farq» → 4-segmentda «Darsdan oldin» uch band (galma-gal).
+- Sahna: ikki karta (m4-06 · 21 ekran · tugmalar + haqiqiy psql amaliyoti; m4-08 · 9 ekran · jadval qo'lda, Gemini yoki «Tayyor kod» server, parol `.env` da, Postman) → 3-segmentda «Siz qo'shasiz» ro'yxati va «To'rt farq» → 4-segmentda «Darsdan oldin» uch band (galma-gal).
 1. **m4-06 (21 ekran): do'kon tugmalar bilan, amaliyotda — ==haqiqiy PostgreSQL terminali==; jadval bugungi `products` ning o'zi**
    Ovoz: «Endi sinfga tayyorgarlik, ikki ekran. Birinchi o'quvchi darsi m4-06, yigirma bir ekran: o'quvchi do'konni tugmalar bilan boshqaradi, insert, select, where, update, delete. Jadval bugun siz yaratgan products'ning aynan o'zi. Amaliyotda esa u haqiqiy PostgreSQL terminalida yoki VS Code'da AI bilan o'z do'konini yaratadi, shuning uchun PostgreSQL har kompyuterda ishlab turishi shart. AI yozgan buyruqni oltinchi bosqichdagidek tekshirasiz.»
-2. **m4-08 (9 ekran): `cars` jadvali qo'lda, `server.js` Gemini'dan, Postman bilan sinov — ==bugungi serveringizning o'zi==**
-   Ovoz: «Ikkinchisi m4-08, AvtoIjara, to'qqiz ekran: o'quvchi cars jadvalini terminalda o'zi yozadi, server kodini Gemini'dan oladi, Postman bilan sinaydi va AI xatosini topadi. Bu bugun siz ko'targan serverning o'zi. Farqi: o'quvchi Pool'ning ichini, tranzaksiyani va injection'ni bilmaydi, siz bilasiz.»
+2. **m4-08 (9 ekran): `cars` jadvali qo'lda, `server.js` Gemini'dan yoki «Tayyor kod»dan, parol `.env` da — ==bugungi serveringizning o'zi==**
+   Ovoz: «Ikkinchisi m4-08, AvtoIjara, to'qqiz ekran, API va Postman darsidan keyin keladi. O'quvchi cars jadvalini terminalda o'zi yozadi, server kodini Gemini'dan yoki tayyor koddan oladi, parolni env faylga yozadi, Postman bilan sinaydi va AI xatosini topadi. Bu bugun siz ko'targan serverning o'zi. Farqi: o'quvchi Pool'ning ichini, tranzaksiyani va injection'ni bilmaydi, siz bilasiz.»
 3. **Siz qo'shasiz: javobdagi son · `BEGIN … ROLLBACK` · `ORDER BY` · apostrof · `NOT NULL` · ==`HINT` ham adashadi==; to'rt farqni oldindan ayting**
-   Ovoz: «Darsga siz qo'shadigan narsalar: har update'dan keyin javobdagi sonni so'rang, where'siz update'ni proyektorda begin ichida ko'rsating, order by va apostrofni ayting, o'z do'konini yaratayotganda not null'ni maslahat bering, hint ham adashishini eslating. To'rt farqni oldindan ayting: darsdagi xato matni qisqa, Gemini har kimga boshqacha kod yozadi, POST'dan keyin is rented null, port band bo'lsa ham «ishlayapti».»
+   Ovoz: «Darsga siz qo'shadigan narsalar: har update'dan keyin javobdagi sonni so'rang, where'siz update'ni proyektorda begin ichida ko'rsating, order by va apostrofni ayting, o'z do'konini yaratayotganda not null'ni maslahat bering, hint ham adashishini eslating. To'rt farqni oldindan ayting: darsdagi xato matni qisqa, Gemini har kimga boshqacha kod yozadi, POST'dan keyin is rented null, env fayl o'qilmasa client password must be a string.»
    | Siz qo'shasiz | Qayerda |
    |---|---|
    | javobdagi son (`UPDATE 1` / `0`) | m4-06 CRUD bloki |
@@ -854,10 +854,10 @@ Qonun: `MENTOR_DARS_ETALON.md` M1–M42 · Haqiqiy chiqishlar: `manba/pg2-out/` 
    | `ORDER BY` — «o'rni o'zgardi» savoli | m4-06 SELECT |
    | apostrof `''`, `NOT NULL` maslahati | m4-06 amaliyoti (o'z do'koni) |
    | `HINT` ham adashadi | m4-06 AI xatosi bloki |
-   | To'rt farq: xato matni qisqa · Gemini kodi har xil · `is_rented: null` · port band «ishlayapti» | m4-08 |
+   | To'rt farq: xato matni qisqa · Gemini kodi har xil · `is_rented: null` · `.env` o'qilmasa — `client password must be a string` | m4-08 |
 4. **Xulosa: darsdan oldin — har kompyuterda PostgreSQL va Postman, ==sinf paroli==, bitta loyiha — bitta terminal; vaqt amaliyotga**
-   Ovoz: «Xulosa: darsdan oldin uch narsani tekshiring: har kompyuterda PostgreSQL terminali ochiladi va Postman o'rnatilgan, sinf paroli hammaga ma'lum, qoida: bitta loyiha, bitta terminal. Vaqt bo'yicha taklif: m4-06 da to'qson daqiqaning yigirma beshi amaliyotga, m4-08 da qirqi server va Postman'ga, chunki o'quvchilar eng ko'p xato qiladigan joy shu.»
-- Manba: `src/4-Modull/PostgresCrudLesson.jsx` (`SCREEN_META` 21, amaliyot topshirig'i «VS Code yoki psql'da AI bilan…», `PRODUCTS`), `BackendCrudPracticeLesson.jsx` (`SCREEN_META` 9, Gemini promptlari, xato `column "price" does not exist`); `pg2-out/11`, `12`, `16`.
+   Ovoz: «Xulosa: darsdan oldin uch narsani tekshiring: har kompyuterda PostgreSQL terminali ochiladi va Postman o'rnatilgan, sinf paroli hammaga ma'lum, o'quvchi uni env faylga yozadi, qoida: bitta loyiha, bitta terminal. Vaqt bo'yicha taklif: m4-06 da to'qson daqiqaning yigirma beshi amaliyotga, m4-08 da qirqi server va Postman'ga, chunki o'quvchilar eng ko'p xato qiladigan joy shu.»
+- Manba: `src/4-Modull/PostgresCrudLesson.jsx` (`SCREEN_META` 21, amaliyot topshirig'i «VS Code yoki psql'da AI bilan…», `PRODUCTS`), `BackendCrudPracticeLesson.jsx` (`SCREEN_META` 9, Gemini promptlari, xato `column "price" does not exist`; F-1201-01: `.env` + dotenv, «Xato chiqdimi?» va «Tayyor kod», API/Postman darsidan keyin); `pg2-out/11`, `12`, `16`.
 
 ## 29 · O'quvchilar xato qiladigan olti joy va savollari  ← `Lesson`
 - Kicker: `7-bosqich · sinfga tayyorgarlik` · Sarlavha: **Olti holat va tayyor javoblar — hammasini bugun o'zingiz ko'rdingiz**
@@ -868,7 +868,7 @@ Qonun: `MENTOR_DARS_ETALON.md` M1–M42 · Haqiqiy chiqishlar: `manba/pg2-out/` 
   | 1 | Jadval/ustun nomi | `relation "product"` · `column "narx"` (+ HINT) | `\d jadval` bilan solishtirish |
   | 2 | Apostrof | `syntax error at or near "yinchoq"` | `''` |
   | 3 | WHERE'siz | `UPDATE 3` / `DELETE 3` | `BEGIN … ROLLBACK`; o'chgan bo'lsa — qayta `INSERT` |
-  | 4 | Parol/baza | `password authentication failed` · `client password must be a string` · `database … does not exist` | `Pool` sozlamalari, sinf paroli |
+  | 4 | Parol/baza | `password authentication failed` · `client password must be a string` · `database … does not exist` | `.env` (`DB_PASSWORD`, `DB_NAME`) va `import 'dotenv/config'`; sinf paroli |
   | 5 | Bo'sh xato | `{"error":""}` | `console.error(err)` → `ECONNREFUSED` → PostgreSQL'ni ishga tushiring |
   | 6 | O'zgarmadi | javob eski | ikkinchi terminal; `Ctrl+C` |
 - O'quvchi so'rasa:
@@ -882,7 +882,7 @@ Qonun: `MENTOR_DARS_ETALON.md` M1–M42 · Haqiqiy chiqishlar: `manba/pg2-out/` 
 2. **Nom xatosi va apostrof — ==`\d` bilan solishtiring==, apostrof ikki marta**
    Ovoz: «Birinchi holat jadval yoki ustun nomidagi xato: xabar ichidagi nomni backslash d bilan solishtiring, hint'ga ishonmang. Ikkinchisi apostrof: u ikki marta yoziladi.» · 1–2-karta
 3. **`WHERE`'siz va ulanish xatolari — ==`BEGIN`, parol va bo'sh xabar==**
-   Ovoz: «Uchinchisi where'siz update yoki delete: uning oldi begin bilan olinadi. To'rtinchisi parol yoki baza nomidagi xato: uni Pool sozlamalarida qidiring. Beshinchisi: xabar bo'sh bo'lsa, console error'ga butun xatoni bering va PostgreSQL'ni tekshiring.» · 3–5-karta
+   Ovoz: «Uchinchisi where'siz update yoki delete: uning oldi begin bilan olinadi. To'rtinchisi parol yoki baza nomidagi xato: uni env faylda qidiring; parol bo'sh desa, env fayl o'qilmagan. Beshinchisi: xabar bo'sh bo'lsa, console error'ga butun xatoni bering va PostgreSQL'ni tekshiring.» · 3–5-karta
 4. **Xulosa: o'zgarmasa — ikkinchi terminal; ==xabarni o'quvchi bilan birga o'qing==, javobni darhol aytmang**
    Ovoz: «Oltinchisi: o'quvchi «o'zgarmadi» desa, ikkinchi terminalda eski server qolganini tekshiring. Xulosa va usul bitta: javobni darhol aytmang, xabarni o'quvchi bilan birga o'qing. Pastda o'quvchi savollariga tayyor javoblar bor.» · 6-karta + QA
 - Manba: `pg2-out/03`, `05`, `14`, `15`, `16`, `17`, `18`.
@@ -910,7 +910,7 @@ Qonun: `MENTOR_DARS_ETALON.md` M1–M42 · Haqiqiy chiqishlar: `manba/pg2-out/` 
   3. Baza faqat yozilgan qoidani qo'riqlaydi: `NOT NULL`, `DEFAULT`, `UNIQUE`, `CHECK`; xabar ichida nom bor — `\d` bilan solishtiring; apostrof `''`.
   4. Express: `Pool` birinchi so'rovda ulanadi va ulanishni qayta ishlatadi → `pool.query(sql, [$1…])` → `rows` / `rowCount` → `res.json`; 200 · 201 · 404 · 500.
   5. `$1` — xavfsizlik: yopishtirilgan `1 OR 1=1` jadvalni bo'shatdi; server xatolari: ustun nomi · `express.json()` · parol/baza birinchi so'rovda · bo'sh xabar → `console.error(err)` · ikkinchi server «ishlayapti».
-  6. Sinf: m4-06 amaliyoti haqiqiy psql'da; m4-08 dan oldin parol, Postman, bitta terminal; olti holat va savollarga javoblar tayyor.
+  6. Sinf: m4-06 amaliyoti haqiqiy psql'da; m4-08 — API va Postman darsidan keyin: sinf paroli `.env` ga, bitta terminal; olti holat va savollarga javoblar tayyor.
 - **Uyga vazifa** (M14): «O'z do'koningiz uchun shop-api: schema faylida ikki jadval — mahsulotlar not null va check stock katta yoki teng nol bilan, buyurtmalar tashqi kalit bilan. Server js'da mahsulotlar uchun to'rt endpoint, hamma qiymat dollar bir bilan, topilmasa to'rt yuz to'rt. README'da har endpoint uchun bitta so'rov va javobi. Terminalda bitta sotuvni begin, update, insert, commit bilan qiling va yetmagan qoldiqda check xatosini oling: ikkalasini README'ga yozing. GitHub'ga chiqaring va linkni platformadagi uyga vazifaga qo'ying.»
   | # | Qadam | Fayl / buyruq | Kutilgan |
   |---|---|---|---|

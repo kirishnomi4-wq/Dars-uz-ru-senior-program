@@ -4,10 +4,10 @@
 // ============================================================
 const CLS28 = [
   { n: 'm4-06', s: '21 ekran', t: "PostgreSQL so'rovlar — CRUD + AI bilan", d: ["do'kon tugmalar bilan: INSERT · SELECT · WHERE · UPDATE · DELETE", "jadval — bugun siz yaratgan products'ning aynan o'zi", "amaliyot: haqiqiy PostgreSQL terminali yoki VS Code + AI — o'z do'koni"] },
-  { n: 'm4-08', s: '9 ekran', t: 'Praktika: Backend CRUD — AvtoIjara', d: ["cars jadvali — terminalda qo'lda", "server.js — Gemini'dan, Postman bilan sinov", "AI xatosini topish: price → daily_price"] },
+  { n: 'm4-08', s: '9 ekran', t: 'Praktika: Backend CRUD — AvtoIjara', d: ["cars jadvali — terminalda qo'lda", "server.js — Gemini'dan yoki «Tayyor kod»; parol .env faylida", "AI xatosini topish: price → daily_price"] },
 ];
-const ADD28 = [['javobdagi son (UPDATE 1 / 0)', 'm4-06 CRUD bloki'], ["WHERE'siz — proyektorda BEGIN … ROLLBACK", 'm4-06 UPDATE/DELETE'], ["ORDER BY — «o'rni o'zgardi» savoli", 'm4-06 SELECT'], ["apostrof '', NOT NULL maslahati", "m4-06 amaliyoti (o'z do'koni)"], ['HINT ham adashadi', 'm4-06 AI xatosi bloki'], ["To'rt farq: xato matni qisqa · Gemini kodi har xil · is_rented: null · port band «ishlayapti»", 'm4-08']];
-const PRE28 = ["Har kompyuterda PostgreSQL terminali ochiladi va Postman o'rnatilgan", "Sinf paroli hammaga ma'lum", 'Qoida: bitta loyiha — bitta terminal', "Vaqt: m4-06 da 90 daqiqaning 25 tasi amaliyotga · m4-08 da 40 tasi server va Postman'ga"];
+const ADD28 = [['javobdagi son (UPDATE 1 / 0)', 'm4-06 CRUD bloki'], ["WHERE'siz — proyektorda BEGIN … ROLLBACK", 'm4-06 UPDATE/DELETE'], ["ORDER BY — «o'rni o'zgardi» savoli", 'm4-06 SELECT'], ["apostrof '', NOT NULL maslahati", "m4-06 amaliyoti (o'z do'koni)"], ['HINT ham adashadi', 'm4-06 AI xatosi bloki'], ["To'rt farq: xato matni qisqa · Gemini kodi har xil · is_rented: null · .env o'qilmasa — client password must be a string", 'm4-08']];
+const PRE28 = ["Har kompyuterda PostgreSQL terminali ochiladi va Postman o'rnatilgan", "Sinf paroli hammaga ma'lum — o'quvchi uni .env ga yozadi", 'Qoida: bitta loyiha — bitta terminal', "Vaqt: m4-06 da 90 daqiqaning 25 tasi amaliyotga · m4-08 da 40 tasi server va Postman'ga"];
 const S28 = mkS(28, [{ v: 'cards', hl: 0 }, { v: 'cards', hl: 1 }, { v: 'add' }, { v: 'pre' }]);
 function Screen28(p) {
   return <Lesson p={p} S={S28} scene={({ seg }) => <>
@@ -27,7 +27,7 @@ const STUMBLE29 = [
   ['Jadval/ustun nomi', 'relation "product" · column "narx" (+ HINT)', '\\d jadval bilan solishtirish'],
   ['Apostrof', 'syntax error at or near "yinchoq"', "''"],
   ["WHERE'siz", 'UPDATE 3 / DELETE 3', "BEGIN … ROLLBACK; o'chgan bo'lsa — qayta INSERT"],
-  ['Parol/baza', 'password authentication failed · client password must be a string · database … does not exist', 'Pool sozlamalari, sinf paroli'],
+  ['Parol/baza', 'password authentication failed · client password must be a string · database … does not exist', ".env (DB_PASSWORD, DB_NAME) va import 'dotenv/config'; sinf paroli"],
   ["Bo'sh xato", '{"error":""}', "console.error(err) → ECONNREFUSED → PostgreSQL'ni ishga tushiring"],
   ["O'zgarmadi", 'javob eski', 'ikkinchi terminal; Ctrl+C'],
 ];
@@ -135,7 +135,7 @@ const SUM31 = [
   { k: 'rule', t: "Baza faqat yozilgan qoidani qo'riqlaydi: NOT NULL, DEFAULT, UNIQUE, CHECK; xabar ichida nom bor — \\d bilan solishtiring; apostrof ''", st: ['jad'] },
   { k: 'exp', t: 'Express: Pool birinchi so\'rovda ulanadi va ulanishni qayta ishlatadi → pool.query(sql, [$1…]) → rows / rowCount → res.json; 200 · 201 · 404 · 500', st: ['pm', 'srv', 'pool'] },
   { k: 'brk', t: "$1 — xavfsizlik: yopishtirilgan 1 OR 1=1 jadvalni bo'shatdi; server xatolari: ustun nomi · express.json() · parol/baza birinchi so'rovda · bo'sh xabar → console.error(err) · ikkinchi server «ishlayapti»", st: ['srv', 'pool'] },
-  { k: 'class', t: "Sinf: m4-06 amaliyoti haqiqiy psql'da; m4-08 dan oldin parol, Postman, bitta terminal; olti holat va savollarga javoblar tayyor", st: ['pm', 'psql'] },
+  { k: 'class', t: "Sinf: m4-06 amaliyoti haqiqiy psql'da; m4-08 — API va Postman darsidan keyin: sinf paroli .env ga, bitta terminal; olti holat va savollarga javoblar tayyor", st: ['pm', 'psql'] },
   { k: 'ai', t: "AI yozgan SQL: fe'l topshiriqqa mosmi (o'chirish — DELETE, ALTER/DROP emas) · nomlar \\d bilan · javobdagi son · oxirida SELECT *", st: ['psql'] },
 ];
 // F-1120-02 (M51): xulosa — darsning o'sha rasmi (CrudMachine); har band rasmning o'z yo'lini yoritadi
@@ -184,7 +184,7 @@ column "price" of relation "cars" does not exist → kodda ustun nomi (\\d cars)
 «Server … ishlayapti» faqat Express haqida — baza xatosi birinchi so'rovda · Port band: Express 5 da ikkinchi server ham «ishlayapti» deb xato bermay chiqadi, eski server javob beradi → bitta terminal, Ctrl+C
 ## Sinfga tayyorgarlik
 m4-06 (21 ekran): amaliyot haqiqiy PostgreSQL terminalida — har kompyuterda PostgreSQL; siz qo'shasiz: javobdagi son, BEGIN … ROLLBACK proyektorda, ORDER BY, apostrof va NOT NULL maslahati, HINT ham adashadi
-m4-08 (9 ekran): sinf paroli, Postman, bitta terminal; to'rt farq — xato matni qisqa · Gemini kodi har xil · is_rented null (DEFAULT yo'q) · port band «ishlayapti»
+m4-08 (9 ekran): API va Postman darsidan keyin; sinf paroli .env ga, bitta terminal; to'rt farq — xato matni qisqa · Gemini kodi har xil · is_rented null (DEFAULT yo'q) · .env o'qilmasa — client password must be a string
 ## AI yozgan SQL
 fe'l topshiriqqa mosmi: ko'rish SELECT · o'zgartirish UPDATE · o'chirish DELETE · qo'shish INSERT; ALTER / DROP — so'ralmagan bo'lsa yurgizilmaydi (DROP COLUMN stock → ALTER TABLE, so'roqsiz, hamma qatordan qiymat yo'qoladi) · nomlar \\d products bilan (AI tuzilishni bilmasa o'ylab topadi: relation "mahsulotlar" does not exist) · javobdagi son · oxirida SELECT * · haqiqiy AI «Kolonkani o'chir»ni ustun deb tushundi (ikkalasi) · butun javobni nusxalamang: shablondagi <…> xatosi tranzaksiyani buzadi, keyingi INSERT ham bajarilmaydi
 ## Sizning uyga vazifangiz (50–70 daqiqa)
@@ -198,7 +198,7 @@ const s31Segments = (passed) => yakRu(passed, [
   sg('b3', "Baza <b>faqat yozilgan qoidani</b> qo'riqlaydi; xabardagi nomni \\d bilan solishtiring", "Uchinchi: baza faqat yozilgan qoidani qo'riqlaydi: not null, default, unique va check. Har xabar ichida jadval yoki qoida nomi bor, uni backslash d bilan solishtiring. Apostrof ikki marta yoziladi.", { hl: 'rule' }),
   sg('b4', "Express: <b>Pool birinchi so'rovda ulanadi</b> → pool.query → rows / rowCount → res.json", "To'rtinchi: Express'dan bazaga yo'l. Pool bir marta sozlanadi, birinchi so'rovda ulanadi va ulanishni qayta ishlatadi. Pool query so'rov yuboradi, natijadan rows yoki rowcount olinadi, res json javob qaytaradi. Statuslar: ikki yuz, ikki yuz bir, to'rt yuz to'rt, besh yuz.", { hl: 'exp' }),
   sg('b5', "<b>$1 — xavfsizlik</b>; server xatolari: ustun nomi, express.json, parol, bo'sh xabar, ikkinchi server", "Beshinchi: foydalanuvchidan kelgan qiymat doim dollar bir bilan, yopishtirilgan matn butun jadvalni bo'shatdi. Server xatolari: ustun nomi, express json, parol va baza birinchi so'rovda. Xabar bo'sh bo'lsa, console error'ga butun xatoni bering. Ikkinchi server ham ishlayapti deydi.", { hl: 'brk' }),
-  sg('b6', "Sinf: m4-06 amaliyoti <b>haqiqiy psql'da</b>; m4-08 dan oldin parol, Postman, bitta terminal", "Oltinchi, sinf uchun: m4-06 amaliyoti haqiqiy PostgreSQL terminalida, har kompyuterda PostgreSQL kerak. m4-08 dan oldin sinf paroli, Postman va bitta terminal qoidasi. Olti holat va o'quvchi savollariga javoblar sizda tayyor.", { hl: 'class' }),
+  sg('b6', "Sinf: m4-06 amaliyoti <b>haqiqiy psql'da</b>; m4-08 dan oldin: parol .env ga, Postman, bitta terminal", "Oltinchi, sinf uchun: m4-06 amaliyoti haqiqiy PostgreSQL terminalida, har kompyuterda PostgreSQL kerak. m4-08 API va Postman darsidan keyin keladi: sinf paroli env faylga yoziladi, bitta terminal qoidasi. Olti holat va o'quvchi savollariga javoblar sizda tayyor.", { hl: 'class' }),
   sg('b7', "AI yozgan SQL: <b>fe'l, nom va son</b>; ALTER yoki DROP so'ralmagan bo'lsa — yurgizmang", "Yettinchi: AI yozgan SQL'ni fe'l, nom va son bilan tekshiring. O'chirish delete bo'lishi kerak; alter yoki drop so'ralmagan bo'lsa, uni yurgizmang. Haqiqiy AI kolonkani ustun deb tushundi, buni o'z ko'zingiz bilan ko'rdingiz.", { hl: 'ai' }),
   sg('hw', "<b>Uyga vazifa</b>: o'z do'koningiz uchun shop-api — ikki jadval, to'rt endpoint, README", "Uyga vazifa: o'z do'koningiz uchun shop api. Schema faylida ikki jadval: mahsulotlar not null va check stock katta yoki teng nol bilan, buyurtmalar tashqi kalit bilan. Server js'da to'rt endpoint, hamma qiymat dollar bir bilan, topilmasa to'rt yuz to'rt. README'da har endpoint uchun bitta so'rov va javobi.", { hl: 'hw' }),
   sg('hw2', "Terminalda <b>bitta sotuv va CHECK xatosi</b> — README'ga; repo linki platformaga", "Terminalda bitta sotuvni begin, update, insert va commit bilan qiling, keyin yetmagan qoldiqda check xatosini oling: ikkalasini README'ga yozing. GitHub'ga chiqaring va repo linkini platformadagi uyga vazifangizga qo'ying. Ellik-yetmish daqiqa.", { hl: 'hw' }),

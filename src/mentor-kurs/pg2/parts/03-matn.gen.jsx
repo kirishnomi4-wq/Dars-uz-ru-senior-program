@@ -1012,18 +1012,18 @@ const MDT = {
    ],
    [
     "b",
-    "m4-08 (9 ekran): <code>cars</code> jadvali qo'lda, <code>server.js</code> Gemini'dan, Postman bilan sinov — <b>bugungi serveringizning o'zi</b>",
-    "Ikkinchisi m4-08, AvtoIjara, to'qqiz ekran: o'quvchi cars jadvalini terminalda o'zi yozadi, server kodini Gemini'dan oladi, Postman bilan sinaydi va AI xatosini topadi. Bu bugun siz ko'targan serverning o'zi. Farqi: o'quvchi Pool'ning ichini, tranzaksiyani va injection'ni bilmaydi, siz bilasiz."
+    "m4-08 (9 ekran): <code>cars</code> jadvali qo'lda, <code>server.js</code> Gemini'dan yoki «Tayyor kod»dan, parol <code>.env</code> da — <b>bugungi serveringizning o'zi</b>",
+    "Ikkinchisi m4-08, AvtoIjara, to'qqiz ekran, API va Postman darsidan keyin keladi. O'quvchi cars jadvalini terminalda o'zi yozadi, server kodini Gemini'dan yoki tayyor koddan oladi, parolni env faylga yozadi, Postman bilan sinaydi va AI xatosini topadi. Bu bugun siz ko'targan serverning o'zi. Farqi: o'quvchi Pool'ning ichini, tranzaksiyani va injection'ni bilmaydi, siz bilasiz."
    ],
    [
     "c",
     "Siz qo'shasiz: javobdagi son · <code>BEGIN … ROLLBACK</code> · <code>ORDER BY</code> · apostrof · <code>NOT NULL</code> · <b><code>HINT</code> ham adashadi</b>; to'rt farqni oldindan ayting",
-    "Darsga siz qo'shadigan narsalar: har update'dan keyin javobdagi sonni so'rang, where'siz update'ni proyektorda begin ichida ko'rsating, order by va apostrofni ayting, o'z do'konini yaratayotganda not null'ni maslahat bering, hint ham adashishini eslating. To'rt farqni oldindan ayting: darsdagi xato matni qisqa, Gemini har kimga boshqacha kod yozadi, POST'dan keyin is rented null, port band bo'lsa ham «ishlayapti»."
+    "Darsga siz qo'shadigan narsalar: har update'dan keyin javobdagi sonni so'rang, where'siz update'ni proyektorda begin ichida ko'rsating, order by va apostrofni ayting, o'z do'konini yaratayotganda not null'ni maslahat bering, hint ham adashishini eslating. To'rt farqni oldindan ayting: darsdagi xato matni qisqa, Gemini har kimga boshqacha kod yozadi, POST'dan keyin is rented null, env fayl o'qilmasa client password must be a string."
    ],
    [
     "d",
     "Xulosa: darsdan oldin — har kompyuterda PostgreSQL va Postman, <b>sinf paroli</b>, bitta loyiha — bitta terminal; vaqt amaliyotga",
-    "Xulosa: darsdan oldin uch narsani tekshiring: har kompyuterda PostgreSQL terminali ochiladi va Postman o'rnatilgan, sinf paroli hammaga ma'lum, qoida: bitta loyiha, bitta terminal. Vaqt bo'yicha taklif: m4-06 da to'qson daqiqaning yigirma beshi amaliyotga, m4-08 da qirqi server va Postman'ga, chunki o'quvchilar eng ko'p xato qiladigan joy shu."
+    "Xulosa: darsdan oldin uch narsani tekshiring: har kompyuterda PostgreSQL terminali ochiladi va Postman o'rnatilgan, sinf paroli hammaga ma'lum, o'quvchi uni env faylga yozadi, qoida: bitta loyiha, bitta terminal. Vaqt bo'yicha taklif: m4-06 da to'qson daqiqaning yigirma beshi amaliyotga, m4-08 da qirqi server va Postman'ga, chunki o'quvchilar eng ko'p xato qiladigan joy shu."
    ]
   ]
  },
@@ -1045,7 +1045,7 @@ const MDT = {
    [
     "c",
     "<code>WHERE</code>'siz va ulanish xatolari — <b><code>BEGIN</code>, parol va bo'sh xabar</b>",
-    "Uchinchisi where'siz update yoki delete: uning oldi begin bilan olinadi. To'rtinchisi parol yoki baza nomidagi xato: uni Pool sozlamalarida qidiring. Beshinchisi: xabar bo'sh bo'lsa, console error'ga butun xatoni bering va PostgreSQL'ni tekshiring."
+    "Uchinchisi where'siz update yoki delete: uning oldi begin bilan olinadi. To'rtinchisi parol yoki baza nomidagi xato: uni env faylda qidiring; parol bo'sh desa, env fayl o'qilmagan. Beshinchisi: xabar bo'sh bo'lsa, console error'ga butun xatoni bering va PostgreSQL'ni tekshiring."
    ],
    [
     "d",

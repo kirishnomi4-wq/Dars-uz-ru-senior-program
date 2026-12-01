@@ -2265,18 +2265,18 @@ const MDT = {
    ],
    [
     "b",
-    "m4-08 (9 ekran): <code>cars</code> jadvali qo'lda, <code>server.js</code> Gemini'dan, Postman bilan sinov — <b>bugungi serveringizning o'zi</b>",
-    "Ikkinchisi m4-08, AvtoIjara, to'qqiz ekran: o'quvchi cars jadvalini terminalda o'zi yozadi, server kodini Gemini'dan oladi, Postman bilan sinaydi va AI xatosini topadi. Bu bugun siz ko'targan serverning o'zi. Farqi: o'quvchi Pool'ning ichini, tranzaksiyani va injection'ni bilmaydi, siz bilasiz."
+    "m4-08 (9 ekran): <code>cars</code> jadvali qo'lda, <code>server.js</code> Gemini'dan yoki «Tayyor kod»dan, parol <code>.env</code> da — <b>bugungi serveringizning o'zi</b>",
+    "Ikkinchisi m4-08, AvtoIjara, to'qqiz ekran, API va Postman darsidan keyin keladi. O'quvchi cars jadvalini terminalda o'zi yozadi, server kodini Gemini'dan yoki tayyor koddan oladi, parolni env faylga yozadi, Postman bilan sinaydi va AI xatosini topadi. Bu bugun siz ko'targan serverning o'zi. Farqi: o'quvchi Pool'ning ichini, tranzaksiyani va injection'ni bilmaydi, siz bilasiz."
    ],
    [
     "c",
     "Siz qo'shasiz: javobdagi son · <code>BEGIN … ROLLBACK</code> · <code>ORDER BY</code> · apostrof · <code>NOT NULL</code> · <b><code>HINT</code> ham adashadi</b>; to'rt farqni oldindan ayting",
-    "Darsga siz qo'shadigan narsalar: har update'dan keyin javobdagi sonni so'rang, where'siz update'ni proyektorda begin ichida ko'rsating, order by va apostrofni ayting, o'z do'konini yaratayotganda not null'ni maslahat bering, hint ham adashishini eslating. To'rt farqni oldindan ayting: darsdagi xato matni qisqa, Gemini har kimga boshqacha kod yozadi, POST'dan keyin is rented null, port band bo'lsa ham «ishlayapti»."
+    "Darsga siz qo'shadigan narsalar: har update'dan keyin javobdagi sonni so'rang, where'siz update'ni proyektorda begin ichida ko'rsating, order by va apostrofni ayting, o'z do'konini yaratayotganda not null'ni maslahat bering, hint ham adashishini eslating. To'rt farqni oldindan ayting: darsdagi xato matni qisqa, Gemini har kimga boshqacha kod yozadi, POST'dan keyin is rented null, env fayl o'qilmasa client password must be a string."
    ],
    [
     "d",
     "Xulosa: darsdan oldin — har kompyuterda PostgreSQL va Postman, <b>sinf paroli</b>, bitta loyiha — bitta terminal; vaqt amaliyotga",
-    "Xulosa: darsdan oldin uch narsani tekshiring: har kompyuterda PostgreSQL terminali ochiladi va Postman o'rnatilgan, sinf paroli hammaga ma'lum, qoida: bitta loyiha, bitta terminal. Vaqt bo'yicha taklif: m4-06 da to'qson daqiqaning yigirma beshi amaliyotga, m4-08 da qirqi server va Postman'ga, chunki o'quvchilar eng ko'p xato qiladigan joy shu."
+    "Xulosa: darsdan oldin uch narsani tekshiring: har kompyuterda PostgreSQL terminali ochiladi va Postman o'rnatilgan, sinf paroli hammaga ma'lum, o'quvchi uni env faylga yozadi, qoida: bitta loyiha, bitta terminal. Vaqt bo'yicha taklif: m4-06 da to'qson daqiqaning yigirma beshi amaliyotga, m4-08 da qirqi server va Postman'ga, chunki o'quvchilar eng ko'p xato qiladigan joy shu."
    ]
   ]
  },
@@ -2298,7 +2298,7 @@ const MDT = {
    [
     "c",
     "<code>WHERE</code>'siz va ulanish xatolari — <b><code>BEGIN</code>, parol va bo'sh xabar</b>",
-    "Uchinchisi where'siz update yoki delete: uning oldi begin bilan olinadi. To'rtinchisi parol yoki baza nomidagi xato: uni Pool sozlamalarida qidiring. Beshinchisi: xabar bo'sh bo'lsa, console error'ga butun xatoni bering va PostgreSQL'ni tekshiring."
+    "Uchinchisi where'siz update yoki delete: uning oldi begin bilan olinadi. To'rtinchisi parol yoki baza nomidagi xato: uni env faylda qidiring; parol bo'sh desa, env fayl o'qilmagan. Beshinchisi: xabar bo'sh bo'lsa, console error'ga butun xatoni bering va PostgreSQL'ni tekshiring."
    ],
    [
     "d",
@@ -4045,10 +4045,10 @@ function ScreenP27(p) { return <Practice p={p} S={P27.S} steps={P27.steps} troub
 // ============================================================
 const CLS28 = [
   { n: 'm4-06', s: '21 ekran', t: "PostgreSQL so'rovlar — CRUD + AI bilan", d: ["do'kon tugmalar bilan: INSERT · SELECT · WHERE · UPDATE · DELETE", "jadval — bugun siz yaratgan products'ning aynan o'zi", "amaliyot: haqiqiy PostgreSQL terminali yoki VS Code + AI — o'z do'koni"] },
-  { n: 'm4-08', s: '9 ekran', t: 'Praktika: Backend CRUD — AvtoIjara', d: ["cars jadvali — terminalda qo'lda", "server.js — Gemini'dan, Postman bilan sinov", "AI xatosini topish: price → daily_price"] },
+  { n: 'm4-08', s: '9 ekran', t: 'Praktika: Backend CRUD — AvtoIjara', d: ["cars jadvali — terminalda qo'lda", "server.js — Gemini'dan yoki «Tayyor kod»; parol .env faylida", "AI xatosini topish: price → daily_price"] },
 ];
-const ADD28 = [['javobdagi son (UPDATE 1 / 0)', 'm4-06 CRUD bloki'], ["WHERE'siz — proyektorda BEGIN … ROLLBACK", 'm4-06 UPDATE/DELETE'], ["ORDER BY — «o'rni o'zgardi» savoli", 'm4-06 SELECT'], ["apostrof '', NOT NULL maslahati", "m4-06 amaliyoti (o'z do'koni)"], ['HINT ham adashadi', 'm4-06 AI xatosi bloki'], ["To'rt farq: xato matni qisqa · Gemini kodi har xil · is_rented: null · port band «ishlayapti»", 'm4-08']];
-const PRE28 = ["Har kompyuterda PostgreSQL terminali ochiladi va Postman o'rnatilgan", "Sinf paroli hammaga ma'lum", 'Qoida: bitta loyiha — bitta terminal', "Vaqt: m4-06 da 90 daqiqaning 25 tasi amaliyotga · m4-08 da 40 tasi server va Postman'ga"];
+const ADD28 = [['javobdagi son (UPDATE 1 / 0)', 'm4-06 CRUD bloki'], ["WHERE'siz — proyektorda BEGIN … ROLLBACK", 'm4-06 UPDATE/DELETE'], ["ORDER BY — «o'rni o'zgardi» savoli", 'm4-06 SELECT'], ["apostrof '', NOT NULL maslahati", "m4-06 amaliyoti (o'z do'koni)"], ['HINT ham adashadi', 'm4-06 AI xatosi bloki'], ["To'rt farq: xato matni qisqa · Gemini kodi har xil · is_rented: null · .env o'qilmasa — client password must be a string", 'm4-08']];
+const PRE28 = ["Har kompyuterda PostgreSQL terminali ochiladi va Postman o'rnatilgan", "Sinf paroli hammaga ma'lum — o'quvchi uni .env ga yozadi", 'Qoida: bitta loyiha — bitta terminal', "Vaqt: m4-06 da 90 daqiqaning 25 tasi amaliyotga · m4-08 da 40 tasi server va Postman'ga"];
 const S28 = mkS(28, [{ v: 'cards', hl: 0 }, { v: 'cards', hl: 1 }, { v: 'add' }, { v: 'pre' }]);
 function Screen28(p) {
   return <Lesson p={p} S={S28} scene={({ seg }) => <>
@@ -4068,7 +4068,7 @@ const STUMBLE29 = [
   ['Jadval/ustun nomi', 'relation "product" · column "narx" (+ HINT)', '\\d jadval bilan solishtirish'],
   ['Apostrof', 'syntax error at or near "yinchoq"', "''"],
   ["WHERE'siz", 'UPDATE 3 / DELETE 3', "BEGIN … ROLLBACK; o'chgan bo'lsa — qayta INSERT"],
-  ['Parol/baza', 'password authentication failed · client password must be a string · database … does not exist', 'Pool sozlamalari, sinf paroli'],
+  ['Parol/baza', 'password authentication failed · client password must be a string · database … does not exist', ".env (DB_PASSWORD, DB_NAME) va import 'dotenv/config'; sinf paroli"],
   ["Bo'sh xato", '{"error":""}', "console.error(err) → ECONNREFUSED → PostgreSQL'ni ishga tushiring"],
   ["O'zgarmadi", 'javob eski', 'ikkinchi terminal; Ctrl+C'],
 ];
@@ -4176,7 +4176,7 @@ const SUM31 = [
   { k: 'rule', t: "Baza faqat yozilgan qoidani qo'riqlaydi: NOT NULL, DEFAULT, UNIQUE, CHECK; xabar ichida nom bor — \\d bilan solishtiring; apostrof ''", st: ['jad'] },
   { k: 'exp', t: 'Express: Pool birinchi so\'rovda ulanadi va ulanishni qayta ishlatadi → pool.query(sql, [$1…]) → rows / rowCount → res.json; 200 · 201 · 404 · 500', st: ['pm', 'srv', 'pool'] },
   { k: 'brk', t: "$1 — xavfsizlik: yopishtirilgan 1 OR 1=1 jadvalni bo'shatdi; server xatolari: ustun nomi · express.json() · parol/baza birinchi so'rovda · bo'sh xabar → console.error(err) · ikkinchi server «ishlayapti»", st: ['srv', 'pool'] },
-  { k: 'class', t: "Sinf: m4-06 amaliyoti haqiqiy psql'da; m4-08 dan oldin parol, Postman, bitta terminal; olti holat va savollarga javoblar tayyor", st: ['pm', 'psql'] },
+  { k: 'class', t: "Sinf: m4-06 amaliyoti haqiqiy psql'da; m4-08 — API va Postman darsidan keyin: sinf paroli .env ga, bitta terminal; olti holat va savollarga javoblar tayyor", st: ['pm', 'psql'] },
   { k: 'ai', t: "AI yozgan SQL: fe'l topshiriqqa mosmi (o'chirish — DELETE, ALTER/DROP emas) · nomlar \\d bilan · javobdagi son · oxirida SELECT *", st: ['psql'] },
 ];
 // F-1120-02 (M51): xulosa — darsning o'sha rasmi (CrudMachine); har band rasmning o'z yo'lini yoritadi
@@ -4225,7 +4225,7 @@ column "price" of relation "cars" does not exist → kodda ustun nomi (\\d cars)
 «Server … ishlayapti» faqat Express haqida — baza xatosi birinchi so'rovda · Port band: Express 5 da ikkinchi server ham «ishlayapti» deb xato bermay chiqadi, eski server javob beradi → bitta terminal, Ctrl+C
 ## Sinfga tayyorgarlik
 m4-06 (21 ekran): amaliyot haqiqiy PostgreSQL terminalida — har kompyuterda PostgreSQL; siz qo'shasiz: javobdagi son, BEGIN … ROLLBACK proyektorda, ORDER BY, apostrof va NOT NULL maslahati, HINT ham adashadi
-m4-08 (9 ekran): sinf paroli, Postman, bitta terminal; to'rt farq — xato matni qisqa · Gemini kodi har xil · is_rented null (DEFAULT yo'q) · port band «ishlayapti»
+m4-08 (9 ekran): API va Postman darsidan keyin; sinf paroli .env ga, bitta terminal; to'rt farq — xato matni qisqa · Gemini kodi har xil · is_rented null (DEFAULT yo'q) · .env o'qilmasa — client password must be a string
 ## AI yozgan SQL
 fe'l topshiriqqa mosmi: ko'rish SELECT · o'zgartirish UPDATE · o'chirish DELETE · qo'shish INSERT; ALTER / DROP — so'ralmagan bo'lsa yurgizilmaydi (DROP COLUMN stock → ALTER TABLE, so'roqsiz, hamma qatordan qiymat yo'qoladi) · nomlar \\d products bilan (AI tuzilishni bilmasa o'ylab topadi: relation "mahsulotlar" does not exist) · javobdagi son · oxirida SELECT * · haqiqiy AI «Kolonkani o'chir»ni ustun deb tushundi (ikkalasi) · butun javobni nusxalamang: shablondagi <…> xatosi tranzaksiyani buzadi, keyingi INSERT ham bajarilmaydi
 ## Sizning uyga vazifangiz (50–70 daqiqa)
@@ -4239,7 +4239,7 @@ const s31Segments = (passed) => yakRu(passed, [
   sg('b3', "Baza <b>faqat yozilgan qoidani</b> qo'riqlaydi; xabardagi nomni \\d bilan solishtiring", "Uchinchi: baza faqat yozilgan qoidani qo'riqlaydi: not null, default, unique va check. Har xabar ichida jadval yoki qoida nomi bor, uni backslash d bilan solishtiring. Apostrof ikki marta yoziladi.", { hl: 'rule' }),
   sg('b4', "Express: <b>Pool birinchi so'rovda ulanadi</b> → pool.query → rows / rowCount → res.json", "To'rtinchi: Express'dan bazaga yo'l. Pool bir marta sozlanadi, birinchi so'rovda ulanadi va ulanishni qayta ishlatadi. Pool query so'rov yuboradi, natijadan rows yoki rowcount olinadi, res json javob qaytaradi. Statuslar: ikki yuz, ikki yuz bir, to'rt yuz to'rt, besh yuz.", { hl: 'exp' }),
   sg('b5', "<b>$1 — xavfsizlik</b>; server xatolari: ustun nomi, express.json, parol, bo'sh xabar, ikkinchi server", "Beshinchi: foydalanuvchidan kelgan qiymat doim dollar bir bilan, yopishtirilgan matn butun jadvalni bo'shatdi. Server xatolari: ustun nomi, express json, parol va baza birinchi so'rovda. Xabar bo'sh bo'lsa, console error'ga butun xatoni bering. Ikkinchi server ham ishlayapti deydi.", { hl: 'brk' }),
-  sg('b6', "Sinf: m4-06 amaliyoti <b>haqiqiy psql'da</b>; m4-08 dan oldin parol, Postman, bitta terminal", "Oltinchi, sinf uchun: m4-06 amaliyoti haqiqiy PostgreSQL terminalida, har kompyuterda PostgreSQL kerak. m4-08 dan oldin sinf paroli, Postman va bitta terminal qoidasi. Olti holat va o'quvchi savollariga javoblar sizda tayyor.", { hl: 'class' }),
+  sg('b6', "Sinf: m4-06 amaliyoti <b>haqiqiy psql'da</b>; m4-08 dan oldin: parol .env ga, Postman, bitta terminal", "Oltinchi, sinf uchun: m4-06 amaliyoti haqiqiy PostgreSQL terminalida, har kompyuterda PostgreSQL kerak. m4-08 API va Postman darsidan keyin keladi: sinf paroli env faylga yoziladi, bitta terminal qoidasi. Olti holat va o'quvchi savollariga javoblar sizda tayyor.", { hl: 'class' }),
   sg('b7', "AI yozgan SQL: <b>fe'l, nom va son</b>; ALTER yoki DROP so'ralmagan bo'lsa — yurgizmang", "Yettinchi: AI yozgan SQL'ni fe'l, nom va son bilan tekshiring. O'chirish delete bo'lishi kerak; alter yoki drop so'ralmagan bo'lsa, uni yurgizmang. Haqiqiy AI kolonkani ustun deb tushundi, buni o'z ko'zingiz bilan ko'rdingiz.", { hl: 'ai' }),
   sg('hw', "<b>Uyga vazifa</b>: o'z do'koningiz uchun shop-api — ikki jadval, to'rt endpoint, README", "Uyga vazifa: o'z do'koningiz uchun shop api. Schema faylida ikki jadval: mahsulotlar not null va check stock katta yoki teng nol bilan, buyurtmalar tashqi kalit bilan. Server js'da to'rt endpoint, hamma qiymat dollar bir bilan, topilmasa to'rt yuz to'rt. README'da har endpoint uchun bitta so'rov va javobi.", { hl: 'hw' }),
   sg('hw2', "Terminalda <b>bitta sotuv va CHECK xatosi</b> — README'ga; repo linki platformaga", "Terminalda bitta sotuvni begin, update, insert va commit bilan qiling, keyin yetmagan qoldiqda check xatosini oling: ikkalasini README'ga yozing. GitHub'ga chiqaring va repo linkini platformadagi uyga vazifangizga qo'ying. Ellik-yetmish daqiqa.", { hl: 'hw' }),
@@ -4386,15 +4386,15 @@ ru(CONN24, [
 ]);
 ru(CLS28, [
   { s: '21 экран', t: 'Запросы PostgreSQL — CRUD + с AI', d: ['магазин кнопками: INSERT · SELECT · WHERE · UPDATE · DELETE', 'таблица — ровно та products, что вы создали сегодня', 'практика: настоящий терминал PostgreSQL или VS Code + AI — свой магазин'] },
-  { s: '9 экранов', t: 'Практика: Backend CRUD — AvtoIjara', d: ['таблица cars — вручную в терминале', 'server.js — от Gemini, проверка в Postman', 'найти ошибку AI: price → daily_price'] },
+  { s: '9 экранов', t: 'Практика: Backend CRUD — AvtoIjara', d: ['таблица cars — вручную в терминале', 'server.js — от Gemini или «Готовый код»; пароль в файле .env', 'найти ошибку AI: price → daily_price'] },
 ]);
-ru(ADD28, [['число в ответе (UPDATE 1 / 0)', 'блок CRUD m4-06'], ['без WHERE — на проекторе BEGIN … ROLLBACK', 'm4-06 UPDATE/DELETE'], ['ORDER BY — вопрос «место изменилось»', 'm4-06 SELECT'], ['апостроф \'\', совет про NOT NULL', 'практика m4-06 (свой магазин)'], ['и HINT ошибается', 'блок ошибки AI в m4-06'], ['Четыре отличия: текст ошибки короткий · код Gemini разный · is_rented: null · порт занят, а «работает»', null]]);
-ru(PRE28, ['На каждом компьютере открывается терминал PostgreSQL и установлен Postman', 'Пароль класса всем известен', 'Правило: один проект — один терминал', 'Время: в m4-06 из 90 минут 25 на практику · в m4-08 40 на сервер и Postman']);
+ru(ADD28, [['число в ответе (UPDATE 1 / 0)', 'блок CRUD m4-06'], ['без WHERE — на проекторе BEGIN … ROLLBACK', 'm4-06 UPDATE/DELETE'], ['ORDER BY — вопрос «место изменилось»', 'm4-06 SELECT'], ['апостроф \'\', совет про NOT NULL', 'практика m4-06 (свой магазин)'], ['и HINT ошибается', 'блок ошибки AI в m4-06'], ['Четыре отличия: текст ошибки короткий · код Gemini разный · is_rented: null · .env не прочитан — client password must be a string', null]]);
+ru(PRE28, ['На каждом компьютере открывается терминал PostgreSQL и установлен Postman', 'Пароль класса всем известен — ученик пишет его в .env', 'Правило: один проект — один терминал', 'Время: в m4-06 из 90 минут 25 на практику · в m4-08 40 на сервер и Postman']);
 ru(STUMBLE29, [
   ['Имя таблицы/колонки', null, 'сравнить с \\d таблица'],
   ['Апостроф', null, null],
   ['Без WHERE', null, 'BEGIN … ROLLBACK; если удалено — INSERT заново'],
-  ['Пароль/база', null, 'настройки Pool, пароль класса'],
+  ['Пароль/база', null, ".env (DB_PASSWORD, DB_NAME) и import 'dotenv/config'; пароль класса"],
   ['Пустая ошибка', null, 'console.error(err) → ECONNREFUSED → запустите PostgreSQL'],
   ['Не изменилось', 'ответ старый', 'второй терминал; Ctrl+C'],
 ]);
@@ -4411,7 +4411,7 @@ ru(SUM31, [
   { t: 'База охраняет только записанное правило: NOT NULL, DEFAULT, UNIQUE, CHECK; в сообщении есть имя — сравните с \\d; апостроф \'\'' },
   { t: 'Express: Pool подключается на первом запросе и переиспользует соединение → pool.query(sql, [$1…]) → rows / rowCount → res.json; 200 · 201 · 404 · 500' },
   { t: '$1 — безопасность: приклеенный 1 OR 1=1 опустошил таблицу; ошибки сервера: имя колонки · express.json() · пароль/база на первом запросе · пустое сообщение → console.error(err) · второй сервер «работает»' },
-  { t: 'Класс: практика m4-06 в настоящем psql; до m4-08 пароль, Postman, один терминал; шесть случаев и ответы на вопросы готовы' },
+  { t: 'Класс: практика m4-06 в настоящем psql; m4-08 — после урока API и Postman: пароль класса в .env, один терминал; шесть случаев и ответы на вопросы готовы' },
   { t: 'SQL от ИИ: глагол соответствует заданию (удалить — DELETE, не ALTER/DROP) · имена по \\d · число в ответе · в конце SELECT *' },
 ]);
 ru(HOMEWORK31, [
@@ -4435,7 +4435,7 @@ RU_S.YAK = {
   b3: ['База охраняет <b>только записанное правило</b>; имя из сообщения сравните с \\d', 'Третье: база охраняет только записанное правило: not null, default, unique и check. В каждом сообщении есть имя таблицы или правила, сравните его с бэкслеш d. Апостроф пишется дважды.'],
   b4: ['Express: <b>Pool подключается на первом запросе</b> → pool.query → rows / rowCount → res.json', 'Четвёртое: путь из Express в базу. Pool настраивается один раз, подключается на первом запросе и переиспользует соединение. Pool query отправляет запрос, из результата берётся rows или rowcount, res json возвращает ответ. Статусы: двести, двести один, четыреста четыре, пятьсот.'],
   b5: ['<b>$1 — безопасность</b>; ошибки сервера: имя колонки, express.json, пароль, пустое сообщение, второй сервер', 'Пятое: значение от пользователя — всегда через доллар один, приклеенный текст опустошил всю таблицу. Ошибки сервера: имя колонки, express json, пароль и база — на первом запросе. Если сообщение пустое, дайте console error всю ошибку. Второй сервер тоже говорит «работает».'],
-  b6: ['Класс: практика m4-06 <b>в настоящем psql</b>; до m4-08 пароль, Postman, один терминал', 'Шестое, для класса: практика m4-06 — в настоящем терминале PostgreSQL, PostgreSQL нужен на каждом компьютере. До m4-08 — пароль класса, Postman и правило одного терминала. Шесть случаев и ответы на вопросы учеников у вас готовы.'],
+  b6: ['Класс: практика m4-06 <b>в настоящем psql</b>; до m4-08: пароль в .env, Postman, один терминал', 'Шестое, для класса: практика m4-06 — в настоящем терминале PostgreSQL, PostgreSQL нужен на каждом компьютере. m4-08 идёт после урока API и Postman: пароль класса пишется в env-файл, правило одного терминала. Шесть случаев и ответы на вопросы учеников у вас готовы.'],
   b7: ['SQL от ИИ: <b>глагол, имя и число</b>; ALTER или DROP без просьбы — не запускайте', 'Седьмое: SQL от ИИ проверяйте глаголом, именем и числом. Удаление — это delete; если alter или drop не просили, не запускайте. Настоящий ИИ понял kolonka как колонку, вы видели это своими глазами.'],
   hw: ['<b>Домашнее задание</b>: shop-api для своего магазина — две таблицы, четыре endpoint, README', 'Домашнее задание: shop api для своего магазина. В файле schema две таблицы: товары с not null и check stock больше или равно нулю, заказы с внешним ключом. В server js четыре endpoint, все значения через доллар один, если не найдено — четыреста четыре. В README на каждый endpoint один запрос и его ответ.'],
   hw2: ['В терминале <b>одна продажа и ошибка CHECK</b> — в README; ссылка на репозиторий — на платформу', 'В терминале сделайте одну продажу через begin, update, insert и commit, потом получите ошибку check при нехватке остатка: оба запишите в README. Выложите на GitHub и вставьте ссылку на репозиторий в домашнее задание на платформе. Пятьдесят–семьдесят минут.'],
@@ -4461,7 +4461,7 @@ column "price" of relation "cars" does not exist → имя колонки в к
 «Сервер работает …» — только про Express — ошибка базы на первом запросе · Порт занят: в Express 5 второй сервер тоже пишет «работает» и выходит без ошибки, отвечает старый → один терминал, Ctrl+C
 ## Подготовка к классу
 m4-06 (21 экран): практика в настоящем терминале PostgreSQL — PostgreSQL на каждом компьютере; вы добавляете: число в ответе, BEGIN … ROLLBACK на проекторе, ORDER BY, совет про апостроф и NOT NULL, HINT тоже ошибается
-m4-08 (9 экранов): пароль класса, Postman, один терминал; четыре отличия — текст ошибки короткий · код Gemini разный · is_rented null (нет DEFAULT) · порт занят, а «работает»
+m4-08 (9 экранов): после урока API и Postman; пароль класса в .env, один терминал; четыре отличия — текст ошибки короткий · код Gemini разный · is_rented null (нет DEFAULT) · .env не прочитан — client password must be a string
 ## SQL от ИИ
 глагол соответствует заданию: посмотреть SELECT · изменить UPDATE · удалить DELETE · добавить INSERT; ALTER / DROP — если не просили, не запускать (DROP COLUMN stock → ALTER TABLE, без вопроса, значение пропадает во всех строках) · имена по \\d products (если ИИ не знает структуру, он придумывает: relation "mahsulotlar" does not exist) · число в ответе · в конце SELECT * · настоящий ИИ понял «удали Kolonka» как колонку (оба) · не копируйте ответ целиком: ошибка <…> в шаблоне ломает транзакцию, следующий INSERT тоже не выполняется
 ## Ваше домашнее задание (50–70 минут)
@@ -5278,16 +5278,16 @@ const RU_MDT = {
     "Теперь подготовка к классу, два экрана. Первый урок ученика m4-06, двадцать один экран: ученик управляет магазином кнопками, insert, select, where, update, delete. Таблица — ровно та products, что вы создали сегодня. А на практике он создаёт свой магазин в настоящем терминале PostgreSQL или в VS Code с AI, поэтому PostgreSQL обязан работать на каждом компьютере. Команду от ИИ вы проверяете, как на шестом этапе."
    ],
    "b": [
-    "m4-08 (9 экранов): таблица <code>cars</code> вручную, <code>server.js</code> от Gemini, проверка в Postman — <b>это ваш сегодняшний сервер</b>",
-    "Второй — m4-08, AvtoIjara, девять экранов: ученик сам пишет в терминале таблицу cars, код сервера берёт у Gemini, проверяет в Postman и находит ошибку AI. Это тот сервер, что вы подняли сегодня. Разница: ученик не знает, что внутри Pool, не знает транзакцию и injection, а вы знаете."
+    "m4-08 (9 экранов): таблица <code>cars</code> вручную, <code>server.js</code> от Gemini или из «Готового кода», пароль в <code>.env</code> — <b>это ваш сегодняшний сервер</b>",
+    "Второй — m4-08, AvtoIjara, девять экранов, идёт после урока API и Postman. Ученик сам пишет в терминале таблицу cars, код сервера берёт у Gemini или из готового кода, пароль пишет в env-файл, проверяет в Postman и находит ошибку AI. Это тот сервер, что вы подняли сегодня. Разница: ученик не знает, что внутри Pool, не знает транзакцию и injection, а вы знаете."
    ],
    "c": [
     "Вы добавляете: число в ответе · <code>BEGIN … ROLLBACK</code> · <code>ORDER BY</code> · апостроф · <code>NOT NULL</code> · <b>и <code>HINT</code> ошибается</b>; четыре отличия скажите заранее",
-    "Что вы добавляете к уроку: после каждого update спрашивайте число в ответе, update без where покажите на проекторе внутри begin, скажите про order by и апостроф, когда ученик создаёт свой магазин, посоветуйте not null, напомните, что hint тоже ошибается. Четыре отличия скажите заранее: текст ошибки в уроке короткий, Gemini каждому пишет разный код, после POST is rented null, даже при занятом порте «работает»."
+    "Что вы добавляете к уроку: после каждого update спрашивайте число в ответе, update без where покажите на проекторе внутри begin, скажите про order by и апостроф, когда ученик создаёт свой магазин, посоветуйте not null, напомните, что hint тоже ошибается. Четыре отличия скажите заранее: текст ошибки в уроке короткий, Gemini каждому пишет разный код, после POST is rented null, если env-файл не прочитан — client password must be a string."
    ],
    "d": [
     "Итог: до урока — PostgreSQL и Postman на каждом компьютере, <b>пароль класса</b>, один проект — один терминал; время — практике",
-    "Итог: до урока проверьте три вещи: на каждом компьютере открывается терминал PostgreSQL и установлен Postman, пароль класса всем известен, правило: один проект — один терминал. Предложение по времени: в m4-06 из девяноста минут двадцать пять на практику, в m4-08 сорок на сервер и Postman, потому что именно здесь ученики ошибаются больше всего."
+    "Итог: до урока проверьте три вещи: на каждом компьютере открывается терминал PostgreSQL и установлен Postman, пароль класса всем известен, ученик пишет его в env-файл, правило: один проект — один терминал. Предложение по времени: в m4-06 из девяноста минут двадцать пять на практику, в m4-08 сорок на сервер и Postman, потому что именно здесь ученики ошибаются больше всего."
    ]
   }
  },
@@ -5305,7 +5305,7 @@ const RU_MDT = {
    ],
    "c": [
     "Без <code>WHERE</code> и ошибки подключения — <b><code>BEGIN</code>, пароль и пустое сообщение</b>",
-    "Третий — update или delete без where: его предупреждает begin. Четвёртый — ошибка в пароле или имени базы: ищите её в настройках Pool. Пятый: если сообщение пустое, дайте console error всю ошибку и проверьте PostgreSQL."
+    "Третий — update или delete без where: его предупреждает begin. Четвёртый — ошибка в пароле или имени базы: ищите её в env-файле; если пароль пустой — env-файл не прочитан. Пятый: если сообщение пустое, дайте console error всю ошибку и проверьте PostgreSQL."
    ],
    "d": [
     "Итог: не меняется — второй терминал; <b>читайте сообщение вместе с учеником</b>, ответ сразу не говорите",

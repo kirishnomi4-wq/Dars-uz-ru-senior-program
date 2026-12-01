@@ -71,3 +71,12 @@ Mentor CRM sarlavhalarini ko'rgan — bizning dars nomlari boshqa (`lms/5-M/_CRM
 - Jurnal diff'ida 21.11 F-1121-01 qatori ham bor (o'sha kuni yuklangan, commit qilinmay qolgan) — haqiqiy tarix.
 - Commit kutadi (buyruq bilan): LMS_REESTR.json · LMS_DEPLOY_JURNAL.md · codestrike-savollar (04, 10, ROYXAT) · shu DAVOM.
 - Qoldi: CRM 2471↔2469 tartib + sarlavhalar (foydalanuvchi) · mentor PG-2 (alohida, tasdiq bilan).
+
+## ▶▶▶ 01.12 ~16:40 — mentor kursi PG-2 moslandi (foydalanuvchi: «barchasiga ruxsat, to'liq bitiraylik»)
+- Commit `0fd8c4e8` — LMS muhri (reestr, jurnal, Learn JSON). Push — foydalanuvchi `!` bilan (xotira qoidasi).
+- PG-2 (`PgCrudMentorLesson.jsx`) — faqat o'quvchi darsi m4-08 haqidagi gaplar: 30-ekran (m4-08 kartasi, «to'rt farq», «darsdan oldin»), 31-ekran (4-karta «Parol/baza» yechimi + ovoz), 33-ekran (6-xulosa + eslatma). Mentorning o'z amaliyoti (21-ekran, `parolni yozing`) TEGILMADI — u mentorga Pool'ni o'rgatadi, haqiqiy chiqishlar `pg2-out` ga bog'langan.
+- Zanjir: MD → `pg2-matn.py` (5 kalit) → `ru-ajrat.py` (464=464) → `ru/qism/pg2-2.json` 5 kalit + `ru/pg2-sahna.js` 8 joy → `ru-qur.py` (462/464) → `yig.sh` vaqtinchalik papkaga (11 dars teng, faqat PG-2 farq). `ru-txt.py` yurgizilmadi.
+- esbuild ✓ · lint:jsx 0 · lint:prompt 0 · ovoz 38–61 so'z, `/` yo'q · suratlar 30/31/33 — 1280 uz/ru, 390 uz, konsol 0.
+- LMS paketi: `feedback/F-1029-02-mentor-kurs/lms-2026-12-01-pg2/` (zip + README; md5 `1daf065a…` → `b4898ecb…`) — foydalanuvchi mentor yuklovchisiga beradi.
+- Mentor kursi DAVOM.md boshqa seans tahririda (commitsiz) — unga yozilmadi; shu yozuv yetadi.
+- Qoldi (foydalanuvchi): push · CRM 2471↔2469 + sarlavhalar · PG-2 zip'ni mentor yuklovchisiga.
