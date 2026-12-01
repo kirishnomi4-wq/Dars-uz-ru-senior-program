@@ -57,3 +57,17 @@ Mentor CRM sarlavhalarini ko'rgan — bizning dars nomlari boshqa (`lms/5-M/_CRM
 - 🟡 4) Mentor kursi PG-2: bitta satr emas — dars m4-08 ni mentorga tushuntiradi («m4-08 dan oldin parol, Postman», `const PASSWORD = 'password'`, `app.listen` xatosiz). Mazmun yangilanishi kerak: MD → `dev/pg2-matn.py` → RU json → `ru-qur.py` → ovoz tekshiruvi → LMS. MENTOR_DARS_ETALON bo'yicha foydalanuvchi tasdig'i bilan — alohida qadam.
 - LMS `farq`: o'zgargan 11 dars (01,03,04,05,06,07,08,09,10,11,13), id o'zgargan 0. Server ogohlantirishi — 55 yangi id boshqa loyihalarniki (bridge/foundation/junior/sinov), bizniki emas. Paket — commit'dan keyin.
 - Commit uchun toza to'plam: 11 dars + src/App.jsx + src/texnik-demo/TexnikDemoApp.jsx + feedback/F-1201-01-backend-mentor/. DARS_ETALON/MATN_KORPUS/KATTA'da boshqa seanslarning commitsiz o'zgarishlari ham bor — aralashmasin.
+
+## ▶▶▶ 01.12 ~15:55 — commit + paket (foydalanuvchi: «ha boshla»; Chrome'ni yuklovchiga o'zi ochadi)
+- Commit `18138759` — faqat 16 fayl (11 dars + App.jsx + TexnikDemoApp + shu papka). Boshqa seanslarning 41 staged fayli tegilmadi. esbuild 13/13, lint:jsx 0, vite build ✓.
+- Paket `yuklash-2026-12-01-prod/` — 11 dars (5-Modul, bo'lim 75), smoke-lms ✓, smoke-preview 11/11, md5 11/11. `--majbur`: 19 commitsiz fayl boshqa seanslarniki (bridge/sinov/skelet/tekshiruv + katalog) — m4 darslari va live/qolip/compilator ularni import qilmaydi (grep).
+- Server SHART EMAS: 11 id prod katalogida bor (health 6f9d1be5, catalog 183); «KERAK» — boshqa loyihalarning 55 id'si. README boshiga yozildi; muhrla `--server`siz.
+- Learn: `codestrike-savollar --yoz` → faqat 04 va 10 o'zgardi (172/172 tekshir). `LEARN.md`: Learn 3202 (uz 10 / ru 22) va 3208 (uz 6 / ru 18) — joyida tahrir (« » yo'q).
+- Navbat: yuklovchi (Chrome) → `yuklangan.csv` → `node scripts/lms-farq.mjs muhrla yuklash-2026-12-01-prod/yuklangan.csv --kim <seans>` → commit (reestr+jurnal+codestrike-savollar, buyruq bilan). CRM: 2471↔2469 tartib + sarlavhalar (foydalanuvchi). Keyin mentor PG-2.
+
+## ▶▶▶ 01.12 ~16:15 — LMS'ga chiqdi ✅
+- Yuklovchi (Chrome): 11 dars, 22/22 qator md5 mos (CRM'dan qayta yuklab), Active, tartib/til tegilmagan. Learn 4/4 joyida: 3202 → 18712 (uz 10) · 18724 (ru 22); 3208 → 18852 (uz 6) · 18864 (ru 18); qayta ochib solishtirildi.
+- `muhrla … --kim F-1201-01-backend-mentor` (--serversiz) → reestr 172, jurnal qatori @18138759; `farq` 172/172 o'zgarmagan.
+- Jurnal diff'ida 21.11 F-1121-01 qatori ham bor (o'sha kuni yuklangan, commit qilinmay qolgan) — haqiqiy tarix.
+- Commit kutadi (buyruq bilan): LMS_REESTR.json · LMS_DEPLOY_JURNAL.md · codestrike-savollar (04, 10, ROYXAT) · shu DAVOM.
+- Qoldi: CRM 2471↔2469 tartib + sarlavhalar (foydalanuvchi) · mentor PG-2 (alohida, tasdiq bilan).

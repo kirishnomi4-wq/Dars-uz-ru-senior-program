@@ -227,23 +227,23 @@
   {
     "type": "selected-file",
     "lang": "uz",
-    "question": "NestJS Express'dan nimasi bilan farq qiladi?",
+    "question": "node server.js buyrug'i nima qiladi?",
     "order_number": 10,
     "options": [
       {
-        "value": "U umuman ishlamaydi",
+        "value": "Paketni o'chirib tashlaydi",
         "hint": "Noto'g'ri"
       },
       {
-        "value": "Tartibli, katta loyihaga",
+        "value": "Serverni ishga tushiradi",
         "hint": "To'g'ri!"
       },
       {
-        "value": "Faqat HTML kod yozadi",
+        "value": "Sahifani chiroyli qiladi",
         "hint": "Noto'g'ri"
       },
       {
-        "value": "Serverni sekinlatadi",
+        "value": "Yangi baza yaratadi",
         "hint": "Noto'g'ri"
       }
     ],

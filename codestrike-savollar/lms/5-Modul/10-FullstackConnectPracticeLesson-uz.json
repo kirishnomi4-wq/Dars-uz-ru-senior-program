@@ -127,7 +127,7 @@
   {
     "type": "selected-file",
     "lang": "uz",
-    "question": "res.json() nima qiladi?",
+    "question": "Sayt kodidagi .then(res => res.json()) nima qiladi?",
     "order_number": 6,
     "options": [
       {
@@ -139,7 +139,7 @@
         "hint": "Noto'g'ri"
       },
       {
-        "value": "Javobni massivga aylantiradi",
+        "value": "Kelgan javobni o'qib, ma'lumotga aylantiradi",
         "hint": "To'g'ri!"
       },
       {

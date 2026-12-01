@@ -8,7 +8,7 @@
     "ru": "Node.js — первый сервер"
   },
   "src": "src/4-Modull/NodeServerLesson.jsx",
-  "barmoq_izi": "8a5cba829901ba038d114809ddcf7ccb",
+  "barmoq_izi": "a8490effe00d3137cbf7c190fc4f9333",
   "savollar": [
     {
       "n": 1,
@@ -212,21 +212,21 @@
       "n": 10,
       "togri": 1,
       "uz": {
-        "savol": "NestJS Express'dan nimasi bilan farq qiladi?",
+        "savol": "node server.js buyrug'i nima qiladi?",
         "variantlar": [
-          "U umuman ishlamaydi",
-          "Tartibli, katta loyihaga",
-          "Faqat HTML kod yozadi",
-          "Serverni sekinlatadi"
+          "Paketni o'chirib tashlaydi",
+          "Serverni ishga tushiradi",
+          "Sahifani chiroyli qiladi",
+          "Yangi baza yaratadi"
         ]
       },
       "ru": {
-        "savol": "Чем NestJS отличается от Express?",
+        "savol": "Что делает команда node server.js?",
         "variantlar": [
-          "Он вообще не работает",
-          "Упорядочен, для больших проектов",
-          "Пишет только HTML",
-          "Замедляет сервер"
+          "Удаляет пакет",
+          "Запускает сервер",
+          "Делает страницу красивой",
+          "Создаёт новую базу"
         ]
       }
     },

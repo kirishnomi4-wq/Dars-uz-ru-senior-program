@@ -127,7 +127,7 @@
   {
     "type": "selected-file",
     "lang": "ru",
-    "question": "Что делает res.json()?",
+    "question": "Что делает .then(res => res.json()) в коде сайта?",
     "order_number": 18,
     "options": [
       {
@@ -139,7 +139,7 @@
         "hint": "Неверно"
       },
       {
-        "value": "Превращает ответ в массив",
+        "value": "Читает пришедший ответ и превращает в данные",
         "hint": "Верно!"
       },
       {

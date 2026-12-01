@@ -1,6 +1,6 @@
 # CodeStrike savollari — darsma-dars (Learn uchun)
 
-AVTO: `node scripts/codestrike-savollar.mjs --yoz` (2026-11-11). Qo'lda tahrirlanmaydi.
+AVTO: `node scripts/codestrike-savollar.mjs --yoz` (2026-12-01). Qo'lda tahrirlanmaydi.
 Savollar dars faylidagi `QUIZ_BANK` dan olingan — Learn'dagi savollar CodeStrike bilan aynan bir xil.
 Bir xilligini tekshirish: `node scripts/codestrike-savollar.mjs --tekshir`.
 
@@ -52,13 +52,13 @@ CRM darslari: 172 · CodeStrike bor: 172 · yo'q: 0 · xato: 0
 | 5 | 1 | Ma'lumot va bog'lanishlar: JSON, jadval, sxema | m4-01 | ✓ | `5-Modul/01-DataIntroLesson.json` | 52dddcb8 |
 | 5 | 2 | Ilova nimani eslab qolsin? | m4-02 | ✓ | `5-Modul/02-PmLesson11.json` | f675b008 |
 | 5 | 3 | SQL vs NoSQL — nega PostgreSQL | m4-03 | ✓ | `5-Modul/03-DbSqlNosqlLesson.json` | 0e548129 |
-| 5 | 4 | Node.js — birinchi serveringiz | m4-04 | ✓ | `5-Modul/04-NodeServerLesson.json` | 8a5cba82 |
+| 5 | 4 | Node.js — birinchi serveringiz | m4-04 | ✓ | `5-Modul/04-NodeServerLesson.json` | a8490eff |
 | 5 | 5 | Routing: server so'rovni qanday topadi | m4-05 | ✓ | `5-Modul/05-RoutingLesson.json` | b81ca0f8 |
 | 5 | 6 | PostgreSQL so'rovlar — CRUD + AI bilan | m4-06 | ✓ | `5-Modul/06-PostgresCrudLesson.json` | f25033b4 |
 | 5 | 7 | Sinfdoshingiz sahifangizni ochsa, nimani ko'radi? | m4-07 | ✓ | `5-Modul/07-PmLesson12.json` | c41e6fc3 |
 | 5 | 8 | Praktika: Backend CRUD — AvtoIjara | m4-08 | ✓ | `5-Modul/08-BackendCrudPracticeLesson.json` | 1e5d531b |
 | 5 | 9 | API va Postman — front backend bilan qanday gaplashadi | m4-09 | ✓ | `5-Modul/09-ApiPostmanLesson.json` | a397107a |
-| 5 | 10 | Praktika: Fullstack ulash — AvtoIjara | m4-10 | ✓ | `5-Modul/10-FullstackConnectPracticeLesson.json` | ba01df73 |
+| 5 | 10 | Praktika: Fullstack ulash — AvtoIjara | m4-10 | ✓ | `5-Modul/10-FullstackConnectPracticeLesson.json` | ddf1755e |
 | 5 | 11 | Autentifikatsiya va .env — login, JWT, maxfiy kalitlar | m4-11 | ✓ | `5-Modul/11-AuthEnvLesson.json` | ba80eff4 |
 | 5 | 12 | Ilova nimani yozib qoladi? | m4-12 | ✓ | `5-Modul/12-PmLesson13.json` | 8134ce52 |
 | 5 | 13 | Praktika: Loyiha kuni — AvtoStoyanka | m4-13 | ✓ | `5-Modul/13-FullstackProjectDayLesson.json` | f90987ac |

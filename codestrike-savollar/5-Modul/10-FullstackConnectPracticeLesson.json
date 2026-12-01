@@ -8,7 +8,7 @@
     "ru": "Практика: Fullstack связка — AvtoIjara"
   },
   "src": "src/4-Modull/FullstackConnectPracticeLesson.jsx",
-  "barmoq_izi": "ba01df73b9b44076442cfc0c6f0c563c",
+  "barmoq_izi": "ddf1755e2e14c05664ee5452f2ed84cb",
   "savollar": [
     {
       "n": 1,
@@ -124,20 +124,20 @@
       "n": 6,
       "togri": 2,
       "uz": {
-        "savol": "res.json() nima qiladi?",
+        "savol": "Sayt kodidagi .then(res => res.json()) nima qiladi?",
         "variantlar": [
           "So'rovni butunlay bekor qiladi",
           "Yangi server ochib beradi",
-          "Javobni massivga aylantiradi",
+          "Kelgan javobni o'qib, ma'lumotga aylantiradi",
           "CSS faylini o'qiydi"
         ]
       },
       "ru": {
-        "savol": "Что делает res.json()?",
+        "savol": "Что делает .then(res => res.json()) в коде сайта?",
         "variantlar": [
           "Полностью отменяет запрос",
           "Открывает новый сервер",
-          "Превращает ответ в массив",
+          "Читает пришедший ответ и превращает в данные",
           "Читает CSS-файл"
         ]
       }
