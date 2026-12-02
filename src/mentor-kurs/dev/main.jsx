@@ -16,6 +16,17 @@ const DARSLAR = {
   'ws1-01': () => import('../WsBasicsMentorLesson.jsx'),
   'ws2-01': () => import('../WsReconnectMentorLesson.jsx'),
   'wh-01': () => import('../WebhookMentorLesson.jsx'),
+  'pm-custdev': () => import('../PmCustDevMentorLesson.jsx'),
+  'pm-mahsulot': () => import('../PmMahsulotMentorLesson.jsx'), // F-1201-20: PM mentor kursi, namuna dars (GATE M dan oldin — sahnalar namunasi, ro'yxatda yo'q)
+  'pm-ishi': () => import('../PmIshiMentorLesson.jsx'),
+  'pm-jtbd': () => import('../PmJtbdMentorLesson.jsx'),
+  'pm-mvp': () => import('../PmMvpMentorLesson.jsx'),
+  'pm-prioritet': () => import('../PmPrioritetMentorLesson.jsx'),
+  'pm-story': () => import('../PmStoryMentorLesson.jsx'),
+  'pm-prd': () => import('../PmPrdMentorLesson.jsx'),
+  'pm-metrika': () => import('../PmMetrikaMentorLesson.jsx'),
+  'pm-osish': () => import('../PmOsishMentorLesson.jsx'),
+  'pm-pitch': () => import('../PmPitchMentorLesson.jsx'),
 };
 
 // Bosh sahifa (03.11, ko'rik sayti): ?dars= bo'lmasa — 12 dars ro'yxati. 04.11: til tanlash (?lang=ru) — RU tayyor darslar `ru: true` (05.11: 12/12)

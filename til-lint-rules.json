@@ -243,7 +243,7 @@
     },
     {
       "id": "tsikl",
-      "pattern": "tsikl",
+      "pattern": "(?<!moto)tsikl",
       "flags": "i",
       "severity": "error",
       "suggest": "«sikl»",

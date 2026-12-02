@@ -1,0 +1,344 @@
+<title>PM mentor kursi ish rejasi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: bitta o'qish ustuni (1040px gacha); tasdiqlash uchun hujjat — tepada holat, pastda tasdiq varianti. Ranglar mentor darslari palitrasidan. */
+:root{
+  --bg:#F5F6F8; --paper:#FFFFFF; --ink:#0F1115; --ink2:#4B5162; --ink3:#727A8E; --line:#E3E6EC; --line2:#C5CAD6;
+  --accent:#D63C17; --accent-soft:#FBE9E4; --green:#12805A; --green-soft:#E3F3EC; --blue:#0E7FB8; --blue-soft:#E2F1F8; --yellow:#B57A00; --yellow-soft:#FBF1D9; --chip:#EEF0F4;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#101216; --paper:#181B21; --ink:#ECEEF3; --ink2:#B6BCCA; --ink3:#8A91A4; --line:#2A2E38; --line2:#454C5B;
+  --accent:#FF7350; --accent-soft:#3A1F18; --green:#45C298; --green-soft:#16302A; --blue:#58B8E6; --blue-soft:#14303D; --yellow:#E2AE45; --yellow-soft:#33290F; --chip:#22262F; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#101216; --paper:#181B21; --ink:#ECEEF3; --ink2:#B6BCCA; --ink3:#8A91A4; --line:#2A2E38; --line2:#454C5B;
+  --accent:#FF7350; --accent-soft:#3A1F18; --green:#45C298; --green-soft:#16302A; --blue:#58B8E6; --blue-soft:#14303D; --yellow:#E2AE45; --yellow-soft:#33290F; --chip:#22262F; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+.wrap{max-width:1040px;margin:0 auto;padding-block:36px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.kick{font:600 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin:0}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:10px 0 14px;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:22px;line-height:1.25;margin:60px 0 6px;text-wrap:balance;scroll-margin-top:12px}
+h3{font-size:17px;line-height:1.3;margin:0;text-wrap:balance}
+p{margin:0}
+.lead{max-width:68ch;color:var(--ink2);font-size:17px}
+.sub{max-width:72ch;color:var(--ink2);margin-bottom:16px}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+code{font:500 12.5px var(--mono);background:var(--chip);border-radius:4px;padding:1px 5px}
+
+.status{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:22px;padding:14px 16px;border:1.5px solid var(--yellow);background:var(--yellow-soft);border-radius:10px}
+.status b{font:700 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--yellow)}
+.status span{font-size:15px}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:18px}
+.facts>div{background:var(--paper);padding:14px 16px}
+.facts b{display:block;font-size:21px;line-height:1.2;font-variant-numeric:tabular-nums}
+.facts span{color:var(--ink2);font-size:14px}
+
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:22px 0 0}
+.jump a{font:600 13px var(--sans);text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line2);border-radius:6px;padding:6px 11px}
+.jump a:hover{border-color:var(--ink)}
+
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{font:600 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.n{font:700 13px var(--mono);color:var(--ink3);width:1%;white-space:nowrap;font-variant-numeric:tabular-nums}
+td.k{font-weight:600;min-width:150px}
+td.m{color:var(--ink2)}
+.tag{display:inline-block;font:600 10.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:3px 8px;white-space:nowrap;border:1px solid var(--line2);color:var(--ink2)}
+.tag.g{color:var(--green);border-color:var(--green)}
+.tag.a{color:var(--accent);border-color:var(--accent)}
+.tag.b{color:var(--blue);border-color:var(--blue)}
+
+.goal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:20px 32px;margin-top:6px}
+.goal>div{border-top:2px solid var(--ink);padding-top:10px}
+.goal p{color:var(--ink2);font-size:14.5px;margin-top:6px}
+.goal ul{margin:6px 0 0;padding-left:19px;color:var(--ink2);font-size:14.5px}
+.goal li+li{margin-top:3px}
+
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0}
+.card h3{font-size:16px}
+.card p,.card li{color:var(--ink2);font-size:14.5px}
+.card p{margin-top:6px}
+.card ul{margin:8px 0 0;padding-left:19px}
+.card li+li{margin-top:3px}
+.card .have{color:var(--green);font-weight:600}
+.card .need{color:var(--accent);font-weight:600}
+
+.stages{display:grid;gap:12px;counter-reset:st}
+.stage{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}
+.stage .no{grid-row:1 / span 3;font:700 14px/1 var(--mono);color:var(--paper);background:var(--ink);border-radius:6px;padding:7px 9px;height:max-content}
+.stage p{color:var(--ink2);font-size:14.5px}
+.stage .out{font-size:14px;color:var(--ink)}
+.stage .out b{font:600 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-right:6px}
+.stage .you{font-size:14px;color:var(--accent)}
+.stage .you b{font:600 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;margin-right:6px}
+
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-top:14px}
+.opt{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px}
+.opt.rec{border:1.5px solid var(--green)}
+.opt h3{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.opt ul{margin:8px 0 0;padding-left:19px;font-size:14.5px;color:var(--ink2)}
+.opt li+li{margin-top:4px}
+.plus{color:var(--green);font-weight:600} .minus{color:var(--accent);font-weight:600}
+
+.plain{margin:10px 0 0;padding-left:20px;max-width:80ch;font-size:15px}
+.plain li+li{margin-top:7px}
+.plain b{font-weight:600}
+
+.copybox{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-top:14px}
+.copybox pre{margin:10px 0 0;white-space:pre-wrap;font:15px/1.6 var(--sans);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.copyrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.btn{font:600 14px var(--sans);color:var(--paper);background:var(--ink);border:0;border-radius:8px;padding:9px 14px;cursor:pointer}
+.btn:hover{opacity:.88}
+.note{font-size:14px;color:var(--ink2);margin-top:10px;max-width:78ch}
+
+.confirm{border:1.5px solid var(--green);background:var(--green-soft);border-radius:12px;padding:18px 20px;margin-top:14px}
+.confirm ol{margin:8px 0 0;padding-left:22px;font-size:15px}
+.confirm li+li{margin-top:6px}
+
+/* jadval chizmasi */
+.gantt{padding:12px 8px 8px}
+.gantt svg{min-width:820px;width:100%;height:auto;display:block}
+.sk text{font:500 11.5px var(--sans);fill:var(--ink)}
+.sk .hd{font:600 10px var(--mono);letter-spacing:.06em;fill:var(--ink3);text-transform:uppercase}
+.sk .m{fill:var(--ink2);font-weight:400}
+.sk .grid{stroke:var(--line);stroke-width:1}
+.sk .bar{fill:var(--chip);stroke:var(--line2);stroke-width:1.2}
+.sk .barg{fill:var(--green-soft);stroke:var(--green);stroke-width:1.3}
+.sk .barb{fill:var(--blue-soft);stroke:var(--blue);stroke-width:1.3}
+.sk .you{fill:var(--accent)}
+.sk .yt{fill:var(--accent);font-weight:600}
+.sk .dl{stroke:var(--accent);stroke-width:1.5;stroke-dasharray:5 4}
+</style>
+
+<div class="wrap">
+
+<p class="kick">CoddyCamp · mentor kursi · ish rejasi · 2026-12-01, 22:25</p>
+<h1>PM mentor kursi: maqsad, resurslar va ish rejasi</h1>
+<p class="lead">Bu sahifada ishni boshlash uchun kerak bo'lgan hamma narsa bor: nimaga erishmoqchimiz, qo'limizda nima bor, ish qaysi tartibda va qachon bajariladi, sizdan nima kerak. Siz tasdiqlasangiz, ishni o'zim boshlayman.</p>
+
+<div class="status"><b>Tasdiq kutilmoqda</b><span>Hali dars matni ham, kodi ham yozilmagan. Tasdiqlash uchun savol sahifa oxirida.</span></div>
+
+<div class="facts">
+  <div><b>11 dars</b><span>ovozli, mentor yolg'iz o'tadi. Ustiga oraliq imtihon va jonli Demo Day.</span></div>
+  <div><b>0 dan</b><span>mahsulot menejmentini umuman bilmaydigan mentorga ham tushunarli bo'ladi.</span></div>
+  <div><b>1 namuna dars</b><span>avval «CustDev» to'liq quriladi, qolgan 10 tasi shunga qarab.</span></div>
+  <div><b>5 qaror</b><span>olindi, hammasi tavsiya bo'yicha.</span></div>
+</div>
+
+<nav class="jump" aria-label="Bo'limlar">
+  <a href="#maqsad">Maqsad</a><a href="#resurs">Resurslar</a><a href="#qaror">Qarorlar</a><a href="#tarkib">11 dars</a><a href="#qolip">Bitta dars</a><a href="#reja">Ish rejasi</a><a href="#jadval">Jadval</a><a href="#sizdan">Sizdan kerak</a><a href="#xavf">Xavflar</a><a href="#tasdiq">Tasdiqlash</a>
+</nav>
+
+<h2 id="maqsad">Maqsad</h2>
+<p class="sub">Mentorlar AI Startup kursida 70 dan ortiq mahsulot darsini o'tadi. Ularni o'tishdan oldin mentorning o'zi shu mavzularni bilishi va o'z qo'li bilan qilib ko'rgan bo'lishi kerak.</p>
+<div class="goal">
+  <div><h3>Nima quramiz</h3><p>Mahsulot menejmenti bo'yicha 11 ta ovozli mentor darsi. Mentor ularni yolg'iz o'tadi: ovoz gapiradi, ekran u bilan birga o'zgaradi. 6-darsdan keyin oraliq imtihon, oxirida jonli ichki Demo Day.</p></div>
+  <div><h3>Har dars oxirida mentor</h3><ul><li>mavzuni biladi: 8 savolli o'z-sinovdan kamida 6 ta to'g'ri;</li><li>o'z qo'li bilan qilgan: amaliyot isboti va o'z mahsulot kartasi;</li><li>mos o'quvchi darslarini qanday o'tishni biladi;</li><li>sinfda chiqadigan savollarga tayyor.</li></ul></div>
+  <div><h3>Kurs oxirida mentor</h3><p>O'z kichik mahsulotining kartasini yig'gan (GitHub'da bitta fayl, har dars bitta bo'lim qo'shadi) va uni 3 daqiqada himoya qila oladi.</p></div>
+  <div><h3>Dars qanday bo'lishi kerak</h3><p>Sizning so'zingiz: «qiziq, rasmli, zo'rroq». Mentorlar texnik darslar haqida «vizualga qaramagan, qiziqarsiz» degan edi. Shuning uchun har darsda bitta katta rasm, mentor uning ichida o'zi ishlaydi.</p></div>
+</div>
+
+<h3 style="margin-top:28px">Dars qachon «tayyor» hisoblanadi</h3>
+<ul class="plain">
+  <li>Dars matni (har ekran, har ovoz gapi, har savol) sizning tasdig'ingizdan o'tgan.</li>
+  <li>O'zbekcha va ruscha, ovozi bilan, ko'rik saytida ochiladi.</li>
+  <li>Muqovadan oxirgi ekrangacha avtomatik to'liq o'tish xatosiz; 1280×720 ekranda har qadam sig'adi.</li>
+  <li>Har raqam va har misolning manbasi bor; o'ylab topilgan misol ekranda «shartli» deb yozilgan.</li>
+  <li>Siz darsni saytda ko'rib, «bo'ldi» degansiz. LMS'ga yuklash va commit faqat sizning buyrug'ingiz bilan.</li>
+</ul>
+
+<h2 id="resurs">Resurslar: qo'limizda nima bor, nima yetishmaydi</h2>
+<p class="sub">Yashil — tayyor, qizil — hali yo'q va shu ish davomida qilinadi.</p>
+<div class="res">
+  <div class="card"><h3>Manba kurs</h3><p>«PM для менторов»: 6 ta jonli 90 daqiqalik dars va oraliq imtihon, rus tilida.</p><ul><li><span class="have">Tayyor:</span> 1–5-darslar slaydma-slayd to'liq o'qildi, nusxasi loyihada saqlangan.</li><li><span class="need">Yo'q:</span> 6-dars (Pitch) nusxasi saqlanmagan, ochiq sahifadan qayta olinadi.</li><li>Ichki raqamlar slaydi va imtihon kaliti darsga chiqmaydi.</li></ul></div>
+  <div class="card"><h3>Mentor darslari qoidalari</h3><p>Texnik mentor kursida sizning ko'riklaringizdan yig'ilgan 61 ta qoida. Hammasi shu kursga ham qo'llanadi.</p><ul><li><span class="have">Tayyor:</span> to'liq o'qildi. Eng muhimlari: to'liq gap, har ekran xulosa bilan, halol raqam, bitta rasm, mentor o'zi buzadi, haqiqiy AI, oxirida qisqa «Sinfga tayyorgarlik».</li><li><span class="need">Yo'q:</span> mahsulot atamalari lug'ati (mentor so'zi, o'quvchi darsi so'zi, ovozda aytilishi).</li></ul></div>
+  <div class="card"><h3>Dars dvigateli</h3><p>Texnik mentor darslari shu dvigatelda ishlaydi, 12 dars platformada.</p><ul><li><span class="have">Tayyor:</span> ovoz bilan yuradigan ekran, variantli tekshiruv, «qaysi satr» tekshiruvi, isbotli amaliyot, 8 savolli sinov, joyidan davom etish, ruscha mexanizm.</li><li><span class="need">Yo'q:</span> 7 ta yangi sahna: suhbat, doska, matritsa va kalkulyator, hujjat, grafik, vaqt tasmasi, ekran ramkasi. Alohida bo'lakda quriladi, texnik darslarga tegilmaydi.</li></ul></div>
+  <div class="card"><h3>O'quvchi darslari</h3><p>Har mentor darsi oxirida 2–5 ta o'quvchi darsiga tayyorlaydi.</p><ul><li><span class="have">Tayyor:</span> 11 darsning har biriga mos o'quvchi darslari tanlangan. «CustDev» uchun uchtasi ochib ko'rildi: ulardagi so'zlar («voqea savoli», «bo'sh savol», «va'da», «maqtov») mentor darsida ham aynan ishlatiladi.</li><li><span class="need">Yo'q:</span> qolgan darslar uchun o'quvchi darslari hali ochilmagan, har dars yozilganda ko'riladi.</li></ul></div>
+  <div class="card"><h3>Tekshiruv va chiqarish vositalari</h3><ul><li><span class="have">Tayyor:</span> matndan kod yasaydigan generator, yig'ish, til tekshiruvi, ekran o'lchovi (uch o'lcham), ovozli to'liq o'tish, ovoz yasash, ko'rik sayti, LMS paketi.</li><li>Ko'rik sayti: coddycamp-mentor-kurs.vercel.app. PM darslari shu saytga qo'shiladi.</li></ul></div>
+  <div class="card"><h3>Shu kungacha qilingan ish</h3><ul><li>11 dars rejasi va 12 chizma: <a href="https://claude.ai/artifact/2qyw8KjerteCsRWLjQLNTL">11 dars rejasi sahifasi</a>.</li><li>Besh qaror va uchta qo'shimcha javob olindi.</li><li>«CustDev» darsining 20 ekranli skeleti tuzildi (pastda).</li><li>Mentorlar uchun intervyu savollari tayyor (pastda).</li></ul></div>
+</div>
+
+<h2 id="qaror">Qarorlar: bugun olindi</h2>
+<div class="scroll">
+<table>
+  <thead><tr><th>Savol</th><th>Qaror</th></tr></thead>
+  <tbody>
+    <tr><td class="k">Bo'linish</td><td>Manbaning 1–5-darsi ikkiga bo'linadi, Pitch bitta qoladi: jami 11. Imtihon alohida, 6-darsdan keyin.</td></tr>
+    <tr><td class="k">Rasm uslubi</td><td>Mexanizm chizmasi: sxema, zanjir, voronka, matritsa. Bezaksiz, katta, mentor ichida ishlaydi. Chizilgan odamlar yo'q.</td></tr>
+    <tr><td class="k">Misol gaplari</td><td>Haqiqiy: savollarni men tayyorladim, siz 3–5 mentordan javob olib berasiz.</td></tr>
+    <tr><td class="k">Demo Day</td><td>Bo'ladi: 11-darsdan keyin jonli, 60–90 daqiqa.</td></tr>
+    <tr><td class="k">Namuna dars</td><td>«CustDev» (rejadagi 3-dars). Unda eng ko'p yangi sahna bor.</td></tr>
+    <tr><td class="k">Kim o'tadi</td><td>Hamma mentorlar. Sizning so'zingiz: «0 mentorlarga ham tushunarli bo'lishi kerak». Matn noldan yoziladi, jonli kursga ishora yo'q.</td></tr>
+    <tr><td class="k">Muddat</td><td>Sizning so'zingiz: «bugun kechga, ertagacha … mehr bilan, shoshilmasdan … to'xtamasdan ishlaymiz». Halol jadval pastda.</td></tr>
+    <tr><td class="k">Ichki raqamlar</td><td>Manbadagi «tarqatilmasin» slaydi darsga kirmaydi (ko'rik sayti ochiq). Boshqacha desangiz, o'zgaradi.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="tarkib">Kurs tarkibi: 11 dars</h2>
+<p class="sub">Butun kurs bitta misol ustida yuradi: «Haftalik hisobot» (ota-onalar kechqurun mentorning shaxsiy xabariga yozadi). Har darsning to'liq tafsiloti va chizmasi <a href="https://claude.ai/artifact/2qyw8KjerteCsRWLjQLNTL">11 dars rejasi sahifasida</a>. Raqam faqat reja uchun, dars ichida yozilmaydi.</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>#</th><th>Dars</th><th>Manba</th><th>Darsning rasmi</th><th>Mentor adashadigan joy (kirish)</th></tr></thead>
+  <tbody>
+    <tr><td class="n">1</td><td class="k">Mahsulot: og'riq → yechim → qiymat</td><td class="m">1-dars, 1-yarmi</td><td>uch bo'g'inli zanjir</td><td class="m">«Keling, funksiya qo'shamiz!»</td></tr>
+    <tr><td class="n">2</td><td class="k">PM ishi: maqsaddan mahsulotgacha</td><td class="m">1-dars, 2-yarmi</td><td>maqsad daraxti</td><td class="m">«Maqsad katta, darhol funksiya tanlaymiz»</td></tr>
+    <tr><td class="n">3</td><td class="k">CustDev: intervyuda haqiqat qanday olinadi <span class="tag g">namuna dars</span></td><td class="m">2-dars, 1-qism</td><td>savol → maqtov, va'da yoki fakt</td><td class="m">«G'oyam sizga yoqdimi?»</td></tr>
+    <tr><td class="n">4</td><td class="k">JTBD: mahsulot qaysi ishga yollanadi</td><td class="m">2-dars, 2-qism</td><td>ish gapi va nomzodlar</td><td class="m">«Raqobatchimiz — boshqa IT kurs»</td></tr>
+    <tr><td class="n">5</td><td class="k">MVP: eng kichik foydali versiya</td><td class="m">3-dars, 1-qism</td><td>skeytbord sxemasi</td><td class="m">«Og'riq tasdiqlandi, hammasini quramiz»</td></tr>
+    <tr><td class="n">6</td><td class="k">Prioritet: RICE va yo'l xaritasi</td><td class="m">3-dars, 2-qism</td><td>matritsa va RICE hisobi</td><td class="m">«Eng qiziq funksiyadan boshlaymiz»</td></tr>
+    <tr><td class="n">—</td><td class="k">Oraliq imtihon</td><td class="m">imtihon fayli</td><td class="m">darsga kirmaydi</td><td class="m">1–6-darslar bo'yicha</td></tr>
+    <tr><td class="n">7</td><td class="k">User Story va qabul mezonlari</td><td class="m">4-dars, 1-yarmi</td><td>bitta gap → to'rt ekran → bitta ekran</td><td class="m">«Men aniq tushuntirdim»</td></tr>
+    <tr><td class="n">8</td><td class="k">PRD: bir sahifa — agentga tayyor topshiriq</td><td class="m">4-dars, 2-yarmi</td><td>olti blokli sahifa → agent → ekran</td><td class="m">«Hujjat — vaqt yo'qotish»</td></tr>
+    <tr><td class="n">9</td><td class="k">Metrikalar: bosh raqam, voronka, qaytish</td><td class="m">5-dars, 1–2-qism</td><td>voronka va qaytish egri chizig'i</td><td class="m">«Ishga tushdi. Ishlayaptimi?»</td></tr>
+    <tr><td class="n">10</td><td class="k">O'sish: pul modeli, gipoteza, tajriba, OKR</td><td class="m">5-dars, 3-qism</td><td>tajriba halqasi, oldin va keyin</td><td class="m">«Uch kunda farq ko'rindi, g'olib aniq»</td></tr>
+    <tr><td class="n">11</td><td class="k">Pitch va Demo Day</td><td class="m">6-dars</td><td>3 daqiqalik pitch tasmasi</td><td class="m">«Pitch — funksiyalar ro'yxati»</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="qolip">Bitta dars qanday tuzilgan: «CustDev» skeleti</h2>
+<p class="sub">Qolgan 10 dars ham shu qolipda bo'ladi: adashadigan joydan kirish → mavzu rasm ustida → tekshiruvlar → mentor o'zi xato qilib ko'radi → haqiqiy AI → amaliyot → sinfga tayyorgarlik → sinov → yakun. Taxminan 20 ekran, ovoz 25 daqiqacha, jami bir soatga yaqin.</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>#</th><th>Ekran</th><th>Turi</th><th>Mentor nima qiladi</th></tr></thead>
+  <tbody>
+    <tr><td class="n">1</td><td class="k">Kirish: suhbatni qaysi savoldan boshlaysiz?</td><td><span class="tag">tushuntirish</span></td><td class="m">Uch savoldan birini tanlaydi, keyin dars har savol nimani olib kelishini ko'rsatadi.</td></tr>
+    <tr><td class="n">2</td><td class="k">Bitta odam, ikki suhbat</td><td><span class="tag">tushuntirish</span></td><td class="m">Darsning rasmi birinchi marta ochiladi: savol → javob turi → yozuv. Bir suhbatdan maqtov, ikkinchisidan fakt chiqadi.</td></tr>
+    <tr><td class="n">3</td><td class="k">Odam nega maqtaydi va maqtovga qurilgan mahsulot nima bo'ladi</td><td><span class="tag">tushuntirish</span></td><td class="m">«The Mom Test» kitobidagi misol va yopilgan startaplar raqami (manbasi va yili bilan).</td></tr>
+    <tr><td class="n">4</td><td class="k">Uch qoida</td><td><span class="tag">tushuntirish</span></td><td class="m">Suhbatdoshning hayoti, o'tgan aniq voqea, kam gapirish. Rasmda uch darvoza birin-ketin yonadi.</td></tr>
+    <tr><td class="n">5</td><td class="k">Tekshiruv 1: bu savolga qanday javob keladi</td><td><span class="tag b">tekshiruv</span></td><td class="m">Variantni tanlaydi; to'g'ri javobdan keyin haqiqiy javob ochiladi.</td></tr>
+    <tr><td class="n">6</td><td class="k">To'rt bo'sh savol va to'rt ishchi savol</td><td><span class="tag">tushuntirish</span></td><td class="m">Har savol rasmdan o'tib, o'z joyiga tushadi.</td></tr>
+    <tr><td class="n">7</td><td class="k">Besh savol: har intervyuning tayanchi</td><td><span class="tag">tushuntirish</span></td><td class="m">Yozuv varag'i savolma-savol to'ladi.</td></tr>
+    <tr><td class="n">8</td><td class="k">Tekshiruv 2: rejadagi qaysi savol bo'sh</td><td><span class="tag b">tekshiruv</span></td><td class="m">Savollar ro'yxatida xato satrni bosadi; u tuzatilgan savolga almashadi.</td></tr>
+    <tr><td class="n">9</td><td class="k">«Nega?» zanjiri</td><td><span class="tag">tushuntirish</span></td><td class="m">Uchinchi «nega?»da haqiqiy og'riq ochiladi: kech kuyadi, darsga shoshib tayyorlanadi.</td></tr>
+    <tr><td class="n">10</td><td class="k">Pauza, so'zma-so'z yozuv va intervyuni buzadigan to'rt odat</td><td><span class="tag">tushuntirish</span></td><td class="m">Muloyim «ha» nega «yo'q» ekanini ko'radi.</td></tr>
+    <tr><td class="n">11</td><td class="k">Amaliyot 1: intervyu trenajyori</td><td><span class="tag g">amaliyot</span></td><td class="m">Matnli suhbat. Har qadamda savol tanlaydi; bo'sh savolga maqtov keladi, to'g'ri savolga fakt. Yozuvda beshta fakt yig'iladi.</td></tr>
+    <tr><td class="n">12</td><td class="k">Xato qilib ko'ramiz: g'oyani aytib qo'yamiz</td><td><span class="tag a">mentor buzadi</span></td><td class="m">«G'oyani aytish»ni o'zi bosadi. Javoblar maqtovga aylanadi, yozuvda nol fakt qoladi.</td></tr>
+    <tr><td class="n">13</td><td class="k">Tekshiruv 3: yozuvdagi to'rt bo'sh savolni toping</td><td><span class="tag b">tekshiruv</span></td><td class="m">To'rttasini bosib topadi; har biri qizildan yashilga almashadi va fakt qaytadi.</td></tr>
+    <tr><td class="n">14</td><td class="k">AI yozgan savollar: ikki topshiriq, ikki natija</td><td><span class="tag">haqiqiy AI</span></td><td class="m">Bir topshiriq oddiy gap bilan, ikkinchisi uch qoida bilan. Natijalar o'ylab topilmaydi.</td></tr>
+    <tr><td class="n">15</td><td class="k">Tekshiruv 4: AI ro'yxatidagi bo'sh savol</td><td><span class="tag b">tekshiruv</span></td><td class="m">AI'ning haqiqiy ro'yxatidan xato savolni bosadi.</td></tr>
+    <tr><td class="n">16</td><td class="k">Amaliyot 2: o'z intervyu rejangiz</td><td><span class="tag g">amaliyot</span></td><td class="m">Mahsulot kartasiga «kimdan so'rayman» va besh savolni yozadi. Isbot: birinchi savol matni.</td></tr>
+    <tr><td class="n">17</td><td class="k">Sinfga tayyorgarlik: uch o'quvchi darsi</td><td><span class="tag">sinf</span></td><td class="m">Darslar xaritasi va o'quvchi darsidagi so'zlar.</td></tr>
+    <tr><td class="n">18</td><td class="k">Sinfga tayyorgarlik: xatolar va savollar</td><td><span class="tag">sinf</span></td><td class="m">O'quvchilar xato qiladigan joylar va tayyor javoblar.</td></tr>
+    <tr><td class="n">19</td><td class="k">O'z-sinov: 8 savol</td><td><span class="tag b">sinov</span></td><td class="m">Bitta urinish, oltitasi to'g'ri bo'lsa o'tadi.</td></tr>
+    <tr><td class="n">20</td><td class="k">Yakun</td><td><span class="tag">yakun</span></td><td class="m">Xulosa rasm ustida, uyga vazifa (uchta haqiqiy intervyu, har biridan uchta so'zma-so'z gap), eslatma.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="reja">Ish rejasi: to'rt bosqich</h2>
+<p class="sub">Texnik kursdan olingan saboq: 9 dars qoidalar chiqishidan oldin birdan qurilgan va keyin hammasi qayta yozilgan edi. Shuning uchun avval bitta dars hamma bosqichdan o'tadi.</p>
+<div class="stages">
+  <div class="stage"><span class="no">1</span><h3>Poydevor: bir marta, darslardan oldin</h3>
+    <p>Manba xaritasi (har slayd qaysi darsga ketadi), mahsulot atamalari lug'ati, «Haftalik hisobot» misoli pasporti (og'riq, gaplar, funksiyalar, sonlar: 11 dars uchun bitta manba), yangi sahnalarning ishlaydigan namunasi.</p>
+    <p class="out"><b>Chiqadi</b>to'rt hujjat va sahnalar namunasi</p></div>
+  <div class="stage"><span class="no">2</span><h3>Namuna dars: «CustDev»</h3>
+    <p>Dars pasporti → to'liq matn → sizning tasdig'ingiz → haqiqiy AI yurgizish → kod → avtomatik tekshiruvlar → ko'rik sayti ovoz bilan → sizning so'zma-so'z ko'rigingiz → tuzatish → chiqqan yangi qoidalar qoidalar fayliga → ruscha.</p>
+    <p class="out"><b>Chiqadi</b>saytda ishlaydigan to'liq dars va qolgan darslar uchun tayyor qolip</p>
+    <p class="you"><b>Sizdan</b>matnni o'qib tasdiqlash (20–30 daqiqa), keyin darsni saytda ko'rish (bir soatcha)</p></div>
+  <div class="stage"><span class="no">3</span><h3>Qolgan 10 dars</h3>
+    <p>Har dars shu yo'ldan o'tadi: matn → tasdiq → kod → tekshiruv → sayt. Matnlar oldinroq yozilib, sizga navbat bilan beriladi; kod namuna dars ko'rigidan keyin boshlanadi.</p>
+    <p class="out"><b>Chiqadi</b>10 dars, o'zbekcha va ruscha</p>
+    <p class="you"><b>Sizdan</b>har dars matnini tasdiqlash (10 marta, har biri 20–30 daqiqa)</p></div>
+  <div class="stage"><span class="no">4</span><h3>Kurs darajasi</h3>
+    <p>Oraliq imtihon qayerda o'tishi, Demo Day baholash varag'i, LMS paketi.</p>
+    <p class="out"><b>Chiqadi</b>yuklashga tayyor paket</p>
+    <p class="you"><b>Sizdan</b>imtihon va Demo Day tartibi bo'yicha qaror; LMS'ga yuklash buyrug'i</p></div>
+</div>
+
+<h2 id="jadval">Jadval: ertagacha nima tayyor bo'ladi</h2>
+<p class="sub">Halol aytaman: 11 darsning hammasini ertagacha to'liq sifatda (kod, ovoz, ruscha, ekran tekshiruvi) tugatib bo'lmaydi. Texnik kursning 12 darsi bir oy olgan. To'xtamasdan ishlaganda ham haqiqiy jadval quyidagicha.</p>
+<div class="scroll gantt">
+<svg class="sk" viewBox="0 0 860 292" role="img" aria-label="Ish jadvali: bugun tun poydevor va CustDev matni; ertaga ertalab sizning tasdig'ingiz; ertaga kun davomida CustDev kodi, ovoz va sayt, parallel qolgan 10 dars matni; ertaga kech sizning ko'rigingiz; 3–5-dekabr qolgan darslar kodi; 6-dekabr ruscha va LMS paketi"><text class="hd" x="244" y="14" text-anchor="middle">01.12</text><text class="hd" x="244" y="27" text-anchor="middle">tun</text><text class="hd" x="324" y="14" text-anchor="middle">02.12</text><text class="hd" x="324" y="27" text-anchor="middle">ertalab</text><text class="hd" x="404" y="14" text-anchor="middle">02.12</text><text class="hd" x="404" y="27" text-anchor="middle">kun</text><text class="hd" x="484" y="14" text-anchor="middle">02.12</text><text class="hd" x="484" y="27" text-anchor="middle">kech</text><text class="hd" x="564" y="14" text-anchor="middle">03.12</text><text class="hd" x="644" y="14" text-anchor="middle">04.12</text><text class="hd" x="724" y="14" text-anchor="middle">05.12</text><text class="hd" x="804" y="14" text-anchor="middle">06.12</text><line class="grid" x1="204" y1="36" x2="204" y2="232"/><line class="grid" x1="284" y1="36" x2="284" y2="232"/><line class="grid" x1="364" y1="36" x2="364" y2="232"/><line class="grid" x1="444" y1="36" x2="444" y2="232"/><line class="grid" x1="604" y1="36" x2="604" y2="232"/><line class="grid" x1="684" y1="36" x2="684" y2="232"/><line class="grid" x1="764" y1="36" x2="764" y2="232"/><line class="grid" x1="844" y1="36" x2="844" y2="232"/><line class="dl" x1="524" y1="32" x2="524" y2="240"/><text x="8" y="60">Poydevor</text><rect class="bar" x="208" y="46" width="72" height="20" rx="4"/><text x="8" y="92">«CustDev» matni</text><rect class="barg" x="208" y="78" width="72" height="20" rx="4"/><path class="you" d="M324 78 l10 10 l-10 10 l-10 -10 z"/><text x="8" y="124">Yangi sahnalar namunasi</text><rect class="bar" x="208" y="110" width="152" height="20" rx="4"/><text x="8" y="156">«CustDev» kodi, ovoz, sayt</text><rect class="barg" x="328" y="142" width="152" height="20" rx="4"/><path class="you" d="M494 142 l10 10 l-10 10 l-10 -10 z"/><text x="8" y="188">Qolgan 10 dars matni</text><rect class="barb" x="368" y="174" width="232" height="20" rx="4"/><text x="8" y="220">Qolgan 10 dars kodi, ruscha, paket</text><rect class="barb" x="528" y="206" width="232" height="20" rx="4"/><rect class="bar" x="768" y="206" width="72" height="20" rx="4"/><text class="yt" x="524" y="258" text-anchor="middle">ertaga kech: namuna dars saytda, 10 dars matni o'qishga tayyor</text><path class="you" d="M14 270 l6 6 l-6 6 l-6 -6 z"/><text class="m" x="28" y="280">sizning tasdig'ingiz yoki ko'rigingiz</text></svg>
+</div>
+<p class="note">Qizil romb — sizning ishingiz: ertalab «CustDev» matnini tasdiqlash, kechga tayyor darsni saytda ko'rish. Qolgan 10 dars matnini tasdiqlash 02–04.12 kunlari navbat bilan keladi. Jadval sizning tasdiqlaringiz tezligiga bog'liq.</p>
+
+<div class="opts">
+  <div class="opt rec"><h3>A · Avval namuna dars <span class="tag g">tavsiya</span></h3>
+    <ul>
+      <li><span class="plus">Ertaga kechgacha:</span> «CustDev» to'liq tayyor (ovoz bilan, saytda) va qolgan 10 dars matni o'qishga tayyor.</li>
+      <li><span class="plus">03–05.12:</span> qolgan 10 dars kodi, kuniga 3–4 dars. 06.12: ruscha va LMS paketi.</li>
+      <li>Har dars bir marta, to'g'ri quriladi. Sizning «sifatsiz ishlamaymiz» qoidangizga mos.</li>
+    </ul></div>
+  <div class="opt"><h3>B · Hammasi birdan</h3>
+    <ul>
+      <li><span class="plus">Ertaga kechgacha:</span> 11 darsning hammasi birinchi versiyada (o'zbekcha).</li>
+      <li><span class="minus">Narxi:</span> namuna dars ko'rigidan chiqqan har tuzatish 11 darsga qayta yoziladi. Texnik kursda aynan shunday bo'lgan.</li>
+      <li><span class="minus">Xavf:</span> ekran tekshiruvi, ovoz va ruscha ulgurmaydi; ko'p agent birdan ishlaydi, sifatni ushlab turish qiyin.</li>
+    </ul></div>
+</div>
+
+<h2 id="sizdan">Sizdan nima kerak</h2>
+<ul class="plain">
+  <li><b>Shu rejani tasdiqlash</b> va A yoki B ni tanlash (sahifa oxirida).</li>
+  <li><b>Agentlarga ruxsat.</b> Uch joyda kerak: (1) har darsning AI bloki uchun 2 ta kichik agent: faqat topshiriq matnini oladi va javob yozadi, loyiha fayllariga tegmaydi; (2) qolgan 10 dars matni uchun bir vaqtda 5 tagacha agent: har biri bitta dars matnini faqat shu ish papkasiga yozadi, men har birini o'zim tekshirib keyin sizga beraman; (3) kod bosqichida bir vaqtda 3 tagacha agent: har biri bitta darsning o'z papkasida ishlaydi. Boshqa darslarga va texnik mentor darslariga hech biri tegmaydi.</li>
+  <li><b>3–5 mentordan haqiqiy javob.</b> Quyidagi xabarni bugun yoki ertaga ertalab yuborsangiz, javoblar dars matniga kiradi. Kelguncha o'rnida manbadagi misol «namuna» belgisi bilan turadi.</li>
+  <li><b>Har dars matnini o'qib tasdiqlash:</b> 11 marta, har biri 20–30 daqiqa. Matn ko'rik sahifasida beriladi, izohingizni qator yoniga yozasiz.</li>
+  <li><b>Namuna darsni saytda ko'rish:</b> bir soatcha, ovozi bilan.</li>
+  <li><b>Commit, push va LMS</b> faqat sizning buyrug'ingiz bilan.</li>
+</ul>
+
+<div class="copybox">
+  <div class="copyrow"><h3>Mentorlarga yuboriladigan xabar</h3><button class="btn" id="copyBtn" type="button">Nusxalash</button></div>
+  <pre id="msg">Assalomu alaykum. Mentorlar uchun yangi dars tayyorlayapmiz va sizning haqiqiy tajribangiz kerak. Beshta savol bor. Javobni ovozli xabar yoki matn bilan yuborsangiz bo'ladi. To'g'ri yoki noto'g'ri javob yo'q: qanday bo'lgan bo'lsa, shunday ayting.
+
+1. Ota-ona sizga oxirgi marta qachon shaxsiy xabar yozdi? O'sha kuni nima bo'lganini aytib bering.
+2. O'shanda eng qiyin yoki eng yoqimsiz joyi nima bo'ldi?
+3. Nega bu qiyin edi? Shu sababli nima bo'ldi?
+4. Buni yengillashtirish uchun nima qilib ko'rgansiz?
+5. O'sha usullarning nimasi to'g'ri kelmadi?
+
+Ismingiz darsda yozilmaydi.</pre>
+  <p class="note">Muhim: xabarga «haftalik hisobot» g'oyasini qo'shmang. Dars aynan shuni o'rgatadi: g'oya aytilsa, odam maqtaydi; o'tgan kun so'ralsa, fakt aytadi. Javoblarni o'zgartirmasdan, qanday yozilgan bo'lsa shunday yuboring. «Menga ota-onalar yozmaydi» degan javob ham kerakli javob.</p>
+</div>
+
+<h2 id="xavf">Xavflar va ochiq joylar</h2>
+<div class="scroll">
+<table>
+  <thead><tr><th>Nima bo'lishi mumkin</th><th>Unda nima qilamiz</th></tr></thead>
+  <tbody>
+    <tr><td class="k">Mentorlar javobi kechikadi yoki og'riqni tasdiqlamaydi</td><td>Kechiksa: manbadagi misol «namuna» belgisi bilan turadi, javob kelgach almashtiriladi. Tasdiqlamasa: bu halol natija, kurs misoli javoblarga qarab tuzatiladi va sizga aytiladi.</td></tr>
+    <tr><td class="k">AI blokida AI xato qilmaydi</td><td>Darsda shunday aytiladi. «Xato» o'ylab topilmaydi.</td></tr>
+    <tr><td class="k">Yangi sahna 1280×720 ekranga sig'maydi</td><td>Namuna bosqichida o'lchanadi; sig'masa sahna qayta joylanadi, matnga tegilmaydi.</td></tr>
+    <tr><td class="k">Namuna dars rejadagi 3-dars, 1–2-darslar hali yozilmagan</td><td>«CustDev» ularga faqat qisqa ishora qiladi; 1–2-darslar yozilganda ishora moslanadi.</td></tr>
+    <tr><td class="k">Mentor yozgan erkin matnni dars ichida AI bilan baholab bo'lmaydi</td><td>Platforma cheklovi. Amaliyot isboti son yoki qolip bilan tekshiriladi; erkin ish mahsulot kartasida (GitHub linki).</td></tr>
+    <tr><td class="k">«Yopilgan startaplar» raqami hali tekshirilmagan</td><td>Matn yozilganda asl manbadan yili va foizi bilan olinadi; topilmasa raqam yozilmaydi.</td></tr>
+    <tr><td class="k">Manbaning 6-darsi sahifasi yopilib qolishi mumkin</td><td>Birinchi navbatda nusxasi olib qo'yiladi.</td></tr>
+    <tr><td class="k">Loyihada boshqa seanslarning 500 ga yaqin saqlanmagan o'zgarishi bor</td><td>Bu ish faqat o'z fayllariga tegadi; commit faqat sizning buyrug'ingiz bilan va faqat shu fayllar.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2 id="tasdiq">Tasdiqlash</h2>
+<div class="confirm">
+  <h3>Chatga bitta gap yozsangiz yetadi</h3>
+  <ol>
+    <li><b>«Tasdiqlayman, A»</b>: reja shu holicha, avval namuna dars, agentlarga ruxsat bor. Shu zahoti poydevor va «CustDev» matnini boshlayman.</li>
+    <li><b>«Tasdiqlayman, B»</b>: 11 dars birdan, birinchi versiyada.</li>
+    <li><b>O'zgartirish kerak bo'lsa</b>: qaysi bo'limda nima o'zgarishini yozing, rejani tuzatib qayta beraman.</li>
+  </ol>
+  <p class="note">Agentlarga ruxsat bermasangiz ham ish boshlanadi, faqat hammasini o'zim ketma-ket qilaman va jadval taxminan ikki barobar uzayadi.</p>
+</div>
+
+</div>
+
+<script>
+(function(){
+  var b=document.getElementById('copyBtn'), m=document.getElementById('msg');
+  if(!b||!m) return;
+  b.addEventListener('click',function(){
+    var t=m.textContent;
+    function done(){ b.textContent='Nusxalandi'; setTimeout(function(){ b.textContent='Nusxalash'; },1600); }
+    function sel(){ var r=document.createRange(); r.selectNodeContents(m); var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent='Belgilandi: nusxa oling'; }
+    try{ navigator.clipboard.writeText(t).then(done,sel); }catch(e){ sel(); }
+  });
+})();
+</script>

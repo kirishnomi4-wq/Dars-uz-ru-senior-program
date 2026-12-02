@@ -1,0 +1,703 @@
+<title>PM mentor kursi rejasi</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: bitta o'qish ustuni (1080px gacha); har dars — ikki ustunli qator: chapda darsning rasmi, o'ngda faktlar */
+:root{
+  --bg:#F5F6F8; --paper:#FFFFFF; --ink:#0F1115; --ink2:#4B5162; --ink3:#727A8E; --line:#E3E6EC; --line2:#C5CAD6;
+  --accent:#D63C17; --accent-soft:#FBE9E4; --green:#12805A; --green-soft:#E3F3EC; --blue:#0E7FB8; --yellow:#B57A00; --chip:#EEF0F4;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; --mono:ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#101216; --paper:#181B21; --ink:#ECEEF3; --ink2:#B6BCCA; --ink3:#8A91A4; --line:#2A2E38; --line2:#454C5B;
+  --accent:#FF7350; --accent-soft:#3A1F18; --green:#45C298; --green-soft:#16302A; --blue:#58B8E6; --yellow:#E2AE45; --chip:#22262F; color-scheme:dark } }
+:root[data-theme="dark"]{
+  --bg:#101216; --paper:#181B21; --ink:#ECEEF3; --ink2:#B6BCCA; --ink3:#8A91A4; --line:#2A2E38; --line2:#454C5B;
+  --accent:#FF7350; --accent-soft:#3A1F18; --green:#45C298; --green-soft:#16302A; --blue:#58B8E6; --yellow:#E2AE45; --chip:#22262F; color-scheme:dark }
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+.wrap{max-width:1080px;margin:0 auto;padding-block:36px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.kick{font:600 11px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin:0}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.15;margin:10px 0 14px;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:22px;line-height:1.25;margin:64px 0 6px;text-wrap:balance}
+h3{font-size:17px;line-height:1.3;margin:0;text-wrap:balance}
+p{margin:0}
+.lead{max-width:68ch;color:var(--ink2);font-size:17px}
+.sub{max-width:70ch;color:var(--ink2);margin-bottom:18px}
+a{color:var(--blue)}
+a:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:3px}
+code{font:500 12.5px var(--mono);background:var(--chip);border-radius:4px;padding:1px 5px;white-space:nowrap}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:26px}
+.facts>div{background:var(--paper);padding:14px 16px}
+.facts b{display:block;font-size:21px;line-height:1.2;font-variant-numeric:tabular-nums}
+.facts span{color:var(--ink2);font-size:14px}
+
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+.map{padding:12px 8px 6px}
+.map svg{min-width:740px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+th{font:600 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+tr:last-child td{border-bottom:0}
+td:first-child{color:var(--ink2);width:42%}
+
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:22px 32px}
+.ideas>div{border-top:2px solid var(--ink);padding-top:10px}
+.ideas p{color:var(--ink2);font-size:14.5px;margin-top:6px}
+
+.jump{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 4px}
+.jump a{font:600 13px var(--mono);text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line2);border-radius:6px;padding:5px 10px}
+.jump a:hover{border-color:var(--ink)}
+
+.dars{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:20px;margin-top:18px;scroll-margin-top:12px}
+.dars-h{display:flex;gap:12px;align-items:flex-start}
+.num{flex:0 0 auto;min-width:30px;text-align:center;font:700 14px/1 var(--mono);color:var(--paper);background:var(--ink);border-radius:6px;padding:7px 6px}
+.meta{color:var(--ink3);font-size:13px;margin-top:3px}
+.dars-b{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:26px;margin-top:16px}
+@media (max-width:840px){.dars-b{grid-template-columns:minmax(0,1fr)}}
+figure{margin:0}
+.fig{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px}
+figcaption{font-size:13px;color:var(--ink2);margin-top:8px}
+.tuzoq{margin-top:14px;padding:12px 14px;background:var(--accent-soft);border-radius:8px}
+.tuzoq .kick{color:var(--accent)}
+.tuzoq p+p{margin-top:5px;font-size:14.5px}
+dl{margin:0;display:grid;gap:13px;min-width:0}
+dt{font:600 11px/1.3 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--ink3)}
+dd{margin:3px 0 0;font-size:14.5px}
+dd ol,dd ul{margin:0;padding-left:19px}
+dd li+li{margin-top:2px}
+
+.band{border:1.5px dashed var(--line2);border-radius:12px;padding:16px 20px;margin-top:18px}
+.band p{color:var(--ink2);font-size:14.5px;margin-top:5px;max-width:78ch}
+
+.qaror{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-top:14px}
+.qaror ol{margin:8px 0 0;padding-left:22px;font-size:14.5px}
+.qaror li{margin-top:5px}
+.qaror li::marker{font-weight:700}
+.pill{font:600 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--green);border:1px solid var(--green);border-radius:999px;padding:2px 7px;margin-left:6px;white-space:nowrap}
+.plain{margin:10px 0 0;padding-left:20px;max-width:78ch;font-size:15px}
+.plain li+li{margin-top:6px}
+
+/* chizmalar */
+.sk{width:100%;height:auto;display:block}
+.sk text{font:500 11px var(--sans);fill:var(--ink)}
+.sk .h{font-weight:700;letter-spacing:.04em}
+.sk .m{fill:var(--ink2);font-weight:400;font-size:10.5px}
+.sk .s{font-size:9.5px}
+.sk .mo{font-family:var(--mono);font-size:10px}
+.sk .ta{fill:var(--accent);font-weight:600}
+.sk .tg{fill:var(--green);font-weight:600}
+.sk .tp{fill:var(--paper);font-weight:700}
+.sk .b{fill:var(--paper);stroke:var(--line2);stroke-width:1.2}
+.sk .ba{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.3}
+.sk .bg{fill:var(--green-soft);stroke:var(--green);stroke-width:1.3}
+.sk .bc{fill:var(--chip);stroke:none}
+.sk .bd{fill:none;stroke:var(--line2);stroke-width:1.2;stroke-dasharray:4 3}
+.sk .l{stroke:var(--ink3);stroke-width:1.2;fill:none}
+.sk .la{stroke:var(--accent);stroke-width:1.4;fill:none}
+.sk .lg{stroke:var(--green);stroke-width:1.5;fill:none}
+.sk .lb{stroke:var(--blue);stroke-width:2;fill:none}
+.sk .ds{stroke-dasharray:4 3}
+.sk .w2{stroke-width:2.5}
+.sk .fa{fill:var(--accent)} .sk .fg{fill:var(--green)} .sk .fb{fill:var(--blue)} .sk .fy{fill:var(--yellow)} .sk .fl{fill:var(--line2)} .sk .fi{fill:var(--ink)}
+.mk{fill:var(--ink3)} .mka{fill:var(--accent)} .mkg{fill:var(--green)}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk" d="M0 0 L8 4 L0 8 z"/></marker>
+    <marker id="ar-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mka" d="M0 0 L8 4 L0 8 z"/></marker>
+    <marker id="ar-g" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mkg" d="M0 0 L8 4 L0 8 z"/></marker>
+  </defs>
+</svg>
+
+<div class="wrap">
+
+<p class="kick">CoddyCamp · mentor kursi · reja, 2026-12-01</p>
+<h1>PM mentor kursi: 11 dars rejasi</h1>
+<p class="lead">Manba — mentorlar uchun 6 ta jonli 90 daqiqalik dars va oraliq imtihon. Reja — ularni texnik mentor darslari kabi ovozli, mentor yolg'iz o'tadigan 11 darsga aylantirish. Har darsda bitta katta rasm bor, mentor uning ichida o'zi ishlaydi, AI esa haqiqiy yurgiziladi.</p>
+
+<div class="facts">
+  <div><b>11 dars</b><span>5 manba dars ikkiga bo'linadi, Pitch bitta qoladi. Imtihon alohida.</span></div>
+  <div><b>~1 soat</b><span>har dars: 22–26 ekran, ovoz 30–35 daqiqa. Bu taxmin, PostgreSQL darsi o'lchovidan.</span></div>
+  <div><b>1 mahsulot</b><span>butun kurs bitta misol ustida: «Haftalik hisobot».</span></div>
+  <div><b>5 qaror</b><span>sizdan kutilmoqda. Ular sahifa oxirida.</span></div>
+</div>
+
+<h2>Kurs yo'li</h2>
+<p class="sub">Bo'linish manbadagi mantiq bo'yicha: har manba darsning ikki qismi ikki alohida darsga aylanadi. Tartib o'zgarmaydi.</p>
+<div class="scroll map">
+<figure>
+<svg class="sk" viewBox="0 0 780 128" role="img" aria-label="Kurs yo'li: 11 dars olti bosqichda, 6-darsdan keyin oraliq imtihon, oxirida Demo Day">
+  <line class="l" x1="40" y1="74" x2="740" y2="74"/>
+  <!-- bosqichlar -->
+  <polyline class="l" points="27,50 27,44 111,44 111,50"/><text x="69" y="22" text-anchor="middle" class="h">tushunish</text><text x="69" y="36" text-anchor="middle" class="m">manba: 1-dars</text>
+  <polyline class="l" points="144,50 144,44 228,44 228,50"/><text x="186" y="22" text-anchor="middle" class="h">muammo</text><text x="186" y="36" text-anchor="middle" class="m">manba: 2-dars</text>
+  <polyline class="l" points="260,50 260,44 345,44 345,50"/><text x="302" y="22" text-anchor="middle" class="h">yechim</text><text x="302" y="36" text-anchor="middle" class="m">manba: 3-dars</text>
+  <polyline class="l" points="435,50 435,44 520,44 520,50"/><text x="477" y="22" text-anchor="middle" class="h">talab</text><text x="477" y="36" text-anchor="middle" class="m">manba: 4-dars</text>
+  <polyline class="l" points="552,50 552,44 636,44 636,50"/><text x="594" y="22" text-anchor="middle" class="h">raqamlar</text><text x="594" y="36" text-anchor="middle" class="m">manba: 5-dars</text>
+  <polyline class="l" points="669,50 669,44 695,44 695,50"/><text x="682" y="22" text-anchor="middle" class="h">sotish</text><text x="682" y="36" text-anchor="middle" class="m">manba: 6-dars</text>
+  <!-- bekatlar -->
+  <circle class="b" cx="40" cy="74" r="13"/><text x="40" y="78" text-anchor="middle" class="h">1</text><text x="40" y="106" text-anchor="middle">Mahsulot</text>
+  <circle class="b" cx="98" cy="74" r="13"/><text x="98" y="78" text-anchor="middle" class="h">2</text><text x="98" y="106" text-anchor="middle">PM ishi</text>
+  <circle class="b" cx="157" cy="74" r="13"/><text x="157" y="78" text-anchor="middle" class="h">3</text><text x="157" y="106" text-anchor="middle">CustDev</text>
+  <circle class="b" cx="215" cy="74" r="13"/><text x="215" y="78" text-anchor="middle" class="h">4</text><text x="215" y="106" text-anchor="middle">JTBD</text>
+  <circle class="b" cx="273" cy="74" r="13"/><text x="273" y="78" text-anchor="middle" class="h">5</text><text x="273" y="106" text-anchor="middle">MVP</text>
+  <circle class="b" cx="332" cy="74" r="13"/><text x="332" y="78" text-anchor="middle" class="h">6</text><text x="332" y="106" text-anchor="middle">RICE</text>
+  <rect class="ba" x="380" y="64" width="20" height="20" transform="rotate(45 390 74)"/><text x="390" y="106" text-anchor="middle" class="ta">Imtihon</text>
+  <circle class="b" cx="448" cy="74" r="13"/><text x="448" y="78" text-anchor="middle" class="h">7</text><text x="448" y="106" text-anchor="middle">Story · AC</text>
+  <circle class="b" cx="507" cy="74" r="13"/><text x="507" y="78" text-anchor="middle" class="h">8</text><text x="507" y="106" text-anchor="middle">PRD</text>
+  <circle class="b" cx="565" cy="74" r="13"/><text x="565" y="78" text-anchor="middle" class="h">9</text><text x="565" y="106" text-anchor="middle">Metrika</text>
+  <circle class="b" cx="623" cy="74" r="13"/><text x="623" y="78" text-anchor="middle" class="h">10</text><text x="623" y="106" text-anchor="middle">O'sish</text>
+  <circle class="b" cx="682" cy="74" r="13"/><text x="682" y="78" text-anchor="middle" class="h">11</text><text x="682" y="106" text-anchor="middle">Pitch</text>
+  <rect class="bg" x="729" y="63" width="22" height="22" rx="4"/><text x="740" y="106" text-anchor="middle" class="tg">Demo Day</text>
+</svg>
+<figcaption style="padding:0 8px 6px">Qizil romb — oraliq imtihon (darsga kirmaydi). Yashil kvadrat — jonli ichki Demo Day (qaror kerak).</figcaption>
+</figure>
+</div>
+
+<h2>Mentorlar aytgani kursda qanday bajariladi</h2>
+<p class="sub">Texnik mentor darslarida yig'ilgan talablar (<code>MENTOR_DARS_ETALON.md</code>, M1–M61) PM kursiga ham to'liq qo'llanadi. Eng muhimlari:</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Aytilgan gap</th><th>PM kursida</th></tr></thead>
+  <tbody>
+    <tr><td>«Darslar vizualga qaramagan, qiziqarsiz» (20.11)</td><td>Har darsda bitta katta rasm. Muqovadan yakungacha shu rasm turadi, mentor uning ichida bosadi, sudraydi, hisoblaydi (M50, M51).</td></tr>
+    <tr><td>«Mentor o'rgansin, oxirida o'quvchi uchun biroz tayyorlansin» (03.11)</td><td>Dars tanasi mentorning o'zi uchun. «Sinfga tayyorgarlik» oxirida 2–3 ekran, o'quvchi darslariga bog'lab (M41).</td></tr>
+    <tr><td>«Mentor o'zi bosib buzsin» (20.11)</td><td>«Buzamiz» o'rniga «Xato qilib ko'ramiz»: mentor qarorni o'zi buzadi va oqibatini ekranda ko'radi (M52).</td></tr>
+    <tr><td>«38 qator deyapmiz, kodda 18 ko'rinyapti» (30.10)</td><td>Har raqam va keys manbasi bilan. O'ylab topilgan misol ekranda «shartli» deb yoziladi (M10).</td></tr>
+    <tr><td>«Haqiqiy ustozday gapirsin» (02.11)</td><td>To'liq gap, telegraf uslubi yo'q. Har ekran xulosa bilan tugaydi (M5, M32).</td></tr>
+    <tr><td>Mentor darsni yolg'iz o'tadi, yonida ustoz yo'q (25.11)</td><td>Manbadagi juftlik mashqlari o'rniga trenajyor va haqiqiy uy vazifasi (M55).</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Butun kursga umumiy oltita g'oya</h2>
+<p class="sub">Kursni «qiziq va rasmli» qiladigan narsa bezak emas, shu olti mexanizm.</p>
+<div class="ideas">
+  <div><h3>Bitta mahsulot, 11 dars</h3><p>Butun kurs bitta misol ustida yuradi: «Haftalik hisobot». Og'riq — ota-onalar kechqurun mentorning shaxsiy xabariga yozadi. Shu og'riq intervyudan pitchgacha boradi. Manbada bu misol 2–4-darslarda bor, 5–6-darslarda Uzum misoliga o'tib ketgan. Biz ipni oxirigacha tortamiz, Uzum taqqoslash uchun qoladi.</p></div>
+  <div><h3>Har dars tuzoqdan boshlanadi</h3><p>Mentor avval o'zi tanlaydi, keyin dars bu nega tuzoq ekanini ko'rsatadi. Manbada raqamlangan uchta tuzoq bor («hammasini quramiz», «men aniq tushuntirdim», «ishga tushdi, ishlayaptimi?»). Har darsga bittadan qilamiz.</p></div>
+  <div><h3>Bitta rasm, mentor uning ichida</h3><p>Har darsning o'z rasmi bor: zanjir, daraxt, suhbat, matritsa, voronka, vaqt tasmasi. Ovoz gapirganda rasm o'zgaradi. Mentor tomoshabin emas: bosadi, sudraydi, son kiritadi.</p></div>
+  <div><h3>Xato qilib ko'ramiz</h3><p>Texnik darsda kod buziladi. PM darsida qaror buziladi: «Nima qilmaymiz» bo'limi o'chiriladi, metrikadan maxraj olinadi, tajribada ikki narsa birdan o'zgartiriladi. Oqibati ekranda ko'rinadi, keyin tuzatiladi.</p></div>
+  <div><h3>AI yozadi, mentor tekshiradi</h3><p>Har darsda haqiqiy AI bloki: ikki AI, biri oddiy gap bilan, biri mavzu tilidagi topshiriq bilan. Natija o'ylab topilmaydi. Manbaning asosiy fikri shu: «Kod agent yozadi. O'ylab berish hanuz bizning zimmamizda».</p></div>
+  <div><h3>Mahsulot kartasi</h3><p>Mentor o'z mini-mahsulotini yig'adi: GitHub'da bitta <code>mahsulot.md</code>, har dars bitta bo'lim qo'shadi. 11-darsda karta pitchga aylanadi. Topshirish — faqat GitHub linki (M30).</p></div>
+</div>
+
+<h2>11 dars</h2>
+<p class="sub">Har kartada: manbaning qaysi qismi, tuzoq, darsning rasmi (qoralama chizma), mentor nima qiladi va o'quvchi darslaridan qaysilariga tayyorlaydi. Dars ichida tartib raqami yozilmaydi (M31), raqamlar faqat shu reja uchun.</p>
+<nav class="jump" aria-label="Darslar">
+  <a href="#d1">1</a><a href="#d2">2</a><a href="#d3">3</a><a href="#d4">4</a><a href="#d5">5</a><a href="#d6">6</a><a href="#d7">7</a><a href="#d8">8</a><a href="#d9">9</a><a href="#d10">10</a><a href="#d11">11</a>
+</nav>
+
+<!-- 1 -->
+<article class="dars" id="d1">
+  <header class="dars-h"><span class="num">1</span><div><h3>Mahsulot: og'riq → yechim → qiymat</h3><p class="meta">Manba: 1-dars, birinchi yarmi</p></div></header>
+  <div class="dars-b">
+    <div>
+      <figure><div class="fig">
+      <svg class="sk" viewBox="0 0 360 176" role="img" aria-label="Uch bo'g'inli zanjir: og'riq, yechim, qiymat va metrika. Pastda loyiha tugaydi, mahsulot aylanada yashaydi">
+        <rect class="ba" x="12" y="14" width="100" height="50" rx="6"/><text x="62" y="36" text-anchor="middle" class="h">OG'RIQ</text><text x="62" y="52" text-anchor="middle" class="m">kimniki?</text>
+        <line class="l" x1="114" y1="39" x2="127" y2="39" marker-end="url(#ar)"/>
+        <rect class="b" x="130" y="14" width="100" height="50" rx="6"/><text x="180" y="36" text-anchor="middle" class="h">YECHIM</text><text x="180" y="52" text-anchor="middle" class="m">eng muhimi nima?</text>
+        <line class="l" x1="232" y1="39" x2="245" y2="39" marker-end="url(#ar)"/>
+        <rect class="b" x="248" y="14" width="100" height="50" rx="6"/><text x="298" y="36" text-anchor="middle" class="h">QIYMAT</text><text x="298" y="52" text-anchor="middle" class="m">nima o'zgardi?</text>
+        <line class="l ds" x1="298" y1="64" x2="298" y2="78"/>
+        <rect class="bc" x="240" y="78" width="116" height="20" rx="10"/><text x="298" y="92" text-anchor="middle" class="mo">metrika: bitta raqam</text>
+        <text x="12" y="126" class="h">Loyiha</text>
+        <line class="l" x1="84" y1="122" x2="196" y2="122"/><rect class="fl" x="196" y="116" width="6" height="12"/>
+        <text x="210" y="126" class="m">topshirildi, tugadi</text>
+        <text x="12" y="162" class="h">Mahsulot</text>
+        <polyline class="lg" points="84,160 240,160 240,144 84,144 84,155" marker-end="url(#ar-g)"/>
+        <text x="250" y="149" class="m">o'lchanadi,</text><text x="250" y="163" class="m">o'zgaradi</text>
+      </svg></div>
+      <figcaption>Darsning rasmi — uch bo'g'inli zanjir. Har tanish mahsulot shu zanjirga yoyiladi. Og'riq bo'g'ini bo'sh bo'lsa, qolgani bezak.</figcaption></figure>
+      <div class="tuzoq"><p class="kick">Tuzoq</p><p>«Keling, funksiya qo'shamiz!» Mentor LMS uchun uch g'oyadan birini tanlaydi. Keyin dars so'raydi: bu kimning qaysi og'rig'ini yechadi?</p></div>
+    </div>
+    <dl>
+      <div><dt>Dars oxirida mentor</dt><dd><ol><li>har mahsulotni og'riq → yechim → qiymat → metrika zanjiriga yoya oladi;</li><li>loyiha, mahsulot va startapni ajratadi;</li><li>nega endi «nimani va nega qurish» kod yozishdan qimmatroq ekanini tushuntiradi.</li></ol></dd></div>
+      <div><dt>Dars yo'li</dt><dd>Ota-ona kursga pul to'lab nimani sotib oladi → dasturlash qanday o'zgardi (2021–2026 vaqt chizig'i) → loyiha, mahsulot, startap → zanjir → «bezak» antipatterni.</dd></div>
+      <div><dt>Mentor o'zi qiladi</dt><dd>Tanish mahsulotni (Telegram, Click yoki Payme, Yandex Go, Uzum) zanjirga yoyadi. Uchta tavsifni «loyiha» va «mahsulot»ga ajratadi.</dd></div>
+      <div><dt>Xato qilib ko'ramiz</dt><dd>Zanjirdan og'riqni olib tashlaydi. Yechim qoladi, lekin nimani o'lchashni aytib bo'lmaydi.</dd></div>
+      <div><dt>AI bloki</dt><dd>Manbadagi topshiriq (guruh dashbordi, bitta xabar) haqiqiy yurgiziladi. Mentor natijada so'ralgan talablarni birma-bir topadi.</dd></div>
+      <div><dt>Kartaga qo'shiladi</dt><dd>Atrofdagi 10 muammo va 2–3 og'riq nomzodi.</dd></div>
+      <div><dt>Sinfga tayyorgarlik</dt><dd><code>m7-01</code> Loyihangiz kimga kerak? · <code>m2-02</code> Muammodan yechimga · <code>m2-16</code> Muammoni qanday topamiz</dd></div>
+    </dl>
+  </div>
+</article>
+
+<!-- 2 -->
+<article class="dars" id="d2">
+  <header class="dars-h"><span class="num">2</span><div><h3>PM ishi: maqsaddan mahsulotgacha</h3><p class="meta">Manba: 1-dars, ikkinchi yarmi</p></div></header>
+  <div class="dars-b">
+    <div>
+      <figure><div class="fig">
+      <svg class="sk" viewBox="0 0 360 194" role="img" aria-label="Maqsad daraxti: tepada o'quvchi kursni tugatadi, pastda to'rt vidjet, o'rtada metrikalar qavati">
+        <rect class="ba" x="92" y="8" width="176" height="28" rx="6"/><text x="180" y="26" text-anchor="middle" class="h">O'quvchi kursni tugatadi</text>
+        <rect class="b" x="14" y="56" width="160" height="26" rx="6"/><text x="94" y="73" text-anchor="middle">ota-ona natijani ko'radi</text>
+        <rect class="b" x="186" y="56" width="160" height="26" rx="6"/><text x="266" y="73" text-anchor="middle">qayta to'lov · churn</text>
+        <line class="l" x1="94" y1="56" x2="150" y2="38" marker-end="url(#ar)"/><line class="l" x1="266" y1="56" x2="210" y2="38" marker-end="url(#ar)"/>
+        <rect class="b" x="100" y="102" width="160" height="26" rx="6"/><text x="180" y="119" text-anchor="middle">o'quvchi faolligi</text>
+        <line class="l" x1="150" y1="102" x2="102" y2="84" marker-end="url(#ar)"/><line class="l" x1="210" y1="102" x2="258" y2="84" marker-end="url(#ar)"/>
+        <rect class="bc" x="12" y="150" width="78" height="24" rx="5"/><text x="51" y="166" text-anchor="middle">koin</text>
+        <rect class="bc" x="98" y="150" width="78" height="24" rx="5"/><text x="137" y="166" text-anchor="middle">streyk</text>
+        <rect class="bc" x="184" y="150" width="78" height="24" rx="5"/><text x="223" y="166" text-anchor="middle">challenge</text>
+        <rect class="bc" x="270" y="150" width="78" height="24" rx="5"/><text x="309" y="166" text-anchor="middle">vebinar</text>
+        <line class="l" x1="51" y1="150" x2="138" y2="130" marker-end="url(#ar)"/><line class="l" x1="137" y1="150" x2="164" y2="130" marker-end="url(#ar)"/>
+        <line class="l" x1="223" y1="150" x2="196" y2="130" marker-end="url(#ar)"/><line class="l" x1="309" y1="150" x2="222" y2="130" marker-end="url(#ar)"/>
+        <text x="180" y="189" text-anchor="middle" class="m">har mahsulot o'z metrikasini siljitadi</text>
+      </svg></div>
+      <figcaption>Darsning rasmi — maqsad daraxti. Mentor LMS'dagi har vidjetni o'z shoxiga ulaydi. O'rta qavat olinsa, qaysi vidjet ishlayotgani ko'rinmaydi.</figcaption></figure>
+      <div class="tuzoq"><p class="kick">Tuzoq</p><p>«Maqsad katta, darhol funksiya tanlaymiz». Mentor «o'quvchi kursni tugatsin» maqsadi uchun birinchi ishni tanlaydi. Dars o'rtadagi qavatni ochadi: qaysi raqam siljishi kerak?</p></div>
+    </div>
+    <dl>
+      <div><dt>Dars oxirida mentor</dt><dd><ol><li>katta maqsadni metrikalar orqali mahsulotgacha tushira oladi;</li><li>PM'ning uch savolini biladi: NIMA va NEGA — PM, QANDAY — muhandislar;</li><li>gipoteza → tajriba → xulosa siklini o'z darsiga qo'llaydi.</li></ol></dd></div>
+      <div><dt>Dars yo'li</dt><dd>Global maqsad → maqsad daraxti → LMS'dagi besh mahsulot, har birining og'rig'i va metrikasi (koin va CoinShop, streyk, oylik challenge, vebinar vidjeti, 24/7 AI yordam) → PM roli → Lean sikl (kursning o'zi ham gipoteza).</dd></div>
+      <div><dt>Mentor o'zi qiladi</dt><dd>Besh mahsulotni daraxtdagi shoxiga va metrikasiga ulaydi. Yangi g'oya uchun kamida uch bo'g'inli zanjir yig'adi.</dd></div>
+      <div><dt>Xato qilib ko'ramiz</dt><dd>Daraxtdan metrikalar qavatini olib tashlaydi. Beshta vidjet bor, lekin qaysi biri ishlayotganini aytib bo'lmaydi.</dd></div>
+      <div><dt>AI bloki</dt><dd>AI'dan «kursni tugatishni oshirish» uchun g'oyalar so'raladi. Mentor haqiqiy javobdagi har g'oyani tekshiradi: og'rig'i va metrikasi aytilganmi.</dd></div>
+      <div><dt>Kartaga qo'shiladi</dt><dd>O'z mahsuloti uchun maqsad → metrika → mahsulot zanjiri.</dd></div>
+      <div><dt>Sinfga tayyorgarlik</dt><dd><code>m1-02</code> Kim mening foydalanuvchim? · <code>m2-07</code> Dekompozitsiya — ochilish ro'yxati</dd></div>
+    </dl>
+  </div>
+</article>
+
+<!-- 3 -->
+<article class="dars" id="d3">
+  <header class="dars-h"><span class="num">3</span><div><h3>CustDev: intervyuda haqiqat qanday olinadi</h3><p class="meta">Manba: 2-dars, 1-qism</p></div></header>
+  <div class="dars-b">
+    <div>
+      <figure><div class="fig">
+      <svg class="sk" viewBox="0 0 360 190" role="img" aria-label="To'rt savol va ulardan olinadigan narsa: ikki taqiqlangan savol xushomad va va'da beradi, ikki ishchi savol fakt beradi">
+        <rect class="ba" x="10" y="10" width="196" height="26" rx="13"/><text x="22" y="27">G'oyam sizga yoqdimi?</text>
+        <rect class="ba" x="10" y="44" width="196" height="26" rx="13"/><text x="22" y="61">Sotib olarmidingiz?</text>
+        <rect class="bg" x="10" y="86" width="196" height="26" rx="13"/><text x="22" y="103">Oxirgi marta qachon bo'lgan?</text>
+        <rect class="bg" x="10" y="120" width="196" height="26" rx="13"/><text x="22" y="137">O'shanda nima qildingiz?</text>
+        <line class="la" x1="208" y1="23" x2="243" y2="23" marker-end="url(#ar-a)"/><line class="la" x1="208" y1="57" x2="243" y2="57" marker-end="url(#ar-a)"/>
+        <line class="lg" x1="208" y1="99" x2="243" y2="99" marker-end="url(#ar-g)"/><line class="lg" x1="208" y1="133" x2="243" y2="133" marker-end="url(#ar-g)"/>
+        <rect class="b" x="246" y="10" width="104" height="26" rx="6"/><text x="298" y="27" text-anchor="middle" class="m">xushomad</text>
+        <rect class="b" x="246" y="44" width="104" height="26" rx="6"/><text x="298" y="61" text-anchor="middle" class="m">va'da</text>
+        <rect class="bg" x="246" y="86" width="104" height="60" rx="6"/><text x="298" y="121" text-anchor="middle" class="h">FAKT</text>
+        <text x="10" y="166" class="ta">siz gapirasiz: 20%</text><text x="350" y="166" text-anchor="end" class="m">suhbatdosh: 80%</text>
+        <rect class="fl" x="10" y="172" width="340" height="10" rx="5"/><rect class="fa" x="10" y="172" width="68" height="10" rx="5"/>
+      </svg></div>
+      <figcaption>Darsning rasmi — savol va undan olinadigan narsa. Har savol tanlanganda o'ng tomonda nima olingani ko'rinadi: xushomad, va'da yoki fakt.</figcaption></figure>
+      <div class="tuzoq"><p class="kick">Tuzoq</p><p>«G'oyam sizga yoqdimi?» Mentor suhbatdoshga birinchi savolni tanlaydi va «ha, zo'r g'oya» javobini oladi. Dars ko'rsatadi: bu javobdan hech narsa bilib bo'lmaydi.</p></div>
+    </div>
+    <dl>
+      <div><dt>Dars oxirida mentor</dt><dd><ol><li>uch qoida bilan intervyu o'tkazadi: suhbatdoshning hayoti, o'tgan zamon, ko'proq tinglash;</li><li>taqiqlangan savolni taniydi va ishchi savolga aylantiradi;</li><li>«nega?» ni chuqurlashtirib, haqiqiy og'riqqa yetadi.</li></ol></dd></div>
+      <div><dt>Dars yo'li</dt><dd>Nega intervyu: yopilgan startaplarda eng ko'p sabab — mahsulot hech kimga kerak emasligi (CB Insights tahlillari) → uch qoida («The Mom Test») → taqiqlangan va ishchi savollar → besh savolli shpargalka → «nega?» zanjiri va uch soniyalik pauza → xatolar.</dd></div>
+      <div><dt>Mentor o'zi qiladi</dt><dd>Intervyu trenajyori: matnli suhbat, har qadamda savol tanlanadi. «Nega?» zanjirida uchinchi savolda haqiqiy og'riq ochiladi: ota-onalar kechqurun shaxsiy xabarga yozadi, kech kuyadi.</dd></div>
+      <div><dt>Xato qilib ko'ramiz</dt><dd>Intervyu yozuvida g'oya «sotilgan». Mentor to'rtta taqiqlangan savolni bosib topadi, har biri qizildan yashil ishchi savolga almashadi.</dd></div>
+      <div><dt>AI bloki</dt><dd>Ikki AI'dan intervyu savollari so'raladi: biri oddiy gap bilan, biri uch qoida yozilgan topshiriq bilan. Mentor haqiqiy ro'yxatlardan taqiqlangan savollarni topadi.</dd></div>
+      <div><dt>Kartaga qo'shiladi</dt><dd>Uchta haqiqiy intervyu (15–20 daqiqa), har biridan kamida uchta so'zma-so'z iqtibos.</dd></div>
+      <div><dt>Sinfga tayyorgarlik</dt><dd><code>m5-08</code> Botingizni ishlatgan odamdan nimani so'raysiz? · <code>m7-02</code> Besh odamdan nimani bilib olasiz? · <code>m9-03</code> Ikki g'oyadan qaysi biri odamlarga kerak?</dd></div>
+    </dl>
+  </div>
+</article>
+
+<!-- 4 -->
+<article class="dars" id="d4">
+  <header class="dars-h"><span class="num">4</span><div><h3>JTBD: mahsulot qaysi ishga yollanadi</h3><p class="meta">Manba: 2-dars, 2-qism</p></div></header>
+  <div class="dars-b">
+    <div>
+      <figure><div class="fig">
+      <svg class="sk" viewBox="0 0 360 172" role="img" aria-label="Ish gapi va shu ishga nomzodlar: sut kokteyli, banan, ponchik va hech narsa qilmaslik. Pastda ishning uch qatlami">
+        <rect class="ba" x="10" y="12" width="204" height="68" rx="6"/>
+        <text x="20" y="28" class="mo ta">ISH</text>
+        <text x="20" y="44">Qachon ertalab yo'ldaman,</text><text x="20" y="58">vaqtni band qilmoqchiman,</text><text x="20" y="72">toki zerikmay yetib boray.</text>
+        <line class="l" x1="216" y1="46" x2="239" y2="46" marker-end="url(#ar)"/>
+        <text x="296" y="10" text-anchor="middle" class="m">kim yollanadi?</text>
+        <rect class="bg" x="242" y="16" width="108" height="22" rx="11"/><text x="296" y="31" text-anchor="middle">sut kokteyli</text>
+        <rect class="b" x="242" y="44" width="108" height="22" rx="11"/><text x="296" y="59" text-anchor="middle">banan</text>
+        <rect class="b" x="242" y="72" width="108" height="22" rx="11"/><text x="296" y="87" text-anchor="middle">ponchik</text>
+        <rect class="bd" x="242" y="100" width="108" height="22" rx="11"/><text x="296" y="115" text-anchor="middle" class="m">hech narsa</text>
+        <text x="10" y="98" class="m">ishning uch qatlami</text>
+        <rect class="bc" x="10" y="104" width="204" height="18" rx="4"/><text x="20" y="117">funksional</text>
+        <rect class="bc" x="10" y="126" width="204" height="18" rx="4"/><text x="20" y="139">ijtimoiy</text>
+        <rect class="bc" x="10" y="148" width="204" height="18" rx="4"/><text x="20" y="161">emotsional</text>
+        <text x="242" y="144" class="m s">raqobatchi: shu ishga</text><text x="242" y="157" class="m s">yollanadigan har narsa</text>
+      </svg></div>
+      <figcaption>Darsning rasmi — ish va unga nomzodlar (Kristensenning sut kokteyli keysi). Ish gapiga mahsulot nomi yozilsa, nomzodlar ro'yxati torayadi.</figcaption></figure>
+      <div class="tuzoq"><p class="kick">Tuzoq</p><p>«Raqobatchimiz — boshqa IT kurs». Mentor CoddyCamp raqobatchisini tanlaydi. Manbadagi keys esa boshqa ro'yxatni ko'rsatadi: repetitor, shaxmat, futbol va «o'zi o'tib ketar».</p></div>
+    </div>
+    <dl>
+      <div><dt>Dars oxirida mentor</dt><dd><ol><li>iqtiboslardan insayt chiqaradi: fakt → takrorlanish → sabab → ish;</li><li>ishni mahsulot nomisiz yozadi: «Qachon…, men… xohlayman, toki…»;</li><li>ishning uch qatlamini va haqiqiy raqobatchilarni ko'radi.</li></ol></dd></div>
+      <div><dt>Dars yo'li</dt><dd>Faktdan ma'noga → «parma emas, devordagi teshik» (Levitt) → sut kokteyli keysi: ertalab bitta ish, kechqurun boshqa ish → ish formulasi → uch qatlam → CoddyCamp keysi: ota-ona kursni qaysi ishga yollaydi → og'riq kartasi va hukm.</dd></div>
+      <div><dt>Mentor o'zi qiladi</dt><dd>Iqtibos kartalarini guruhlaydi va takrorlanganini sanaydi. Formula bo'laklaridan ish gapini yig'adi. Ishga nomzodlarni tanlaydi, «hech narsa qilmaslik» ham ular ichida.</dd></div>
+      <div><dt>Xato qilib ko'ramiz</dt><dd>Ish gapiga mahsulot nomini yozadi. Nomzodlar ro'yxatida faqat boshqa kurslar qoladi, haqiqiy raqobatchilar yo'qoladi.</dd></div>
+      <div><dt>AI bloki</dt><dd>Intervyu yozuvi ikki AI'ga beriladi, ish gapi so'raladi. Mentor tekshiradi: AI keltirgan har iqtibos yozuvda so'zma-so'z bormi.</dd></div>
+      <div><dt>Kartaga qo'shiladi</dt><dd>Hukm (tasdiqlandi, qisman, yo'q), 3–5 insayt iqtibosi bilan, bitta ish gapi.</dd></div>
+      <div><dt>Sinfga tayyorgarlik</dt><dd><code>m3-02</code> User Story: kim va nima uchun? · <code>m3-17</code> Bitta natija, uch xil sabab · <code>m7-03</code> Besh suhbatdan qaysi muammo chiqdi? · <code>m9-04</code> O'n intervyudan keyin qaysi g'oya qoladi?</dd></div>
+    </dl>
+  </div>
+</article>
+
+<!-- 5 -->
+<article class="dars" id="d5">
+  <header class="dars-h"><span class="num">5</span><div><h3>MVP: eng kichik foydali versiya</h3><p class="meta">Manba: 3-dars, 1-qism</p></div></header>
+  <div class="dars-b">
+    <div>
+      <figure><div class="fig">
+      <svg class="sk" viewBox="0 0 360 190" role="img" aria-label="Ikki yo'l: bo'laklab qurishda faqat oxirgi qadamni ishlatsa bo'ladi; skeytborddan boshlansa har qadamni ishlatsa bo'ladi">
+        <text x="14" y="18" class="ta">Bo'laklab qurish</text>
+        <rect class="b" x="14" y="26" width="72" height="26" rx="5"/><text x="50" y="43" text-anchor="middle">g'ildirak</text>
+        <rect class="b" x="100" y="26" width="72" height="26" rx="5"/><text x="136" y="43" text-anchor="middle">rama</text>
+        <rect class="b" x="186" y="26" width="72" height="26" rx="5"/><text x="222" y="43" text-anchor="middle">kuzov</text>
+        <rect class="b" x="272" y="26" width="72" height="26" rx="5"/><text x="308" y="43" text-anchor="middle">mashina</text>
+        <line class="l" x1="87" y1="39" x2="98" y2="39" marker-end="url(#ar)"/><line class="l" x1="173" y1="39" x2="184" y2="39" marker-end="url(#ar)"/><line class="l" x1="259" y1="39" x2="270" y2="39" marker-end="url(#ar)"/>
+        <circle class="la" cx="50" cy="64" r="5"/><circle class="la" cx="136" cy="64" r="5"/><circle class="la" cx="222" cy="64" r="5"/><circle class="fg" cx="308" cy="64" r="5"/>
+        <text x="14" y="96" class="tg">Har qadamda foydali</text>
+        <rect class="bg" x="14" y="104" width="72" height="26" rx="5"/><text x="50" y="121" text-anchor="middle">skeytbord</text>
+        <rect class="b" x="100" y="104" width="72" height="26" rx="5"/><text x="136" y="121" text-anchor="middle">samokat</text>
+        <rect class="b" x="186" y="104" width="72" height="26" rx="5"/><text x="222" y="121" text-anchor="middle">velosiped</text>
+        <rect class="b" x="272" y="104" width="72" height="26" rx="5"/><text x="308" y="121" text-anchor="middle">mashina</text>
+        <line class="l" x1="87" y1="117" x2="98" y2="117" marker-end="url(#ar)"/><line class="l" x1="173" y1="117" x2="184" y2="117" marker-end="url(#ar)"/><line class="l" x1="259" y1="117" x2="270" y2="117" marker-end="url(#ar)"/>
+        <circle class="fg" cx="50" cy="142" r="5"/><circle class="fg" cx="136" cy="142" r="5"/><circle class="fg" cx="222" cy="142" r="5"/><circle class="fg" cx="308" cy="142" r="5"/>
+        <circle class="la" cx="19" cy="164" r="4"/><text x="28" y="168" class="m">ishlatib bo'lmaydi</text>
+        <circle class="fg" cx="141" cy="164" r="4"/><text x="150" y="168" class="m">ishlatsa bo'ladi</text>
+        <text x="180" y="185" text-anchor="middle" class="mo">MVP = 1 ish · 1 foydalanuvchi · 1 stsenariy</text>
+      </svg></div>
+      <figcaption>Darsning rasmi — Knibergning skeytbord sxemasi. Mentor qurish tartibini o'zi tanlaydi va har qadamda foydalanuvchi qo'lida nima borligini ko'radi.</figcaption></figure>
+      <div class="tuzoq"><p class="kick">Tuzoq</p><p>«Og'riq tasdiqlandi, hammasini quramiz». Mentor funksiyalar ro'yxatidan birinchi versiyaga kiradiganlarini belgilaydi. Dars oxirida o'sha ro'yxatga qaytib, uch savol bilan qayta kesadi.</p></div>
+    </div>
+    <dl>
+      <div><dt>Dars oxirida mentor</dt><dd><ol><li>MVP'ni chala mahsulotdan ajratadi: u foydalanuvchi ishini bajaradi va gipotezani tekshiradi;</li><li>har funksiyani uch savol bilan kesadi;</li><li>kodsiz tekshirish yo'lini topadi: video yoki qo'lda xizmat.</li></ol></dd></div>
+      <div><dt>Dars yo'li</dt><dd>MVP ta'rifi va skeytbord → birinchi versiyalar: Dropbox (3 daqiqalik video), Zappos (do'kondagi poyabzal surati, qo'lda sotuv), Airbnb (o'z xonadonida uchta matras) → ishdan funksiyalar ro'yxatiga → uch savol → MVP formulasi.</dd></div>
+      <div><dt>Mentor o'zi qiladi</dt><dd>«Qaychi» doskasi: yettita funksiyani (haftalik dayjest, javob shablonlari, bitta link bilan progress, ota-ona boti, ovozli hisobot, FAQ, navbatchi) «yadro», «qo'lda» va «keyin»ga tashlaydi. Yadroda ko'pi bilan uchta joy.</dd></div>
+      <div><dt>Xato qilib ko'ramiz</dt><dd>«Bo'laklab qurish» tartibini tanlaydi. To'rt qadamning uchtasida foydalanuvchi hech narsani ishlata olmaydi.</dd></div>
+      <div><dt>AI bloki</dt><dd>Ikki AI'dan MVP rejasi so'raladi: oddiy gap bilan va «bitta ish, bitta foydalanuvchi, bitta stsenariy» sharti bilan. Mentor haqiqiy rejalardagi funksiyalarni sanaydi va kesadi.</dd></div>
+      <div><dt>Kartaga qo'shiladi</dt><dd>MVP yadrosi (ko'pi bilan 3 funksiya) va kodsiz tekshirish yo'li.</dd></div>
+      <div><dt>Sinfga tayyorgarlik</dt><dd><code>m2-07</code> Dekompozitsiya — ochilish ro'yxati · <code>m7-03</code> Besh suhbatdan qaysi muammo chiqdi? · <code>m4c-02</code> Hammasini birdan chiqaraymi — yoki har hafta bo'lak?</dd></div>
+    </dl>
+  </div>
+</article>
+
+<!-- 6 -->
+<article class="dars" id="d6">
+  <header class="dars-h"><span class="num">6</span><div><h3>Prioritet: RICE va yo'l xaritasi</h3><p class="meta">Manba: 3-dars, 2-qism</p></div></header>
+  <div class="dars-b">
+    <div>
+      <figure><div class="fig">
+      <svg class="sk" viewBox="0 0 360 194" role="img" aria-label="Ta'sir va kuch matritsasi uch funksiya bilan, yonida RICE ballari: dayjest 160, FAQ 100, ota-ona boti 37. Pastda uch gorizontli yo'l xaritasi">
+        <text x="34" y="12" class="m">ta'sir ↑</text>
+        <rect class="b" x="34" y="18" width="160" height="128"/>
+        <line class="l ds" x1="114" y1="18" x2="114" y2="146"/><line class="l ds" x1="34" y1="82" x2="194" y2="82"/>
+        <text x="40" y="32" class="m s">tez g'alaba</text><text x="120" y="32" class="m s">katta stavka</text>
+        <text x="40" y="140" class="m s">mayda ish</text><text x="120" y="140" class="m s">vaqt tuzog'i</text>
+        <circle class="fa" cx="78" cy="56" r="10"/><text x="78" y="60" text-anchor="middle" class="tp">1</text>
+        <circle class="b" cx="62" cy="108" r="10"/><text x="62" y="112" text-anchor="middle" class="h">2</text>
+        <circle class="b" cx="160" cy="56" r="10"/><text x="160" y="60" text-anchor="middle" class="h">3</text>
+        <text x="194" y="160" text-anchor="end" class="m">kuch →</text>
+        <text x="214" y="24" class="mo">RICE = R × I × C ÷ E</text>
+        <text x="214" y="46">1 · dayjest</text><text x="350" y="46" text-anchor="end" class="h">160</text><rect class="fa" x="214" y="52" width="136" height="9" rx="2"/>
+        <text x="214" y="82">2 · FAQ</text><text x="350" y="82" text-anchor="end" class="h">100</text><rect class="fl" x="214" y="88" width="85" height="9" rx="2"/>
+        <text x="214" y="118">3 · ota-ona boti</text><text x="350" y="118" text-anchor="end" class="h">37</text><rect class="fl" x="214" y="124" width="31" height="9" rx="2"/>
+        <rect class="ba" x="34" y="168" width="105" height="20"/><text x="86" y="182" text-anchor="middle" class="h">Hozir</text>
+        <rect class="b" x="139" y="168" width="106" height="20"/><text x="192" y="182" text-anchor="middle">Keyin</text>
+        <rect class="b" x="245" y="168" width="105" height="20"/><text x="297" y="182" text-anchor="middle" class="m">Keyinroq</text>
+      </svg></div>
+      <figcaption>Darsning rasmi — matritsa va RICE yonma-yon. Ballar manbadagi jadvaldan: dayjest 200 × 2 × 0,8 ÷ 2 = 160. «Vau» bot past ishonch va katta kuch sababli yutqazadi.</figcaption></figure>
+      <div class="tuzoq"><p class="kick">Tuzoq</p><p>«Eng qiziq funksiyadan boshlaymiz». Mentor uchta funksiyadan birinchisini tanlaydi: ota-ona boti, FAQ yoki haftalik dayjest. Keyin RICE hisobi ochiladi: 37, 100, 160.</p></div>
+    </div>
+    <dl>
+      <div><dt>Dars oxirida mentor</dt><dd><ol><li>funksiyalarni ta'sir va kuch bo'yicha matritsaga joylaydi;</li><li>RICE ballini hisoblaydi va past ishonch ballni nega tushirishini tushuntiradi;</li><li>sanasiz uch gorizontli yo'l xaritasi tuzadi.</li></ol></dd></div>
+      <div><dt>Dars yo'li</dt><dd>Ta'sir va kuch matritsasi: to'rt chorak → RICE (Intercom) → qachon qaysi biri: matritsa tez qaror uchun, RICE o'ndan ortiq funksiya va bahs uchun → yo'l xaritasi: Hozir, Keyin, Keyinroq.</dd></div>
+      <div><dt>Mentor o'zi qiladi</dt><dd>Funksiyalarni matritsaga sudraydi. RICE kalkulyatorida to'rt sonni o'zgartirib, ball qanday o'zgarishini ko'radi. Isbot maydoniga o'z funksiyasining ballini yozadi.</dd></div>
+      <div><dt>Xato qilib ko'ramiz</dt><dd>Botning ishonchini 0,5 dan 1,0 ga ko'taradi. Ball ikki barobar o'sadi. Keyin savol ochiladi: bu ishonch nechta intervyudan olingan?</dd></div>
+      <div><dt>AI bloki</dt><dd>AI'dan uch funksiyaga RICE bahosi so'raladi. Mentor har sonning manbasini tekshiradi: qamrov va ishonch intervyudan olinganmi yoki o'ylab topilganmi.</dd></div>
+      <div><dt>Kartaga qo'shiladi</dt><dd>Matritsa, top-3 uchun RICE, uch gorizontli yo'l xaritasi.</dd></div>
+      <div><dt>Sinfga tayyorgarlik</dt><dd><code>m3-05</code> Qaysi ishni birinchi qilasiz? · <code>m9-02</code> Beshta g'oyadan qaysi uchtasi qoladi? · <code>m6-12</code> Bugun qaysi ish boshlanadi? · <code>m9-06</code> Bitiruvgacha nimani qachon qurasiz?</dd></div>
+    </dl>
+  </div>
+</article>
+
+<div class="band">
+  <h3>Oraliq imtihon — 6-darsdan keyin, darslar soniga kirmaydi</h3>
+  <p>Manbadagi imtihon o'zgarishsiz qoladi: 45 daqiqa, 9 savol, 50 ball, ikki variant. U manbaning 1–3-darslarini, ya'ni bizning 1–6-darslarni qamraydi. Kaliti «tarqatilmasin» deb belgilangan, shuning uchun darsga ham, ochiq saytga ham chiqmaydi. Undan tashqari har darsning o'z 8 savolli o'z-sinovi bo'ladi (texnik mentor darslaridagi kabi, o'tish — 6 ta).</p>
+</div>
+
+<!-- 7 -->
+<article class="dars" id="d7">
+  <header class="dars-h"><span class="num">7</span><div><h3>User Story va qabul mezonlari</h3><p class="meta">Manba: 4-dars, birinchi yarmi</p></div></header>
+  <div class="dars-b">
+    <div>
+      <figure><div class="fig">
+      <svg class="sk" viewBox="0 0 360 188" role="img" aria-label="Bitta gapdan to'rt xil ekran chiqadi: jadval, grafik, lenta, svetofor. Story va besh mezon bilan bitta ekran qoladi">
+        <rect class="ba" x="40" y="8" width="280" height="26" rx="6"/><text x="180" y="25" text-anchor="middle">«Ota-onaga tushunarli sahifa qiling»</text>
+        <line class="l" x1="120" y1="34" x2="52" y2="50"/><line class="l" x1="160" y1="34" x2="138" y2="50"/><line class="l" x1="200" y1="34" x2="222" y2="50"/><line class="l" x1="240" y1="34" x2="308" y2="50"/>
+        <rect class="b" x="14" y="52" width="72" height="48" rx="4"/>
+        <line class="l" x1="20" y1="66" x2="80" y2="66"/><line class="l" x1="20" y1="78" x2="80" y2="78"/><line class="l" x1="20" y1="90" x2="80" y2="90"/><line class="l" x1="44" y1="58" x2="44" y2="94"/>
+        <rect class="b" x="100" y="52" width="72" height="48" rx="4"/>
+        <rect class="fl" x="110" y="78" width="10" height="16"/><rect class="fl" x="126" y="68" width="10" height="26"/><rect class="fl" x="142" y="74" width="10" height="20"/><rect class="fl" x="158" y="60" width="8" height="34"/>
+        <rect class="b" x="186" y="52" width="72" height="48" rx="4"/>
+        <circle class="fl" cx="198" cy="64" r="4"/><line class="l" x1="208" y1="64" x2="250" y2="64"/><circle class="fl" cx="198" cy="77" r="4"/><line class="l" x1="208" y1="77" x2="244" y2="77"/><circle class="fl" cx="198" cy="90" r="4"/><line class="l" x1="208" y1="90" x2="250" y2="90"/>
+        <rect class="b" x="272" y="52" width="72" height="48" rx="4"/>
+        <circle class="fg" cx="290" cy="76" r="7"/><circle class="fy" cx="308" cy="76" r="7"/><circle class="fa" cx="326" cy="76" r="7"/>
+        <text x="50" y="114" text-anchor="middle" class="m">jadval</text><text x="136" y="114" text-anchor="middle" class="m">grafik</text><text x="222" y="114" text-anchor="middle" class="m">lenta</text><text x="308" y="114" text-anchor="middle" class="m">svetofor</text>
+        <rect class="b" x="14" y="134" width="138" height="46" rx="6"/><text x="26" y="153" class="h">Story + 5 mezon</text><text x="26" y="169" class="m">har biri: ha yoki yo'q</text>
+        <line class="lg" x1="154" y1="157" x2="196" y2="157" marker-end="url(#ar-g)"/>
+        <rect class="bg" x="200" y="132" width="72" height="48" rx="4"/><polyline class="lg w2" points="222,157 232,167 252,145"/>
+        <text x="284" y="153" class="h">bitta</text><text x="284" y="167" class="h">ekran</text>
+      </svg></div>
+      <figcaption>Darsning rasmi — bitta gap va undan chiqadigan to'rt xil ekran (manbadagi «Chizing» mashqi). Mezonlar qo'shilgan sari ekranlar bittaga torayadi.</figcaption></figure>
+      <div class="tuzoq"><p class="kick">Tuzoq</p><p>«Men aniq tushuntirdim». Mentor bitta gapni o'qiydi va to'rt ekrandan «shu»sini tanlaydi. To'rttalasi ham o'sha gapga mos.</p></div>
+    </div>
+    <dl>
+      <div><dt>Dars oxirida mentor</dt><dd><ol><li>story'ni rol, harakat va qiymat bilan yozadi, «o'lik» story'ni taniydi;</li><li>qabul mezonini ha yoki yo'q bilan tekshiriladigan qilib yozadi, chekka holatni qo'shadi;</li><li>JTBD va story farqini biladi: bitta ish bir nechta story'ga bo'linadi.</li></ol></dd></div>
+      <div><dt>Dars yo'li</dt><dd>Fikr talab emas → User Story formulasi, jonli va o'lik misol → JTBD va story farqi → qabul mezonlari: ishdan oldin yoziladi, ha yoki yo'q, chekka holat → Given, When, Then → «qo'shni testi».</dd></div>
+      <div><dt>Mentor o'zi qiladi</dt><dd>Story bo'laklarini yig'adi. Mezonlar ro'yxatida tekshirib bo'lmaydigan so'zlarni («qulay», «chiroyli», «tez») bosib topadi, har biri o'lchanadigan mezonga almashadi («2 soniyada ochiladi»).</dd></div>
+      <div><dt>Xato qilib ko'ramiz</dt><dd>Mezonlardan chekka holatni o'chiradi («ma'lumot bo'lmasa yubormaydi va mentorga xabar beradi»). Ota-onaga bo'sh hisobot ketadi.</dd></div>
+      <div><dt>AI bloki</dt><dd>Bitta story ikki AI'ga beriladi: mezonsiz va besh mezon bilan. Mentor ikkala haqiqiy ekranni mezonlar bo'yicha ha yoki yo'q bilan qabul qiladi.</dd></div>
+      <div><dt>Kartaga qo'shiladi</dt><dd>Uchta story, asosiysiga 4–6 mezon, bittasi chekka holat haqida.</dd></div>
+      <div><dt>Sinfga tayyorgarlik</dt><dd><code>m3-02</code> User Story: kim va nima uchun? · <code>m3-10</code> Qachon «tayyor» deb ayta olamiz? · <code>m6-02</code> Bitta gapni uch kishi bir xil tushunadimi?</dd></div>
+    </dl>
+  </div>
+</article>
+
+<!-- 8 -->
+<article class="dars" id="d8">
+  <header class="dars-h"><span class="num">8</span><div><h3>PRD: bir sahifa — agentga tayyor topshiriq</h3><p class="meta">Manba: 4-dars, ikkinchi yarmi</p></div></header>
+  <div class="dars-b">
+    <div>
+      <figure><div class="fig">
+      <svg class="sk" viewBox="0 0 360 184" role="img" aria-label="Olti blokli bir sahifalik PRD agentga beriladi va birinchi ishchi versiya chiqadi. Hujjatsiz agent taxmin qiladi">
+        <rect class="b" x="10" y="8" width="144" height="168" rx="6"/>
+        <rect class="bc" x="18" y="16" width="128" height="22" rx="4"/><text x="26" y="31">1 · Muammo</text>
+        <rect class="bc" x="18" y="42" width="128" height="22" rx="4"/><text x="26" y="57">2 · Kim uchun</text>
+        <rect class="bc" x="18" y="68" width="128" height="22" rx="4"/><text x="26" y="83">3 · Nima qilamiz</text>
+        <rect class="ba" x="18" y="94" width="128" height="22" rx="4"/><text x="26" y="109" class="ta">4 · Nima qilmaymiz</text>
+        <rect class="bc" x="18" y="120" width="128" height="22" rx="4"/><text x="26" y="135">5 · Qanday bilamiz</text>
+        <rect class="bc" x="18" y="146" width="128" height="22" rx="4"/><text x="26" y="161">6 · Xavflar</text>
+        <line class="l" x1="156" y1="80" x2="179" y2="80" marker-end="url(#ar)"/>
+        <circle class="b" cx="206" cy="80" r="24"/><text x="206" y="78" text-anchor="middle" class="h">AI</text><text x="206" y="91" text-anchor="middle" class="m">agent</text>
+        <line class="lg" x1="232" y1="80" x2="257" y2="80" marker-end="url(#ar-g)"/>
+        <rect class="bg" x="260" y="42" width="90" height="76" rx="4"/><line class="lg" x1="268" y1="56" x2="342" y2="56"/><polyline class="lg w2" points="290,86 300,96 322,72"/>
+        <text x="305" y="134" text-anchor="middle" class="m">birinchi ishchi</text><text x="305" y="147" text-anchor="middle" class="m">versiya</text>
+        <line class="la ds" x1="206" y1="106" x2="206" y2="126" marker-end="url(#ar-a)"/>
+        <text x="206" y="142" text-anchor="middle" class="ta">hujjatsiz:</text><text x="206" y="155" text-anchor="middle" class="ta">taxmin qiladi</text>
+      </svg></div>
+      <figcaption>Darsning rasmi — bir sahifa, olti blok. Mentor bloklarni birma-bir o'chirib, agent natijasi qanday o'zgarishini haqiqiy yurgizishlarda ko'radi.</figcaption></figure>
+      <div class="tuzoq"><p class="kick">Tuzoq</p><p>«Hujjat — vaqt yo'qotish, agentga bir gap yetadi». Mentor agentga bir gapli topshiriq yuboradi. Haqiqiy natijada so'ralmagan narsalar chiqadi.</p></div>
+    </div>
+    <dl>
+      <div><dt>Dars oxirida mentor</dt><dd><ol><li>olti blokli bir sahifalik PRD yozadi;</li><li>«Nima qilmaymiz» bo'limi bilan doirani himoya qiladi;</li><li>tayyor PRD'ni agentga topshiriq qilib beradi va natijani mezonlar bilan qabul qiladi.</li></ol></dd></div>
+      <div><dt>Dars yo'li</dt><dd>Olti blok: muammo, kim uchun, nima qilamiz, nima qilmaymiz, qanday bilamiz, xavflar → «Nima qilmaymiz» — eng qimmat bo'lim → tahlil: «Mahsulot» darsidagi dashbord topshirig'i aslida PRD edi → tayyor PRD = topshiriq → joy yetmasa matn emas, funksiya kesiladi.</dd></div>
+      <div><dt>Mentor o'zi qiladi</dt><dd>Aralashgan satrlarni olti blokka joylaydi. O'z PRD'sini shablon bo'yicha to'ldiradi; «Nima qilmaymiz»da uch band bo'lmaguncha Davom ochilmaydi.</dd></div>
+      <div><dt>Xato qilib ko'ramiz</dt><dd>PRD'dan «Nima qilmaymiz»ni o'chirib, agentga qayta beradi. Haqiqiy natijada doiradan tashqari narsalar paydo bo'ladi.</dd></div>
+      <div><dt>AI bloki</dt><dd>Bu darsning markazi. Uch haqiqiy yurgizish: bir gap, to'liq PRD, «Nima qilmaymiz»siz PRD. Uch ekran yonma-yon, mentor har birini mezonlar bilan qabul qiladi.</dd></div>
+      <div><dt>Kartaga qo'shiladi</dt><dd>Bir sahifalik PRD, agent yig'gan birinchi ekran (link yoki skrinshot), mezonlar bo'yicha qabul natijasi.</dd></div>
+      <div><dt>Sinfga tayyorgarlik</dt><dd><code>m6-02</code> Bitta gapni uch kishi bir xil tushunadimi? · <code>m9-05</code> G'oyangiz bir sahifaga sig'adimi? · <code>m10-03</code> Ekran o'zi yangilanishi uchun nimani yozasiz?</dd></div>
+    </dl>
+  </div>
+</article>
+
+<!-- 9 -->
+<article class="dars" id="d9">
+  <header class="dars-h"><span class="num">9</span><div><h3>Metrikalar: bosh raqam, voronka, qaytish</h3><p class="meta">Manba: 5-dars, 1- va 2-qism</p></div></header>
+  <div class="dars-b">
+    <div>
+      <figure><div class="fig">
+      <svg class="sk" viewBox="0 0 360 186" role="img" aria-label="Voronka: 10 000, 6 000, 1 500, 900, 750, eng katta yo'qotish ikkinchi va uchinchi bosqich orasida. Yonida qaytish egri chizig'i: 100, 40, 30, 28">
+        <text x="12" y="14" class="m">Voronka · shartli raqamlar</text>
+        <rect class="fl" x="12" y="24" width="150" height="16" rx="2"/><text x="168" y="36" class="mo">10 000</text>
+        <rect class="fl" x="12" y="46" width="90" height="16" rx="2"/><text x="108" y="58" class="mo">6 000</text>
+        <rect class="fa" x="12" y="68" width="22.5" height="16" rx="2"/><text x="40" y="80" class="mo">1 500</text>
+        <text x="80" y="80" class="ta s">← eng katta yo'qotish</text>
+        <rect class="fl" x="12" y="90" width="13.5" height="16" rx="2"/><text x="31" y="102" class="mo">900</text>
+        <rect class="fl" x="12" y="112" width="11.3" height="16" rx="2"/><text x="29" y="124" class="mo">750</text>
+        <text x="215" y="14" class="m">Qaytish · kogorta</text>
+        <line class="l" x1="222" y1="24" x2="222" y2="130"/><line class="l" x1="222" y1="130" x2="348" y2="130"/>
+        <line class="lg ds" x1="262" y1="102" x2="348" y2="102"/>
+        <polyline class="lb" points="222,30 262,90 302,100 342,102"/>
+        <circle class="fb" cx="222" cy="30" r="3"/><circle class="fb" cx="262" cy="90" r="3"/><circle class="fb" cx="302" cy="100" r="3"/><circle class="fb" cx="342" cy="102" r="3"/>
+        <text x="230" y="34" class="mo">100</text><text x="270" y="86" class="mo">40</text><text x="302" y="93" text-anchor="middle" class="mo">30</text><text x="342" y="95" text-anchor="middle" class="mo">28</text>
+        <text x="348" y="118" text-anchor="end" class="tg s">«polka»</text>
+        <text x="222" y="143" text-anchor="middle" class="m s">0</text><text x="262" y="143" text-anchor="middle" class="m s">30</text><text x="302" y="143" text-anchor="middle" class="m s">60</text><text x="348" y="143" text-anchor="end" class="m s">90 kun</text>
+        <rect class="bc" x="12" y="158" width="336" height="20" rx="10"/><text x="180" y="172" text-anchor="middle" class="mo">bosh raqam = surat ÷ maxraj ÷ davr</text>
+      </svg></div>
+      <figcaption>Darsning rasmi — voronka va qaytish egri chizig'i (raqamlar manbadagi shartli misoldan). Mentor eng katta yo'qotish bosqichini o'zi bosib topadi.</figcaption></figure>
+      <div class="tuzoq"><p class="kick">Tuzoq</p><p>«Ishga tushdi. Ishlayaptimi?» Mentor javob tanlaydi: «ha, hammaga yoqdi», «ko'p odam kirdi» yoki «bilmayman». Dars qoidani beradi: metrika — kecha haqida aytish mumkin bo'lgan raqam.</p></div>
+    </div>
+    <dl>
+      <div><dt>Dars oxirida mentor</dt><dd><ol><li>bosh raqamni (North Star) surat, maxraj va davr bilan yozadi, uchta yordamchi metrika tanlaydi;</li><li>kechikuvchi va oldindan ko'rsatuvchi metrikani ajratadi;</li><li>voronkada eng katta yo'qotishni va qaytish egri chizig'idagi «polka»ni topadi.</li></ol></dd></div>
+      <div><dt>Dars yo'li</dt><dd>Metrika nima → kechikuvchi (pul, oylik tushum) va oldindan ko'rsatuvchi (haftalik davomat, o'z vaqtida uy vazifasi, 5+ kun faol bo'lmaganlar) → bosh raqam va yordamchilar (Airbnb — bron qilingan kechalar, Spotify — tinglangan daqiqalar) → maqsad, metrika, harakat → voronka va konversiya → qaytish, churn, kogorta.</dd></div>
+      <div><dt>Mentor o'zi qiladi</dt><dd>Hodisalar jadvalidan konversiyani o'zi hisoblaydi (isbot: foiz). Voronkada eng katta yo'qotishni bosadi. O'z guruhining uch raqamini kasr ko'rinishida yozadi.</dd></div>
+      <div><dt>Xato qilib ko'ramiz</dt><dd>Metrikadan maxrajni olib tashlaydi («40 ta uy vazifasi topshirildi»). Guruh katta yoki kichikligi noma'lum, raqam hech narsa demaydi.</dd></div>
+      <div><dt>AI bloki</dt><dd>Hodisalar jadvali ikki AI'ga beriladi, konversiyani hisoblash so'raladi. Mentor har foizning surati va maxrajini jadvaldan tekshiradi.</dd></div>
+      <div><dt>Kartaga qo'shiladi</dt><dd>Bosh raqam, uch yordamchi metrika, to'rt bosqichli voronka, bir haftalik o'lchov jadvali («sana · foydalanuvchi · hodisa»).</dd></div>
+      <div><dt>Sinfga tayyorgarlik</dt><dd><code>m5-14</code> Botingiz yaxshi ishlayotganini qaysi raqam aytadi? · <code>m5-11</code> Kecha kelgan odam bugun ham keldimi? · <code>m7-06</code> Birinchi odam kirganda nimani ko'rasiz? · <code>m10-08</code> Foydalanuvchilar qaysi qadamda to'xtab qolyapti?</dd></div>
+    </dl>
+  </div>
+</article>
+
+<!-- 10 -->
+<article class="dars" id="d10">
+  <header class="dars-h"><span class="num">10</span><div><h3>O'sish: pul modeli, gipoteza, tajriba, OKR</h3><p class="meta">Manba: 5-dars, 3-qism (CAC va LTV 2-qismdan shu yerga ko'chadi)</p></div></header>
+  <div class="dars-b">
+    <div>
+      <figure><div class="fig">
+      <svg class="sk" viewBox="0 0 360 184" role="img" aria-label="Tajriba halqasi: gipoteza, tajriba, xulosa, natija siljidimi. Yonida oldin 55 foiz, keyin 70 foiz. Pastda besh pul modeli">
+        <rect class="ba" x="14" y="16" width="90" height="24" rx="12"/><text x="59" y="32" text-anchor="middle" class="h">gipoteza</text>
+        <rect class="b" x="124" y="16" width="90" height="24" rx="12"/><text x="169" y="32" text-anchor="middle">tajriba</text>
+        <rect class="b" x="124" y="88" width="90" height="24" rx="12"/><text x="169" y="104" text-anchor="middle">xulosa</text>
+        <rect class="b" x="14" y="88" width="90" height="24" rx="12"/><text x="59" y="104" text-anchor="middle">KR siljidimi?</text>
+        <line class="l" x1="106" y1="28" x2="121" y2="28" marker-end="url(#ar)"/><line class="l" x1="169" y1="42" x2="169" y2="85" marker-end="url(#ar)"/>
+        <line class="l" x1="122" y1="100" x2="107" y2="100" marker-end="url(#ar)"/><line class="l" x1="59" y1="86" x2="59" y2="43" marker-end="url(#ar)"/>
+        <text x="114" y="61" text-anchor="middle" class="m">Agar X qilsak,</text><text x="114" y="75" text-anchor="middle" class="m">Y: A dan B ga</text>
+        <text x="296" y="14" text-anchor="middle" class="m s">uy vazifasi o'z vaqtida</text>
+        <line class="l" x1="246" y1="112" x2="346" y2="112"/>
+        <rect class="fl" x="258" y="57" width="30" height="55"/><rect class="fg" x="304" y="42" width="30" height="70"/>
+        <text x="273" y="52" text-anchor="middle" class="h">55%</text><text x="319" y="37" text-anchor="middle" class="tg">70%</text>
+        <text x="273" y="126" text-anchor="middle" class="m">oldin</text><text x="319" y="126" text-anchor="middle" class="m">keyin</text>
+        <text x="14" y="146" class="m">pul modeli: kim to'laydi?</text>
+        <rect class="bc" x="14" y="154" width="46" height="22" rx="11"/><text x="37" y="169" text-anchor="middle" class="s">obuna</text>
+        <rect class="bc" x="66" y="154" width="76" height="22" rx="11"/><text x="104" y="169" text-anchor="middle" class="s">tranzaksiya</text>
+        <rect class="bc" x="148" y="154" width="64" height="22" rx="11"/><text x="180" y="169" text-anchor="middle" class="s">freemium</text>
+        <rect class="bc" x="218" y="154" width="36" height="22" rx="11"/><text x="236" y="169" text-anchor="middle" class="s">B2B</text>
+        <rect class="bc" x="260" y="154" width="56" height="22" rx="11"/><text x="288" y="169" text-anchor="middle" class="s">reklama</text>
+      </svg></div>
+      <figcaption>Darsning rasmi — tajriba halqasi. Misol manbadan: uy vazifasi darsning birinchi 10 daqiqasida tekshirilsa, o'z vaqtida topshirish 55% dan 70% ga chiqadi degan gipoteza.</figcaption></figure>
+      <div class="tuzoq"><p class="kick">Tuzoq</p><p>«Uch kunda farq ko'rindi, g'olib aniq». Mentor uch kunlik natijaga qarab variant tanlaydi. Manbadagi uch tuzoq shu yerda ochiladi: ikki narsani birdan o'zgartirish, uch kunda to'xtatish, besh kishidan xulosa chiqarish.</p></div>
+    </div>
+    <dl>
+      <div><dt>Dars oxirida mentor</dt><dd><ol><li>gipotezani «Agar X qilsak, Y metrikasi A dan B ga o'zgaradi, chunki…» bilan yozadi;</li><li>A/B test va «oldin, keyin»dan qaysi biri o'z guruhiga mosligini tanlaydi;</li><li>OKR yozadi va pul modelini «kim to'laydi» savolidan chiqaradi.</li></ol></dd></div>
+      <div><dt>Dars yo'li</dt><dd>Besh pul modeli; foydalanuvchi va to'lovchi boshqa odam bo'lsa, mahsulotda ikki ish bor → bitta foydalanuvchi iqtisodi: CAC, LTV, LTV > CAC → gipoteza formulasi → A/B test: bitta farq, bitta metrika, yetarli hajm; odam kam bo'lsa «oldin, keyin» → OKR: maqsad, o'lchanadigan natijalar, tashabbuslar alohida.</dd></div>
+      <div><dt>Mentor o'zi qiladi</dt><dd>Gipoteza bo'laklarini yig'adi. OKR kartasida natijani tashabbusdan ajratadi. O'z mahsuloti uchun pul modelini tanlab, kim to'lashini belgilaydi.</dd></div>
+      <div><dt>Xato qilib ko'ramiz</dt><dd>Tajribada ikki narsani birdan o'zgartiradi. Natija o'sadi, lekin qaysi o'zgarish sababchi ekanini aytib bo'lmaydi.</dd></div>
+      <div><dt>AI bloki</dt><dd>AI'dan «guruh Demo Day'ga to'liq yetib borishi» maqsadi uchun OKR so'raladi. Mentor haqiqiy javobda natija o'rniga yozilgan tashabbuslarni topadi.</dd></div>
+      <div><dt>Kartaga qo'shiladi</dt><dd>Pul modeli, bitta gipoteza, ikki natijali OKR.</dd></div>
+      <div><dt>Sinfga tayyorgarlik</dt><dd><code>m8-01</code> Bir oyda qaysi raqamni o'stirasiz? · <code>m8-04</code> Ikki variantdan qaysi biri yaxshiroq ishlaydi? · <code>m11-01</code> Bitta foydalanuvchi sizga qanchaga tushadi? · <code>m11-02</code> Mahsulotingiz qanday pul topadi?</dd></div>
+    </dl>
+  </div>
+</article>
+
+<!-- 11 -->
+<article class="dars" id="d11">
+  <header class="dars-h"><span class="num">11</span><div><h3>Pitch va Demo Day</h3><p class="meta">Manba: 6-dars, to'liq</p></div></header>
+  <div class="dars-b">
+    <div>
+      <figure><div class="fig">
+      <svg class="sk" viewBox="0 0 360 180" role="img" aria-label="Uch daqiqalik pitch tasmasi olti qismdan: og'riq, yechim, dalil, pul, MVP demo, CTA. Pastda besh yarim daqiqalik Demo Day sloti">
+        <text x="14" y="11" class="m s">Mahsulot kartasidan olinadi</text>
+        <rect class="bc" x="14" y="17" width="52" height="19" rx="4"/><text x="40" y="30" text-anchor="middle" class="s">iqtibos</text>
+        <rect class="bc" x="70" y="17" width="44" height="19" rx="4"/><text x="92" y="30" text-anchor="middle" class="s">ish gapi</text>
+        <rect class="bc" x="122" y="17" width="58" height="19" rx="4"/><text x="151" y="30" text-anchor="middle" class="s">raqamlar</text>
+        <rect class="bc" x="236" y="17" width="50" height="19" rx="4"/><text x="261" y="30" text-anchor="middle" class="s">MVP</text>
+        <line class="l" x1="40" y1="36" x2="40" y2="48" marker-end="url(#ar)"/><line class="l" x1="92" y1="36" x2="92" y2="48" marker-end="url(#ar)"/><line class="l" x1="151" y1="36" x2="151" y2="48" marker-end="url(#ar)"/><line class="l" x1="261" y1="36" x2="261" y2="48" marker-end="url(#ar)"/>
+        <rect class="ba" x="14" y="50" width="55" height="30"/><text x="41.5" y="69" text-anchor="middle" class="h">og'riq</text>
+        <rect class="b" x="69" y="50" width="45.8" height="30"/><text x="92" y="69" text-anchor="middle" class="s">yechim</text>
+        <rect class="b" x="114.8" y="50" width="73.4" height="30"/><text x="151.5" y="69" text-anchor="middle">dalil</text>
+        <rect class="b" x="188.2" y="50" width="27.5" height="30"/><text x="202" y="69" text-anchor="middle" class="s">pul</text>
+        <rect class="b" x="215.7" y="50" width="91.6" height="30"/><text x="261.5" y="69" text-anchor="middle">MVP demo</text>
+        <rect class="bg" x="307.3" y="50" width="36.7" height="30"/><text x="325.6" y="69" text-anchor="middle" class="s">CTA</text>
+        <text x="14" y="93" class="mo s">0:00</text><text x="69" y="93" text-anchor="middle" class="mo s">0:30</text><text x="115" y="93" text-anchor="middle" class="mo s">0:55</text><text x="186" y="93" text-anchor="middle" class="mo s">1:35</text><text x="218" y="93" text-anchor="middle" class="mo s">1:50</text><text x="305" y="93" text-anchor="end" class="mo s">2:40</text><text x="344" y="93" text-anchor="end" class="mo s">3:00</text>
+        <text x="14" y="118" class="m s">Demo Day sloti: 5 daqiqa 30 soniya</text>
+        <rect class="ba" x="14" y="124" width="180" height="24"/><text x="104" y="140" text-anchor="middle" class="s">pitch 3:00</text>
+        <rect class="b" x="194" y="124" width="60" height="24"/><text x="224" y="140" text-anchor="middle" class="s">savol 1:00</text>
+        <rect class="b" x="254" y="124" width="60" height="24"/><text x="284" y="140" text-anchor="middle" class="s">fidbek 1:00</text>
+        <rect class="bc" x="314" y="124" width="30" height="24"/><text x="329" y="140" text-anchor="middle" class="s">0:30</text>
+        <text x="14" y="168" class="m s">Kimga nima og'riq? · Nimasi yaxshiroq? · Qanday tekshirasiz?</text>
+      </svg></div>
+      <figcaption>Darsning rasmi — 3 daqiqalik pitch tasmasi (vaqtlar manbadan). Bo'laklar oldingi o'n darsda yig'ilgan kartadan olinadi, yangi narsa yozilmaydi.</figcaption></figure>
+      <div class="tuzoq"><p class="kick">Tuzoq</p><p>«Pitch — funksiyalar ro'yxati». Mentor pitchning birinchi gapini tanlaydi: «Biz marketpleys yasadik» yoki xaridorning bir kuni. Dars ikkalasini yonma-yon ochadi.</p></div>
+    </div>
+    <dl>
+      <div><dt>Dars oxirida mentor</dt><dd><ol><li>3 daqiqalik pitchni olti qismdan yig'adi;</li><li>da'voni dalil bilan aytadi: tekshirilgani fakt, tekshirilmagani gipoteza;</li><li>savolga «bilamiz, hali bilmaymiz, shunday tekshiramiz» bilan javob beradi va o'quvchi pitchini baholay oladi.</li></ol></dd></div>
+      <div><dt>Dars yo'li</dt><dd>Pitch nima uchun → avval og'riq hikoyasi, keyin «Biz buni hal qilamiz…» → og'riqni isbotlash: manba, ko'lam, motivatsiya → xavfsiz demo: bitta tugallangan yo'l va zaxira skrinshotlar → uch metrika va gipotezalar holati → olti qism → Demo Day sloti va baholash varag'i.</dd></div>
+      <div><dt>Mentor o'zi qiladi</dt><dd>Pitch tasmasini yig'adi: kartadagi tayyor bo'laklarni olti qismga joylaydi va taymer bilan o'qib ko'radi. Namunaviy pitchni baholaydi: bitta kuchli fakt, bitta xavf, bitta yaqin tekshiruv.</dd></div>
+      <div><dt>Xato qilib ko'ramiz</dt><dd>Pitchdan dalil qismini olib tashlaydi. «Yaxshiroq» so'zi dalilsiz qoladi, birinchi savolga javob yo'q.</dd></div>
+      <div><dt>AI bloki</dt><dd>Mahsulot kartasi ikki AI'ga beriladi, 3 daqiqalik pitch so'raladi. Mentor haqiqiy matnda dalilsiz da'volarni va kartada yo'q raqamlarni topadi.</dd></div>
+      <div><dt>Kartaga qo'shiladi</dt><dd>3 daqiqalik pitch matni, bitta demo yo'li va bir qator: «Kelasi haftagacha … ni … foydalanuvchida tekshiraman».</dd></div>
+      <div><dt>Sinfga tayyorgarlik</dt><dd><code>m1-12</code> Demo Day — 3 daqiqalik nutq · <code>m7-12</code> Pitchingizda kimning hikoyasi bor? · <code>m10-12</code> Raqamlaringiz zalni ishontiradimi? · <code>m12-01</code> Investorga pitchni qanday tuzasiz? · <code>m12-08</code> Final pitchingiz 5 daqiqaga tayyormi?</dd></div>
+    </dl>
+  </div>
+</article>
+
+<h2>Jonli darsdan yolg'iz darsga: nima almashadi</h2>
+<p class="sub">Manba — zalda, guruh bilan o'tiladigan dars. Mentor darsi esa yolg'iz o'tiladi, shuning uchun to'rt narsa almashadi.</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Manbada</th><th>Bizda</th></tr></thead>
+  <tbody>
+    <tr><td>Juftlikda intervyu, rollar almashadi</td><td>Intervyu trenajyori va uyga vazifa: uchta haqiqiy intervyu.</td></tr>
+    <tr><td>Volontyor bilan demo, zal xatolarni sanaydi</td><td>Mentor yozuvdagi taqiqlangan savollarni o'zi bosib topadi.</td></tr>
+    <tr><td>Natija surati guruh chatiga yuboriladi</td><td>Mahsulot kartasi, GitHub linki platformaga.</td></tr>
+    <tr><td>Test savollari yo'q, faqat amaliyot</td><td>Har darsda tekshiruvlar va 8 savolli o'z-sinov. Savollarni yangidan yozamiz.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Dvigatelga nima qo'shiladi</h2>
+<p class="sub">Tekshiruv turlari tayyor: variantli tekshiruv, «qaysi satr xato», isbotli amaliyot, yakuniy sinov. PM darslarida VS Code oynasi o'rniga yettita yangi sahna kerak.</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Sahna</th><th>Qayerda ishlatiladi</th></tr></thead>
+  <tbody>
+    <tr><td>Suhbat (intervyu yozuvi, satr bosiladi)</td><td>CustDev, JTBD</td></tr>
+    <tr><td>Doska (kartalar sudraladi)</td><td>JTBD, MVP, PRD</td></tr>
+    <tr><td>Matritsa va kalkulyator</td><td>Prioritet, O'sish</td></tr>
+    <tr><td>Hujjat (story, mezon, PRD; satr bosiladi, qizildan yashilga)</td><td>User Story, PRD, O'sish (OKR)</td></tr>
+    <tr><td>Grafik (voronka, egri chiziq, ustunlar)</td><td>Metrikalar, O'sish</td></tr>
+    <tr><td>Vaqt tasmasi</td><td>Mahsulot (2021–2026), Prioritet (yo'l xaritasi), Pitch</td></tr>
+    <tr><td>Ekran ramkasi (AI yig'gan haqiqiy ekran)</td><td>Mahsulot, User Story, PRD</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Manbada tuzatiladigan joylar</h2>
+<ul class="plain">
+  <li>4-dars oxiridagi bir nechta manba linki aniq sahifaga emas, YouTube qidiruviga olib boradi. Aniq linklar qo'yiladi.</li>
+  <li>1-darsdagi «markaz o'zini o'lchaydi» slaydi ichki raqamlar va «tarqatilmasin» belgisi bilan. Mentor darslari ochiq ko'rik saytida ham turadi, shuning uchun bu slayd darsga kiritilmaydi. Boshqacha desangiz, ayting.</li>
+  <li>5- va 6-darslardagi Uzum raqamlari shartli (manbada ham shunday yozilgan). Bizda har ekranda «shartli» belgisi turadi.</li>
+  <li>«Startaplar nega yopiladi» raqami (CB Insights) dars yozilayotganda manbadan yili va foizi bilan tekshiriladi.</li>
+  <li>6-darsda uy vazifasi yo'q. Bizda u karta va bir haftalik tekshiruv va'dasi bilan tugaydi.</li>
+</ul>
+
+<h2>Sizdan beshta qaror</h2>
+<p class="sub">Har birida birinchi variant — mening tavsiyam. «Hammasi tavsiya bo'yicha» desangiz, shu bilan boshlayman.</p>
+
+<div class="qaror">
+  <h3>1. Bo'linish to'g'rimi?</h3>
+  <ol type="A">
+    <li>Besh dars ikkiga, Pitch bitta, jami 11. Imtihon alohida, 6-darsdan keyin. <span class="pill">tavsiya</span></li>
+    <li>Pitch ham ikkiga bo'linadi (pitch yig'ish va Demo Day), boshqa bir juftlik birlashadi.</li>
+  </ol>
+</div>
+<div class="qaror">
+  <h3>2. Rasmlar shu yo'nalishda bo'lsinmi?</h3>
+  <ol type="A">
+    <li>Yuqoridagi chizmalar kabi: mexanizm rasmi, mentor ichida ishlaydi, dars ranglari, bezaksiz. Faqat rasm katta va jonli. <span class="pill">tavsiya</span></li>
+    <li>Bunga qo'shimcha: qahramonlar va chizilgan sahnalar (mentor, ota-ona, o'quvchi). Chiroyliroq, lekin har dars uchun alohida rasm ishi kerak.</li>
+  </ol>
+</div>
+<div class="qaror">
+  <h3>3. «Haftalik hisobot» misolidagi iqtiboslar haqiqiy bo'lsinmi?</h3>
+  <ol type="A">
+    <li>Haqiqiy: siz 3–5 mentor yoki ota-onadan qisqa javob olib berasiz, savollarni men tayyorlayman. Texnik darslardagi «haqiqiy yurgizish» qoidasining PM'dagi ko'rinishi shu. <span class="pill">tavsiya</span></li>
+    <li>Shartli: iqtiboslarni manbadagi misoldan olamiz va ekranda «shartli misol» deb yozamiz.</li>
+  </ol>
+</div>
+<div class="qaror">
+  <h3>4. Oxirida jonli ichki Demo Day bo'ladimi?</h3>
+  <ol type="A">
+    <li>Bo'ladi: 11-darsdan keyin 60–90 daqiqa, har mentor o'z mini-mahsulotini 3 daqiqada himoya qiladi. Baholash varag'i manbada tayyor. <span class="pill">tavsiya</span></li>
+    <li>Bo'lmaydi: pitch matni kartada qoladi, jonli himoya yo'q.</li>
+  </ol>
+</div>
+<div class="qaror">
+  <h3>5. Qaysi dars birinchi quriladi?</h3>
+  <ol type="A">
+    <li>«CustDev» (3-dars). Unda eng ko'p yangi sahna bor: suhbat, satr bosish, AI bloki. Uslubni shu dars belgilaydi, qolganlari undan keyin tartib bo'yicha. <span class="pill">tavsiya</span></li>
+    <li>Tartib bo'yicha, «Mahsulot» darsidan.</li>
+  </ol>
+</div>
+
+<h2>Keyingi qadam</h2>
+<ul class="plain">
+  <li>Qarorlardan keyin birinchi dars uchun to'liq matn yoziladi: har ekran, har ovoz gapi, har tekshiruv. Kod shu matn tasdiqlangandan keyin boshlanadi.</li>
+  <li>AI bloklari uchun haqiqiy yurgizishlar shu bosqichda qilinadi va natijasi saqlanadi.</li>
+  <li>Shu sahifadagi reja loyihada ham bor: <code>feedback/F-1201-20-pm-mentor-kurs/00-REJA.md</code>.</li>
+</ul>
+
+</div>

@@ -1,0 +1,577 @@
+<title>CustDev · matn tasdig'i</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: tasdiqlash uchun o'qiladigan hujjat
+   IDEA mentor darsining o'zi: ekranlar shu darsning haqiqiy suratlari bilan, yozuv varag'i kabi tartib
+   PICTURE birinchi ekranda trenajyorning haqiqiy surati
+   COLOUR mentor darslari palitrasi: kulrang-oq zamin, qora siyoh, qizil #E2451F urg'u, yashil #12805A fakt
+   TYPE Inter 800 sarlavha + Inter matn
+   LAYOUT kompyuterda: chapda xulosa va «sizdan kerak», o'ngda surat; telefonda ustma-ust */
+:root{color-scheme:light dark;--bg:light-dark(#F5F6F8,#111317);--paper:light-dark(#FFFFFF,#1A1D23);--ink:light-dark(#0F1115,#ECEEF2);--ink2:light-dark(#4B5162,#B4BAC6);--ink3:light-dark(#8A90A2,#7D8494);--line:light-dark(#E3E6EC,#2B2F38);--acc:#E2451F;--accs:light-dark(#FFF0EB,#3A1D15);--ok:light-dark(#12805A,#4CC795);--oks:light-dark(#E3F5EC,#143326);--warn:light-dark(#B57A00,#E2B54D);--warns:light-dark(#FFF6E0,#33290F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,4vw,46px);line-height:1.06;letter-spacing:-.02em;font-weight:800;margin:0 0 14px}
+h2{font-size:clamp(22px,2.4vw,28px);letter-spacing:-.01em;margin:0 0 12px}
+.top{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:start}
+.lead{font-size:18px;color:var(--ink2);margin:0 0 18px}
+.figs{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 18px}
+.figs div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.figs b{display:block;font-size:24px;font-weight:800;white-space:nowrap}
+.figs span{font-size:13px;color:var(--ink2)}
+.need{background:var(--paper);border:1.5px solid var(--acc);border-radius:14px;padding:14px 18px}
+.need h3{margin:0 0 8px;font-size:17px;color:var(--acc)}
+.need ol{margin:0;padding-left:20px}.need li{margin:4px 0}
+.need a{color:inherit}
+.hero img{width:100%;border-radius:14px;border:1px solid var(--line);box-shadow:0 18px 40px rgba(15,17,21,.12);display:block}
+.hero p{font-size:13px;color:var(--ink3);margin:8px 0 0}
+.prompt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.pc{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.pc b{font-size:15px}
+.pc pre{margin:0;white-space:pre-wrap;font:14px/1.5 Inter,system-ui,sans-serif;background:var(--bg);border-radius:10px;padding:12px;color:var(--ink)}
+button{font:600 14px Inter,system-ui,sans-serif;border-radius:10px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);padding:9px 14px;cursor:pointer;min-height:40px}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.steps{margin:10px 0 0;color:var(--ink2);font-size:15px}
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding-block:8px}
+.nav a{display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.nav a.has{border-color:var(--ok);color:var(--ok)}
+.nav .lg{font-size:13px;color:var(--ink3);margin-left:6px}
+.nav .go{margin-left:auto}
+.pas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.pas .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0}
+th,td{text-align:left;vertical-align:top;padding:7px 9px;border-bottom:1px solid var(--line)}
+th{color:var(--ink2);font-weight:600}
+code{overflow-wrap:anywhere;font:.9em ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 4px}
+mark{background:none;color:var(--acc);font-weight:600}
+.nam{font-size:12px;font-weight:700;color:var(--warn);background:var(--warns);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.ai{font-size:12px;font-weight:700;color:#6D3BE4;background:color-mix(in srgb,#6D3BE4 14%,transparent);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.scr{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:0 0 18px;scroll-margin-top:64px}
+.scr header{display:flex;gap:14px;align-items:flex-start;margin-bottom:10px}
+.scr .no{flex:0 0 auto;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--ink);color:var(--paper);font-weight:800;font-size:17px}
+.scr h3{margin:0;font-size:20px;line-height:1.3}
+.meta{margin:4px 0 0;display:flex;gap:8px;flex-wrap:wrap}
+.ty{font-size:13px;color:var(--ink2)}
+.live{font-size:12px;font-weight:700;color:var(--ok);background:var(--oks);border-radius:999px;padding:1px 9px}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:4px 0 12px}
+.shots figure{margin:0}
+.shots img{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
+.shots figcaption{font-size:13px;color:var(--ink3);margin-top:5px}
+.body>ul{padding-left:20px;color:var(--ink2);font-size:15px}
+.body>ul li{margin:3px 0}
+.seg{border-left:3px solid var(--acc);padding:8px 0 8px 14px;margin:12px 0}
+.seg .key{margin:0;font-size:17px;font-weight:600;line-height:1.4}
+.seg .voice{margin:6px 0 0;font-size:15.5px;color:var(--ink2)}
+.seg .voice::before{content:"Ovoz: ";font-weight:600;color:var(--ink3)}
+.seg .bos{margin:6px 0 0;font-size:14px;color:var(--acc);font-weight:600}
+.seg .extra{font-size:14px;color:var(--ink2)}
+.fb{display:grid;gap:6px;margin-top:12px;font-size:14px;color:var(--ink2)}
+textarea,.note{width:100%;font:16px/1.4 Inter,system-ui,sans-serif;border:1.5px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--bg);color:var(--ink)}
+.q{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:14px 16px;margin:0 0 12px}
+.q legend{font-weight:600;padding:0 4px}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.opts label{display:flex;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:44px}
+.opts label:has(input:checked){border-color:var(--acc);background:var(--accs)}
+.out{position:sticky;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding-block:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+.out .wrap{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.out span{color:var(--ink2);font-size:14px}
+@media(max-width:860px){.top,.prompt,.pas{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.scr{padding:14px}}
+</style>
+
+<div class="band"><div class="wrap top">
+  <div>
+    <h1>CustDev — namuna dars matni tayyor</h1>
+    <p class="lead">20 ekranning to'liq matni yozildi: har ekran, har ovoz gapi, har tekshiruv. Yangi sahnalardan 8 tasi kodda ishlaydi va suratlari shu sahifada. Matn tasdiqlansa, darsning qolgan qismi quriladi.</p>
+    <div class="figs"><div><b>20</b><span>ekran</span></div><div><b>59</b><span>ovoz qadami</span></div><div><b>≈ 18 daq</b><span>ovoz</span></div><div><b>8 / 20</b><span>ekran ishlaydi</span></div></div>
+    <div class="need"><h3>Sizdan kerak</h3><ol>
+      <li><a href="#gemini">Gemini'da ikkita topshiriq</a> — javobni nusxalab chatga tashlang (2–3 daqiqa).</li>
+      <li><a href="#savollar">Oltita savolga javob</a> — tavsiya oldindan belgilangan.</li>
+      <li>Ekranlar ostiga izoh (kerak bo'lsa), keyin pastdagi <b>«Javoblarni nusxalash»</b>.</li>
+    </ol></div>
+  </div>
+  <div class="hero"><img src="gatem/s11a.png" alt="Intervyu trenajyori: bo'sh savol tanlanganda javob tokchaga tushadi, voqea savoli yozuvga fakt qo'shadi"><p>Trenajyor (11-ekran), haqiqiy render 1280×720. Suhbatdagi gaplar — namuna: mentorlar javobi kelgach almashtiriladi.</p></div>
+</div></div>
+
+<nav class="nav"><div class="wrap"><a href="#e1" class="has">1</a><a href="#e2" class="has">2</a><a href="#e3" class="">3</a><a href="#e4" class="has">4</a><a href="#e5" class="has">5</a><a href="#e6" class="">6</a><a href="#e7" class="">7</a><a href="#e8" class="has">8</a><a href="#e9" class="">9</a><a href="#e10" class="">10</a><a href="#e11" class="has">11</a><a href="#e12" class="has">12</a><a href="#e13" class="has">13</a><a href="#e14" class="">14</a><a href="#e15" class="">15</a><a href="#e16" class="">16</a><a href="#e17" class="">17</a><a href="#e18" class="">18</a><a href="#e19" class="">19</a><a href="#e20" class="">20</a><span class="lg">yashil — ishlaydigan namunada bor</span><a class="go" href="#savollar" style="width:auto;padding:0 12px">Savollar ↓</a></div></nav>
+
+<div class="band" id="gemini"><div class="wrap">
+  <h2>Ertalab: Gemini'da ikkita topshiriq</h2>
+  <p class="steps">gemini.google.com da <b>har birini yangi chatda</b> yozing (avvalgi suhbat ta'sir qilmasin). Javobni to'liq nusxalab, chatga «1-javob: …», «2-javob: …» deb tashlang. 14–15-ekranlar shu javoblardan quriladi; AI bo'sh savol yozmasa ham — darsda shunday aytiladi.</p>
+  <div class="prompt">
+    <div class="pc"><b>1-topshiriq · oddiy gap bilan</b><pre id="p1">Menda g&#x27;oya bor: ota-onalarga har hafta farzandi haqida hisobot yuboradigan Telegram bot. Shu g&#x27;oyani tekshirish uchun mentorlar bilan intervyu qilmoqchiman. Intervyuga 7 ta savol yozib ber.</pre><button data-copy="p1">Nusxalash</button></div>
+    <div class="pc"><b>2-topshiriq · uch qoida bilan</b><pre id="p2">CustDev intervyusi uchun savollar yoz. Suhbatdosh — o&#x27;quv markazidagi mentor. Mavzu: ota-onalar mentorga shaxsiy xabar yozganda nima bo&#x27;ladi. Mening g&#x27;oyam — ota-onalarga har hafta farzandi haqida hisobot yuboradigan bot, lekin intervyuda uni tekshirmoqchiman. Uch qoidaga amal qil: 1. Suhbatdoshning hayoti haqida so&#x27;ra, g&#x27;oyamni aytma va g&#x27;oya haqida fikr so&#x27;rama. 2. Faqat bo&#x27;lib o&#x27;tgan voqealar haqida so&#x27;ra: kelajak haqida, «…bo&#x27;larmidi», «…ishlatarmidingiz» kabi savol yo&#x27;q. 3. Savol javobni o&#x27;zi aytib qo&#x27;ymasin («noqulay-a, to&#x27;g&#x27;rimi?» kabi emas). 7 ta savol yoz.</pre><button data-copy="p2">Nusxalash</button></div>
+  </div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <h2>Pasport va darsning tayanchi</h2>
+  <div class="pas"><div class="card"><div class="scroll"><table>
+<thead>
+<tr>
+<th>Band</th>
+<th>Qiymat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kim uchun</td>
+<td>Har qanday mentor, PM'ni umuman bilmasligi mumkin. Kursdagi oldingi ikki darsni o'tgan: mahsulot va og'riq nima, maqsad daraxti. Har atama shu darsda qayta izohlanadi.</td>
+</tr>
+<tr>
+<td>Dars oxirida mentor</td>
+<td>1) nega mahsulotni qurishdan oldin intervyu qilinadi · 2) uch qoida · 3) bo'sh savolning to'rt turi va har biri qanday javob olib keladi: maqtov, va'da, taxmin, «ha» · 4) besh savol va yozuv · 5) «nega?» zanjiri, pauza, so'zma-so'z yozish; intervyuni buzadigan to'rt odat · 6) AI yozgan savollarni uch qoida bilan tekshiradi · 7) uch o'quvchi darsini o'tishga tayyor</td>
+</tr>
+<tr>
+<td>O'quvchi darslari (faqat 7-bosqich)</td>
+<td><strong>7-Modul, 8-dars</strong> «Botingizni ishlatgan odamdan nimani so'raysiz?» (m5-08, 16 ekran) · <strong>9-Modul, 2-dars</strong> «Besh odamdan nimani bilib olasiz?» (m7-02, 16 ekran) · <strong>11-Modul, 3-dars</strong> «Ikki g'oyadan qaysi biri odamlarga kerak?» (m9-03, 16 ekran)</td>
+</tr>
+<tr>
+<td>Kursdagi o'rni</td>
+<td>PM ishi: maqsaddan mahsulotgacha → <strong>shu</strong> → JTBD: mahsulot qaysi ishga yollanadi</td>
+</tr>
+<tr>
+<td>Til</td>
+<td><code>02-LUGAT.md</code>: og'riq · voqea savoli · bo'sh savol · maqtov · va'da · taxmin · «javob savolda» · fakt · yozuv · so'zma-so'z · «nega?» zanjiri · pauza · hukm</td>
+</tr>
+<tr>
+<td>Misol-ip</td>
+<td>«Haftalik hisobot» (<code>03-MISOL-IP.md</code>): mentor kechqurun ota-onalarning shaxsiy xabarlariga javob yig'adi. Suhbatdosh — mentor («mentor, 2 yil», ismsiz).</td>
+</tr>
+<tr>
+<td>Haqiqiylik</td>
+<td>CB Insights 2014: 101 yopilgan startap, «no market need» 42 % (WebSearch 02.12) · «The Mom Test», Rob Fitzpatrick, 2013 · suhbatdagi gaplar <span class="nam">namuna</span> · AI natijasi <span class="ai">AI javobi kutilmoqda</span></td>
+</tr>
+<tr>
+<td>Hajm</td>
+<td><strong>20 ekran</strong> · 7 bosqich · 2 amaliyot (trenajyor, o'z rejangiz) · 4 tekshiruv · 8 savol · ovoz ≈ 20 daq · amaliyot ≈ 15 daq · jami ≈ 1 soat</td>
+</tr>
+<tr>
+<td>Me'yor</td>
+<td>≤ 5 segment, ovoz ≤ 60 so'z, birinchi gap — oldingi ekrandan, «Xulosa», «Demak», kalit 8–14 so'z, to'liq gap</td>
+</tr>
+</tbody>
+</table></div>
+<hr /></div><div class="card"><p><strong>Tushunchalar:</strong>
+- <strong>CustDev</strong> (customer development) — mahsulotni qurishdan oldin bo'lajak foydalanuvchi bilan gaplashib, og'riq haqiqiymi, tekshirish. Asosiy asbobi — <strong>intervyu</strong>: bitta odam bilan 15–30 daqiqalik suhbat.
+- <strong>og'riq</strong> — odamga haqiqatan vaqt, pul yoki asab yo'qotadigan muammo; u buni hozir ham qandaydir yo'l bilan hal qilishga urinadi.
+- <strong>uch qoida</strong> («The Mom Test»): 1) suhbatdoshning hayoti haqida, g'oyangiz haqida emas · 2) o'tgan zamon, kelajak emas · 3) u gapiradi, siz tinglaysiz — javob savol ichida bo'lmaydi.
+- <strong>bo'sh savol</strong> → bo'sh javob: g'oya haqida → <strong>maqtov</strong> · kelajak haqida → <strong>va'da</strong> · narx haqida → <strong>taxmin</strong> · javobi ichida turgan savol → <strong>«ha»</strong>.
+- <strong>voqea savoli</strong> → <strong>fakt</strong>: kun va qilingan ish. Faqat fakt <strong>yozuv</strong>ga tushadi.
+- <strong>besh savol</strong>: oxirgi marta qanday bo'ldi · eng qiyini · nega qiyin, nima bo'ldi · qanday hal qilishga urindi · o'sha yo'lning nimasi to'g'ri kelmadi.
+- <strong>«nega?» zanjiri</strong> — birinchi javob odatda sirtqi; haqiqiy og'riq ko'pincha uchinchi «nega?»da chiqadi. <strong>Pauza</strong> — savoldan keyin uch soniya gapirmay kutish. <strong>So'zma-so'z</strong> — suhbatdosh qanday aytgan bo'lsa, shunday.</p><p><b>Darsning ipi:</b> tuzoq (qaysi savoldan boshlaysiz) → bir odam, ikki suhbat → nega intervyu → uch qoida → bo'sh va voqea savollari → besh savol → «nega?» zanjiri va tinglash → trenajyor → g'oyani aytib, buzib ko'rasiz → tuzatasiz → AI yozgan savollar → o'z intervyu rejangiz → sinfga tayyorgarlik.</p><figure style="margin:10px 0 0"><img src="gatem/s00.png" alt="Muqova va darsning rasmi" style="width:100%;border-radius:10px;border:1px solid var(--line)"><figcaption style="font-size:13px;color:var(--ink3);margin-top:5px">Muqova va darsning rasmi: savol → uch darvoza → javob → yozuv</figcaption></figure></div></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+  <h2>Ekranlar</h2>
+  <section class="scr" id="e1"><header><span class="no">1</span><div><h3>Kirish</h3><p class="meta"><span class="ty">Tushuntirish</span><span class="live">ishlaydigan namunada bor</span></p></div></header><div class="shots"><figure><img src="gatem/s01.png" alt="Kirish: tanlovdan keyin — uchala savol rasmdan o&#x27;tgan" loading="lazy"><figcaption>Kirish: tanlovdan keyin — uchala savol rasmdan o&#x27;tgan</figcaption></figure></div><div class="body"><ul>
+<li>Kicker: <code>Kirish</code> · Eyebrow: <code>Mentor kursi · Mahsulot menejmenti</code> · Sarlavha: <strong>Mahsulot g'oyangiz bor. Uni tekshirish uchun suhbatni qaysi savoldan boshlaysiz?</strong></li>
+<li>Sahna: darsning rasmi, bo'sh holatda: savol kartasi o'rnida «?», yozuv bo'sh, «Yozuvda: 0 fakt». 2-segmentda (<code>act</code>, to'g'ri javobsiz tanlov) uchta savol kartasi; tanlangani savol joyiga o'tadi. 3-segmentda uchala savol birin-ketin rasmdan o'tadi. 4-segmentda pastda reja (7 bosqich).</li>
+</ul>
+<div class="seg"><p class="key">G'oya bor — «<mark>Haftalik hisobot</mark>»: ota-onaga har juma farzandi haqida hisobot o'zi boradi</p><p class="voice">Assalomu alaykum. Oldingi darslarda mahsulot og'riqdan boshlanishini ko'rdingiz. Bugun bitta g'oya bilan ishlaymiz: Haftalik hisobot. Har juma kechqurun ota-onaga farzandi haqida qisqa hisobot o'zi boradi. G'oya sizga yoqishi mumkin. Lekin u kimgadir haqiqatan kerakmi?</p></div>
+
+<div class="seg"><p class="key">Siz bir mentor bilan gaplashasiz. <mark>Birinchi savolni tanlang</mark></p><p class="bos">Mentor bosadi: Rasmdagi <b>uchta savoldan birini</b> bosing — u suhbatning birinchi savoli bo'ladi</p><p class="voice">Buni bilish uchun bir mentor bilan gaplashasiz, chunki og'riq mentorniki deb o'ylayapmiz. Ekranda uchta birinchi savol bor. O'zingiz qaysi biridan boshlagan bo'lardingiz? Bittasini tanlang.</p><div class="extra"><ul>
+<li>Variantlar (sahnada, bosiladi): A «Ota-onalarga hisobot yuboradigan bot qilmoqchiman. G'oyam sizga yoqdimi?» · B «Shunday bot bo'lsa, ishlatarmidingiz?» · C «Ota-ona sizga oxirgi marta qachon shaxsiy xabar yozdi?» (to'g'ri javob yo'q — «Sizning tanlovingiz» belgisi)</li>
+</ul></div></div>
+
+<div class="seg"><p class="key">Ikki savol yoqimli javob berdi, <mark>faqat bittasi fakt berdi</mark></p><p class="voice">Endi uchala savol rasmdan o'tadi. Birinchisiga mentor: zo'r g'oya, deydi. Ikkinchisiga: ha, ishlatardim. Uchinchisiga: kecha soat to'qqizda bir ona yozdi, deydi. Yozuvga faqat uchinchisi tushdi, chunki bu bo'lib o'tgan voqea. Qolgan ikkitasi yoqimli, lekin ulardan hech narsa bilib bo'lmaydi.</p><div class="extra"><ul>
+<li>Rasm: A → 1-darvoza qizil → «Maqtov» tokchasi: «Zo'r g'oya! Albatta kerak.» · B → 2-darvoza qizil → «Va'da»: «Ha, ishlatardim.» · C → uchala darvoza yashil → yozuv 1-qator: «Kecha, soat to'qqizda. Bir ona o'g'li uy vazifasini topshirganmi, deb so'radi.» <span class="nam">namuna</span> · «Yozuvda: 1 fakt»</li>
+</ul></div></div>
+
+<div class="seg"><p class="key">Bugun shu farqni o'rganasiz: <mark>yetti bosqich</mark>, ikki amaliyot, oxirida sinfga tayyorgarlik</p><p class="voice">Bugun shu farqni o'rganasiz. Dars yetti bosqichdan iborat. Avval nega intervyu kerakligini ko'ramiz, keyin savollarni, keyin chuqurroq so'rashni. Intervyuni ataylab buzib, o'zingiz tuzatasiz va AI yozgan savollarni tekshirasiz. Oxirida o'z intervyu rejangizni yozasiz. Shoshilmang: ustoz gapirib bo'lgach Davom ochiladi. Boshlaymiz.</p><div class="extra"><ul>
+<li>Reja: 01 Nega intervyu · 02 Bo'sh savol va voqea savoli · 03 Chuqurroq so'rash · 04 Xato qilib ko'ramiz · 05 AI yozgan savollar · 06 O'z intervyu rejangiz · 07 Sinfga tayyorgarlik</li>
+</ul></div></div>
+
+<ul>
+<li>Manba: 2-manba 1–2-slayd; gaplar <code>03-MISOL-IP.md</code> 4-bo'lim <span class="nam">namuna</span>.</li>
+</ul></div><label class="fb"><span>1-ekran bo'yicha izohingiz</span><textarea id="fb1" rows="2" placeholder="Bo'sh qoldirsangiz — bu ekran ma'qul"></textarea></label></section><section class="scr" id="e2"><header><span class="no">2</span><div><h3>Bitta odam, ikki suhbat</h3><p class="meta"><span class="ty">Tushuntirish</span><span class="live">ishlaydigan namunada bor</span></p></div></header><div class="shots"><figure><img src="gatem/s02a.png" alt="A suhbat: g&#x27;oya bilan, yozuv bo&#x27;sh" loading="lazy"><figcaption>A suhbat: g&#x27;oya bilan, yozuv bo&#x27;sh</figcaption></figure><figure><img src="gatem/s02b.png" alt="B suhbat va xulosa kartalari" loading="lazy"><figcaption>B suhbat va xulosa kartalari</figcaption></figure></div><div class="body"><ul>
+<li>Kicker: <code>1-bosqich · Nega intervyu</code> · Sarlavha: <strong>Bitta mentor, o'n daqiqa, ikki suhbat: birida yozuv bo'sh, ikkinchisida uchta fakt</strong></li>
+<li>Sahna: rasm ikki nusxada yonma-yon (A · B), bir xil suhbatdosh. Segmentlar bilan har nusxada uchta savol birin-ketin o'tadi. A: yozuv bo'sh, uch tokcha to'ladi. B: yozuvda uch qator.</li>
+</ul>
+<div class="seg"><p class="key">Birinchi ekranda bitta savolni ko'rdingiz. Endi <mark>bir odam bilan ikki butun suhbat</mark></p><p class="voice">Birinchi ekranda bitta savolning farqini ko'rdingiz. Endi bir mentor bilan ikkita butun suhbatni solishtiramiz. Ikkalasi ham o'n daqiqa, ikkalasida ham uchta savol. Farqi faqat savollarda.</p></div>
+
+<div class="seg"><p class="key">A suhbat g'oyadan boshlandi: maqtov, va'da va «ha» — <mark>yozuvda nol fakt</mark></p><p class="voice">A suhbatda g'oya darhol aytildi. Keyin uchta savol: yoqdimi, ishlatarmidingiz va kechqurun javob yozish noqulay-a, to'g'rimi. Javoblar: zo'r g'oya, ha ishlatardim, ha noqulay. Mentor juda iliq gapirdi, lekin yozuvga bitta ham fakt tushmadi.</p></div>
+
+<div class="seg"><p class="key">B suhbatda g'oya aytilmadi: kecha nima bo'ldi, nima qiyin bo'ldi — <mark>yozuvda uchta fakt</mark></p><p class="voice">B suhbatda g'oya umuman aytilmadi. Savollar uning kechagi kuni haqida: ota-ona oxirgi marta qachon yozdi, eng qiyini nima bo'ldi, nega qiyin edi. Endi javoblarda kun, soat va qilingan ish bor. Yozuvda uchta fakt: kechasi besh-oltita xabar, yarim soat qidiruv, darsga tayyorlanmay qolgan kech.</p></div>
+
+<div class="seg"><p class="key">Xulosa: g'oya haqida so'rasangiz — maqtov, <mark>hayoti haqida so'rasangiz — fakt</mark></p><p class="voice">Xulosa: bir odam, bir xil vaqt, lekin natija har xil. G'oya haqida so'rasangiz, odam sizning g'oyangizga javob beradi va maqtaydi. Uning hayoti haqida so'rasangiz, o'zi bilan nima bo'lganini aytadi. Mahsulot uchun faqat ikkinchisi kerak. Bugungi darsning hammasi shu farq haqida.</p></div>
+
+<ul>
+<li>Gaplar: A — <code>03-MISOL-IP.md</code> 4-bo'lim «bo'sh savollar» (maqtov, va'da, «ha»); B — 1–3-qatorlar <span class="nam">namuna</span>.</li>
+</ul></div><label class="fb"><span>2-ekran bo'yicha izohingiz</span><textarea id="fb2" rows="2" placeholder="Bo'sh qoldirsangiz — bu ekran ma'qul"></textarea></label></section><section class="scr" id="e3"><header><span class="no">3</span><div><h3>Odam nega maqtaydi va maqtovga qurilgan mahsulot nima bo'ladi</h3><p class="meta"><span class="ty">Tushuntirish</span></p></div></header><div class="body"><ul>
+<li>Kicker: <code>1-bosqich · Nega intervyu</code> · Sarlavha: <strong>Yopilgan 101 startapning 42 foizida sabab bitta: mahsulot hech kimga kerak bo'lmagan</strong></li>
+<li>Sahna: rasm chapga kichrayadi; o'ngda yo'l chizmasi — «G'oya → Intervyu (30 daqiqa) → Kod (haftalar) → Mahsulot → Foydalanuvchi». 2-segmentda 101 nuqtali panjara: 42 tasi qizil («no market need»). 3-segmentda «Maqtov» tokchasidan yo'lga o'q: intervyu bosqichi chetlab o'tiladi, yo'l oxirida «foydalanuvchi yo'q». 4-segmentda xulosa: intervyu bosqichi yashil yonadi.</li>
+</ul>
+<div class="seg"><p class="key">Nega odam maqtaydi? <mark>Xafa qilmaslik uchun</mark> — bu rost his, lekin fakt emas</p><p class="voice">A suhbatda mentor nega maqtadi? Yolg'on gapirmadi. U sizni xafa qilmoqchi emas edi. G'oyani eshitgan odam doim shunday qiladi: do'st ham, hamkasb ham, o'z onangiz ham. Maqtov rost his, lekin u bu odam mahsulotni ishlatishini bildirmaydi.</p></div>
+
+<div class="seg"><p class="key">CB Insights <mark>101 ta yopilgan startapni</mark> tahlil qildi: 42 foizida mahsulot kerak bo'lmagan</p><p class="voice">Bu qanchalik qimmatga tushadi? Ikki ming o'n to'rtinchi yilda CB Insights kompaniyasi yopilgan bir yuz bitta startapning asoschilari yozgan tahlillarini o'rgandi. Eng ko'p sabab yomon kod yoki kuchsiz jamoa emas edi. Qirq ikki foizida mahsulot hech kimga kerak bo'lmagan.</p></div>
+
+<div class="seg"><p class="key">Maqtovga ishonib qurilgan mahsulot <mark>haftalab kod yozilgandan keyin</mark> bo'sh qoladi</p><p class="voice">Ular qanday adashgan? Ko'pincha xuddi A suhbatdagidek: g'oyani aytishgan, maqtov eshitishgan va qurishga kirishgan. Kod haftalar oladi. Mahsulot tayyor bo'lgach, maqtagan odamlar uni ishlatmaydi. Intervyu esa o'ttiz daqiqa oladi va buni kod yozilishidan oldin ko'rsatadi.</p></div>
+
+<div class="seg"><p class="key">Xulosa: g'oyani <mark>kod yozishdan oldin, intervyu bilan</mark> tekshiring — bu eng arzon joy</p><p class="voice">Xulosa: g'oya tekshirilguncha bu faqat taxmin. Uni tekshirishning eng arzon joyi kod yozishdan oldin, intervyu. Lekin intervyu ham faqat to'g'ri savol berilsa ishlaydi. Keyingi ekranda shuning uch qoidasini ko'ramiz.</p></div>
+
+<ul>
+<li>Manba: 2-manba 3-slayd; CB Insights «The Top 20 Reasons Startups Fail» (2014, 101 post-mortem, «No market need» 42 %) — WebSearch 02.12 (inc.com, fortune.com, cdn.shopify.com PDF). Keyingi nashr (111 ta, 35 %, 2-o'rin) — darsga yozilmadi, faqat eslatmada (agar foydalanuvchi xohlasa).</li>
+</ul></div><label class="fb"><span>3-ekran bo'yicha izohingiz</span><textarea id="fb3" rows="2" placeholder="Bo'sh qoldirsangiz — bu ekran ma'qul"></textarea></label></section><section class="scr" id="e4"><header><span class="no">4</span><div><h3>Uch qoida — uch darvoza</h3><p class="meta"><span class="ty">Tushuntirish</span><span class="live">ishlaydigan namunada bor</span></p></div></header><div class="shots"><figure><img src="gatem/s04a.png" alt="Ikkinchi darvoza: «ishlatarmidingiz» → va&#x27;da" loading="lazy"><figcaption>Ikkinchi darvoza: «ishlatarmidingiz» → va&#x27;da</figcaption></figure><figure><img src="gatem/s04b.png" alt="Xulosa: voqea savoli uchala darvozadan o&#x27;tdi" loading="lazy"><figcaption>Xulosa: voqea savoli uchala darvozadan o&#x27;tdi</figcaption></figure></div><div class="body"><ul>
+<li>Kicker: <code>1-bosqich · Nega intervyu</code> · Sarlavha: <strong>Har savol uch darvozadan o'tadi: kimning hayoti, qaysi zamon, kim gapiryapti</strong></li>
+<li>Sahna: rasm katta, darvozalar birin-ketin yonadi; har darvoza ostida bitta misol savol o'tadi (o'tolmasa — qizil va tokchaga, o'tsa — yashil).</li>
+</ul>
+<div class="seg"><p class="key">Qoidalar Rob Fitzpatrick'ning <mark>«The Mom Test»</mark> kitobidan: onangiz ham rostini aytadigan savollar</p><p class="voice">Qoidalarni Rob Fitzpatrick ikki ming o'n uchinchi yilda yozgan kitobidan olamiz: The Mom Test, ya'ni ona testi. Nomining ma'nosi bunday: savol shunday bo'lsinki, sizni maqtashni yaxshi ko'radigan onangiz ham rostini aytsin. Kitobda uchta qoida bor, rasmda ular uchta darvoza.</p></div>
+
+<div class="seg"><p class="key">Birinchi darvoza: savol <mark>suhbatdoshning hayoti haqida</mark>, g'oyangiz haqida emas</p><p class="voice">Birinchi darvoza: savol suhbatdoshning hayoti haqida bo'ladi, sizning g'oyangiz haqida emas. G'oya suhbat oxirigacha umuman aytilmaydi. «G'oyam yoqdimi?» bu darvozadan o'tolmaydi va maqtov tokchasiga tushadi.</p></div>
+
+<div class="seg"><p class="key">Ikkinchi darvoza: <mark>o'tgan zamon</mark>, kelajak emas. «Ishlatarmidingiz» — xayol, «oxirgi marta» — fakt</p><p class="voice">Ikkinchi darvoza: o'tgan zamon, kelajak emas. «Ishlatarmidingiz?» degan savolga odam o'zi haqida xayol qiladi va va'da beradi. «Oxirgi marta qanday bo'lgan?» degan savolga esa bo'lib o'tgan voqeani aytadi.</p></div>
+
+<div class="seg"><p class="key">Uchinchi darvoza: <mark>u gapiradi, siz tinglaysiz</mark>; javob savol ichida turmaydi</p><p class="voice">Uchinchi darvoza: u gapiradi, siz tinglaysiz. Suhbatning ko'pi uning gapi bo'ladi, sizniki esa qisqa savollar. Savol javobni o'zi aytib qo'ysa, masalan «noqulay-a, to'g'rimi?», odam shunchaki «ha» deydi. Bu ham bo'sh javob.</p></div>
+
+<div class="seg"><p class="key">Xulosa: uchala darvozadan o'tgan savolgina <mark>yozuvga fakt</mark> olib keladi</p><p class="voice">Xulosa: savolni berishdan oldin uni uch darvozadan o'tkazing: bu uning hayoti haqidami, o'tgan zamondami, javobni o'zi aytmaydimi. Uchalasidan o'tsa, javob yozuvga fakt bo'lib tushadi. Birortasidan o'tolmasa, yoqimli, lekin bo'sh javob olasiz.</p></div>
+
+<ul>
+<li>Manba: 2-manba 4-slayd («Об их жизни, не о вашей идее · О прошлом, не о будущем · Слушать, а не говорить»). Manbadagi «sizning ulushingiz 20 %» — kitobdagi aniq son emas, shuning uchun ovozda son yo'q.</li>
+</ul></div><label class="fb"><span>4-ekran bo'yicha izohingiz</span><textarea id="fb4" rows="2" placeholder="Bo'sh qoldirsangiz — bu ekran ma'qul"></textarea></label></section><section class="scr" id="e5"><header><span class="no">5</span><div><h3>Tekshiruv 1 — «…noqulay-a, to'g'rimi?»</h3><p class="meta"><span class="ty">Tekshiruv · variant</span><span class="live">ishlaydigan namunada bor</span></p></div></header><div class="shots"><figure><img src="gatem/s05a.png" alt="Javobdan oldin" loading="lazy"><figcaption>Javobdan oldin</figcaption></figure><figure><img src="gatem/s05b.png" alt="To&#x27;g&#x27;ri javobdan keyin: tuzatilgan savol" loading="lazy"><figcaption>To&#x27;g&#x27;ri javobdan keyin: tuzatilgan savol</figcaption></figure></div><div class="body"><ul>
+<li>Kicker: <code>Tekshiruv 1</code> · Eyebrow: <code>Tekshiruv · 1 / 4</code></li>
+<li>Sarlavha: <strong>Savol: «Kechqurun ota-onalarga javob yozish noqulay-a, to'g'rimi?» Qanday javob keladi?</strong></li>
+<li>Material (<code>above</code>, M42): rasm, savol kartasi shu savol bilan, darvozalar hali yonmagan; javob o'rnida «?».</li>
+<li>Ovoz: «Uch darvozani ko'rdingiz, tekshirib olaylik. Birinchi tekshiruv. Ekranda bitta savol turibdi: kechqurun ota-onalarga javob yozish noqulay-a, to'g'rimi? Bu savolga mentor qanday javob beradi va nega? Variantni tanlang.»</li>
+<li>Variantlar (to'g'risi — 2): 1 Fakt — u kechagi kechqurun bo'lgan voqeani aytib beradi · 2 «Ha, noqulay» — javob savolning o'zida aytib qo'yilgan · 3 Va'da — u kelajakda hisobotdan foydalanishini aytadi · 4 Maqtov — u hisobot yuboradigan g'oyani yaxshi deydi</li>
+<li>To'g'ri (ovoz): «To'g'ri. Savolning o'zi javobni aytib qo'ydi: noqulay. Mentor shunchaki ha deydi va siz yangi hech narsa bilmaysiz. Ekranda o'sha savolning voqea savoliga aylangani: kecha kechqurun ota-onalardan kelgan xabarlarga qanday javob berdingiz? Demak, javob savol ichida tursa, uchinchi darvozadan o'tolmaydi va «ha» olib keladi.» · qisqa: «Javob savolda: «noqulay-a, to'g'rimi?» → «Ha». Yangi narsa yo'q.»</li>
+<li>Isbot (<code>after</code>): rasm — 3-darvoza qizil, «Ha» tokchasida «Ha, noqulay.»; ostida tuzatilgan savol yashil: «Kecha kechqurun ota-onalardan kelgan xabarlarga qanday javob berdingiz?» → yozuv 1-qatorda fakt <span class="nam">namuna</span>.</li>
+<li>Demak: «Javob savol ichida tursa, odam «ha» deydi — savol uchinchi darvozadan o'tolmaydi.»</li>
+<li>Xato izohlari: 1 — «Fakt uchun «kecha qanday bo'ldi?» deb so'rash kerak; bu savol kechani so'ramayapti.» · 3 — «Savolda kelajak yo'q: «hisobot bo'lsa…» deyilmagan.» · 4 — «G'oya bu savolda aytilmagan; maqtov g'oya haqidagi savolga keladi.»</li>
+<li>Maslahat: «Savolning oxiriga qarang: «…to'g'rimi?» Javobni kim aytib qo'ydi?»</li>
+</ul></div><label class="fb"><span>5-ekran bo'yicha izohingiz</span><textarea id="fb5" rows="2" placeholder="Bo'sh qoldirsangiz — bu ekran ma'qul"></textarea></label></section><section class="scr" id="e6"><header><span class="no">6</span><div><h3>To'rt bo'sh savol va to'rt voqea savoli</h3><p class="meta"><span class="ty">Tushuntirish</span></p></div></header><div class="body"><ul>
+<li>Kicker: <code>2-bosqich · Bo'sh savol va voqea savoli</code> · Sarlavha: <strong>To'rtta bo'sh savol to'rt xil bo'sh javob beradi; to'rtta voqea savoli — fakt</strong></li>
+<li>Sahna: rasm; chap tomonda ikki ustunli ro'yxat yig'iladi — «Bo'sh savol → javob» va «Voqea savoli → nima beradi». Har segmentda savollar rasmdan o'tadi va tokchaga yoki yozuvga tushadi.</li>
+</ul>
+<div class="seg"><p class="key">Intervyuda uchraydigan <mark>to'rtta bo'sh savol</mark> bor; har biri o'z bo'sh javobini olib keladi</p><p class="voice">Bitta bo'sh savolni tekshiruvda ko'rdingiz. Aslida intervyuda bunday savollar to'rtta va ular juda tez-tez beriladi. Ularning har biri o'z bo'sh javobini olib keladi. Bularni bilsangiz, o'zingiz ham bermaysiz va o'quvchingizda ham darhol ko'rasiz.</p></div>
+
+<div class="seg"><p class="key">«G'oyam yoqdimi?» — <mark>maqtov</mark>. «Shunday bot bo'lsa, ishlatarmidingiz?» — <mark>va'da</mark></p><p class="voice">Birinchisi: g'oyam yoqdimi? Javob maqtov bo'ladi, chunki odam xafa qilmaydi. Ikkinchisi: shunday bot bo'lsa, ishlatarmidingiz? Javob va'da bo'ladi, chunki odam kelajakdagi o'zi haqida xayol qiladi. Ikkalasi ham ishlatishini bildirmaydi.</p></div>
+
+<div class="seg"><p class="key">«Qancha to'lagan bo'lardingiz?» — <mark>taxmin</mark>. «…noqulay-a, to'g'rimi?» — <mark>«ha»</mark></p><p class="voice">Uchinchisi: bunga qancha to'lagan bo'lardingiz? Javob taxmin bo'ladi: odam hech qachon to'lamagan narsaga son o'ylab topadi. To'rtinchisi tekshiruvdagi savol: noqulay-a, to'g'rimi? Javob «ha», chunki u savolning ichida.» · Taxmin, «Ha</p></div>
+
+<div class="seg"><p class="key">To'rt voqea savoli: oxirgi marta, eng qiyini, <mark>hozir qanday hal qilyapsiz</mark>, qancha ketdi</p><p class="voice">Endi to'rtta voqea savoli. Oxirgi marta qanday bo'lganini aytib bering: aniq fakt beradi. Eng qiyini nima bo'ldi: og'riqqa olib boradi. Hozir buni qanday hal qilyapsiz: odam topgan yo'llar sizning haqiqiy raqobatchingiz. Bunga qancha vaqt yoki pul ketdi: og'riqning narxini beradi.</p></div>
+
+<div class="seg"><p class="key">Xulosa: bo'sh savolni <mark>voqea savoliga aylantiring</mark> — g'oya o'rniga uning kechagi kuni</p><p class="voice">Xulosa: bo'sh savol g'oya, kelajak, narx yoki tayyor javob haqida bo'ladi. Voqea savoli esa uning bo'lib o'tgan kuni haqida. Bo'sh savol xayolingizga kelsa, uni o'tgan zamonga aylantiring: ishlatarmidingiz o'rniga, oxirgi marta qanday qildingiz, deb so'rang.</p></div>
+
+<ul>
+<li>Ro'yxat (sahnada):
+  | Bo'sh savol | Javob | Voqea savoli | Nima beradi |
+  |---|---|---|---|
+  | «G'oyam sizga yoqdimi?» | maqtov | «Oxirgi marta qanday bo'lganini aytib bering» | aniq fakt |
+  | «Shunday bot bo'lsa, ishlatarmidingiz?» | va'da | «Eng qiyini nima bo'ldi?» | og'riqqa yo'l |
+  | «Bunga qancha to'lagan bo'lardingiz?» | taxmin | «Hozir buni qanday hal qilyapsiz?» | odam topgan yo'llar — raqobatchilar |
+  | «…noqulay-a, to'g'rimi?» | «ha» | «Bunga qancha vaqt yoki pul ketdi?» | og'riqning narxi |</li>
+<li>Manba: 2-manba 5-slayd (4 + 4 savol, aynan mazmun).</li>
+</ul></div><label class="fb"><span>6-ekran bo'yicha izohingiz</span><textarea id="fb6" rows="2" placeholder="Bo'sh qoldirsangiz — bu ekran ma'qul"></textarea></label></section><section class="scr" id="e7"><header><span class="no">7</span><div><h3>Besh savol — har intervyuning tayanchi</h3><p class="meta"><span class="ty">Tushuntirish</span></p></div></header><div class="body"><ul>
+<li>Kicker: <code>2-bosqich · Bo'sh savol va voqea savoli</code> · Sarlavha: <strong>Besh savol yozuvning besh qatorini to'ldiradi; har intervyuni shu tartibda o'tkazing</strong></li>
+<li>Sahna: rasm; har segmentda savol kartasi almashadi va yozuvning navbatdagi qatori to'ladi. 4-segmentda yon tomonda juft karta: «Odatda…» → umumiy gap (kulrang) · «Oxirgi marta…» → fakt (yashil).</li>
+</ul>
+<div class="seg"><p class="key">Har intervyu uchun <mark>tayyor besh savol</mark> bor; ular yozuvning besh qatoriga mos</p><p class="voice">Savollarni har safar yangidan o'ylab topish shart emas. Har intervyu uchun tayyor besh savol bor va ular yozuvning besh qatoriga mos. Mavzu o'zgaradi, savollar qolipi o'zgarmaydi. Hozir ularni bizning mentor bilan bir suhbatda ko'ramiz.</p></div>
+
+<div class="seg"><p class="key">Birinchi va ikkinchi: <mark>oxirgi marta</mark> qanday bo'ldi va eng qiyini nima bo'ldi</p><p class="voice">Birinchi savol: oxirgi marta bunga qachon duch keldingiz, qanday bo'lganini aytib bering. Mentor kechagi xabarni aytdi. Ikkinchi savol: eng qiyini yoki eng yoqimsizi nima bo'ldi. Mentor: o'sha bolani LMS'dan, ishini esa chatdan qidirdim, dedi.</p></div>
+
+<div class="seg"><p class="key">Uchinchi, to'rtinchi, beshinchi: nega qiyin edi, <mark>qanday hal qilishga urindi</mark>, nimasi to'g'ri kelmadi</p><p class="voice">Uchinchi savol: nega bu qiyin edi, shu sababli nima bo'ldi. To'rtinchisi: buni qanday hal qilishga urindingiz. Beshinchisi: o'sha yo'lning nimasi to'g'ri kelmadi. Mentor guruh chatiga umumiy xabar yozib ko'rgan, lekin ota-onalar baribir shaxsiyga yozgan.</p></div>
+
+<div class="seg"><p class="key">«Odatda» deb emas, <mark>«oxirgi marta»</mark> deb so'rang: «odatda»ga umumiy gap keladi</p><p class="voice">Bitta nozik joy bor. Odatda qanday bo'ladi, deb so'rasangiz, odam o'rtacha, chiroyli bir gap aytadi: odatda tez javob beraman. Oxirgi marta qanday bo'ldi, deb so'rasangiz, aniq bir kechani eslaydi. Fakt faqat aniq voqeadan chiqadi.</p></div>
+
+<div class="seg"><p class="key">Xulosa: besh savol — tayanch; <mark>har javob so'zma-so'z</mark> o'z qatoriga yoziladi</p><p class="voice">Xulosa: besh savol har intervyuning tayanchi. Yozuvda beshta qator bor va har javob o'z qatoriga so'zma-so'z yoziladi. Shu qolipning o'zini AI Startup kursidagi o'quvchilaringiz ham oladi, sinfga tayyorgarlik bosqichida buni ko'ramiz.» · «Yozuvda: 5 fakt</p></div>
+
+<ul>
+<li>Manba: 2-manba 6-slayd («Шпаргалка: 5 вопросов любого интервью» — aynan); «odatda»: m7-02 RECAPS 7, 3-karta («Unga umumiy javob keladi, «oxirgi marta» savoliga esa voqea»).</li>
+</ul></div><label class="fb"><span>7-ekran bo'yicha izohingiz</span><textarea id="fb7" rows="2" placeholder="Bo'sh qoldirsangiz — bu ekran ma'qul"></textarea></label></section><section class="scr" id="e8"><header><span class="no">8</span><div><h3>Tekshiruv 2 — rejadagi qaysi savol bo'sh</h3><p class="meta"><span class="ty">Tekshiruv · satr bosiladi</span><span class="live">ishlaydigan namunada bor</span></p></div></header><div class="shots"><figure><img src="gatem/s08.png" alt="Ikki xato bosish va to&#x27;g&#x27;ri javobdan keyin" loading="lazy"><figcaption>Ikki xato bosish va to&#x27;g&#x27;ri javobdan keyin</figcaption></figure></div><div class="body"><ul>
+<li>Kicker: <code>Tekshiruv 2</code> · Eyebrow: <code>Tekshiruv · 2 / 4 — qaysi savol bo'sh?</code> · Sarlavha: <strong>Intervyu rejasidagi besh savoldan bittasi bo'sh. O'sha savolni bosing</strong></li>
+<li>Shart (<code>task</code>): «Qoida: savol o'tgan zamonda, suhbatdoshning hayoti haqida bo'ladi va javobni o'zi aytmaydi. Bu rejadagi bitta savol kelajak haqida so'rayapti. <strong>O'sha savolni bosing.</strong>»</li>
+<li>Ovoz (<code>q</code>): «Besh savolni bildingiz, endi o'zingiz tekshiring. Ikkinchi tekshiruv. Ekranda bir mentor yozgan intervyu rejasi. Beshta savoldan bittasi bo'sh: u o'tgan kun haqida emas, kelajak haqida so'rayapti. O'sha savolni bosing.»</li>
+<li>Ro'yxat (hujjat ko'rinishida, «Intervyu rejasi · mavzu: ota-onalarning shaxsiy xabarlari»):</li>
+<li>Ota-ona sizga oxirgi marta qachon shaxsiy xabar yozdi? O'sha kuni nima bo'ldi?</li>
+<li>O'shanda eng qiyini nima bo'ldi?</li>
+<li><strong>Hisobot har juma o'zi borsa, bu sizga yordam berarmidi?</strong> ← bo'sh</li>
+<li>Hozir bunday xabarlarga qanday javob beryapsiz?</li>
+<li>O'tgan hafta bunga qancha vaqtingiz ketdi?</li>
+<li>Tuzatilgan (<code>fixed</code>): 3-satr qizil, chizilgan → yashil: «Buni yengillashtirish uchun nima qilib ko'rgansiz?»</li>
+<li>To'g'ri (ovoz, <code>ok</code>): «To'g'ri. Uchinchi savol hisobot hali yo'q paytda kelajakni so'rayapti: yordam berarmidi. Javob va'da bo'ladi va ichida g'oya ham aytib qo'yilgan. Ekranda tuzatilgan savol: buni yengillashtirish uchun nima qilib ko'rgansiz? Demak, «…armidi», «…bo'lsa» bilan boshlangan savolni o'tgan zamonga aylantiring.»</li>
+<li>Qisqa (<code>okShort</code>): «3-savol: «…bo'lsa, yordam berarmidi?» — kelajak va g'oya. Javob — va'da.»</li>
+<li>Maslahat (<code>hint</code>): «Har savolning fe'liga qarang: qaysi biri bo'lib o'tgan ishni emas, bo'ladigan ishni so'rayapti?»</li>
+<li>Xato bosilsa (satrga izoh): 1 — «Bu voqea savoli: oxirgi marta, aniq kun.» · 2 — «Bu voqea savoli: o'sha kunning eng qiyin joyi.» · 4 — «Hozirgi yo'lni so'rayapti — odam topgan yechim, fakt.» · 5 — «O'tgan hafta — o'tgan zamon, javobida son bo'ladi.»</li>
+<li>KOD: <code>LineCheck</code> qora kod paneliga bog'langan va birinchi to'g'ri satrda yopiladi → ro'yxat/hujjat ko'rinishi <code>02p-pm.jsx</code> da (<code>DocCheck</code>), tuzatilgan satr M2/M36 qoidasi bilan.</li>
+</ul></div><label class="fb"><span>8-ekran bo'yicha izohingiz</span><textarea id="fb8" rows="2" placeholder="Bo'sh qoldirsangiz — bu ekran ma'qul"></textarea></label></section><section class="scr" id="e9"><header><span class="no">9</span><div><h3>«Nega?» zanjiri: og'riq uchinchi qavatda</h3><p class="meta"><span class="ty">Tushuntirish</span></p></div></header><div class="body"><ul>
+<li>Kicker: <code>3-bosqich · Chuqurroq so'rash</code> · Sarlavha: <strong>Birinchi javob — sirt; haqiqiy og'riq ko'pincha uchinchi «nega?»dan keyin chiqadi</strong></li>
+<li>Sahna: rasmda yozuvning 3-qatori ochilib, pastga zinapoya bo'ladi: har «nega?» bir pog'ona; pog'onada javob pufagi. Chap chetda chuqurlik o'lchagichi: 1 · 2 · 3. 4-segmentda 3-pog'onadagi gap qizil-yashil «og'riq» belgisi bilan yonadi; 1-pog'onadagi «qaysar ota-onalar» xiralashadi.</li>
+<li>Yorliq sahnada: «<span class="nam">namuna</span> — manbadagi namuna suhbat; mentorlarning haqiqiy javoblari kelgach almashtiriladi.»</li>
+</ul>
+<div class="seg"><p class="key">Besh savol fakt beradi, lekin <mark>birinchi fakt ko'pincha sirtqi</mark> bo'ladi</p><p class="voice">Besh savol fakt beradi. Lekin birinchi aytilgan fakt ko'pincha sirtqi bo'ladi: odam eng ko'zga tashlanadigan narsani aytadi. Haqiqiy og'riq ostida turadi. Unga yetish uchun bitta oddiy so'z kerak: nega?</p></div>
+
+<div class="seg"><p class="key">«Ota-onalar kechqurun shaxsiy xabarga yozishadi» — <mark>nega bu sizni bezovta qiladi?</mark></p><p class="voice">Mentor aytdi: ota-onalar kechqurun shaxsiy xabarga yozishadi. Shu yerda to'xtab qolsangiz, og'riq — qaysar ota-onalar, deb o'ylaysiz. Xotirjam so'raysiz: nega bu sizni bezovta qiladi? Mentor: har biriga farzandi haqida javob yig'ishim kerak.</p></div>
+
+<div class="seg"><p class="key">«Har biriga javob yig'aman» — <mark>xo'sh, keyin-chi?</mark> — «Yarim soat chat va LMS'ni varaqlayman»</p><p class="voice">Yana so'raysiz: xo'sh, keyin nima bo'ladi? Mentor: yarim soat chat va LMS'ni varaqlayman. Uchinchi marta: bu nega muhim? Mentor: kechim kuyadi, ertangi darsga shoshib tayyorlanaman.</p></div>
+
+<div class="seg"><p class="key">Xulosa: og'riq — qaysar ota-onalar emas, <mark>kuygan kech</mark>; mahsulot shuni yechishi kerak</p><p class="voice">Xulosa: haqiqiy og'riq qaysar ota-onalar emas, kuygan kech va tayyorlanmagan dars. Mahsulot ota-onalarni tinchitishi emas, mentorning kechini qaytarishi kerak. «Nega?»ni xotirjam, uch-besh marta so'rang. Odam o'zini so'roq qilinayotgandek his qilmasin: «Qiziq, nega?» deyish ham bo'ladi.</p></div>
+
+<ul>
+<li>Manba: 2-manba 7-slayd («Живой пример: цепочка «почему» · боль ментора» — manbada «разыграйте голосом», ya'ni sahna) <span class="nam">namuna</span>.</li>
+</ul></div><label class="fb"><span>9-ekran bo'yicha izohingiz</span><textarea id="fb9" rows="2" placeholder="Bo'sh qoldirsangiz — bu ekran ma'qul"></textarea></label></section><section class="scr" id="e10"><header><span class="no">10</span><div><h3>Pauza, so'zma-so'z va intervyuni buzadigan to'rt odat</h3><p class="meta"><span class="ty">Tushuntirish</span></p></div></header><div class="body"><ul>
+<li>Kicker: <code>3-bosqich · Chuqurroq so'rash</code> · Sarlavha: <strong>Uch soniya kuting, so'zma-so'z yozing va to'rt odatdan saqlaning</strong></li>
+<li>Sahna: rasmda yozuvning bir qatori ikki variantda: «Siz yozgansiz: vaqt yetishmaydi» (kulrang) ↔ «U aytgan: «Yarim soat ketadi, ertangi darsga tayyorlanmay qoldim»» (yashil). 4-segmentda to'rt odat — rasmning qaysi qismini buzishi bilan: gapni tugatib qo'yish → javob pufagini siz to'ldirasiz · to'g'ri javobni aytib qo'yish → 3-darvoza · bahslashish → suhbatdosh gapirishdan to'xtaydi · muloyim «ha»dan tinchlanish → «Ha» tokchasi.</li>
+</ul>
+<div class="seg"><p class="key">Savoldan keyin <mark>uch soniya gapirmay kuting</mark> — odam ko'pincha o'zi davom etadi</p><p class="voice">«Nega?»dan tashqari yana uchta usul bor. Birinchisi pauza. Odam javob berib to'xtagach, uch soniya gapirmay kuting. Bu noqulay tuyuladi, lekin odam ko'pincha o'zi davom etadi va eng muhim gapni aynan shu yerda aytadi. Yana bir yaxshi gap: batafsilroq aytib bering.</p></div>
+
+<div class="seg"><p class="key">Javobni <mark>so'zma-so'z</mark> yozing: qisqartirib yozsangiz, son ham, oqibat ham yo'qoladi</p><p class="voice">Ikkinchisi so'zma-so'z yozish. Rasmdagi ikki qatorni solishtiring. Siz qisqa yozdingiz: vaqt yetishmaydi. Mentor esa aytdi: yarim soat ketadi, ertangi darsga tayyorlanmay qoldim. Ikkinchisida son ham, oqibat ham bor. Bu gaplar keyin mahsulot hujjatida va pitchda ishlatiladi.</p></div>
+
+<div class="seg"><p class="key">Intervyuni <mark>to'rt odat buzadi</mark>: gapni tugatish, javobni aytish, bahslashish, «ha»dan tinchlanish</p><p class="voice">Intervyuni to'rtta odat buzadi. Birinchisi odamning gapini u uchun tugatib qo'yish. Ikkinchisi to'g'ri javobni aytib qo'yish. Uchinchisi bahslashish va g'oyangizni himoya qilish. To'rtinchisi muloyim «ha, qulay ekan»ni eshitib tinchlanish. Muloyim «ha» ko'pincha «yo'q» degani.</p></div>
+
+<div class="seg"><p class="key">Xulosa: intervyuda <mark>siz so'raysiz, kutasiz va yozasiz</mark>; gapirish va ishontirish — uning navbati emas</p><p class="voice">Xulosa: intervyuda sizning ishingiz uchta: so'rash, kutish va so'zma-so'z yozish. Ishontirish ham, g'oyani himoya qilish ham intervyuga kirmaydi. Endi buni o'zingiz qilib ko'rasiz: keyingi ekranda intervyu trenajyori.</p></div>
+
+<ul>
+<li>Manba: 2-manba 7-slayd («Копает глубже» / «Убивает интервью» — aynan mazmun); yozuv qatori <span class="nam">namuna</span>.</li>
+</ul></div><label class="fb"><span>10-ekran bo'yicha izohingiz</span><textarea id="fb10" rows="2" placeholder="Bo'sh qoldirsangiz — bu ekran ma'qul"></textarea></label></section><section class="scr" id="e11"><header><span class="no">11</span><div><h3>Amaliyot 1 — intervyu trenajyori</h3><p class="meta"><span class="ty">Amaliyot · trenajyor</span><span class="live">ishlaydigan namunada bor</span></p></div></header><div class="shots"><figure><img src="gatem/s11a.png" alt="Trenajyor: bo&#x27;sh savol tanlandi — javob tokchaga" loading="lazy"><figcaption>Trenajyor: bo&#x27;sh savol tanlandi — javob tokchaga</figcaption></figure><figure><img src="gatem/s11b.png" alt="Trenajyor tugadi: yozuvda 5 fakt" loading="lazy"><figcaption>Trenajyor tugadi: yozuvda 5 fakt</figcaption></figure></div><div class="body"><ul>
+<li>Kicker: <code>Amaliyot 1 / 2</code> · Eyebrow: <code>Hozir o'zingizda · 5–7 daqiqa</code> · Sarlavha: <strong>Mentor bilan intervyu: har qadamda savolni tanlang, yozuvda beshta fakt yig'ing</strong> · <code>lockHint</code>: «Yozuvda beshta fakt bo'lsin»</li>
+<li>Sahna: darsning rasmi interaktiv. Har qadamda pastda uchta savol tugmasi (bitta voqea savoli, ikkita bo'sh — har qadamda boshqa turdagi). Bosilgan savol rasmdan o'tadi:</li>
+<li>bo'sh savol → darvoza qizil, javob tokchaga, ostida bir qator sabab («G'oya aytildi — maqtov») va «Boshqa savolni tanlang»; qadam o'zgarmaydi;</li>
+<li>voqea savoli → javob yozuvning qatoriga, keyingi qadam.</li>
+<li>3-qadamda «nega?» qo'shimcha tugmasi: bosilsa, qatorga chuqurroq gap qo'shiladi (9-ekrandagi zanjir).</li>
+<li>Oxirida: «Yozuvda: 5 fakt» yashil + «Bo'sh javoblar: N ta» (nechta bo'sh savol berilgani — mentor o'zini ko'radi).</li>
+<li>Qadamlar (<code>03-MISOL-IP.md</code> 4-bo'lim) <span class="nam">namuna</span>:
+  | # | Voqea savoli (✔) | Bo'sh savol 1 | Bo'sh savol 2 |
+  |---|---|---|---|
+  | 1 | Ota-ona sizga oxirgi marta qachon shaxsiy xabar yozdi? O'sha kuni nima bo'ldi? | Ota-onalarga hisobot yuboradigan bot qilmoqchiman. G'oyam sizga yoqdimi? (maqtov) | Odatda ota-onalar sizga ko'p yozishadimi? (umumiy gap) |
+  | 2 | O'shanda eng qiyini nima bo'ldi? | Shunday bot bo'lsa, ishlatarmidingiz? (va'da) | Bunday xabarlar charchatadi-a, to'g'rimi? («ha») |
+  | 3 | Nega bu qiyin edi? Shu sababli nima bo'ldi? (+ «nega?») | Bunga oyiga qancha to'lagan bo'lardingiz? (taxmin) | Ota-onalar juda talabchan-a? («ha») |
+  | 4 | Buni yengillashtirish uchun nima qilib ko'rgansiz? | Hisobot o'zi borsa, vaqtingiz tejalarmidi? (va'da) | Guruh chatiga yozish yaxshi yo'l-a, to'g'rimi? («ha») |
+  | 5 | O'sha usulning nimasi to'g'ri kelmadi? | Botni qanday rangda qilsam yoqadi? (g'oya — maqtov) | Kelajakda boshqa usul sinab ko'rarmidingiz? (va'da) |</li>
+</ul>
+<div class="seg"><p class="key">Endi siz intervyu qilasiz: <mark>har qadamda uchta savol</mark>, ulardan bittasini tanlaysiz</p><p class="voice">Endi navbat sizga. Siz o'sha mentor bilan intervyu o'tkazasiz. Har qadamda pastda uchta savol bor, bittasini tanlaysiz. Mentor savolingizga qarab javob beradi va javob rasmda qayerga tushganini ko'rasiz.</p></div>
+
+<div class="seg"><p class="key">Bo'sh savolga bo'sh javob keladi va <mark>qadam o'zgarmaydi</mark>; voqea savoli yozuvga fakt qo'shadi</p><p class="voice">Bo'sh savol tanlasangiz, mentor yoqimli, lekin bo'sh javob beradi, rasm sababini ko'rsatadi va siz boshqa savol tanlaysiz. Voqea savoli tanlasangiz, fakt yozuvga tushadi va keyingi qadam ochiladi. Uchinchi qadamda «nega?» tugmasini ham sinab ko'ring.</p></div>
+
+<div class="seg"><p class="key">Yozuvda beshta fakt bo'lmaguncha Davom ochilmaydi. <mark>Shoshilmasdan, o'ylab tanlang</mark></p><p class="voice">Yozuvda beshta fakt bo'lmaguncha Davom ochilmaydi. Oxirida ekranda nechta bo'sh savol berganingiz ham chiqadi, bu baho emas, o'zingiz uchun. Demak, shu amaliyotdan keyin siz bo'sh savolni berishdan oldin taniysiz va intervyuni besh savol bilan oxirigacha olib bora olasiz.</p></div>
+
+<ul>
+<li>Isbot: trenajyorning o'zi (5 fakt) — <code>practiceDone</code> hisobiga kiradi (KOD).</li>
+<li>Manba: 2-manba 9-slayd (juftlik mashqi → yolg'iz trenajyor), gaplar <span class="nam">namuna</span>.</li>
+</ul></div><label class="fb"><span>11-ekran bo'yicha izohingiz</span><textarea id="fb11" rows="2" placeholder="Bo'sh qoldirsangiz — bu ekran ma'qul"></textarea></label></section><section class="scr" id="e12"><header><span class="no">12</span><div><h3>Xato qilib ko'ramiz: g'oyani boshida aytamiz</h3><p class="meta"><span class="ty">Tushuntirish</span><span class="live">ishlaydigan namunada bor</span></p></div></header><div class="shots"><figure><img src="gatem/s12a.png" alt="Mentor o&#x27;zi bosadigan «G&#x27;oyani aytish»" loading="lazy"><figcaption>Mentor o&#x27;zi bosadigan «G&#x27;oyani aytish»</figcaption></figure><figure><img src="gatem/s12b.png" alt="Bosgandan keyin: yozuvda 0 fakt" loading="lazy"><figcaption>Bosgandan keyin: yozuvda 0 fakt</figcaption></figure></div><div class="body"><ul>
+<li>Kicker: <code>4-bosqich · Xato qilib ko'ramiz</code> · Sarlavha: <strong>Suhbat boshida g'oyani aytsangiz, o'sha besh savolga ham yozuv bo'sh qoladi</strong></li>
+<li>Sahna: trenajyordagi rasm, yozuvda 5 fakt (11-ekran natijasi). 1-segmentda savol kartasi o'rnida qizil chegarali tugma «G'oyani aytish» yonib turadi (<code>n1-act</code>); javob o'rnida «…». Bosilgach: savol kartasida «Men ota-onalarga har juma hisobot yuboradigan bot qilmoqchiman», yozuv tozalanadi; keyingi segmentlarda savollar qayta o'tadi va javoblar tokchalarga tushadi; «Yozuvda: 0 fakt».</li>
+</ul>
+<div class="seg"><p class="key">Ko'pchilik suhbatni g'oyadan boshlaydi — siz ham shunday qiling: «<mark>G'oyani aytish</mark>»ni bosing</p><p class="bos">Mentor bosadi: Rasmdagi <b>«G'oyani aytish»</b> tugmasini bosing — g'oya suhbat boshida aytiladi</p><p class="voice">Trenajyorda yozuvingiz to'ldi. Endi uni ataylab buzamiz va xato o'zi qanday ko'rinishini ko'rasiz. Suhbat boshida g'oyani aytamiz, ko'pchilik aynan shunday boshlaydi. Rasmdagi «G'oyani aytish» tugmasini bosing.</p></div>
+
+<div class="seg"><p class="key">G'oyani aytdingiz — endi mentor <mark>sizning g'oyangizga javob bera boshladi</mark></p><p class="voice">G'oyani aytdingiz. Endi o'sha savollarni beramiz. Mentor oxirgi xabarni eslash o'rniga: ha, bunday bot juda kerak, menga ham yoqardi, deydi. Eng qiyin joyni so'rasangiz: bot bo'lsa hammasi oson bo'lardi, deydi. U endi o'z kechini emas, sizning g'oyangizni gapiryapti.</p></div>
+
+<div class="seg"><p class="key">O'zingiz ham sezmay <mark>bo'sh savollarga o'tib ketasiz</mark>: yoqdimi, ishlatarmidingiz, qancha to'lardingiz</p><p class="voice">Yana bir narsa bo'ladi. G'oya aytilgach, siz ham uni muhokama qila boshlaysiz: yoqdimi, ishlatarmidingiz, qancha to'lardingiz, noqulay-a, to'g'rimi. Mentor iliq javob beradi, suhbat yaxshi o'tgandek tuyuladi. Rasmga qarang: to'rt tokcha to'la, yozuvda nol fakt.» · yozuv yozuvi «0 fakt</p></div>
+
+<div class="seg"><p class="key">Sabab bitta: g'oya aytilgach, <mark>suhbat uning hayotidan sizning g'oyangizga ko'chdi</mark></p><p class="voice">Demak, sabab bitta: g'oya aytilgan zahoti suhbat uning hayotidan sizning g'oyangizga ko'chdi. Odam sizni xafa qilmaslik uchun maqtaydi va siz shu maqtovni natija deb ketasiz. Tuzatish keyingi ekranda: shu suhbat yozuvidagi bo'sh savollarni o'zingiz topib, voqea savoliga almashtirasiz.</p></div>
+
+<ul>
+<li>Rasm (bosilgandan keyin, <code>03-MISOL-IP.md</code> 4-bo'lim) <span class="nam">namuna</span>: Maqtov «Ha, bunday bot juda kerak, menga ham yoqardi.» · Va'da «Bot bo'lsa, hammasi oson bo'lardi.» · Taxmin «Yigirma ming bo'lsa ham mayli.» · «Ha» «Ha, noqulay.»</li>
+<li>Manba: 2-manba 8-slayd (volontyor demo, 1-raund «катастрофа»).</li>
+</ul></div><label class="fb"><span>12-ekran bo'yicha izohingiz</span><textarea id="fb12" rows="2" placeholder="Bo'sh qoldirsangiz — bu ekran ma'qul"></textarea></label></section><section class="scr" id="e13"><header><span class="no">13</span><div><h3>Tekshiruv 3 — yozuvdagi to'rt bo'sh savol</h3><p class="meta"><span class="ty">Tekshiruv · hammasini topish</span><span class="live">ishlaydigan namunada bor</span></p></div></header><div class="shots"><figure><img src="gatem/s13.png" alt="To&#x27;rttasi topilgan: har biri voqea savoliga almashgan" loading="lazy"><figcaption>To&#x27;rttasi topilgan: har biri voqea savoliga almashgan</figcaption></figure></div><div class="body"><ul>
+<li>Kicker: <code>Tekshiruv 3</code> · Eyebrow: <code>Tekshiruv · 3 / 4 — to'rttasini toping</code> · Sarlavha: <strong>Buzilgan suhbat yozuvida to'rtta bo'sh savol bor. Hammasini toping</strong></li>
+<li>Shart (<code>task</code>): «Qoida: savol suhbatdoshning hayoti haqida, o'tgan zamonda bo'ladi va javobni o'zi aytmaydi. Bu yozuvda to'rtta savol qoidani buzgan. <strong>Har birini bosing</strong> — u voqea savoliga almashadi.» · <code>lockHint</code>: «To'rtta bo'sh savolni toping»</li>
+<li>Ovoz (<code>q</code>): «G'oya aytilgan suhbatni endi o'zingiz tuzatasiz. Uchinchi tekshiruv. Ekranda o'sha suhbatning yozuvi: oltita gap. To'rttasi bo'sh savol. Har birini bosing. Topilgan savol voqea savoliga almashadi, mentorning javobi esa faktga aylanadi.»</li>
+<li>Yozuv (chapda suhbat, o'ngda rasm: tokchalar to'la, yozuv bo'sh; har topilganda bitta javob tokchadan yozuvga ko'chadi):
+  | # | Siz | Bo'shmi | Almashadi (yashil) | Mentor javobi (yangi) |
+  |---|---|---|---|---|
+  | 1 | Assalomu alaykum, vaqt ajratganingiz uchun rahmat. | yo'q (salom) | — | — |
+  | 2 | Men ota-onalarga hisobot yuboradigan bot qilmoqchiman. G'oyam sizga yoqdimi? | <strong>ha</strong> — g'oya, maqtov | Ota-ona sizga oxirgi marta qachon shaxsiy xabar yozdi? | «Kecha, soat to'qqizda…» |
+  | 3 | Shunday bot bo'lsa, ishlatarmidingiz? | <strong>ha</strong> — kelajak, va'da | O'shanda eng qiyini nima bo'ldi? | «LMS'ni ochib, bolani qidirdim…» |
+  | 4 | Kechqurun javob yozish noqulay-a, to'g'rimi? | <strong>ha</strong> — javob savolda | Nega bu qiyin edi? Shu sababli nima bo'ldi? | «Yarim soat ketadi…» |
+  | 5 | Bunga oyiga qancha to'lagan bo'lardingiz? | <strong>ha</strong> — narx, taxmin | Buni yengillashtirish uchun nima qilib ko'rgansiz? | «Guruh chatiga umumiy xabar yozdim…» |
+  | 6 | Yana nima qo'shmoqchisiz? | yo'q (ochiq, uning gapi) | — | — |</li>
+<li>Xato bosilsa: 1 — «Bu salomlashish, savol emas.» · 6 — «Bu ochiq savol: u o'zi gapiradi, javob savolda yo'q. Intervyu oxirida shunday so'rash yaxshi.»</li>
+<li>To'g'ri (har topilganda qisqa ovoz yo'q — faqat sahna; to'rttasi topilgach <code>ok</code>): «To'rttasini ham topdingiz. Endi yozuvda to'rtta fakt bor va ularning hammasi o'sha bir mentorning o'sha bir kechasi haqida. Bu safar g'oya aytilmadi. Demak, g'oya intervyuning oxirigacha aytilmaydi, aks holda javoblar maqtov va va'daga aylanadi.»</li>
+<li>Isbot: rasm — tokchalar bo'sh, «Yozuvda: 4 fakt» yashil.</li>
+<li>Maslahat: «Har savolni uch darvozadan o'tkazing: g'oya bormi, kelajakmi, javob ichidami?»</li>
+<li>Manba: 12-ekran suhbati; 2-manba 8-slayd («Задача зала: посчитать запрещённые вопросы»).</li>
+</ul></div><label class="fb"><span>13-ekran bo'yicha izohingiz</span><textarea id="fb13" rows="2" placeholder="Bo'sh qoldirsangiz — bu ekran ma'qul"></textarea></label></section><section class="scr" id="e14"><header><span class="no">14</span><div><h3>AI yozgan savollar: ikki topshiriq, ikki ro'yxat</h3><p class="meta"><span class="ty">Tushuntirish</span></p></div></header><div class="body"><ul>
+<li>Kicker: <code>5-bosqich · AI yozgan savollar</code> · Sarlavha: <strong>AI intervyu savollarini bir daqiqada yozadi. Ularni uch darvozadan o'tkazish — sizning ishingiz</strong></li>
+<li>Sahna: ikki ustun — «1-topshiriq · oddiy gap» va «2-topshiriq · uch qoida bilan»; har ustunda topshiriq matni aynan (yuqorida), ostida AI ro'yxati (7 savol), har savol yonida uch darvoza belgisi (yashil/qizil). Pastda hisob: «1-ro'yxat: N bo'sh · 2-ro'yxat: M bo'sh» <span class="ai">AI javobi kutilmoqda</span>.</li>
+<li><strong>1-topshiriq (aynan, ekranda):</strong> «Menda g'oya bor: ota-onalarga har hafta farzandi haqida hisobot yuboradigan Telegram bot. Shu g'oyani tekshirish uchun mentorlar bilan intervyu qilmoqchiman. Intervyuga 7 ta savol yozib ber.»</li>
+<li><strong>2-topshiriq (aynan, ekranda):</strong> «CustDev intervyusi uchun savollar yoz. Suhbatdosh — o'quv markazidagi mentor. Mavzu: ota-onalar mentorga shaxsiy xabar yozganda nima bo'ladi. Mening g'oyam — ota-onalarga har hafta farzandi haqida hisobot yuboradigan bot, lekin intervyuda uni tekshirmoqchiman. Uch qoidaga amal qil: 1. Suhbatdoshning hayoti haqida so'ra, g'oyamni aytma va g'oya haqida fikr so'rama. 2. Faqat bo'lib o'tgan voqealar haqida so'ra: kelajak haqida, «…bo'larmidi», «…ishlatarmidingiz» kabi savol yo'q. 3. Savol javobni o'zi aytib qo'ymasin («noqulay-a, to'g'rimi?» kabi emas). 7 ta savol yoz.»</li>
+<li>AI: Gemini (gemini.google.com), har topshiriq yangi chatda, 02.12 ertalab foydalanuvchi yurgizadi → <code>manba/custdev-ai/1-oddiy.md</code>, <code>2-qoida.md</code> (so'zma-so'z), <code>XULOSA.md</code> (har savol × 3 darvoza, biz qo'ygan baho).</li>
+</ul>
+<div class="seg"><p class="key">Yangi bosqich: <mark>endi savolni AI yozadi</mark>, sizning ishingiz — uni tekshirish</p><p class="voice">Endi yangi bosqich va u boshqa ko'nikma. O'quvchilar ham, siz ham savollarni ko'pincha AI'dan so'raysiz. AI bir daqiqada yozadi. Lekin bu savollar haqiqatan fakt olib keladimi? Sizning ishingiz endi yozish emas, tekshirish.</p></div>
+
+<div class="seg"><p class="key">Birinchi topshiriq <mark>oddiy gap bilan</mark>: g'oyani aytdik va yetti savol so'radik</p><p class="voice">Gemini'ga ikki xil topshiriq berdik. Birinchisi oddiy gap bilan, ko'pchilik shunday yozadi: g'oyam bor, mentorlar bilan intervyu qilmoqchiman, yetti savol yozib ber. Ekranda topshiriq aynan va Gemini yozgan yetti savol.</p></div>
+
+<div class="seg"><p class="key">Ikkinchi topshiriqda <mark>uch qoidani o'zimiz yozdik</mark>: hayoti, o'tgan zamon, javob savolda emas</p><p class="voice">Ikkinchi topshiriqda xuddi shu mavzuga uch qoidani ham yozdik: g'oyani aytma, faqat bo'lib o'tgan voqealarni so'ra, javobni savolda aytma. Ekranda ikkinchi ro'yxat.</p></div>
+
+<div class="seg"><p class="key">Natija: <mark>⟨AI: 1-ro'yxatda N ta, 2-ro'yxatda M ta bo'sh savol⟩</mark></p><p class="voice"></p><div class="extra"><p>Ovoz: ⟨AI — natija kelgach: har ro'yxatda nechta bo'sh savol, qaysi darvozada; AI xato qilmasa — «Gemini bu safar bo'sh savol yozmadi» deb ochiq aytiladi⟩</p></div></div>
+
+<div class="seg"><p class="key">Xulosa: AI'ga <mark>uch qoidani topshiriqning o'zida</mark> yozing va baribir har savolni tekshiring</p><p class="voice"></p><div class="extra"><p>Ovoz: ⟨AI — natijaga qarab; qolip: «Xulosa: AI savolni tez yozadi, lekin qoidani siz bilasiz. Uch qoidani topshiriqning o'zida yozing va baribir har savolni uch darvozadan o'tkazing. Keyingi ekranda AI'ning haqiqiy savolini o'zingiz tekshirasiz.»⟩</p></div></div>
+
+<ul>
+<li>Manba: M56 (ikki topshiriq: oddiy gap / mavzu tilida), M59 (AI'ga faqat u yozgan narsa yuklanadi).</li>
+</ul></div><label class="fb"><span>14-ekran bo'yicha izohingiz</span><textarea id="fb14" rows="2" placeholder="Bo'sh qoldirsangiz — bu ekran ma'qul"></textarea></label></section><section class="scr" id="e15"><header><span class="no">15</span><div><h3>Tekshiruv 4 — AI ro'yxatidagi bo'sh savol</h3><p class="meta"><span class="ty">Tekshiruv · satr bosiladi</span></p></div></header><div class="body"><ul>
+<li>Kicker: <code>Tekshiruv 4</code> · Eyebrow: <code>Tekshiruv · 4 / 4 — qaysi savol bo'sh?</code> · Sarlavha: <strong><span class="ai">AI javobi kutilmoqda</span> Gemini yozgan ro'yxatda bo'sh savol bor. O'sha savolni bosing</strong></li>
+<li>Material: AI ro'yxati <strong>aynan</strong> (<code>manba/custdev-ai/1-oddiy.md</code> yoki <code>2-qoida.md</code>), raqamlari bilan; sarlavhada qaysi topshiriq ekani.</li>
+<li>Tuzatilgan (<code>fixed</code>): bo'sh savol qizil, chizilgan → yashil voqea savoli (biz yozgan tuzatish — «Tuzatish: biz», M59-2).</li>
+<li>Ovoz, to'g'ri, maslahat, Demak — <span class="ai">AI javobi kutilmoqda</span> natijasi kelgach. <strong>Agar ikkala ro'yxatda ham bo'sh savol bo'lmasa:</strong> ekran «Qaysi savol eng ko'p fakt beradi?» variantli tekshiruvga aylanadi (AI'ning haqiqiy savollari variant sifatida) va matnda «Gemini bu safar xato qilmadi» deyiladi.</li>
+</ul></div><label class="fb"><span>15-ekran bo'yicha izohingiz</span><textarea id="fb15" rows="2" placeholder="Bo'sh qoldirsangiz — bu ekran ma'qul"></textarea></label></section><section class="scr" id="e16"><header><span class="no">16</span><div><h3>Amaliyot 2 — o'z intervyu rejangiz</h3><p class="meta"><span class="ty">Amaliyot</span></p></div></header><div class="body"><ul>
+<li>Kicker: <code>Amaliyot 2 / 2</code> · Eyebrow: <code>Hozir o'zingizda · 10–15 daqiqa</code> · Sarlavha: <strong>O'z og'rig'ingiz uchun besh savolli intervyu rejasi va uchta suhbatdosh</strong> · <code>tableAt: 4</code></li>
+<li>Qadamlar:
+  | # | Qadam | Nima qilasiz | Kutilgan |
+  |---|---|---|---|
+  | 1 | Kartani oching | GitHub'dagi mahsulot reponingizda <code>mahsulot.md</code> faylini oching (kursdagi birinchi darsda yaratilgan; yo'q bo'lsa — yangi repo va shu nomli fayl yarating) | fayl ochiq |
+  | 2 | Mavzu | <code>## Intervyu rejasi</code> bo'limini qo'shing; birinchi qatorga og'riq nomzodingizni bir gapda yozing: kim, qachon, nima qiyin | <code>Mavzu: …</code> qatori |
+  | 3 | Besh savol | Besh savolni o'z mavzuingizga moslab yozing; har birini uch darvozadan o'tkazing: g'oya yo'q · o'tgan zamon · javob savolda emas | 5 ta savol |
+  | 4 | Suhbatdoshlar | Og'riq egalaridan uchta odamni yozing (ismsiz ham bo'ladi: «mentor, 3 yil»), har biriga 15–20 daqiqa vaqt so'rang | 3 qator |</li>
+<li>Isbot: «Rejangizdagi birinchi savol» · placeholder: «birinchi savolingizni shu yerga ko'chiring» · KOD (qolip): o'tgan zamon belgisi bor — <code>/(oxirgi|o'tgan|kecha|qachon|bo'lgan|qildingiz|bo'ldi)/i</code> · va bo'sh savol belgisi yo'q — <code>/(rmidingiz|rmidi|armidi|bo'lsa|yoqdimi|yoqadimi|g'oya|to'lagan bo'lar|to'g'rimi|-a[,?])/i</code> · uzunligi ≥ 25 belgi. Xato izohlari: kelajak belgisi bo'lsa — «Savolda kelajak bor («…armidi», «bo'lsa»). Uni «oxirgi marta … qanday bo'ldi?» bilan boshlang.» · g'oya so'zi bo'lsa — «Savolda g'oya aytilgan. Uni olib tashlang: savol uning hayoti haqida bo'lsin.» · o'tgan zamon yo'q bo'lsa — «Savol bo'lib o'tgan voqeani so'rasin: «oxirgi marta», «kecha», «qachon».»</li>
+<li>«Boshqacha chiqdimi?»:
+  | Holat | Yechim |
+  |---|---|
+  | Og'riq nomzodi yo'q | Atrofingizdagi bitta takrorlanadigan qiyinchilikni oling: kim, qachon, nimasi qiyin. Kursdagi birinchi darsdagi o'nta muammo ro'yxatidan ham olish mumkin |
+  | Savol baribir kelajakka ketyapti | «Oxirgi marta … qanday bo'ldi?» bilan boshlang, keyin «O'shanda nima qildingiz?» |
+  | Suhbatdosh topilmayapti | Og'riq egasini qidiring: hamkasblar, ota-onalar, o'quvchilar; do'st va oila maqtashga moyil — ular oxirgi chora |
+  | Isbot qabul qilinmayapti | Ekrandagi izohni o'qing: qaysi so'z bo'sh savol belgisi ekanini aytadi |
+  | Hech biri emas | Skrinshot va savolingiz matni — mentor-kurs Telegram guruhiga |</li>
+</ul>
+<div class="seg"><p class="key">Endi o'z og'rig'ingiz uchun: <mark>besh savolli reja va uchta suhbatdosh</mark></p><p class="voice">Trenajyorda tayyor mavzu bor edi. Endi o'z og'rig'ingiz uchun intervyu rejasini yozasiz. Bu mahsulot kartangizning yangi bo'limi bo'ladi: mavzu, besh savol va uchta suhbatdosh. Bunga o'n-o'n besh daqiqa ketadi.</p></div>
+
+<div class="seg"><p class="key">1–2-qadam: <code>mahsulot.md</code> da yangi bo'lim va <mark>og'riq mavzusi bir gapda</mark></p><p class="voice">Birinchi qadamda GitHub'dagi mahsulot reponingizda mahsulot md faylini oching. Ikkinchi qadamda intervyu rejasi bo'limini qo'shing va og'riq mavzusini bir gapda yozing: kim, qachon va nimasi qiyin.</p></div>
+
+<div class="seg"><p class="key">3–4-qadam: besh savolni <mark>uch darvozadan o'tkazing</mark>; isbot — birinchi savolingiz</p><p class="voice">Uchinchi qadamda besh savolni o'z mavzuingizga moslang va har birini uch darvozadan o'tkazing. To'rtinchisida uchta suhbatdoshni yozing. Isbot maydoniga birinchi savolingizni ko'chiring: unda g'oya ham, kelajak ham bo'lmasin.</p></div>
+
+<div class="seg"><p class="key">Qiynalsangiz, <mark>«Boshqacha chiqdimi?»</mark> tugmasini bosing — yechimlar oynasi ochiladi</p><p class="voice">Qiynalsangiz, pastdagi «Boshqacha chiqdimi» tugmasini bosing, yechimlar oynasi ochiladi. To'rtala katakcha va isbot bo'lmasa, Davom ochilmaydi. Demak, shu amaliyotdan keyin sizda haqiqiy intervyu uchun tayyor reja bor: besh savol va uchta suhbatdosh.</p></div>
+
+<ul>
+<li>KOD: «Boshqacha chiqdimi?» sarlavhasi bu darsda «Qiynalyapsizmi?» bo'lishi kerakmi — <strong>GATE M savoli 5</strong>.</li>
+</ul></div><label class="fb"><span>16-ekran bo'yicha izohingiz</span><textarea id="fb16" rows="2" placeholder="Bo'sh qoldirsangiz — bu ekran ma'qul"></textarea></label></section><section class="scr" id="e17"><header><span class="no">17</span><div><h3>Sinfga tayyorgarlik: uch o'quvchi darsi</h3><p class="meta"><span class="ty">Tushuntirish</span></p></div></header><div class="body"><ul>
+<li>Kicker: <code>7-bosqich · sinfga tayyorgarlik</code> · Eyebrow: <code>7-Modul 8-dars · 9-Modul 2-dars · 11-Modul 3-dars</code> · Sarlavha: <strong>Uch o'quvchi darsi: intervyu bir qadamdan boshlanib, o'n odamgacha o'sadi</strong></li>
+<li>Sahna: uch karta chapdan o'ngga (vaqt tasmasi bo'ylab): har kartada sarlavha, ekranlar soni, o'quvchi nima qiladi, «siz qo'shasiz». 4-segmentda pastda so'zlar jadvali (mentor darsi ↔ o'quvchi darsi).</li>
+</ul>
+<div class="seg"><p class="key">7-Modul, 8-dars: o'quvchi <mark>botini ishlatgan odamdan</mark> bo'lib o'tgan ishni so'raydi</p><p class="voice">Endi sinfga tayyorgarlik, ikki ekran. Intervyu o'quvchi darslarida uch marta chiqadi. Birinchisi yettinchi modul, sakkizinchi dars: botingizni ishlatgan odamdan nimani so'raysiz. O'quvchi o'z botini ko'rsatgan odamdan fikrini emas, botda nima qilganini so'raydi va javobni varaqqa yozadi.</p></div>
+
+<div class="seg"><p class="key">9-Modul, 2-dars: <mark>voqea savoli, bo'sh savol</mark> va to'rt qatorli yozuv; uyga besh intervyu</p><p class="voice">Ikkinchisi to'qqizinchi modul, ikkinchi dars: besh odamdan nimani bilib olasiz. Bu bugungi darsga eng yaqini: voqea savoli va bo'sh savol, to'rt qatorli yozuv, yettinchi ekranda The Mom Test kitobi, o'ninchi ekranda juftlikda intervyu. Uyga besh intervyu va besh yozuv oladi.</p></div>
+
+<div class="seg"><p class="key">11-Modul, 3-dars: ikki g'oya, bir xil savollar; oxirida <mark>harakat belgisi</mark></p><p class="voice">Uchinchisi o'n birinchi modul, uchinchi dars: ikki g'oyadan qaysi biri kerak. O'quvchi ikki g'oya bo'yicha bir xil savollar beradi. G'oya faqat intervyu oxirida aytiladi va odam ish bilan qiziqish ko'rsatadimi, qaraladi, masalan sinab ko'rishga kun belgilaydimi. Buni harakat belgisi deyishadi.</p></div>
+
+<div class="seg"><p class="key">Xulosa: o'quvchi darsida «og'riq» emas, <mark>«muammo»</mark>; qolgan so'zlar bugungi bilan bir xil</p><p class="voice">Xulosa: uchala darsda ham qoida bugungidek, faqat so'zlar biroz boshqa. O'quvchi darsida og'riq emas, muammo deyiladi, fakt emas, voqea. Maqtov, va'da, javob savolda va yozuv bir xil. Sinfda o'quvchi so'zini ishlating.</p><div class="extra"><div class="scroll"><table>
+<thead>
+<tr>
+<th>Mentor darsida</th>
+<th>O'quvchi darsida</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>og'riq</td>
+<td>muammo</td>
+</tr>
+<tr>
+<td>fakt</td>
+<td>voqea</td>
+</tr>
+<tr>
+<td>voqea savoli · bo'sh savol · maqtov · va'da · «javob savolda» · yozuv</td>
+<td>xuddi shunday</td>
+</tr>
+<tr>
+<td>besh savol</td>
+<td>shablondagi savollar (9-Modul 2-dars: to'rt qator)</td>
+</tr>
+<tr>
+<td>g'oya oxirigacha aytilmaydi</td>
+<td>11-Modul 3-dars: g'oya oxirida — harakat belgisi uchun</td>
+</tr>
+</tbody>
+</table></div></div></div>
+
+<ul>
+<li>Manba: <code>src/5-Modull/PmLesson20.jsx</code> (<code>SCREEN_META</code> 16, <code>SCREEN_INTENTS</code> s4, s9), <code>src/7-Modull/PmFiveInterviewsLesson.jsx</code> (16; s6 = 7-ekran «The Mom Test», s9 = 10-ekran juftlik; <code>HW_QADAM</code> 5 intervyu), <code>src/9-Modull/PmInterviewsOneLesson.jsx</code> (16; harakat belgisi, 341-satr); LMS raqami — <code>src/App.jsx</code> slug m5/m7/m9 → id 7/9/11 (xotira <code>app-modul-raqamlari-lms</code>). M58: «N-ekran» = <code>SCREEN_META</code> indeksi + 1.</li>
+</ul></div><label class="fb"><span>17-ekran bo'yicha izohingiz</span><textarea id="fb17" rows="2" placeholder="Bo'sh qoldirsangiz — bu ekran ma'qul"></textarea></label></section><section class="scr" id="e18"><header><span class="no">18</span><div><h3>O'quvchilar xato qiladigan joylar va savollari</h3><p class="meta"><span class="ty">Tushuntirish</span></p></div></header><div class="body"><ul>
+<li>Kicker: <code>7-bosqich · sinfga tayyorgarlik</code> · Sarlavha: <strong>Olti xato va tayyor javoblar — hammasini bugun rasmda ko'rdingiz</strong></li>
+<li>Sahna: 6 karta (xato · rasmda qaysi joy · nima deysiz) segment bilan yonadi; pastda «O'quvchi so'rasa» — 5 ochiladigan karta (ovozsiz).</li>
+<li>Kartalar:
+  | # | Xato | Rasmda | Nima deysiz |
+  |---|---|---|---|
+  | 1 | G'oyani boshida aytadi | 1-darvoza → Maqtov | «G'oyani oxirgacha saqlang: avval uning kechagi kuni» |
+  | 2 | «Ishlatarmidingiz?» deb so'raydi va «ha»ni natija deb yozadi | 2-darvoza → Va'da | «Bu va'da, yozuvga tushmaydi. Oxirgi marta nima qildi?» |
+  | 3 | «Odatda…» deb so'raydi | umumiy gap | «Aniq bitta kunni so'rang: oxirgi marta» |
+  | 4 | Savolni «…to'g'rimi?» bilan tugatadi | 3-darvoza → «Ha» | «Javobni o'zingiz aytdingiz; savolni ochiq qoldiring» |
+  | 5 | Javobni o'z so'zi bilan qisqartirib yozadi | yozuv qatori | «U aytganidek yozing — son va oqibat yo'qolmasin» |
+  | 6 | Do'st va oiladan so'raydi | Maqtov tokchasi | «Muammo egasini toping; do'st xafa qilmaslik uchun maqtaydi» |</li>
+<li>O'quvchi so'rasa:</li>
+<li>«Do'stim zo'r g'oya dedi-ku!» → Bu rost his, lekin u ishlatishini bildirmaydi. Undan oxirgi marta shu muammoga qachon duch kelganini so'rang.</li>
+<li>«G'oyani umuman aytmaymizmi?» → Aytamiz, intervyu oxirida. 11-Modul 3-darsda shu joyda harakat belgisini qidirasiz: odam sinab ko'rishga kun belgilaydimi.</li>
+<li>«Odam yolg'on gapirsa-chi?» → Bo'lib o'tgan voqea haqida yolg'on gapirish qiyin: kun, soat va qilingan ishni so'rang.</li>
+<li>«Nechta intervyu yetadi?» → Bitta gap — tasodif bo'lishi mumkin; bir xil gap bir necha odamda takrorlansa — belgi. Shuning uchun uyga besh intervyu.</li>
+<li>«AI savol yozib bersa bo'ladimi?» → Bo'ladi. Lekin har savolni uch darvozadan o'tkazing (14-ekran).</li>
+</ul>
+<div class="seg"><p class="key">Darsda albatta chiqadigan <mark>oltita xato</mark>; hammasini bugun rasmda ko'rdingiz</p><p class="voice">Uch o'quvchi darsini bilasiz. Endi sinfda albatta chiqadigan oltita xatoni ko'ramiz. Hammasini bugun rasmda ko'rdingiz, shuning uchun qisqa aytaman va har biriga sinfda nima deyishingizni beraman.</p></div>
+
+<div class="seg"><p class="key">G'oya boshida, «ishlatarmidingiz», «odatda» — <mark>maqtov, va'da va umumiy gap</mark></p><p class="voice">Birinchi xato: g'oyani boshida aytadi, unga maqtov keladi. Ikkinchisi: ishlatarmidingiz deb so'raydi va «ha»ni natija deb yozadi, bu va'da. Uchinchisi: odatda deb so'raydi va umumiy gap oladi. Uchalasida ham bitta savol bering: oxirgi marta nima bo'ldi?</p></div>
+
+<div class="seg"><p class="key">«…to'g'rimi?», o'z so'zi bilan yozish va <mark>do'stdan so'rash</mark></p><p class="voice">To'rtinchisi: savolni «to'g'rimi?» bilan tugatadi va javobni o'zi aytib qo'yadi. Beshinchisi: javobni o'z so'zi bilan qisqartirib yozadi. Oltinchisi: faqat do'sti va oilasidan so'raydi. Ular xafa qilmaslik uchun maqtashadi, shuning uchun muammoning egasini toping.</p></div>
+
+<div class="seg"><p class="key">Xulosa: o'quvchiga javobni aytmang — <mark>«qaysi darvozadan o'tolmadi?»</mark> deb so'rang</p><p class="voice">Xulosa va usul bitta: o'quvchi bo'sh savol yozsa, to'g'ri savolni darhol aytmang. Undan so'rang: bu savol qaysi darvozadan o'tolmadi? Ko'pincha o'zi topadi. Pastda o'quvchi savollariga tayyor javoblar bor.</p></div>
+
+<ul>
+<li>Manba: m7-02 RECAPS (3, 5, 7), <code>HW_QADAM</code>; m9-03 (harakat belgisi, «Do'stingiz g'oyangizni maqtadi — bu harakat belgisimi?»); 2-manba 7-slayd.</li>
+</ul></div><label class="fb"><span>18-ekran bo'yicha izohingiz</span><textarea id="fb18" rows="2" placeholder="Bo'sh qoldirsangiz — bu ekran ma'qul"></textarea></label></section><section class="scr" id="e19"><header><span class="no">19</span><div><h3>O'z-sinov — 8 savol</h3><p class="meta"><span class="ty">O&#x27;z-sinov</span></p></div></header><div class="body"><ul>
+<li>Kicker: <code>O'z-sinov</code> · Sarlavha: <strong>Sakkiz savol. Bitta urinish. Oltitasi — o'tdingiz</strong></li>
+<li>Savollar (<code>FINAL</code>; to'g'ri o'rinlar 1/2/3/4 — ikkitadan; <code>s</code> — qaytiladigan ekran):
+  | # | Savol | Variantlar | ✔ | Izoh | s |
+  |---|---|---|---|---|---|
+  | 1 | Mentor g'oyangizni eshitib: «Zo'r g'oya, albatta kerak!» dedi. Bundan nima bilinadi? | U mahsulotni ishlatadi — g'oya tasdiqlandi · Uning hayoti haqida hech narsa — bu maqtov · Uning og'rig'i kuchli — shuning uchun maqtadi · Narxni so'rash vaqti keldi — u tayyor | 2 | Maqtov rost his, lekin ishlatishini bildirmaydi. | 3 |
+  | 2 | Qaysi savol fakt olib keladi? | Ota-ona sizga oxirgi marta qachon yozdi va nima bo'ldi? · Shunday bot bo'lsa, uni har kuni ishlatarmidingiz deb o'ylaysizmi? · Odatda ota-onalar sizga kechqurun ko'p yozadimi? · Bunga oyiga qancha to'lashga tayyor bo'lardingiz? | 1 | Aniq bitta kun va qilingan ish — fakt. | 6 |
+  | 3 | «Kechqurun yozish noqulay-a, to'g'rimi?» savolining kamchiligi? | Kelajak haqida so'ralgan — javob faqat va'da bo'ladi · G'oya aytilgan — javob maqtov bo'ladi · Narx so'ralgan — javob taxmin bo'ladi · Javob savolda — odam shunchaki «ha» deydi | 4 | Uchinchi darvoza: siz gapirdingiz, u tasdiqladi. | 5 |
+  | 4 | Birinchi «nega?»ga javob: «Ota-onalar kechqurun yozishadi». Keyin nima qilasiz? | Og'riq topildi deb hisoblab, keyingi mavzuga o'tasiz · G'oyangizni aytib, fikrini so'raysiz · Xotirjam yana «nega?» deb chuqurroq so'raysiz · Ota-onalarni qaysar deb yozuvga yozasiz | 3 | Haqiqiy og'riq ko'pincha uchinchi «nega?»da. | 9 |
+  | 5 | Nega g'oya intervyu oxirigacha aytilmaydi? | Odam g'oyaga javob bera boshlaydi — maqtov keladi · G'oyani suhbatdosh yoki boshqalar o'g'irlab ketishi mumkin · Intervyu vaqti g'oyani aytishga yetmaydi · Odam g'oyani tushunmay, javob bermaydi | 1 | G'oya aytilgach suhbat sizning g'oyangizga ko'chadi. | 12 |
+  | 6 | Mentor: «Yarim soat ketadi, darsga tayyorlanmay qoldim». Yozuvga qanday yozasiz? | «Vaqt yetishmaydi» — qisqa va aniq · «Yarim soat ketadi, darsga tayyorlanmay qoldim» · «Ota-onalar bilan muammo bor» — umumiy · «Mentor charchagan» — sizning o'z xulosangiz, uning gapi emas | 2 | So'zma-so'z: son va oqibat saqlanadi. | 10 |
+  | 7 | AI'dan intervyu savollari so'raysiz. Eng to'g'ri yo'l? | Oddiy gap bilan so'rab, ro'yxatni tekshirmasdan darhol ishlatish · Uch qoidani topshiriqda yozib, baribir har savolni tekshirish · AI'ga emas, faqat kitobga ishonib, o'zingiz yozish · Savollarni AI'ga yozdirib, g'oyani ham ularga qo'shish | 2 | AI tez yozadi; tekshirish — sizning ishingiz. | 14 |
+  | 8 | O'quvchi «Ishlatarmidingiz?» deb so'rab, «ha» javobini natija deb yozdi. Nima deysiz? | «Yaxshi, endi narxini ham so'rang» · «Do'stingizdan ham so'rang, ikki «ha» bo'ladi» · «Javobni yozuvdan o'chiring, intervyu kerak emas» · «Bu va'da; oxirgi marta nima qilganini so'rang» | 4 | Va'da yozuvga tushmaydi — voqea savoliga aylantiring. | 18 |</li>
+<li><code>passed = ball ≥ 6 &amp;&amp; trenajyor 5 fakt &amp;&amp; amaliyot 2 isbot bilan</code>.</li>
+<li>Uzunlik: KOD bosqichida <code>dev/javob-uzunlik.py</code> bilan tekshiriladi; to'g'ri javob yagona eng uzun ≤ 2, yagona eng qisqa ≤ 2.</li>
+</ul></div><label class="fb"><span>19-ekran bo'yicha izohingiz</span><textarea id="fb19" rows="2" placeholder="Bo'sh qoldirsangiz — bu ekran ma'qul"></textarea></label></section><section class="scr" id="e20"><header><span class="no">20</span><div><h3>Yakun</h3><p class="meta"><span class="ty">Yakun</span></p></div></header><div class="body"><ul>
+<li>Kicker: <code>Yakun</code> · Sarlavha: <strong>Endi siz bilasiz</strong> · tartib M13.</li>
+<li>Xulosa 6 band (har band rasmning bir qismini yoritadi):</li>
+<li>Mahsulotdan oldin intervyu: yopilgan startaplarning eng ko'p sababi — mahsulot kerak bo'lmagan (CB Insights, 2014, 42 %). Maqtov — rost his, lekin fakt emas.</li>
+<li>Uch qoida — uch darvoza: uning hayoti, g'oyangiz emas · o'tgan zamon · u gapiradi, javob savolda emas.</li>
+<li>Bo'sh savol → bo'sh javob: g'oya → maqtov · kelajak → va'da · narx → taxmin · «…to'g'rimi?» → «ha». Voqea savoli → fakt → yozuv.</li>
+<li>Besh savol: oxirgi marta · eng qiyini · nega, nima bo'ldi · qanday hal qilishga urindi · nimasi to'g'ri kelmadi. «Odatda» emas — «oxirgi marta».</li>
+<li>Chuqurroq: «nega?» 3–5 marta · uch soniyalik pauza · so'zma-so'z; buzadi: gapni tugatish, javobni aytish, bahslashish, muloyim «ha». AI savollari ham uch darvozadan o'tadi.</li>
+<li>Sinf: 7-Modul 8-dars · 9-Modul 2-dars · 11-Modul 3-dars; o'quvchi so'zi — «muammo», «voqea»; javobni aytmang — «qaysi darvozadan o'tolmadi?»</li>
+<li><strong>Uyga vazifa</strong>: «O'z intervyu rejangiz bo'yicha uchta haqiqiy intervyu o'tkazing, har biri o'n besh-yigirma daqiqa. G'oyani oxirigacha aytmang. Har intervyudan kamida uchta gapni so'zma-so'z yozing. Oxirida og'riq haqida hukm chiqaring: tasdiqlandi, qisman yoki tasdiqlanmadi. Tasdiqlanmadi ham natija. Hammasini mahsulot md fayliga yozing, GitHub'ga chiqaring va linkni platformadagi uyga vazifaga qo'ying.»
+  | # | Qadam | Qayerda | Kutilgan |
+  |---|---|---|---|
+  | 1 | 3 intervyu, 15–20 daqiqa, besh savol + «nega?» | og'riq egalari bilan | g'oya oxirigacha aytilmagan |
+  | 2 | Har intervyudan ≥ 3 so'zma-so'z gap | <code>mahsulot.md</code> → <code>## Intervyular</code> (har intervyu: kim, sana, gaplar) | 9+ qo'shtirnoqli gap |
+  | 3 | Hukm | <code>## Hukm</code>: tasdiqlandi · qisman · tasdiqlanmadi + bir gap sabab | bitta so'z + sabab |
+  | 4 | Topshirish | <code>git add . &amp;&amp; git commit -m "intervyular" &amp;&amp; git push</code> → repo linki platformadagi uyga vazifaga | — |
+  Vaqt: 1,5–2 soat (intervyular). Tekshiruvchi qaraydi: 3 intervyu · har birida ≥ 3 so'zma-so'z gap · savollarda g'oya va kelajak yo'q · hukm sababi bilan.</li>
+<li><strong>Eslatma (.md):</strong> uch qoida · bo'sh savol → javob jadvali · besh savol · «nega?» zanjiri, pauza, so'zma-so'z · to'rt buzuvchi odat · AI topshirig'i (2-topshiriq qolipi) · sinfga tayyorgarlik (uch dars, so'zlar jadvali, olti xato) · o'z uyga vazifangiz · o'qish uchun: «The Mom Test» (Rob Fitzpatrick, 2013; ruschasi «Спроси маму») · Y Combinator ma'ruzasi «How to Talk to Users» (Eric Migicovsky).</li>
+<li>Keyingi dars kartasi: «Kursdagi keyingi mentor darsi: <strong>JTBD — mahsulot qaysi ishga yollanadi</strong> — intervyudagi faktlardan odam mahsulotni qaysi ishga «yollashi»ni topasiz».</li>
+</ul></div><label class="fb"><span>20-ekran bo'yicha izohingiz</span><textarea id="fb20" rows="2" placeholder="Bo'sh qoldirsangiz — bu ekran ma'qul"></textarea></label></section>
+</div></div>
+
+<div class="band" id="savollar"><div class="wrap">
+  <h2>Oltita savol</h2>
+  <fieldset class="q" id="q1"><legend><b>1.</b> Hajm: 20 ekran, ovoz ≈ 20 daqiqa, jami ≈ 1 soat</legend><div class="opts"><label><input type="radio" name="q1" value="Ma&#x27;qul" checked><span>Ma&#x27;qul — tavsiya</span></label><label><input type="radio" name="q1" value="Qisqartirish kerak"><span>Qisqartirish kerak</span></label><label><input type="radio" name="q1" value="Ko&#x27;paytirish kerak"><span>Ko&#x27;paytirish kerak</span></label></div><input class="note" id="qn1" type="text" placeholder="Izoh (ixtiyoriy)"></fieldset><fieldset class="q" id="q2"><legend><b>2.</b> Namuna gaplar: mentorlar javobi kelguncha manbadagi gaplar «namuna» yorlig&#x27;i bilan turadi, javob kelgach almashtiriladi</legend><div class="opts"><label><input type="radio" name="q2" value="Ma&#x27;qul" checked><span>Ma&#x27;qul — tavsiya</span></label><label><input type="radio" name="q2" value="Hozirdanoq boshqacha"><span>Hozirdanoq boshqacha</span></label></div><input class="note" id="qn2" type="text" placeholder="Izoh (ixtiyoriy)"></fieldset><fieldset class="q" id="q3"><legend><b>3.</b> O&#x27;quvchi darslari ekranda: «7-Modul, 8-dars» + sarlavha; ichki kod (m5-08) faqat ichki hujjatda</legend><div class="opts"><label><input type="radio" name="q3" value="Ma&#x27;qul" checked><span>Ma&#x27;qul — tavsiya</span></label><label><input type="radio" name="q3" value="Kod ham ekranda (m5-08)"><span>Kod ham ekranda (m5-08)</span></label></div><input class="note" id="qn3" type="text" placeholder="Izoh (ixtiyoriy)"></fieldset><fieldset class="q" id="q4"><legend><b>4.</b> «Xato qilib ko&#x27;ramiz»: mentor «G&#x27;oyani aytish»ni o&#x27;zi bosadi, keyin keyingi ekranda to&#x27;rt savolni topib tuzatadi</legend><div class="opts"><label><input type="radio" name="q4" value="Ma&#x27;qul" checked><span>Ma&#x27;qul — tavsiya</span></label><label><input type="radio" name="q4" value="Boshqacha"><span>Boshqacha</span></label></div><input class="note" id="qn4" type="text" placeholder="Izoh (ixtiyoriy)"></fieldset><fieldset class="q" id="q5"><legend><b>5.</b> 16-ekrandagi yordam tugmasi nomi</legend><div class="opts"><label><input type="radio" name="q5" value="«Qiynalyapsizmi?»" checked><span>«Qiynalyapsizmi?» — tavsiya</span></label><label><input type="radio" name="q5" value="«Boshqacha chiqdimi?» (texnik darslardagidek)"><span>«Boshqacha chiqdimi?» (texnik darslardagidek)</span></label></div><input class="note" id="qn5" type="text" placeholder="Izoh (ixtiyoriy)"></fieldset><fieldset class="q" id="q6"><legend><b>6.</b> Uyga vazifa: uchta haqiqiy intervyu (1,5–2 soat)</legend><div class="opts"><label><input type="radio" name="q6" value="Ma&#x27;qul" checked><span>Ma&#x27;qul — tavsiya</span></label><label><input type="radio" name="q6" value="Ikkita intervyu"><span>Ikkita intervyu</span></label><label><input type="radio" name="q6" value="Bitta intervyu"><span>Bitta intervyu</span></label></div><input class="note" id="qn6" type="text" placeholder="Izoh (ixtiyoriy)"></fieldset>
+</div></div>
+
+<div class="out"><div class="wrap" style="padding-left:max(5vw,16px);padding-right:max(5vw,16px)"><button class="pri" id="copyAll">Javoblarni nusxalash</button><span id="st">Savollar va ekran izohlari bitta matn bo'lib nusxalanadi — chatga qo'ying.</span></div></div>
+
+<script>
+{
+const $ = (s) => document.querySelector(s);
+const copy = async (txt, btn) => { try { await navigator.clipboard.writeText(txt); const o = btn.textContent; btn.textContent = 'Nusxalandi ✓'; setTimeout(() => { btn.textContent = o; }, 1600); } catch (e) { btn.textContent = 'Nusxalab bo\'lmadi — matnni belgilab oling'; } };
+document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', () => copy(document.getElementById(b.dataset.copy).textContent, b)));
+const KEY = 'gatem-custdev-v1';
+let saved = {}; try { saved = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+document.querySelectorAll('textarea,.note').forEach((el) => { if (saved[el.id]) el.value = saved[el.id]; el.addEventListener('input', () => { saved[el.id] = el.value; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} }); });
+document.querySelectorAll('input[type=radio]').forEach((el) => { if (saved[el.name] === el.value) el.checked = true; el.addEventListener('change', () => { saved[el.name] = el.value; try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} }); });
+$('#copyAll').addEventListener('click', (ev) => {
+  const L = ['CustDev MD v1 — GATE M javoblari:'];
+  document.querySelectorAll('.q').forEach((q, i) => { const c = q.querySelector('input:checked'); const n = q.querySelector('.note').value.trim(); L.push((i + 1) + '. ' + (c ? c.value : '—') + (n ? ' — ' + n : '')); });
+  const fb = [...document.querySelectorAll('textarea')].filter((t) => t.value.trim());
+  L.push(fb.length ? 'Ekranlar bo\'yicha:' : 'Ekranlar bo\'yicha izoh yo\'q — matn ma\'qul.');
+  fb.forEach((t) => L.push('>> ' + t.id.slice(2) + '-ekran: ' + t.value.trim()));
+  copy(L.join('\n'), ev.currentTarget);
+});
+}
+</script>
