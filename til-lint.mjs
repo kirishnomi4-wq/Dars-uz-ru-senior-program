@@ -7,6 +7,7 @@
 //   node til-lint.mjs --report hisobot.md  → to'liq MD-hisobot faylga
 // Qoidalar: til-lint-rules.json (MATN_ETALONI lug'ati bilan juft yuritiladi).
 // Skip qilinadi: // izoh-qatorlar, /* */ bloklar, <style>…</style> CSS-bloklar.
+// 02.12 (F-1201-20): «//» izoh blok-izohdan oldin olinadi; satr ichidagi «/*» (glob) izoh-blok ochmaydi.
 // Chiqish kodi: error > 0 bo'lsa 1 (pipeline-darvoza uchun), aks holda 0.
 // ============================================================================
 import fs from 'node:fs';
@@ -83,10 +84,17 @@ function lintFile(file) {
       if (end === -1) continue;            // hali izoh ichidamiz
       s = s.slice(end + 2); inBlockComment = false;
     }
+    // F-1201-20 (02.12): `//` izoh blok-izohni aniqlashdan OLDIN olinadi. Avval `// cat parts/*.jsx` kabi
+    // izohdagi «/*» blok ochardi va keyingi «*/» gacha hamma qator tekshirilmay qolardi («til 0» soxta edi:
+    // PM CustDev'da 4 yashirin error, texnik mentor kursida 35 fayl, GitHub Actions'da ~5700 qator).
+    if (s.trim().startsWith('//')) continue;                 // butun qator — izoh
+    s = s.replace(/\s\/\/\s.*$/, '');                       // qator-oxiri « // izoh» (URL http:// ga tegmaydi)
     // shu qatordagi yopiq izoh-juftlarni olib tashlash
     s = s.replace(/\{?\/\*[\s\S]*?\*\/\}?/g, '');
-    // ochilib qolgan /* — qator qolgani izoh
-    const openIdx = s.indexOf('/*');
+    // ochilib qolgan /* — qator qolgani izoh. F-1201-20: satr ichidagi «/*» (glob './img/*.png',
+    // "…initdb.d/*") izoh emas — qidiruv bir qatordagi "…" '…' `…` ichi niqoblangan nusxada (uzunlik saqlanadi)
+    const masked = s.replace(/(["'`])((?:\\.|(?!\1).)*)\1/g, (m, q, b) => q + ' '.repeat(b.length) + q);
+    const openIdx = masked.indexOf('/*');
     if (openIdx !== -1) { s = s.slice(0, openIdx); inBlockComment = true; }
     const st = s.trim();
     if (!st || st.startsWith('//') || st.startsWith('*')) continue; // izoh-qator
